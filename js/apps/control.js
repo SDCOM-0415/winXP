@@ -17,6 +17,8 @@
       ["soundprops", "sound", "声音和音频设备"],
       ["startprops", "startmenu", "任务栏和「开始」菜单"],
       ["systemprops", "systemprops", "系统"],
+      ["powerprops", "power", "电源选项"],
+      ["netprops", "connections", "网络连接"],
       ["timedate", "timedate", "日期和时间"],
       ["userprops", "users", "用户账户"],
     ];

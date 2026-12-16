@@ -3,7 +3,7 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="systemprops">\n            <tab_ui class="nomargin">\n                <tabholder>\n                    <ul class="tabs">\n                        <li id="general" class="selected">常规</li>\n                    </ul>\n                </tabholder>\n                <tabcontent id="tab_general" class="selected" style="padding:0 9px; font-size: 13px; height: 100%;">\n                    <div class="sysprops-container" style="display:flex; flex-wrap:nowrap; gap: 15px; height:100%; padding-top: 15px; box-sizing: border-box;">\n                        \n                        <div class="sysprops-left-pane" style="display:flex; flex-direction:column; align-items:center; width:45%; padding-left:15px; box-sizing: border-box;">\n                            <img src="res/ui/sys.png" alt="计算机显示器图标" style="width:110px; margin-bottom:15px; flex-shrink: 0;">\n                            <div class="sysprops-spacer" style="flex-grow: 0.9; min-height: 10px;"></div>\n                            <div class="sysprops-support-info" style="text-align: center; flex-shrink: 0;">\n                                <span style="display:block; text-align:center; margin-bottom:5px;">制造商和技术支持提供商：</span>\n                                <img src="res/ui/quenq.png" alt="Quenq 徽标" style="height:90px; width: auto; display:block;">\n                            </div>\n                        </div>\n\n                        <div class="sysprops-right-pane" style="display:flex; flex-direction:column; width:55%; padding-right: 10px; box-sizing: border-box;">\n                             <div class="sysprops-system-info" style="flex-shrink: 0;">\n                                <div style="margin-bottom: 12px;">\n                                    <p style="margin:0 0 2px 0;">系统：</p>\n                                    <p style="margin:0 0 2px 15px;">Microsoft Windows XP</p>\n                                    <p style="margin:0 0 2px 15px;">Professional</p>\n                                    <p style="margin:0 0 2px 15px;">版本 2002</p>\n                                    <p style="margin:0 0 0px 15px;">Service Pack 1</p>\n                                </div>\n                                <div style="margin-bottom: 12px;">\n                                    <p style="margin:0 0 2px 0;">注册到：</p>\n                                    <p id="registered-user" style="margin:0 0 0px 15px;">Administrator</p>\n                                </div>\n                            </div>\n                            <div class="sysprops-spacer" style="flex-grow: 0.9; min-height: 10px;"></div>\n                            <div class="sysprops-computer-info" style="flex-shrink: 0;">\n                                <p style="margin:0 0 2px 0;">计算机：</p>\n                                <p style="margin:0 0 2px 15px;">Project Quenq</p>\n                                <p id="cpu-line" style="margin:0 0 2px 15px;">Intel Pentium 4 CPU 2.40GHz</p>\n                                <p id="mem-line" style="margin:0 0 2px 15px;">1.80GHz，2.00 GB 的内存</p>\n                                <p style="margin:0 0 0px 15px;">物理地址扩展</p>\n                                <br>\n                                <winbutton id="support"><btnopt>技术支持信息</btnopt></winbutton>\n                            </div>\n                        </div>\n                    </div>\n                </tabcontent>\n            </tab_ui>\n            <btncontainer class="right">\n                <winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="cancel"><btnopt>取消</btnopt></winbutton>\n                <winbutton class="disabled" id="apply"><btnopt>应用</btnopt></winbutton>\n            </btncontainer>\n        </appcontentholder>\n    '));
+        '\n        <appcontentholder class="systemprops">\n            <tab_ui class="nomargin">\n                <tabholder>\n                    <ul class="tabs">\n                        <li id="general" class="selected">常规</li>\n                        <li id="hardware">硬件</li>\n                    </ul>\n                </tabholder>\n                <tabcontent id="tab_general" class="selected" style="padding:0 9px; font-size: 13px; height: 100%;">\n                    <div class="sysprops-container" style="display:flex; flex-wrap:nowrap; gap: 15px; height:100%; padding-top: 15px; box-sizing: border-box;">\n                        \n                        <div class="sysprops-left-pane" style="display:flex; flex-direction:column; align-items:center; width:45%; padding-left:15px; box-sizing: border-box;">\n                            <img src="res/ui/sys.png" alt="计算机显示器图标" style="width:110px; margin-bottom:15px; flex-shrink: 0;">\n                            <div class="sysprops-spacer" style="flex-grow: 0.9; min-height: 10px;"></div>\n                            <div class="sysprops-support-info" style="text-align: center; flex-shrink: 0;">\n                                <span style="display:block; text-align:center; margin-bottom:5px;">制造商和技术支持提供商：</span>\n                                <img src="res/ui/quenq.png" alt="Quenq 徽标" style="height:90px; width: auto; display:block;">\n                            </div>\n                        </div>\n\n                        <div class="sysprops-right-pane" style="display:flex; flex-direction:column; width:55%; padding-right: 10px; box-sizing: border-box;">\n                             <div class="sysprops-system-info" style="flex-shrink: 0;">\n                                <div style="margin-bottom: 12px;">\n                                    <p style="margin:0 0 2px 0;">系统：</p>\n                                    <p style="margin:0 0 2px 15px;">Microsoft Windows XP</p>\n                                    <p style="margin:0 0 2px 15px;">Professional</p>\n                                    <p style="margin:0 0 2px 15px;">版本 2002</p>\n                                    <p style="margin:0 0 0px 15px;">Service Pack 1</p>\n                                </div>\n                                <div style="margin-bottom: 12px;">\n                                    <p style="margin:0 0 2px 0;">注册到：</p>\n                                    <p id="registered-user" style="margin:0 0 0px 15px;">Administrator</p>\n                                </div>\n                            </div>\n                            <div class="sysprops-spacer" style="flex-grow: 0.9; min-height: 10px;"></div>\n                            <div class="sysprops-computer-info" style="flex-shrink: 0;">\n                                <p style="margin:0 0 2px 0;">计算机：</p>\n                                <p style="margin:0 0 2px 15px;">Project Quenq</p>\n                                <p id="cpu-line" style="margin:0 0 2px 15px;">Intel Pentium 4 CPU 2.40GHz</p>\n                                <p id="mem-line" style="margin:0 0 2px 15px;">1.80GHz，2.00 GB 的内存</p>\n                                <p style="margin:0 0 0px 15px;">物理地址扩展</p>\n                                <br>\n                                <winbutton id="support"><btnopt>技术支持信息</btnopt></winbutton>\n                            </div>\n                        </div>\n                    </div>\n                </tabcontent>\n            <tabcontent id="tab_hardware" style="padding:9px; font-size:13px; height:100%; box-sizing:border-box;">\n<grouper style="height:100%; box-sizing:border-box;">\n<grouperHeading>设备管理器</grouperHeading>\n<div style="margin:4px 0 8px;">使用设备管理器可以更改设备属性、更新驱动程序并查看计算机上安装的硬件。</div>\n<div id="devmgrTree" style="background:#fff; border:1px solid #7f7f7f; height:300px; overflow:auto; padding:6px 8px; line-height:1.7;"></div>\n</grouper>\n</tabcontent>\n            </tab_ui>\n            <btncontainer class="right">\n                <winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="cancel"><btnopt>取消</btnopt></winbutton>\n                <winbutton class="disabled" id="apply"><btnopt>应用</btnopt></winbutton>\n            </btncontainer>\n        </appcontentholder>\n    '));
   },
   start: function () {
     const n = this._template.content.firstElementChild.cloneNode(!0),
@@ -44,6 +44,92 @@ registerApp({
           if (lbl) cpuLine.textContent = lbl;
         })
         .catch(() => {});
+    (function buildDeviceManager() {
+      const tree = s.querySelector("#devmgrTree");
+      if (!tree) return;
+      const hw = window.__rebornHw;
+      const row = (icon, text, indent) =>
+        `<div style="margin-left:${indent}px; white-space:nowrap;"><img src="${icon}" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">${text}</div>`;
+      const cores = navigator.hardwareConcurrency || 1;
+      const cpuName =
+        (hw && hw.cpuName("zh")) || "Intel Pentium 4 CPU 2.40GHz";
+      const gpu = (hw && hw.gpuName()) || "NVIDIA GeForce4 Ti 4600";
+      const conn = navigator.connection;
+      const netName = conn
+        ? "网络适配器（" +
+          (conn.effectiveType
+            ? String(conn.effectiveType).toUpperCase()
+            : "已连接") +
+          (conn.downlink ? "，下行约 " + conn.downlink + " Mbps" : "") +
+          "）"
+        : "本地连接";
+      let html = row(
+        "res/icons/tray/mycomputer.png",
+        window.shell?._currentUser
+          ? window.shell._currentUser + " 的计算机"
+          : "计算机",
+        0,
+      );
+      html += row("res/icons/tray/sysinfo.png", "处理器", 18);
+      for (let i = 0; i < cores; i++)
+        html += row("res/icons/tray/sysinfo.png", cpuName, 36);
+      html += row("res/icons/tray/displayprops.png", "显示适配器", 18);
+      html += row("res/icons/tray/displayprops.png", gpu, 36);
+      html += row("res/icons/tray/displayprops.png", "监视器", 18);
+      html += row(
+        "res/icons/tray/displayprops.png",
+        `即插即用监视器（${screen.width} x ${screen.height}）`,
+        36,
+      );
+      html += row("res/icons/tray/drive.png", "磁盘驱动器", 18);
+      html += `<div id="devmgrDisk" style="margin-left:36px; white-space:nowrap;"><img src="res/icons/tray/drive.png" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">本地磁盘 (C:)</div>`;
+      html += row("res/icons/tray/connections.png", "网络适配器", 18);
+      html += row("res/icons/tray/connections.png", netName, 36);
+      html += `<div id="devmgrBattery" style="display:none;">${row("res/icons/tray/sysinfo.png", "电池", 18)}<div id="devmgrBatteryItem" style="margin-left:36px; white-space:nowrap;"><img src="res/icons/tray/sysinfo.png" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">Microsoft ACPI-Compliant Control Method Battery</div></div>`;
+      tree.innerHTML = html;
+      if (hw) {
+        hw.storageQuotaGB().then((quota) => {
+          const el = tree.querySelector("#devmgrDisk");
+          if (el && quota)
+            el.innerHTML =
+              '<img src="res/icons/tray/drive.png" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">本地磁盘 (C:)（可用空间约 ' +
+              quota +
+              "）";
+        });
+        hw.watchBattery((battery) => {
+          const wrap = tree.querySelector("#devmgrBattery");
+          const item = tree.querySelector("#devmgrBatteryItem");
+          if (!wrap || !item) return;
+          wrap.style.display = "";
+          item.innerHTML =
+            '<img src="res/icons/tray/sysinfo.png" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">Microsoft ACPI-Compliant Control Method Battery（' +
+            hw.batteryText(battery.level, battery.charging).text +
+            "）";
+        });
+      }
+      if (navigator.userAgentData?.getHighEntropyValues)
+        navigator.userAgentData
+          .getHighEntropyValues(["architecture", "bitness", "model"])
+          .then((v) => {
+            const arch =
+              v.architecture === "x86" && v.bitness === "64"
+                ? "x64"
+                : v.architecture === "arm" && v.bitness === "64"
+                  ? "ARM64"
+                  : v.architecture;
+            const name = hw && hw.cpuName("zh", arch, v.model);
+            if (!name || name === cpuName) return;
+            tree
+              .querySelectorAll("div")
+              .forEach((d) => {
+                if (d.textContent === cpuName)
+                  d.innerHTML =
+                    '<img src="res/icons/tray/sysinfo.png" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px;">' +
+                    name;
+              });
+          })
+          .catch(() => {});
+    })();
     const p = s.querySelector("#support"),
       i = s.querySelector("#ok"),
       o = s.querySelector("#cancel"),

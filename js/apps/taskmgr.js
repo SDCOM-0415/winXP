@@ -3,7 +3,7 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="taskmgr">\n        <style>.taskmgr #tab_applications items entry icon img {\n                    width: 16px;\n                    height: 16px;\n                }</style>\n                        <appnavigation>\n                            <ul class="appmenus">\n                                <li>文件</li>\n                                <li>选项</li>\n                                <li>查看</li>\n                                <li>帮助</li>\n                            </ul>\n                        </appnavigation>\n                        <tab_ui>\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="applications" class="selected">应用程序</li>\n                                    <li id="processes">进程</li>\n                                  \n                                    <li id="users">用户</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_applications" class="selected">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>任务</name>\n                                            <type>状态</type>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="endTaskBtn"><btnopt>结束任务</btnopt></winbutton>\n                                    <winbutton id="switchTaskBtn"><btnopt>切换至</btnopt></winbutton>\n                                    <winbutton id="newTaskBtn"><btnopt>新任务...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_processes">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>映像名称</name>\n                                            <pid>PID</pid>\n                                            <user>用户名</user>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <form style="margin-top:6px; margin-left:4px;">\n                                    <li><label for="allProcesses">显示所有用户的进程<input type="checkbox" class="allProcesses" checked="checked"><wincheckbox></wincheckbox></label></li>\n                                </form>\n                                <btncontainer class="right" style="margin-top:-20px;">\n                                    <winbutton id="endProcessBtn"><btnopt>结束进程</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                           \n                           \n                            <tabcontent id="tab_users">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>用户</name>\n                                            <id>ID</id>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="logoffUserBtn"><btnopt>注销</btnopt></winbutton>\n                                    <winbutton class="disabled"><btnopt>发送消息...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                        </tab_ui>\n                        <statusbar>\n                            <span>进程数: 0</span>\n                            <div id="grabber"></div>\n                        </statusbar>\n                    </appcontentholder>\n    '));
+        '\n        <appcontentholder class="taskmgr">\n        <style>.taskmgr #tab_applications items entry icon img {\n                    width: 16px;\n                    height: 16px;\n                }</style>\n                        <appnavigation>\n                            <ul class="appmenus">\n                                <li>文件</li>\n                                <li>选项</li>\n                                <li>查看</li>\n                                <li>帮助</li>\n                            </ul>\n                        </appnavigation>\n                        <tab_ui>\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="applications" class="selected">应用程序</li>\n                                    <li id="processes">进程</li>\n                                    <li id="performance">性能</li>\n                                  \n                                    <li id="users">用户</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_applications" class="selected">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>任务</name>\n                                            <type>状态</type>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="endTaskBtn"><btnopt>结束任务</btnopt></winbutton>\n                                    <winbutton id="switchTaskBtn"><btnopt>切换至</btnopt></winbutton>\n                                    <winbutton id="newTaskBtn"><btnopt>新任务...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_processes">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>映像名称</name>\n                                            <pid>PID</pid>\n                                            <user>用户名</user>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <form style="margin-top:6px; margin-left:4px;">\n                                    <li><label for="allProcesses">显示所有用户的进程<input type="checkbox" class="allProcesses" checked="checked"><wincheckbox></wincheckbox></label></li>\n                                </form>\n                                <btncontainer class="right" style="margin-top:-20px;">\n                                    <winbutton id="endProcessBtn"><btnopt>结束进程</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                           \n                           \n                            <tabcontent id="tab_performance">\n<div style="display:flex; gap:8px; padding:4px;">\n<grouper style="flex:1;"><grouperHeading>CPU 使用率</grouperHeading><div id="perfCpuPct" style="font-size:20px; text-align:center; padding:2px 0;">0%</div></grouper>\n<grouper style="flex:1;"><grouperHeading>PF 使用量</grouperHeading><div id="perfPfMb" style="font-size:20px; text-align:center; padding:2px 0;">0 MB</div></grouper>\n</div>\n<grouper style="margin:0 4px;"><grouperHeading>CPU 使用率记录</grouperHeading><canvas id="perfCpuGraph" width="340" height="70" style="width:100%; height:70px; background:#000; display:block;"></canvas></grouper>\n<grouper style="margin:4px;"><grouperHeading>页面文件使用记录</grouperHeading><canvas id="perfPfGraph" width="340" height="50" style="width:100%; height:50px; background:#000; display:block;"></canvas></grouper>\n<div style="display:flex; gap:8px; padding:0 4px; font-size:12px;">\n<grouper style="flex:1;"><grouperHeading>物理内存（KB）</grouperHeading><div>总数 <span id="perfMemTotal" style="float:right;">-</span></div><div>可用数 <span id="perfMemAvail" style="float:right;">-</span></div><div>系统缓存 <span id="perfMemCache" style="float:right;">-</span></div></grouper>\n<grouper style="flex:1;"><grouperHeading>认可用量（KB）</grouperHeading><div>总数 <span id="perfCommitTotal" style="float:right;">-</span></div><div>限制 <span id="perfCommitLimit" style="float:right;">-</span></div><div>峰值 <span id="perfCommitPeak" style="float:right;">-</span></div></grouper>\n</div>\n<div style="padding:4px 8px; font-size:12px;">句柄数 <span id="perfHandles">-</span>　线程数 <span id="perfThreads">-</span>　进程数 <span id="perfProcs">-</span></div>\n</tabcontent>\n                            <tabcontent id="tab_users">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>用户</name>\n                                            <id>ID</id>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="logoffUserBtn"><btnopt>注销</btnopt></winbutton>\n                                    <winbutton class="disabled"><btnopt>发送消息...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                        </tab_ui>\n                        <statusbar>\n                            <span>进程数: 0</span>\n                            <div id="grabber"></div>\n                        </statusbar>\n                    </appcontentholder>\n    '));
   },
   start: function () {
     var n = this._template.content.firstElementChild.cloneNode(!0),
@@ -24,7 +24,9 @@ registerApp({
       p = e.querySelector("statusbar").querySelector("span"),
       m = e.querySelector(".allProcesses"),
       u = [],
-      b = 0;
+      b = 0,
+      perfCpuNow = 0,
+      perfStop = function () {};
     function w() {
       const n = r.querySelector("entry.selected");
       n && (s = n.getAttribute("data-id"));
@@ -123,8 +125,104 @@ registerApp({
           d
             .querySelector(`[data-username="${CSS.escape(i)}"]`)
             .classList.add("selected"),
-        (p.innerText = `进程数: ${b}`));
+        (p.innerText = `进程数: ${b}　CPU 使用率: ${Math.round(perfCpuNow)}%`));
     }
+    (function startPerformance() {
+      const hw = window.__rebornHw;
+      const cpuPctEl = e.querySelector("#perfCpuPct"),
+        pfEl = e.querySelector("#perfPfMb"),
+        cpuCanvas = e.querySelector("#perfCpuGraph"),
+        pfCanvas = e.querySelector("#perfPfGraph");
+      if (!cpuPctEl || !cpuCanvas) return;
+      const cpuHist = new Array(60).fill(0),
+        pfHist = new Array(60).fill(0);
+      let ema = 0,
+        frameMs = 16.7,
+        lastFrame = performance.now(),
+        peakKB = 0,
+        stopped = false,
+        rafId = null;
+      const rafLoop = (now) => {
+        if (stopped) return;
+        const dt = now - lastFrame;
+        lastFrame = now;
+        if (dt > 0 && dt < 1000) frameMs = frameMs * 0.8 + dt * 0.2;
+        rafId = requestAnimationFrame(rafLoop);
+      };
+      rafId = requestAnimationFrame(rafLoop);
+      let expected = performance.now() + 250,
+        lagMs = 0;
+      const lagTimer = setInterval(() => {
+        const now = performance.now();
+        lagMs = Math.max(0, now - expected);
+        expected = now + 250;
+      }, 250);
+      const fmt = (n) => Math.round(n).toLocaleString("en-US");
+      const draw = (canvas, hist, max) => {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const W = canvas.width,
+          H = canvas.height;
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#004000";
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 17) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += 14) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        ctx.strokeStyle = "#00ff00";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        hist.forEach((v, i) => {
+          const x = (i / (hist.length - 1)) * W,
+            y = H - Math.max(0, Math.min(1, v / max)) * (H - 2) - 1;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      const tick = () => {
+        const raw = hw ? hw.cpuUsageFromLag(lagMs, frameMs) : 0;
+        ema = ema * 0.6 + raw * 0.4;
+        perfCpuNow = ema;
+        cpuHist.push(ema); cpuHist.shift();
+        const heap = hw ? hw.heapStats() : null;
+        const memGB = navigator.deviceMemory || 2;
+        const totalKB = memGB * 1024 * 1024;
+        const pfMB = heap ? heap.usedMB : 180 + b * 12;
+        const limitKB = heap && heap.limitMB ? heap.limitMB * 1024 : totalKB;
+        const commitKB = pfMB * 1024;
+        peakKB = Math.max(peakKB, commitKB);
+        pfHist.push(pfMB); pfHist.shift();
+        cpuPctEl.textContent = Math.round(ema) + "%";
+        pfEl.textContent = Math.round(pfMB) + " MB";
+        const set = (id, val) => {
+          const el = e.querySelector(id);
+          if (el) el.textContent = val;
+        };
+        set("#perfMemTotal", fmt(totalKB));
+        set("#perfMemAvail", fmt(Math.max(0, totalKB - commitKB)));
+        set("#perfMemCache", fmt(heap ? heap.totalMB * 1024 : totalKB / 4));
+        set("#perfCommitTotal", fmt(commitKB));
+        set("#perfCommitLimit", fmt(limitKB));
+        set("#perfCommitPeak", fmt(peakKB));
+        set("#perfHandles", fmt(4200 + b * 137));
+        set("#perfThreads", fmt(180 + b * 9));
+        set("#perfProcs", String(b));
+        draw(cpuCanvas, cpuHist, 100);
+        draw(pfCanvas, pfHist, Math.max(256, limitKB / 1024));
+      };
+      tick();
+      const perfTimer = setInterval(tick, 1000);
+      perfStop = function () {
+        stopped = true;
+        clearInterval(perfTimer);
+        clearInterval(lagTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    })();
     return (
       e.addEventListener("click", (n) => {
         const t = n.target.closest("items > entry:not(.details-header)");
@@ -139,6 +237,7 @@ registerApp({
       (c = setInterval(w, 4e3)),
       e.querySelector(".closebtn").addEventListener("click", (n) => {
         clearInterval(c);
+        perfStop();
       }),
       e.querySelector("#endTaskBtn").addEventListener("click", function () {
         const n = r.querySelector("entry.selected");
@@ -162,7 +261,7 @@ registerApp({
         if (!n) return;
         const e = n.getAttribute("data-id");
         e &&
-          (e === t && clearInterval(c),
+          (e === t && (clearInterval(c), perfStop()),
           window.wm.closeWindow(e),
           w(),
           e !== t && window.wm.focusWindow(t));
