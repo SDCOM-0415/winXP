@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Appearance Preview</title>
+	<meta name="viewport" content="width=device-width, initial-scale=2">
+	<meta charset=UTF-8>
+	<style>
+		/*  ------THE BULLSHIT------  */
+		#btncontain{
+			display: inline-block;
+			margin-left: 11px;
+		}
+		*{
+			-webkit-user-select: none;
+			user-select: none;
+			pointer-events: none;
+		}
+	</style>
+	<!-- base css for squishy buttons -->
+	<link rel="stylesheet" href="../../../css/scenes.css">
+	
+	<!--<link class="theme" rel="stylesheet" href="css/minicurse.css">
+	<link class="theme" rel="stylesheet" href="css/cursed.css">-->
+
+
+	<!-- theme dependent loading -->
+	<link class="theme" rel="stylesheet" href="../../../css/luna/controls.css">
+	<link class="theme" rel="stylesheet" href="../../../css/luna/modules.css">
+	<link class="theme" rel="stylesheet" href="../../../css/luna/metallic.css">
+	<link rel="stylesheet" href="../../../css/pixeltype.css">
+</head>
+
+<!-- BEGIN HTML -->
+<body class="luna metallic" style="background: #585768;">
+	<!------ ADD IN BACKDROP CONTAINER - FULL DESKTOP EXPERIENCE HOUSED ------>
+	<scene_desktop class="nouser nofontsmoothing" style="background-image: none;">
+		<!------ CONTAINS USER WINDOWS ------>
+		<scene_windowspace>
+            <app id="spoofthemeapp" class="dialogbox" style="top: 32px; left: 30px;">
+                <appheader id="dialog1header">
+                    Active Window
+                </appheader>
+                <appcontrols>
+                    <captionbutton class="min" style="display: inline-block; margin-right: 5px;"><div></div></captionbutton><captionbutton class="max" style="display: inline-block; margin-right :5px;"><div></div></captionbutton><captionbutton class="closebtn"><div></div></captionbutton>
+                </appcontrols>
+                <appcontents style="background: var(--contentColor); width:209px; height:93px;">
+                    <appcontentholder style="padding: 0; overflow-y: scroll;">
+                        Window Text
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                    </appcontentholder>
+                </appcontents>
+            </app>
+		</scene_windowspace>
+        <img id="recycler" src="../../icons/recycler full.png" style="width:32px; height:32px; position: absolute; display: block; bottom:8px; right:20px;">
+	</scene_desktop>
+</body>
+</html>

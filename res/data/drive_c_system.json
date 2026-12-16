@@ -21,7 +21,7 @@
         "我的文档.lnk": {
          "type": "file",
          "icon": "mydocuments.png",
-         "contents": "C:/Documents and Settings/Default User/My Documents"
+         "contents": "C:/Documents and Settings/Default User/我的文档"
         },
         "Internet Explorer.lnk": {
          "type": "file",
@@ -39,11 +39,11 @@
         }
        }
       },
-      "My Documents": {
+      "我的文档": {
        "type": "directory",
        "icon": "mydocuments.png",
        "contents": {
-        "My Music": {
+        "我的音乐": {
          "type": "directory",
          "icon": "mymusic.png",
          "contents": {
@@ -59,12 +59,12 @@
           }
          }
         },
-        "My Videos": {
+        "我的视频": {
          "type": "directory",
          "icon": "myvideos.png",
          "contents": {}
         },
-        "My Pictures": {
+        "图片收藏": {
          "type": "directory",
          "icon": "mypictures.png",
          "contents": {

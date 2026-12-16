@@ -2,22 +2,22 @@
   const windowTemplate = window.explorer.windowContent,
     itemTemplate = window.explorer.iconContent,
     sidebarTemplate =
-      '\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>控制面板</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="classicview"><img src="res/icons/tray/control.png">Switch to Classic View</li>\n                <li id="catview"><img src="res/icons/tray/control.png">Switch to Category View</li>\n            </ul>\n        </div>\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>See Also</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="winupdate"><img src="res/icons/tray/winupdate.png">Windows Update</li>\n                <li id="help"><img src="res/icons/tray/help.png">Help and About</li>\n                <li id="othercpl"><img src="res/icons/tray/othersettings.png">Other Control Panel Options</li>\n            </ul>\n        </div>\n    ',
+      '\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>控制面板</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="classicview"><img src="res/icons/tray/control.png">切换到经典视图</li>\n                <li id="catview"><img src="res/icons/tray/control.png">切换到分类视图</li>\n            </ul>\n        </div>\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>请参阅</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="winupdate"><img src="res/icons/tray/winupdate.png">Windows Update</li>\n                <li id="help"><img src="res/icons/tray/help.png">帮助和支持</li>\n                <li id="othercpl"><img src="res/icons/tray/othersettings.png">其他控制面板选项</li>\n            </ul>\n        </div>\n    ',
     cplItems = [
-      ["desk", "displayprops", "Display"],
+      ["desk", "displayprops", "显示"],
       ["folderopt", "folderprops", "文件夹选项"],
-      ["fonts", "fonts", "Fonts", "explorer.open('C:/WINDOWS/Fonts')"],
+      ["fonts", "fonts", "字体", "explorer.open('C:/WINDOWS/Fonts')"],
       [
         "tasks",
         "tasks",
-        "Scheduled Tasks",
+        "任务计划",
         "explorer.open('C:/WINDOWS/Tasks')",
       ],
-      ["appwiz", "install", "Add or Remove Programs"],
-      ["soundprops", "sound", "Sounds and Audio Devices"],
-      ["startprops", "startmenu", "Taskbar and Start Menu"],
-      ["systemprops", "systemprops", "System"],
-      ["timedate", "timedate", "Date and Time"],
+      ["appwiz", "install", "添加或删除程序"],
+      ["soundprops", "sound", "声音和音频设备"],
+      ["startprops", "startmenu", "任务栏和「开始」菜单"],
+      ["systemprops", "systemprops", "系统"],
+      ["timedate", "timedate", "日期和时间"],
       ["userprops", "users", "用户账户"],
     ];
   registerApp({
@@ -42,7 +42,7 @@
       sidebar.innerHTML = sidebarTemplate;
       let addressBar = selfWindow.querySelector("combobox");
       addressBar.innerHTML =
-        '<img src="res/icons/tray/control.png">Control Panel';
+        '<img src="res/icons/tray/control.png">控制面板';
       let contentFrame = selfWindow
           .querySelector("fscontents")
           .querySelector("items"),

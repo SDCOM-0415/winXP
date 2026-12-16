@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Appearance Preview</title>
+	<meta name="viewport" content="width=device-width, initial-scale=2">
+	<meta charset=UTF-8>
+	<style>
+		/*  ------THE BULLSHIT------  */
+		#btncontain{
+			display: inline-block;
+			margin-left: 11px;
+		}
+		*{
+			-webkit-user-select: none;
+			user-select: none;
+			pointer-events: none;
+		}
+	</style>
+	<!-- base css for squishy buttons -->
+	<link rel="stylesheet" href="../../../css/scenes.css">
+	
+	<!--<link class="theme" rel="stylesheet" href="css/minicurse.css">
+	<link class="theme" rel="stylesheet" href="css/cursed.css">-->
+
+
+	<!-- theme dependent loading -->
+	<link class="theme" rel="stylesheet" href="../../../css/luna/controls.css">
+	<link class="theme" rel="stylesheet" href="../../../css/luna/modules.css">
+	<link class="theme" rel="stylesheet" href="../../../css/luna/metallic.css">
+    <link rel="stylesheet" href="../../../css/pixeltype.css">
+</head>
+
+<!-- BEGIN HTML -->
+<body class="luna metallic" style="background: #585768;">
+	<!------ ADD IN BACKDROP CONTAINER - FULL DESKTOP EXPERIENCE HOUSED ------>
+	<scene_desktop class="nouser nofontsmoothing" style="background-image: none;">
+		<!------ CONTAINS USER WINDOWS ------>
+		<scene_windowspace>
+			<app id="spoof1" class="inactive" style="top: 8px; left: 8px;">
+                <appheader id="dialog1header">
+                    Inactive Window
+                </appheader>
+                <appcontrols>
+                    <captionbutton class="min" style="display: inline-block; margin-right: 5px;"><div></div></captionbutton><captionbutton class="max" style="display: inline-block; margin-right :5px;"><div></div></captionbutton><captionbutton class="closebtn"><div></div></captionbutton>
+                </appcontrols>
+                <appcontents style="background: var(--contentColor); width:306px; height:103px;">
+                    <appcontentholder>
+                        <br>
+                    </appcontentholder>
+                </appcontents>
+            </app>
+            <app id="spoof2" style="top: 30px; left: 18px;">
+                <appheader id="dialog1header">
+                    Active Window
+                </appheader>
+                <appcontrols>
+                    <captionbutton class="min" style="display: inline-block; margin-right: 5px;"><div></div></captionbutton><captionbutton class="max" style="display: inline-block; margin-right :5px;"><div></div></captionbutton><captionbutton class="closebtn"><div></div></captionbutton>
+                </appcontrols>
+                <appcontents style="background: var(--contentColor); width:313px; height:101px;">
+                    <appcontentholder style="padding: 0; overflow-y: scroll;">
+                        Window Text
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                        <br><br><br><br><br>
+                    </appcontentholder>
+                </appcontents>
+            </app>
+            <app id="spoof3" class="dialogbox" style=" top: 58px; left: 98px;">
+                <appheader id="dialog1header">
+                    Message Box
+                </appheader>
+                <appcontrols>
+                    <captionbutton class="closebtn"><div></div></captionbutton>
+                </appcontrols>
+                <appcontents style="width:144px; height:68px;">
+                    <appcontentholder>
+                        <winbutton class="default" style="width: 76px; height: 26px; margin: 12px auto 0; display: block;"><btnopt style="width:unset; line-height: 23px;">OK</btnopt></winbutton>
+                    </appcontentholder>
+                </appcontents>
+            </app>
+		</scene_windowspace>
+	</scene_desktop>
+</body>
+</html>

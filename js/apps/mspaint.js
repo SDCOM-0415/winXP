@@ -201,13 +201,13 @@
       if (shell._currentUser && t && i)
         try {
           const n = await e(t);
-          let a = `C:/Documents and Settings/${shell._currentUser}/My Documents/My Pictures`;
+          let a = `C:/Documents and Settings/${shell._currentUser}/我的文档/图片收藏`;
           try {
             const t = await dm.open(a);
             if (!t || "folder" !== t.type)
               throw new Error("My Pictures not found or not a folder");
           } catch (t) {
-            a = `C:/Documents and Settings/${shell._currentUser}/My Documents`;
+            a = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
             try {
               const t = await dm.open(a);
               if (!t || "folder" !== t.type)

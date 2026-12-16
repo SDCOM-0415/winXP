@@ -207,7 +207,7 @@
         d = async t => {
             const e = n(t);
             if (!e) return !1;
-            const a = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/My Documents`,
+            const a = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/我的文档`,
                 i = await wm.saveFileDialog({
                     title: "Save As",
                     initialPath: e.currentFilePath ? dm.dirname(e.currentFilePath) : a,
@@ -276,7 +276,7 @@
                                 if ("cancel" === e) return;
                                 if ("save" === e && !await s(t)) return
                             }
-                            const a = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/My Documents`,
+                            const a = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/我的文档`,
                                 o = await wm.openFileDialog({
                                     title: "Open",
                                     initialPath: e.currentFilePath ? dm.dirname(e.currentFilePath) : a,

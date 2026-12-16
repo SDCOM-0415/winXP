@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Screensaver Preview</title>
+	<meta name="viewport" content="width=device-width, initial-scale=2">
+	<meta charset=UTF-8>
+	<style>
+		body{
+			margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden;
+		}
+		*{
+			-webkit-user-select: none;
+			user-select: none;
+			pointer-events: none;
+		}
+        scene_screensaver img{
+            position: absolute;
+        }
+	</style>
+</head>
+
+<body>
+	<scene_holder>
+        <scene_screensaver>
+            <img src="../../ui/screensave.png" style="left: 142px; top: 380px;">
+        </scene_screensaver>
+	</scene_holder>
+</body>
+<script>
+    let shiftDelay = 5000;
+
+    const imgWidth = 275;
+    const imgHeight = 174;
+    let maxLeft;
+    let maxTop;
+
+    function getBoundsSize() {
+        console.log("grabbing screen dimensions");
+        maxLeft = 1024 - imgWidth;
+        maxTop = 768 - imgHeight;
+    };
+
+    let scrSpace = document.querySelector("scene_screensaver");
+    let isActive = true;
+
+    function runScreensaver() {
+        getBoundsSize();
+        if (isActive) {
+            mainLoop = setInterval(function(){
+                newL = getRandomPos(min = 0, maxLeft);
+                newT = getRandomPos(min = 0, maxTop);
+                scrSpace.querySelector("img").style.left=`${newL}px`;
+                scrSpace.querySelector("img").style.top=`${newT}px`;
+            }, shiftDelay);
+        }
+    }
+
+    function getRandomPos(min = 0, max) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min) + min);
+    }
+
+    runScreensaver();
+    </script>
+</html>

@@ -197,15 +197,70 @@ export class Shell {
         const base = DiskManager.USER_PROFILES_BASE_PATH;
         const profile = `${base}/${username}`;
         const template = `${base}/Default User`;
-        for (const dir of ["", "我的文档", "Desktop", "Start Menu", "Start Menu/Programs"]) {
+        for (const dir of ["", "我的文档", "我的文档/图片收藏", "我的文档/我的音乐", "我的文档/我的视频", "Desktop", "Start Menu", "Start Menu/Programs"]) {
             await dm.mkdir(dir ? `${profile}/${dir}` : profile).catch(() => {});
         }
-        for (const dir of ["我的文档", "Desktop", "Start Menu"]) {
-            const existing = new Set((await dm.list(`${profile}/${dir}`).catch(() => [])).map(x => x.name));
-            const items = await dm.list(`${template}/${dir}`).catch(() => []);
-            for (const item of items) {
-                if (!existing.has(item.name)) await dm.copy(item.id, `${profile}/${dir}`).catch(() => {});
+        // 旧 VFS 兼容: 英文文档目录内容合并到中文目录
+        const mergeDir = async (from, to) => {
+            const existing = new Set((await dm.list(to).catch(() => [])).map(x => x.name));
+            for (const item of await dm.list(from).catch(() => [])) {
+                if (!existing.has(item.name)) await dm.copy(item.id, to).catch(() => {});
             }
+        };
+        await mergeDir(`${profile}/My Documents`, `${profile}/我的文档`);
+        await mergeDir(`${profile}/My Documents/My Pictures`, `${profile}/我的文档/图片收藏`);
+        await mergeDir(`${profile}/My Documents/My Music`, `${profile}/我的文档/我的音乐`);
+        await mergeDir(`${profile}/My Documents/My Videos`, `${profile}/我的文档/我的视频`);
+        await mergeDir(`${template}/My Documents`, `${profile}/我的文档`);
+        for (const dir of ["我的文档", "Desktop", "Start Menu"]) {
+            await mergeDir(`${template}/${dir}`, `${profile}/${dir}`);
+        }
+        // 旧 VFS 兼容: 删除应用商店残留快捷方式, 英文开始菜单/桌面条目改中文名
+        const renames = {
+            "Accessories": "附件", "Games": "游戏", "Startup": "启动",
+            "Entertainment": "娱乐", "System Tools": "系统工具",
+            "Calculator.lnk": "计算器.lnk", "Notepad.lnk": "记事本.lnk",
+            "Paint.lnk": "画图.lnk", "WordPad.lnk": "写字板.lnk",
+            "Command Prompt.lnk": "命令提示符.lnk", "Minesweeper.lnk": "扫雷.lnk",
+            "Solitaire.lnk": "纸牌.lnk", "Spider Solitaire.lnk": "蜘蛛纸牌.lnk",
+            "Pinball.lnk": "三维弹球.lnk", "Sound Recorder.lnk": "录音机.lnk",
+            "Volume Control.lnk": "音量控制.lnk", "My Documents.lnk": "我的文档.lnk",
+            "Windows Explorer.lnk": "Windows 资源管理器.lnk"
+        };
+        const cleanup = async (dir, depth) => {
+            const items = await dm.list(dir).catch(() => []);
+            const names = new Set(items.map(x => x.name));
+            for (const item of items) {
+                if (/^(Web App Installer|App Market)\.lnk$/i.test(item.name)) {
+                    await dm.permanentDelete(item.id).catch(() => {});
+                } else if (renames[item.name] && !names.has(renames[item.name])) {
+                    await dm.rename(item.id, renames[item.name]).catch(() => {});
+                    if ("folder" === item.type && depth > 0) await cleanup(`${dir}/${renames[item.name]}`, depth - 1);
+                } else if ("folder" === item.type && depth > 0) {
+                    await cleanup(item.id, depth - 1);
+                }
+            }
+        };
+        await cleanup(`${profile}/Desktop`, 0);
+        await cleanup(`${profile}/Start Menu/Programs`, 3);
+        await cleanup(`${base}/All Users/Start Menu/Programs`, 3);
+        await cleanup(`${base}/All Users/Desktop`, 0);
+        // 旧 VFS 兼容: 示例图片/欢迎音乐条目缺失时补种子
+        const reseed = async (vfsPath, resPath) => {
+            const node = await dm.open(vfsPath).catch(() => null);
+            if (node && node.content instanceof Blob && node.content.size > 0) return;
+            try {
+                const blob = await (await fetch(resPath)).blob();
+                const parent = vfsPath.substring(0, vfsPath.lastIndexOf("/"));
+                const parts = parent.split("/").slice(1);
+                let cur = parent.split("/")[0];
+                for (const part of parts) { cur += "/" + part; await dm.mkdir(cur).catch(() => {}); }
+                await dm.writeFile(vfsPath, blob);
+            } catch (e) {}
+        };
+        await reseed("C:/WINDOWS/system32/oobe/images/title.wma", "res/audio/title.mp3");
+        for (const [name, file] of [["Blue Hills.jpg", "bluehills.jpg"], ["Sunset.jpg", "sunset.jpg"], ["Water Lilies.jpg", "waterlilies.jpg"], ["Winter.jpg", "winter.jpg"]]) {
+            await reseed(`C:/Documents and Settings/All Users/Shared Pictures/Sample Pictures/${name}`, `res/pictures/${file}`);
         }
     }
     createWindowManagerLinks(e, n, s) {

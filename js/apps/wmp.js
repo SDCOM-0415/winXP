@@ -396,7 +396,7 @@
                 c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
             }
             async function Pn() {
-                let n = `C:/Documents and Settings/${shell._currentUser}/My Documents`;
+                let n = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
                 c.songVFSPaths.length > 0 && c.songVFSPaths[c.songVFSPaths.length - 1] && (n = dm.dirname(c.songVFSPaths[c.songVFSPaths.length - 1]));
                 const i = await wm.openFileDialog({
                     title: "Open Media File(s)",

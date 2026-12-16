@@ -744,7 +744,7 @@ export class Explorer {
                     return
                 }
                 if (parsedLinkData ?.target ? targetToOpen = parsedLinkData.target : "string" == typeof contentStr && (contentStr.startsWith("C:/") || contentStr.startsWith("D:/") || contentStr.startsWith("E:/") || contentStr.startsWith("http:") || contentStr.startsWith("https:")) && (targetToOpen = contentStr.trim()), !targetToOpen) throw new Error("LNK content invalid or target not specified."); {
-                    if (shell._currentUser) targetToOpen = targetToOpen.replace("/Default User/", "/" + shell._currentUser + "/"); const e = targetToOpen.split(".").pop().toLowerCase(),
+                    if (shell._currentUser) targetToOpen = targetToOpen.replace("/Default User/", "/" + shell._currentUser + "/").replace("/My Documents/My Pictures", "/我的文档/图片收藏").replace("/My Documents/My Music", "/我的文档/我的音乐").replace("/My Documents", "/我的文档"); const e = targetToOpen.split(".").pop().toLowerCase(),
                         t = "true" === localStorage.getItem("openFoldersInNewWindow"),
                         i = await dm.open(targetToOpen).catch(() => null);
                     if (!i || "file" !== i.type || "exe" !== e && "com" !== e && "bat" !== e)

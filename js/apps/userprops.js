@@ -448,7 +448,7 @@
               (e.querySelector("#pfp-browse-vfs").onclick = async () => {
                 const e = await wm.openFileDialog({
                   title: "Select Custom Picture",
-                  initialPath: `C:/Documents and Settings/${a.username}/My Documents/My Pictures`,
+                  initialPath: `C:/Documents and Settings/${a.username}/我的文档/图片收藏`,
                   filters: [
                     {
                       name: "Image Files",

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Wordpad Editor</title>
+    <script src="../tinymce/tinymce.min.js" referrerpolicy="origin"></script>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
+        .tox.tox-tinymce { 
+            height: 100% !important; 
+            border-radius: 0 !important; 
+            border: none !important; 
+            display: flex;
+            flex-direction: column;
+        }
+        .tox .tox-editor-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .tox .tox-edit-area {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <textarea id="wordpad-editor" style="visibility: hidden;"></textarea>
+    <script>
+        let parentOriginForPostMessage = null;
+        let isDirty = false;
+        let currentFileName = "Document.rtf";
+        let currentVFSPath = null;
+
+        tinymce.init({
+            selector: '#wordpad-editor',
+            plugins: 'print preview paste importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount imagetools textpattern noneditable help charmap quickbars emoticons',
+            theme: 'silver', 
+            menubar: false,
+            toolbar: [
+                'newdocument xpopen save | print preview | find | cut copy paste undo | insertdatetime', 
+                'fontfamily fontsize | bold italic underline | forecolor | alignleft aligncenter alignright | bullist'
+            ],
+            toolbar_mode: 'floating',
+            license_key: 'gpl', 
+            save_onsavecallback: function (editor) {
+                if (parentOriginForPostMessage) {
+                    window.parent.postMessage({ xpWordpadAction: 'requestSaveFromIframe' }, parentOriginForPostMessage);
+                }
+                return false; 
+            },
+            save_enablewhendirty: true,
+            contextmenu: 'link image imagetools table',
+            autosave_ask_before_unload: false,
+            height: "100%",
+            promotion: false,
+            branding: false,
+            content_style: 'html { height: 100%; overflow: hidden; } body { font-family: "Times New Roman", Times, serif; font-size: 12pt; background-color: #FFFFFF; color: #000000; margin: 0; padding: 8px; height: 100%; box-sizing: border-box; overflow-y: scroll !important; } p { margin-top: 0; margin-bottom: 1em; }',
+            init_instance_callback: function(editor) {
+                editor.show();
+                if (parentOriginForPostMessage) {
+                    window.parent.postMessage({ xpWordpadAction: 'editorReady', editorId: editor.id }, parentOriginForPostMessage);
+                }
+            },
+            setup: function(editor) {
+                editor.ui.registry.addButton('xpopen', {
+                  tooltip: 'Open',
+                  icon: 'browse',
+                  onAction: function () {
+                    if (parentOriginForPostMessage) {
+                        window.parent.postMessage({ xpWordpadAction: 'requestOpenFromIframe' }, parentOriginForPostMessage);
+                    }
+                  }
+                });
+                editor.on('Dirty', function() {
+                    isDirty = true;
+                    if (parentOriginForPostMessage) {
+                        window.parent.postMessage({ xpWordpadAction: 'dirtyStateChanged', isDirty: true, fileName: currentFileName, vfsPath: currentVFSPath }, parentOriginForPostMessage);
+                    }
+                });
+                editor.on('change redo undo CoreKeyCommand', function () {
+                    if (editor.isDirty()) {
+                        isDirty = true;
+                        if (parentOriginForPostMessage) {
+                            window.parent.postMessage({ xpWordpadAction: 'dirtyStateChanged', isDirty: true, fileName: currentFileName, vfsPath: currentVFSPath }, parentOriginForPostMessage);
+                        }
+                    }
+                });
+                editor.shortcuts.add('ctrl+s', 'Save document', function(e) {
+                    e.preventDefault(); 
+                    editor.execCommand('mceSave'); 
+                });
+                editor.shortcuts.add('ctrl+n', 'New document', function(e) {
+                    e.preventDefault();
+                    if (parentOriginForPostMessage) {
+                        window.parent.postMessage({ xpWordpadAction: 'requestNewFromIframe' }, parentOriginForPostMessage);
+                    }
+                });
+                editor.shortcuts.add('ctrl+o', 'Open document', function(e) {
+                    e.preventDefault();
+                    if (parentOriginForPostMessage) {
+                        window.parent.postMessage({ xpWordpadAction: 'requestOpenFromIframe' }, parentOriginForPostMessage);
+                    }
+                });
+            }
+        });
+
+        window.addEventListener('message', function(event) {
+            const data = event.data;
+            if (!data || !data.xpWordpadAction) return;
+
+            if (data.xpWordpadAction === 'init') {
+                parentOriginForPostMessage = data.parentOrigin || "*";
+                if (window.parent && parentOriginForPostMessage) {
+                     window.parent.postMessage({ xpWordpadAction: 'iframeAckInit' }, parentOriginForPostMessage);
+                }
+                return;
+            }
+
+            if (!parentOriginForPostMessage) return;
+            if (event.origin !== parentOriginForPostMessage && !(parentOriginForPostMessage === "*" || (window.location.protocol === "file:" && event.origin === "null" && parentOriginForPostMessage === "null"))) {
+                return;
+            }
+
+            const editor = tinymce.activeEditor;
+            if (!editor && data.xpWordpadAction !== 'editorReady') {
+                return;
+            }
+
+            switch (data.xpWordpadAction) {
+                case 'loadContent':
+                    if (editor) {
+                        editor.setContent(data.content || '');
+                        currentFileName = data.fileName || "Document.rtf";
+                        currentVFSPath = data.vfsPath || null;
+                        editor.setDirty(false);
+                        isDirty = false;
+                        window.parent.postMessage({ xpWordpadAction: 'dirtyStateChanged', isDirty: false, fileName: currentFileName, vfsPath: currentVFSPath }, parentOriginForPostMessage);
+                    }
+                    break;
+                case 'requestContent':
+                    if (editor) {
+                        window.parent.postMessage({
+                            xpWordpadAction: 'contentResponse',
+                            content: editor.getContent(),
+                            isHTML: true,
+                            fileName: currentFileName,
+                            vfsPath: currentVFSPath,
+                            isDirty: editor.isDirty(),
+                            forAction: data.forAction
+                        }, parentOriginForPostMessage);
+                    }
+                    break;
+                case 'requestContentAsText':
+                     if (editor) {
+                        window.parent.postMessage({
+                            xpWordpadAction: 'contentResponse',
+                            content: editor.getContent({format: 'text'}),
+                            isHTML: false,
+                            fileName: currentFileName,
+                            vfsPath: currentVFSPath,
+                            isDirty: editor.isDirty(),
+                            forAction: data.forAction
+                        }, parentOriginForPostMessage);
+                    }
+                    break;
+                case 'newDocument':
+                    if (editor) {
+                        editor.setContent('');
+                        currentFileName = "Document.rtf";
+                        currentVFSPath = null;
+                        editor.setDirty(false);
+                        isDirty = false;
+                        window.parent.postMessage({ xpWordpadAction: 'dirtyStateChanged', isDirty: false, fileName: currentFileName, vfsPath: currentVFSPath }, parentOriginForPostMessage);
+                    }
+                    break;
+                case 'saveSuccess':
+                    currentFileName = data.fileName || currentFileName;
+                    currentVFSPath = data.vfsPath || currentVFSPath;
+                    if (editor) editor.setDirty(false);
+                    isDirty = false;
+                    break;
+                case 'executeCommand':
+                    if (data.command && editor) {
+                        editor.execCommand(data.command);
+                    }
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

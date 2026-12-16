@@ -277,7 +277,7 @@
         if ("yes" === t && !(await this.handleSave(!1)) && this._isDirty)
           return;
       }
-      const t = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/My Documents`,
+      const t = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/我的文档`,
         i = await wm.openFileDialog({
           title: "Open - Wordpad",
           initialPath: this._currentVFSPath
@@ -342,7 +342,7 @@
         e = !1,
         n = "rtf";
       if (t || !i) {
-        const a = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/My Documents`,
+        const a = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/我的文档`,
           s = [
             { name: "Rich Text Format (*.rtf)", extensions: ["rtf"] },
             { name: "Text Document (*.txt)", extensions: ["txt"] },
