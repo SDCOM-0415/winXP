@@ -11,7 +11,7 @@
   var iconPath = function (icon) {
     // 主页面在根目录，iframe 应用在 res/sites/<app>/ 下
     var inIframeApp = /\/res\/sites\//.test(location.pathname);
-    return (inIframeApp ? "../../../" : "") + "res/icons/" + (icon || "info") + ".png";
+    return (inIframeApp ? "../../../" : "") + "res/icons/" + (icon || "info") + ".png?v=3.2.30";
   };
 
   function ensureStyle() {
@@ -21,7 +21,8 @@
     st.textContent =
       ".xp-dialog-mask{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:2147483000;display:flex;align-items:center;justify-content:center}" +
       ".xp-dialog{width:340px;max-width:92vw;background:#ECE9D8;border:1px solid #0831D9;border-radius:8px 8px 0 0;box-shadow:2px 2px 12px rgba(0,0,0,.45);font-family:Tahoma,SimSun,sans-serif;font-size:12px;color:#000;overflow:hidden}" +
-      ".xp-dialog-title{background:linear-gradient(180deg,#0058E6,#3A93FF 8%,#288EFF 40%,#127DFF 88%,#036FFC);color:#fff;font-weight:bold;padding:6px 10px;font-size:13px;text-shadow:1px 1px 1px rgba(0,0,0,.6)}" +
+      ".xp-dialog-title{background:linear-gradient(180deg,#0058E6,#3A93FF 8%,#288EFF 40%,#127DFF 88%,#036FFC);color:#fff;font-weight:bold;padding:6px 10px;font-size:13px;text-shadow:1px 1px 1px rgba(0,0,0,.6);display:flex;align-items:center;gap:6px}" +
+      ".xp-dialog-title img{width:16px;height:16px;flex:none}" +
       ".xp-dialog-body{display:flex;gap:12px;padding:16px 14px 6px;align-items:flex-start}" +
       ".xp-dialog-body img{width:32px;height:32px;flex:none}" +
       ".xp-dialog-text{line-height:1.5;word-break:break-word;white-space:pre-wrap}" +
@@ -45,13 +46,21 @@
       }).join("");
       mask.innerHTML =
         '<div class="xp-dialog" role="alertdialog" aria-label="' + esc(opts.title) + '">' +
-        '<div class="xp-dialog-title">' + esc(opts.title) + "</div>" +
+        '<div class="xp-dialog-title"><img alt="" src="' + iconPath(opts.icon) + '"><span>' + esc(opts.title) + "</span></div>" +
         '<div class="xp-dialog-body"><img alt="" src="' + iconPath(opts.icon) + '">' +
         '<div style="flex:1"><div class="xp-dialog-text">' + esc(opts.text) + "</div>" +
         (opts.input != null ? '<input class="xp-dialog-input" type="text">' : "") +
         "</div></div>" +
         '<div class="xp-dialog-btns">' + btnHtml + "</div></div>";
       document.body.appendChild(mask);
+      mask.querySelectorAll("img").forEach(function (img) {
+        img.onerror = function () {
+          if (!this.src.includes("/info.png")) this.src = iconPath("info");
+          else { this.onerror = null; this.src = iconPath("defaultapp"); }
+        };
+        // src 已在 innerHTML 中设置，补绑 onerror 后若已破图则手动触发兜底
+        if (img.complete && img.naturalWidth === 0) img.onerror();
+      });
       var input = mask.querySelector(".xp-dialog-input");
       if (input) { input.value = opts.input; input.focus(); input.select(); }
       var done = false;

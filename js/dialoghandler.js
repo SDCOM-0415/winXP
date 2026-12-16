@@ -4,7 +4,12 @@ window.dialogHandler = {
     windowTitle: "默认标题",
     windowSize: [300, "auto"],
     spawnDialog: function(t) {
-        this.dialogOrigin = document.createElement("template"), this.dialogOrigin.innerHTML = dialogHandler.windowTemplate, this.dialogOrigin = this.dialogOrigin.content.firstElementChild.cloneNode(!0), this.dialogOrigin.querySelector(".dialogicon").src = `res/icons/${t.icon}.png`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
+        this.dialogOrigin = document.createElement("template"), this.dialogOrigin.innerHTML = dialogHandler.windowTemplate, this.dialogOrigin = this.dialogOrigin.content.firstElementChild.cloneNode(!0), this.dialogIcon = t.icon || "info";
+        const dialogIconImg = this.dialogOrigin.querySelector(".dialogicon");
+        dialogIconImg.onerror = function() {
+            if (!this.src.includes("/info.png")) this.src = "res/icons/info.png?v=3.2.30";
+            else { this.onerror = null; this.src = "res/icons/defaultapp.png?v=3.2.30"; }
+        }, dialogIconImg.src = `res/icons/${this.dialogIcon}.png?v=3.2.30`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
         let n = this.dialogOrigin.querySelector(".dialogbuttons");
         windowTitle = t.title, windowSize = t.windowSize || this.windowSize;
         let i = null;
@@ -32,7 +37,7 @@ window.dialogHandler = {
     },
     createWindow: function() {
         let t = wm.createNewWindow("dialog", this.dialogOrigin);
-        return wm._windows[t].classList.add("dialog"), wm.setCaption(t, windowTitle), wm.removeIcon(t), wm.setSize(t, windowSize[0], windowSize[1]), wm.setDialog(t), t
+        return wm._windows[t].classList.add("dialog"), wm.setCaption(t, windowTitle), wm.setIcon(t, `${this.dialogIcon || "info"}.png`), wm.setSize(t, windowSize[0], windowSize[1]), wm.setDialog(t), t
     },
     positionWindow: function(t, n) {
         let i = n.clientX,
