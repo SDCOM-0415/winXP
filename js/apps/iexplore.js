@@ -95,6 +95,8 @@
                     var a;
                     if (/^[A-Za-z]:\//i.test(i)) {
                         r = i;
+                        const _tour = i.match(/^C:\/WINDOWS\/Help\/Tours\/htmlTour\/(.+)$/i);
+                        if (_tour) return void P(`res/sites/htmlTour/${_tour[1]}`, r);
                         try {
                             const t = await dm.open(i),
                                 n = t && t.content;
