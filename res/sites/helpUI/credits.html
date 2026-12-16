@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>帮助和关于中心 - 鸣谢</title>
+    <link rel="stylesheet" type="text/css" href="/css/help.css">
+</head>
+<body>
+    <script>
+        function newTab(url) { window.open(url, '_blank').focus(); }
+    </script>
+    <helpheader>
+    <h2>搜索</h2><input id="search-input" type="text" placeholder="搜索..."><img id="go" src="/res/ui/nav/go.png" alt="转到">
+    <span id="titletext">帮助和关于中心</span><img class="icon" src="/res/icons/help.png"><br>
+    <span id="subtext">Reborn XP Professional</span>
+</helpheader>
+    <helpcontents id="credits">
+        <ul class="suggestions">
+            <h1>另请参阅</h1>
+            <a href="index.html"><li>帮助和支持主页</li></a>
+            <a href="updates.html"><li>Reborn XP 新增功能</li></a>
+        </ul><br>
+        <h1>关于 Reborn XP</h1>
+        <p>
+            Reborn XP 是 Quenq 出于热爱打造的项目，旨在现代 Web 浏览器中忠实重现 Windows XP 的外观、感受和使用体验。它是一个交互式模拟作品，也是对经典操作系统的致敬，为娱乐和怀旧而生。
+        </p>
+       
+        <h1>外部资源与鸣谢</h1><br>
+        <listwrapper class="externalcredits">
+            <section onclick="newTab('https://microsoft.com')">
+                <img src="/res/icons/win.png"><h1>Windows XP 视觉效果与声音</h1>
+                <p>所有原始视觉样式、图标、光标、墙纸、应用程序和声音均为 Microsoft Corp. 的相应财产。Windows 名称和徽标是 Microsoft Corp. 的商标。</p>
+            </section>
+            <section onclick="newTab('https://github.com/1j01/jspaint')">
+                <img src="/res/icons/mspaint.png"><h1>JS Paint</h1>
+                <p>画图应用程序基于由 @1j01 创建的 JS Paint，它是对经典 MS Paint 的出色复刻。</p>
+            </section>
+            <section onclick="newTab('https://github.com/k4zmu2a/SpaceCadetPinball')">
+                <img src="/res/icons/pinball.png"><h1>三维弹球</h1>
+                <p>弹球游戏得益于 @k4zmu2a 的逆向工程工作和 @alula 的 Web 移植才得以实现。原游戏为 Microsoft Corp. 的财产。</p>
+            </section>
+             <section onclick="newTab('https://github.com/leeoniya/Ruffle')">
+                <img src="/res/icons/ruffle.png"><h1>Ruffle.rs</h1>
+                <p>动画版 Windows XP 漫游由 Ruffle 驱动，这是一个用 Rust 编写的 Flash Player 模拟器。它让经典 Flash 内容能在现代浏览器中安全运行。</p>
+            </section>
+            <section onclick="newTab('https://stuk.github.io/jszip/')">
+                <img src="/res/icons/zip.png"><h1>JSZip</h1>
+                <p>在虚拟文件系统中创建和读取压缩（zipped）文件夹的功能由 Stuart Knightley 的 JSZip 库提供。</p>
+            </section>
+            <section onclick="newTab('https://github.com/aadsm/jsmediatags')">
+                <img src="/res/icons/mediafile.png"><h1>jsmediatags</h1>
+                <p>Windows Media Player 中音频文件的封面图片和元数据使用 António Afonso 的 jsmediatags 库读取。</p>
+            </section>
+        </listwrapper>
+        <br>
+         <p class="disclaimer">
+            <b>免责声明：</b>Reborn XP 与 Microsoft Corporation 或任何其他提及的公司均无关联，也未获其背书或赞助。Microsoft、Windows、Windows XP 及所有相关名称、徽标和程序图标均为 Microsoft Corporation 的商标或注册商标。所有其他产品名称、徽标、品牌和软件（包括但不限于 Adobe Flash Player 和应用商店中展示的其他程序）均为其各自所有者的财产。所有商标和版权均予以承认。本项目仅供教育和娱乐目的。
+        </p>
+    </helpcontents>
+      <script src="res/search.js"></script>
+    <script>window.onload = setupSearch;</script>
+</body>
+</html>

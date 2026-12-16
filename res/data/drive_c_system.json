@@ -18,7 +18,7 @@
       "Desktop": {
        "type": "directory",
        "contents": {
-        "My Documents.lnk": {
+        "我的文档.lnk": {
          "type": "file",
          "icon": "mydocuments.png",
          "contents": "C:/Documents and Settings/Default User/My Documents"
@@ -159,22 +159,22 @@
         "Programs": {
          "type": "directory",
          "contents": {
-          "Accessories": {
+          "附件": {
            "type": "directory",
            "icon": "programgroup.png",
            "contents": {
-            "Entertainment": {
+            "娱乐": {
              "type": "directory",
              "icon": "programgroup.png",
              "contents": {
-              "Sound Recorder.lnk": {
+              "录音机.lnk": {
                "type": "file",
                "icon": "sound.png",
                "contents": {
                 "action": "apps.load('sndrec32').then(app => app.start())"
                }
               },
-              "Volume Control.lnk": {
+              "音量控制.lnk": {
                "type": "file",
                "icon": "sndvol.png",
                "contents": {
@@ -190,37 +190,37 @@
               }
              }
             },
-            "System Tools": {
+            "系统工具": {
              "type": "directory",
              "icon": "programgroup.png",
              "contents": {
-              "Backup.lnk": {
+              "备份.lnk": {
                "type": "file",
                "icon": "backup.png",
                "contents": {
                 "action": "apps.load('ntbackup').then(app => app.start())"
                }
               },
-              "Files and Settings Transfer Wizard.lnk": {
+              "文件和设置转移向导.lnk": {
                "type": "file",
                "icon": "migrate.png",
                "contents": {
                 "action": "apps.load('migwiz').then(app => app.start())"
                }
               },
-              "Scheduled Tasks.lnk": {
+              "计划任务.lnk": {
                "type": "file",
                "icon": "tasks.png",
                "contents": "C:/WINDOWS/Tasks"
               },
-              "Security Center.lnk": {
+              "安全中心.lnk": {
                "type": "file",
                "icon": "security.png",
                "contents": {
                 "action": "apps.load('tbd').then(app => app.start())"
                }
               },
-              "System Information.lnk": {
+              "系统信息.lnk": {
                "type": "file",
                "icon": "sysinfo.png",
                "contents": {
@@ -229,49 +229,49 @@
               }
              }
             },
-            "Calculator.lnk": {
+            "计算器.lnk": {
              "type": "file",
              "icon": "calc.png",
              "contents": {
               "action": "apps.load('calc').then(app => app.start())"
              }
             },
-            "Command Prompt.lnk": {
+            "命令提示符.lnk": {
              "type": "file",
              "icon": "cmd.png",
              "contents": {
               "action": "apps.load('cmd').then(app => app.start())"
              }
             },
-            "Notepad.lnk": {
+            "记事本.lnk": {
              "type": "file",
              "icon": "notepad.png",
              "contents": {
               "action": "apps.load('notepad').then(app => app.start())"
              }
             },
-            "Paint.lnk": {
+            "画图.lnk": {
              "type": "file",
              "icon": "mspaint.png",
              "contents": {
               "action": "apps.load('mspaint').then(app => app.start())"
              }
             },
-            "Tour Windows XP.lnk": {
+            "漫游 Windows XP.lnk": {
              "type": "file",
              "icon": "xptour.png",
              "contents": {
               "action": "apps.load('xptour').then(app => app.start())"
              }
             },
-            "Windows Explorer.lnk": {
+            "Windows 资源管理器.lnk": {
              "type": "file",
              "icon": "explorer.png",
              "contents": {
               "action": "explorer.open()"
              }
             },
-            "Wordpad.lnk": {
+            "写字板.lnk": {
              "type": "file",
              "icon": "wordpad.png",
              "contents": {
@@ -280,32 +280,32 @@
             }
            }
           },
-          "Games": {
+          "游戏": {
            "type": "directory",
            "icon": "programgroup.png",
            "contents": {
-            "Minesweeper.lnk": {
+            "扫雷.lnk": {
              "type": "file",
              "icon": "mines.png",
              "contents": {
               "action": "apps.load('winmine').then(app => app.start())"
              }
             },
-            "Pinball.lnk": {
+            "三维弹球.lnk": {
              "type": "file",
              "icon": "pinball.png",
              "contents": {
               "action": "apps.load('pinball').then(app => app.start())"
              }
             },
-            "Solitaire.lnk": {
+            "纸牌.lnk": {
              "type": "file",
              "icon": "solitaire.png",
              "contents": {
               "action": "apps.load('sol').then(app => app.start())"
              }
             },
-            "Spider Solitaire.lnk": {
+            "蜘蛛纸牌.lnk": {
              "type": "file",
              "icon": "spider.png",
              "contents": {
@@ -314,7 +314,7 @@
             }
            }
           },
-          "Startup": {
+          "启动": {
            "type": "directory",
            "icon": "programgroup.png",
            "contents": {}
@@ -346,24 +346,17 @@
            "contents": {
             "action": "apps.load('msnmsgr').then(app => app.start())"
            }
-          },
-          "Web App Installer.lnk": {
-           "type": "file",
-           "icon": "install.png",
-           "contents": {
-            "action": "apps.load('webappinstaller').then(app => app.start())"
-           }
           }
          }
         },
-        "Set Program Access and Defaults.lnk": {
+        "设定程序访问和默认值.lnk": {
          "type": "file",
          "icon": "defaults.png",
          "contents": {
           "action": "apps.load('appwiz').then(app => app.start())"
          }
         },
-        "Windows Catalog.lnk": {
+        "Windows 目录.lnk": {
          "type": "file",
          "icon": "catalog.png",
          "contents": {

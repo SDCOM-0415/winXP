@@ -100,7 +100,7 @@
         },
         builtins = {
             cd: async (t, e) => {
-                const i = utils.parseArgs(e)[0] || "";
+                const i = (e.trim().replace(/^"|"$/g, "") || "");
                 if (!i || "." === i || "./" === i) return void utils.println(t, t.currentPath.replace(/\//g, "\\"));
                 if (".." === i) {
                     const e = dm.dirname(t.currentPath);

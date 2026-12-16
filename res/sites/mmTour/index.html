@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Windows XP Animated Tour</title>
+    <style>
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #fff;
+        }
+        #ruffle-container {
+            width: 100%;
+            height: 100%;
+        }
+        ruffle-player {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="ruffle-container"></div>
+
+    <script src="../../js/ruffle/ruffle.js"></script>
+    
+    <script>
+        window.RufflePlayer = window.RufflePlayer || {};
+
+        window.addEventListener("load", () => {
+            const ruffle = window.RufflePlayer.newest();
+            const player = ruffle.createPlayer();
+            const container = document.getElementById("ruffle-container");
+            container.appendChild(player);
+            player.onFSCommand = (command, args) => {
+                console.log(`Ruffle FSCommand Received! Command: '${command}', Args: '${args}'`);
+
+                if (command.toLowerCase() === "quit") {
+                    console.log("Quit command handled. Posting message to close the tour window.");
+                    window.parent.postMessage({ action: 'xptour_finished' }, '*');
+                    return true;
+                }
+                
+                return false; 
+            };
+            player.load({
+                url: "/res/video/mmTour/background.swf",
+                base: "/res/video/mmTour/",
+                scale: "showAll",
+                allowScriptAccess: true
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1" />
+    <title>3D Text</title>
+</head>
+<body>
+    <div id="main">
+        <form id="form" style="display: none;">
+            <div class="field">
+                <label class="label">Text</label>
+                <div class="control">
+                    <input class="input" type="text" placeholder="Screensaver Text" name="text" maxlength="20" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Animation</label>
+                <div class="control">
+                    <div class="select">
+                        <select name="animation">
+                            <option value="spin">Spin</option>
+                            <option value="seesaw">See-saw</option>
+                            <option value="wobble">Wobble</option>
+                            <option value="tumble">Tumble</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Rotation Speed</label>
+                <div class="control">
+                    <input type="range" id="volume" name="speed" min="0" max="1" step="0.1" />
+                </div>
+            </div>
+
+            <div class="field is-grouped buttonWrap">
+                <div class="control">
+                    <button class="button is-dark">Start</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script src="main.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const settings = JSON.parse(decodeURIComponent(hash));
+                const form = document.getElementById('form');
+
+                if (settings.hideUI) {
+                    form.style.display = 'none';
+                }
+                if (settings.text) {
+                    form.elements.text.value = settings.text;
+                }
+                if (settings.animation) {
+                    form.elements.animation.value = settings.animation;
+                }
+                if (settings.speed) {
+                    form.elements.speed.value = settings.speed;
+                }
+
+                if (settings.hideUI) {
+                   form.querySelector('button').click();
+                }
+            }
+        } catch (e) {
+            console.error("Could not parse screensaver settings from URL hash.", e);
+        }
+    });
+</script>
+</body>
+</html>

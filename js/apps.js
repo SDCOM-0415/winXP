@@ -42,7 +42,7 @@
             try {
                 const a = new Date,
                     e = `${a.getFullYear()}${String(a.getMonth()+1).padStart(2,"0")}${String(a.getDate()).padStart(2,"0")}`,
-                    p = await fetch(`https://market.quenq.com/apps_db.json?v=${e}`);
+                    p = null;
                 if (p.ok) return this.manifestCache = await p.json(), this.manifestCache
             } catch (a) {}
             return null
@@ -210,10 +210,10 @@
             wmplayer: "apps.load('wmp').then(app => { if(app && app.start) app.start() })",
             "appwiz.cpl": "apps.load('appwiz').then(app => { if(app && app.start) app.start() })",
             
-            webappinstaller: "apps.load('webappinstaller').then(app => { if(app && app.start) app.start() })",
+            
             ntbackup: "apps.load('ntbackup').then(app => { if(app) app.start(); })",
             migwiz: "apps.load('migwiz').then(app => { if(app) app.start(); })"
         },
-        singleInstance: ["accessprops", "desk", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller"]
+        singleInstance: ["accessprops", "desk", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller-disabled"]
     }
 })();
