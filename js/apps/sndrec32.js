@@ -105,16 +105,16 @@
                             s.buffer = i, s.connect(e.destination), a.start(0), s.start(0), t.audioBuffer = await e.startRendering()
                         } else t.audioBuffer = i;
                         const a = this.bufferToWave(t.audioBuffer);
-                        t.audioBlob = a, t.audioUrl && URL.revokeObjectURL(t.audioUrl), t.audioUrl = URL.createObjectURL(t.audioBlob), t.audioPlayer.src = t.audioUrl, t.lengthValue.textContent = t.audioBuffer.duration.toFixed(2) + " s", t.positionValue.textContent = "0.00 s", t.isRecording = !1, t.isOverdubbing = !1, t.isDirty = !0, this.updateUI(t)
+                        t.audioBlob = a, t.audioUrl && URL.revokeObjectURL(t.audioUrl), t.audioUrl = URL.createObjectURL(t.audioBlob), t.audioPlayer.src = t.audioUrl, t.lengthValue.textContent = t.audioBuffer.duration.toFixed(2) + " 秒", t.positionValue.textContent = "0.00 秒", t.isRecording = !1, t.isOverdubbing = !1, t.isDirty = !0, this.updateUI(t)
                     }, t.mediaRecorder.start(50), t.isRecording = !0, t.recordingStartTime = Date.now(), t.recordingInterval && clearInterval(t.recordingInterval), t.recordingInterval = setInterval(() => {
-                        const n = ((Date.now() - t.recordingStartTime) / 1e3).toFixed(2) + " s";
+                        const n = ((Date.now() - t.recordingStartTime) / 1e3).toFixed(2) + " 秒";
                         t.positionValue.textContent = n, t.isOverdubbing || (t.lengthValue.textContent = n)
                     }, 100), this.updateUI(t)
                 } catch (n) {
                     dialogHandler.spawnDialog({
                         icon: "error",
-                        title: "Microphone Error",
-                        text: `Could not access microphone: ${n.message}`
+                        title: "麦克风错误",
+                        text: `无法访问麦克风：${n.message}`
                     })
                 }
             }
@@ -124,7 +124,7 @@
         },
         stopRecordingOrPlayback: function(n) {
             const t = this.getSndRecState(n);
-            t && !t.stopBtn.classList.contains("disabled") && (t.isRecording && t.mediaRecorder && t.mediaRecorder.stop(), t.isPlaying && (t.audioPlayer.pause(), t.audioPlayer.currentTime = 0, t.positionValue.textContent = "0.00 s"), t.isPlaying = !1, this.updateUI(t))
+            t && !t.stopBtn.classList.contains("disabled") && (t.isRecording && t.mediaRecorder && t.mediaRecorder.stop(), t.isPlaying && (t.audioPlayer.pause(), t.audioPlayer.currentTime = 0, t.positionValue.textContent = "0.00 秒"), t.isPlaying = !1, this.updateUI(t))
         },
         playAudio: function(n) {
             const t = this.getSndRecState(n);
@@ -137,7 +137,7 @@
                 if ("cancel" === t) return void(e.isDirty = !0);
                 if ("save" === t && !await this.handleSave(n)) return void(e.isDirty = !0)
             }
-            this.stopRecordingOrPlayback(n), this.stopRecordingInterval(e), e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioBlob = null, e.audioUrl = null, e.audioBuffer = null, e.currentVfsPath = null, e.isDirty = !1, e.audioPlayer.src = "", e.lengthValue.textContent = "0.00 s", e.positionValue.textContent = "0.00 s", e.progressBar.value = 0, this.updateUI(e)
+            this.stopRecordingOrPlayback(n), this.stopRecordingInterval(e), e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioBlob = null, e.audioUrl = null, e.audioBuffer = null, e.currentVfsPath = null, e.isDirty = !1, e.audioPlayer.src = "", e.lengthValue.textContent = "0.00 秒", e.positionValue.textContent = "0.00 秒", e.progressBar.value = 0, this.updateUI(e)
         },
         handleOpen: async function(n) {
             if (this.getSndRecState(n).isDirty) {
@@ -146,12 +146,12 @@
                 if ("save" === t && !await this.handleSave(n)) return
             }
             const t = await wm.openFileDialog({
-                title: "Open Sound File",
+                title: "打开声音文件",
                 filters: [{
-                    name: "Sound Files (*.wav, *.mp3, *.ogg)",
+                    name: "声音文件 (*.wav, *.mp3, *.ogg)",
                     extensions: ["wav", "mp3", "ogg"]
                 }, {
-                    name: "All Files",
+                    name: "所有文件",
                     extensions: ["*.*"]
                 }]
             });
@@ -162,13 +162,13 @@
             this.handleNew(n, !0);
             try {
                 const n = await dm.open(t);
-                if (!(n && n.content instanceof Blob)) throw new Error("Invalid file.");
-                await this.setupVisualizer(e), e.audioBlob = n.content, e.audioBuffer = await e.audioContext.decodeAudioData(await e.audioBlob.arrayBuffer()), e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioUrl = URL.createObjectURL(e.audioBlob), e.audioPlayer.src = e.audioUrl, e.currentVfsPath = t, e.isDirty = !1, e.lengthValue.textContent = e.audioBuffer.duration.toFixed(2) + " s", this.updateUI(e)
+                if (!(n && n.content instanceof Blob)) throw new Error("文件无效。");
+                await this.setupVisualizer(e), e.audioBlob = n.content, e.audioBuffer = await e.audioContext.decodeAudioData(await e.audioBlob.arrayBuffer()), e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioUrl = URL.createObjectURL(e.audioBlob), e.audioPlayer.src = e.audioUrl, e.currentVfsPath = t, e.isDirty = !1, e.lengthValue.textContent = e.audioBuffer.duration.toFixed(2) + " 秒", this.updateUI(e)
             } catch (n) {
                 dialogHandler.spawnDialog({
                     icon: "error",
-                    title: "Open Error",
-                    text: `Could not open file: ${n.message}`
+                    title: "打开错误",
+                    text: `无法打开文件：${n.message}`
                 })
             }
         },
@@ -179,10 +179,10 @@
         handleSaveAs: async function(n) {
             if (!this.getSndRecState(n).audioBlob) return !1;
             const t = await wm.saveFileDialog({
-                title: "Save Sound As",
-                defaultName: "Sound.wav",
+                title: "另存为",
+                defaultName: "声音.wav",
                 filters: [{
-                    name: "Wave Sound (*.wav)",
+                    name: "波形声音 (*.wav)",
                     extensions: ["wav"]
                 }]
             });
@@ -195,26 +195,26 @@
             } catch (n) {
                 return dialogHandler.spawnDialog({
                     icon: "error",
-                    title: "Save Error",
-                    text: `Could not save file: ${n.message}`
+                    title: "保存错误",
+                    text: `无法保存文件：${n.message}`
                 }), !1
             }
         },
         promptSaveChanges: function(n) {
             return new Promise(t => {
-                const e = this.getSndRecState(n) ?.currentVfsPath ? dm.basename(this.getSndRecState(n).currentVfsPath) : "Untitled";
+                const e = this.getSndRecState(n) ?.currentVfsPath ? dm.basename(this.getSndRecState(n).currentVfsPath) : "无标题";
                 dialogHandler.spawnDialog({
-                    title: "Sound Recorder",
-                    text: `Save changes to ${e}?`,
+                    title: "录音机",
+                    text: `是否保存对 ${e} 的更改？`,
                     icon: "question",
                     buttons: [
-                        ["Yes", n => {
+                        ["是", n => {
                             wm.closeWindow(n.target.closest("app").id), t("save")
                         }],
-                        ["No", n => {
+                        ["否", n => {
                             wm.closeWindow(n.target.closest("app").id), t("dontsave")
                         }],
-                        ["Cancel", n => {
+                        ["取消", n => {
                             wm.closeWindow(n.target.closest("app").id), t("cancel")
                         }]
                     ]
@@ -262,12 +262,12 @@
                         s && s.connect(a.destination), o.start(0), i = await a.startRendering()
                     }
                     const a = this.bufferToWave(i);
-                    e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioBuffer = i, e.audioBlob = a, e.audioUrl = URL.createObjectURL(a), e.audioPlayer.src = e.audioUrl, e.lengthValue.textContent = i.duration.toFixed(2) + " s", e.isDirty = !0
+                    e.audioUrl && URL.revokeObjectURL(e.audioUrl), e.audioBuffer = i, e.audioBlob = a, e.audioUrl = URL.createObjectURL(a), e.audioPlayer.src = e.audioUrl, e.lengthValue.textContent = i.duration.toFixed(2) + " 秒", e.isDirty = !0
                 } catch (n) {
                     dialogHandler.spawnDialog({
                         icon: "error",
-                        title: "Effect Error",
-                        text: `Failed to apply effect: ${n.message}`
+                        title: "效果错误",
+                        text: `应用效果失败：${n.message}`
                     })
                 } finally {
                     e.isApplyingEffect = !1, this.updateUI(e)
@@ -277,11 +277,11 @@
         showAudioProperties: async function(n) {
             const t = this.getSndRecState(n),
                 e = (await navigator.mediaDevices.enumerateDevices()).filter(n => "audioinput" === n.kind),
-                i = `<div style="padding:15px;"><p>Select the default recording device:</p><select id="mic-select" style="width:100%;">${e.map(n=>`<option value="${n.deviceId}" ${n.deviceId===t.selectedMicDeviceId?"selected":""}>${n.label||`Microphone ${e.indexOf(n)+1}`}</option>`).join("")}</select><div style="text-align:right; margin-top:15px;"><winbutton id="props-ok" class="default"><btnopt>OK</btnopt></winbutton><winbutton id="props-cancel"><btnopt>Cancel</btnopt></winbutton></div></div>`,
+                i = `<div style="padding:15px;"><p>选择默认录音设备：</p><select id="mic-select" style="width:100%;">${e.map(n=>`<option value="${n.deviceId}" ${n.deviceId===t.selectedMicDeviceId?"selected":""}>${n.label||`麦克风 ${e.indexOf(n)+1}`}</option>`).join("")}</select><div style="text-align:right; margin-top:15px;"><winbutton id="props-ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="props-cancel"><btnopt>取消</btnopt></winbutton></div></div>`,
                 a = wm.createNewWindow("audioProps", document.createElement("div"), {
                     parent: n
                 });
-            wm._windows[a].querySelector("appcontents").innerHTML = i, wm.setCaption(a, "Audio Properties"), wm.setDialog(a), wm.setSize(a), document.querySelector(`#${a} #props-ok`).onclick = () => {
+            wm._windows[a].querySelector("appcontents").innerHTML = i, wm.setCaption(a, "音频属性"), wm.setDialog(a), wm.setSize(a), document.querySelector(`#${a} #props-ok`).onclick = () => {
                 t.selectedMicDeviceId = document.querySelector(`#${a} #mic-select`).value, wm.closeWindow(a)
             }, document.querySelector(`#${a} #props-cancel`).onclick = () => wm.closeWindow(a)
         },
@@ -314,13 +314,13 @@
     registerApp({
         _template: null,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="sndrec32">\n            <style>\n                .sndrec32 .display-panel { \n                    height: 48px; \n                    flex-grow: 1;\n                    background-color: black; \n                    border-right: 1px solid var(--border-light);\n                    border-bottom: 1px solid var(--border-light);\n                    border-left: 1px solid var(--border-dark);\n                    border-top: 1px solid var(--border-dark);\n                    box-shadow: inset 1px 1px 0px black;\n                    position: relative; \n                    margin: 0 6px;\n                }\n                \n                .sndrec32 .waveform-canvas { width: 100%; height: 100%; display: block; }\n                \n                .sndrec32 .controls-panel { \n                    display: flex; \n                    flex-direction: column; \n                    align-items: center; \n                    padding: 6px 10px 10px 10px; \n                }\n                \n                .sndrec32 .progress-bar { \n                    width: 100%; \n                    margin: 10px 0; \n                    display: block;\n                }\n                \n                .sndrec32 .time-info { \n                    display: flex; \n                    justify-content: space-between; \n                    align-items: center;\n                    width: 100%; \n                    font-size: 11px; \n                    margin-bottom: 4px;\n                }\n\n                .sndrec32 .info-label {\n                    display: flex;\n                    flex-direction: column;\n                    justify-content: center;\n                    width: 70px;\n                    text-align: center;\n                }\n\n                .sndrec32 .buttons { \n                    display: flex; \n                    justify-content: center; \n                    gap: 5px; \n                    width: 100%;\n                }\n                \n                .sndrec32 winbutton {\n                    min-width: 54px !important;\n                    height: 28px !important;\n                    display: flex;\n                    align-items: center;\n                    justify-content: center;\n                    padding: 0;\n                }\n                \n                .sndrec32 winbutton svg { \n                    width: 18px; \n                    height: 18px; \n                    fill: var(--button-text); \n                }\n                \n                .sndrec32 winbutton[data-action="record"] svg {\n                    fill: #d50000;\n                }\n                \n                .sndrec32 winbutton.disabled svg {\n                    fill: var(--button-shadow);\n                }\n            </style>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>File\n                        <ul class="submenu">\n                            <li data-action="new">New</li>\n                            <li data-action="open">Open...</li>\n                            <li data-action="save">Save</li>\n                            <li data-action="saveas">Save As...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">Exit</li>\n                        </ul>\n                    </li>\n                    <li>Edit\n                        <ul class="submenu">\n                           <li data-action="properties">Audio Properties...</li>\n                        </ul>\n                    </li>\n                    <li>Effects\n                         <ul class="submenu">\n                            <li data-action="effect-vol-up">Increase Volume (by 25%)</li>\n                            <li data-action="effect-vol-down">Decrease Volume (by 25%)</li>\n                            <li class="divider"></li>\n                            <li data-action="effect-speed-up">Increase Speed (by 100%)</li>\n                            <li data-action="effect-speed-down">Decrease Speed (by 50%)</li>\n                            <li class="divider"></li>\n                            <li data-action="effect-echo">Add Echo</li>\n                            <li data-action="effect-reverse">Reverse</li>\n                        </ul>\n                    </li>\n                    <li>Help\n                        <ul class="submenu">\n                            <li data-action="about">关于录音机</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n           \n            <div class="controls-panel">\n                <div class="time-info">\n                    <div class="info-label">  \n                        <span id="position-label">Position:</span>\n                        <span id="position-value">0.00 s</span>\n                    </div>\n                  \n                    <div class="display-panel">\n                        <canvas class="waveform-canvas"></canvas>\n                    </div>\n\n                    <div class="info-label"> \n                        <span id="length-label">Length:</span>\n                        <span id="length-value">0.00 s</span>\n                    </div>\n                </div>\n                \n                <input type="range" class="progress-bar" value="0" min="0" max="1000" disabled>\n                \n                <div class="buttons">\n                    <winbutton data-action="seek-start" title="Seek to Start" class="disabled">\n                       <svg viewBox="0 0 24 24">\n  <path d="M19 5l-10 7 10 7V5zM11 5l-10 7 10 7V5z"/>\n</svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="seek-end" title="Seek to End" class="disabled">\n                        <svg viewBox="0 0 24 24">\n  <path d="M5 5v14l10-7zM13 5v14l10-7z"/>\n</svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="play" title="Play" class="disabled">\n                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="stop" title="Stop" class="disabled">\n                        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="record" title="Record">\n                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>\n                    </winbutton>\n                </div>\n            </div>\n            <audio id="sndrec-player" style="display:none;"></audio>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="sndrec32">\n            <style>\n                .sndrec32 .display-panel { \n                    height: 48px; \n                    flex-grow: 1;\n                    background-color: black; \n                    border-right: 1px solid var(--border-light);\n                    border-bottom: 1px solid var(--border-light);\n                    border-left: 1px solid var(--border-dark);\n                    border-top: 1px solid var(--border-dark);\n                    box-shadow: inset 1px 1px 0px black;\n                    position: relative; \n                    margin: 0 6px;\n                }\n                \n                .sndrec32 .waveform-canvas { width: 100%; height: 100%; display: block; }\n                \n                .sndrec32 .controls-panel { \n                    display: flex; \n                    flex-direction: column; \n                    align-items: center; \n                    padding: 6px 10px 10px 10px; \n                }\n                \n                .sndrec32 .progress-bar { \n                    width: 100%; \n                    margin: 10px 0; \n                    display: block;\n                }\n                \n                .sndrec32 .time-info { \n                    display: flex; \n                    justify-content: space-between; \n                    align-items: center;\n                    width: 100%; \n                    font-size: 11px; \n                    margin-bottom: 4px;\n                }\n\n                .sndrec32 .info-label {\n                    display: flex;\n                    flex-direction: column;\n                    justify-content: center;\n                    width: 70px;\n                    text-align: center;\n                }\n\n                .sndrec32 .buttons { \n                    display: flex; \n                    justify-content: center; \n                    gap: 5px; \n                    width: 100%;\n                }\n                \n                .sndrec32 winbutton {\n                    min-width: 54px !important;\n                    height: 28px !important;\n                    display: flex;\n                    align-items: center;\n                    justify-content: center;\n                    padding: 0;\n                }\n                \n                .sndrec32 winbutton svg { \n                    width: 18px; \n                    height: 18px; \n                    fill: var(--button-text); \n                }\n                \n                .sndrec32 winbutton[data-action="record"] svg {\n                    fill: #d50000;\n                }\n                \n                .sndrec32 winbutton.disabled svg {\n                    fill: var(--button-shadow);\n                }\n            </style>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>文件\n                        <ul class="submenu">\n                            <li data-action="new">新建</li>\n                            <li data-action="open">打开...</li>\n                            <li data-action="save">保存</li>\n                            <li data-action="saveas">另存为...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出</li>\n                        </ul>\n                    </li>\n                    <li>编辑\n                        <ul class="submenu">\n                           <li data-action="properties">音频属性...</li>\n                        </ul>\n                    </li>\n                    <li>效果\n                         <ul class="submenu">\n                            <li data-action="effect-vol-up">加大音量（25%）</li>\n                            <li data-action="effect-vol-down">减小音量（25%）</li>\n                            <li class="divider"></li>\n                            <li data-action="effect-speed-up">加速（100%）</li>\n                            <li data-action="effect-speed-down">减速（50%）</li>\n                            <li class="divider"></li>\n                            <li data-action="effect-echo">添加回音</li>\n                            <li data-action="effect-reverse">反转</li>\n                        </ul>\n                    </li>\n                    <li>帮助\n                        <ul class="submenu">\n                            <li data-action="about">关于录音机</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n           \n            <div class="controls-panel">\n                <div class="time-info">\n                    <div class="info-label">  \n                        <span id="position-label">位置：</span>\n                        <span id="position-value">0.00 秒</span>\n                    </div>\n                  \n                    <div class="display-panel">\n                        <canvas class="waveform-canvas"></canvas>\n                    </div>\n\n                    <div class="info-label"> \n                        <span id="length-label">长度：</span>\n                        <span id="length-value">0.00 秒</span>\n                    </div>\n                </div>\n                \n                <input type="range" class="progress-bar" value="0" min="0" max="1000" disabled>\n                \n                <div class="buttons">\n                    <winbutton data-action="seek-start" title="转到开头" class="disabled">\n                       <svg viewBox="0 0 24 24">\n  <path d="M19 5l-10 7 10 7V5zM11 5l-10 7 10 7V5z"/>\n</svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="seek-end" title="转到结尾" class="disabled">\n                        <svg viewBox="0 0 24 24">\n  <path d="M5 5v14l10-7zM13 5v14l10-7z"/>\n</svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="play" title="播放" class="disabled">\n                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="stop" title="停止" class="disabled">\n                        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>\n                    </winbutton>\n                    \n                    <winbutton data-action="record" title="录音">\n                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>\n                    </winbutton>\n                </div>\n            </div>\n            <audio id="sndrec-player" style="display:none;"></audio>\n        </appcontentholder>\n    '
         },
         start: function(t = {}) {
             const e = this._template.content.firstElementChild.cloneNode(!0),
                 i = wm.createNewWindow("sndrec32", e),
                 a = n.getSndRecState(i);
-            wm.setIcon(i, "sound.png"), wm.setCaption(i, "Sound Recorder"), wm.setSize(i, 352, "auto"), wm.setNoResize(i), a.recordBtn.onclick = () => n.startRecording(i), a.stopBtn.onclick = () => n.stopRecordingOrPlayback(i), a.playBtn.onclick = () => n.playAudio(i), a.seekStartBtn.onclick = () => {
+            wm.setIcon(i, "sound.png"), wm.setCaption(i, "录音机"), wm.setSize(i, 352, "auto"), wm.setNoResize(i), a.recordBtn.onclick = () => n.startRecording(i), a.stopBtn.onclick = () => n.stopRecordingOrPlayback(i), a.playBtn.onclick = () => n.playAudio(i), a.seekStartBtn.onclick = () => {
                 !a.seekStartBtn.classList.contains("disabled") && a.audioPlayer && (a.audioPlayer.currentTime = 0)
             }, a.seekEndBtn.onclick = () => {
                 !a.seekEndBtn.classList.contains("disabled") && a.audioPlayer && a.audioPlayer.duration && (a.audioPlayer.currentTime = a.audioPlayer.duration)
@@ -329,9 +329,9 @@
             }, a.audioPlayer.onpause = a.audioPlayer.onended = () => {
                 a.isPlaying = !1, n.updateUI(a)
             }, a.audioPlayer.ondurationchange = () => {
-                a.lengthValue.textContent = (a.audioPlayer.duration || 0).toFixed(2) + " s"
+                a.lengthValue.textContent = (a.audioPlayer.duration || 0).toFixed(2) + " 秒"
             }, a.audioPlayer.ontimeupdate = () => {
-                a.positionValue.textContent = (a.audioPlayer.currentTime || 0).toFixed(2) + " s", a.audioPlayer.duration > 0 && (a.progressBar.value = a.audioPlayer.currentTime / a.audioPlayer.duration * 1e3)
+                a.positionValue.textContent = (a.audioPlayer.currentTime || 0).toFixed(2) + " 秒", a.audioPlayer.duration > 0 && (a.progressBar.value = a.audioPlayer.currentTime / a.audioPlayer.duration * 1e3)
             }, a.progressBar.oninput = () => {
                 a.audioPlayer.duration && (a.audioPlayer.currentTime = a.progressBar.value / 1e3 * a.audioPlayer.duration)
             }, wm._windows[i].querySelectorAll("[data-action]").forEach(t => {

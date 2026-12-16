@@ -15,7 +15,25 @@ function $ToolBox(tools, is_extras){
 		$b.appendTo($tools);
 		tool.$button = $b;
 		
-		$b.attr("title", tool.name);
+		// tool.name 是内部标识（get_tool_by_name 依赖），tooltip 显示中文名
+		$b.attr("title", {
+			"Free-Form Select": "任意形状的裁剪",
+			"Select": "选定",
+			"Eraser/Color Eraser": "橡皮/彩色橡皮擦",
+			"Fill With Color": "用颜色填充",
+			"Pick Color": "取色",
+			"Magnifier": "放大镜",
+			"Pencil": "铅笔",
+			"Brush": "刷子",
+			"Airbrush": "喷枪",
+			"Text": "文字",
+			"Line": "直线",
+			"Curve": "曲线",
+			"Rectangle": "矩形",
+			"Polygon": "多边形",
+			"Ellipse": "椭圆",
+			"Rounded Rectangle": "圆角矩形",
+		}[tool.name] || tool.name);
 		
 		const $icon = $(E("span"));
 		$icon.appendTo($b);

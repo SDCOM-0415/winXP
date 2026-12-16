@@ -20,7 +20,7 @@ function $ToolWindow($component){
 		.appendTo($w.$titlebar);
 
 	$w.$x = $(E("button"))
-		.attr("aria-label", "Close")
+		.attr("aria-label", "关闭")
 		.appendTo($w.$titleBarControls);
 
 	$w.$content = $(E("div"))

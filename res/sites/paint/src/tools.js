@@ -8,7 +8,7 @@ window.tools = [{
 	name: "Free-Form Select",
 	speech_recognition: [],
 	help_icon: "p_free.gif",
-	description: "Selects a free-form part of the picture to move, copy, or edit.",
+	description: "选定图片的任意形状部分以便移动、复制或编辑。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 
 	// A canvas for rendering a preview of the shape
@@ -95,7 +95,7 @@ window.tools = [{
 		
 		if(selection){
 			// for silly multitools feature
-			show_error_message("This isn't supposed to happen: Free-Form Select after Select in the tool chain?");
+			show_error_message("不应发生此情况：工具链中“任意形状的裁剪”出现在“选定”之后？");
 			meld_selection_into_canvas();
 		}
 
@@ -133,7 +133,7 @@ window.tools = [{
 	name: "Select",
 	speech_recognition: [],
 	help_icon: "p_sel.gif",
-	description: "Selects a rectangular part of the picture to move, copy, or edit.",
+	description: "选定图片的矩形部分以便移动、复制或编辑。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	selectBox(rect_x, rect_y, rect_width, rect_height) {
 		if (rect_width > 1 && rect_height > 1) {
@@ -222,7 +222,7 @@ window.tools = [{
 	name: "Eraser/Color Eraser",
 	speech_recognition: [],
 	help_icon: "p_erase.gif",
-	description: "Erases a portion of the picture, using the selected eraser shape.",
+	description: "使用选定的橡皮形状擦除图片的一部分。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 
 	// binary mask of the drawn area, either opaque white or transparent
@@ -363,7 +363,7 @@ window.tools = [{
 	name: "Fill With Color",
 	speech_recognition: [],
 	help_icon: "p_paint.gif",
-	description: "Fills an area with the selected drawing color.",
+	description: "用选定的绘图颜色填充区域。",
 	cursor: [FILL_BUCKET, [8, 22], "crosshair"],
 	pointerdown(ctx, x, y) {
 		if(shift){
@@ -388,7 +388,7 @@ window.tools = [{
 	name: "Pick Color",
 	speech_recognition: [],
 	help_icon: "p_eye.gif",
-	description: "Picks up a color from the picture for drawing.",
+	description: "从图片中取色以便绘图。",
 	cursor: [EYE_DROPPER, [9, 22], "crosshair"],
 	deselect: true,
 	
@@ -427,7 +427,7 @@ window.tools = [{
 	name: "Magnifier",
 	speech_recognition: [],
 	help_icon: "p_zoom.gif",
-	description: "Changes the magnification.",
+	description: "更改放大倍数。",
 	cursor: [MAGNIFIER, [16, 16], "zoom-in"], // overridden below
 	deselect: true,
 	
@@ -547,7 +547,7 @@ window.tools = [{
 	name: "Pencil",
 	speech_recognition: [],
 	help_icon: "p_pencil.gif",
-	description: "Draws a free-form line one pixel wide.",
+	description: "绘制一个像素宽的任意形状线条。",
 	cursor: [PENCIL, [13, 23], "crosshair"],
 	stroke_only: true,
 	get_brush() {
@@ -557,7 +557,7 @@ window.tools = [{
 	name: "Brush",
 	speech_recognition: [],
 	help_icon: "p_brush.gif",
-	description: "Draws using a brush with the selected shape and size.",
+	description: "使用选定形状和大小的刷子绘图。",
 	cursor: [PRECISE_DOTTED, [16, 16], "crosshair"],
 	dynamic_preview_cursor: true,
 	get_brush() {
@@ -568,7 +568,7 @@ window.tools = [{
 	name: "Airbrush",
 	speech_recognition: [],
 	help_icon: "p_airb.gif",
-	description: "Draws using an airbrush of the selected size.",
+	description: "使用选定大小的喷枪绘图。",
 	cursor: [AIRBRUSH, [7, 22], "crosshair"],
 	paint_on_time_interval: 5,
 	paint_mask(ctx, x, y) {
@@ -588,7 +588,7 @@ window.tools = [{
 	name: "Text",
 	speech_recognition: [],
 	help_icon: "p_txt.gif",
-	description: "Inserts text into the picture.",
+	description: "将文字插入图片。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	preload() {
 		setTimeout(FontDetective.preload, 10);
@@ -603,7 +603,7 @@ window.tools = [{
 	name: "Line",
 	speech_recognition: [],
 	help_icon: "p_line.gif",
-	description: "Draws a straight line with the selected line width.",
+	description: "使用选定的线宽绘制直线。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	stroke_only: true,
 	shape(ctx, x, y, w, h) {
@@ -615,7 +615,7 @@ window.tools = [{
 	name: "Curve",
 	speech_recognition: [],
 	help_icon: "p_curve.gif",
-	description: "Draws a curved line with the selected line width.",
+	description: "使用选定的线宽绘制曲线。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	stroke_only: true,
 	points: [],
@@ -707,7 +707,7 @@ window.tools = [{
 	name: "Rectangle",
 	speech_recognition: [],
 	help_icon: "p_rect.gif",
-	description: "Draws a rectangle with the selected fill style.",
+	description: "使用选定的填充样式绘制矩形。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	shape(ctx, x, y, w, h) {
 		if(w < 0){ x += w; w = -w; }
@@ -733,7 +733,7 @@ window.tools = [{
 	name: "Polygon",
 	speech_recognition: [],
 	help_icon: "p_poly.gif",
-	description: "Draws a polygon with the selected fill style.",
+	description: "使用选定的填充样式绘制多边形。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	
 	// Record the last click for double-clicking
@@ -892,7 +892,7 @@ window.tools = [{
 	name: "Ellipse",
 	speech_recognition: [],
 	help_icon: "p_oval.gif",
-	description: "Draws an ellipse with the selected fill style.",
+	description: "使用选定的填充样式绘制椭圆。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	shape(ctx, x, y, w, h) {
 		if(w < 0){ x += w; w = -w; }
@@ -918,7 +918,7 @@ window.tools = [{
 	name: "Rounded Rectangle",
 	speech_recognition: [],
 	help_icon: "p_rrect.gif",
-	description: "Draws a rounded rectangle with the selected fill style.",
+	description: "使用选定的填充样式绘制圆角矩形。",
 	cursor: [PRECISE, [16, 16], "crosshair"],
 	shape(ctx, x, y, w, h) {
 		if(w < 0){ x += w; w = -w; }

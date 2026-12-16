@@ -1,12 +1,12 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.8";
+} from "./DiskManager.js?v=3.2.9";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.8";
+} from "./MimeTypeUtil.js?v=3.2.9";
 export class Explorer {
-    windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>文件\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>新建</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>文件夹</span></li>\n                                <li data-action="new-txt"><span>文本文档</span></li>\n                                <li data-action="new-bmp"><span>位图图像</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>从计算机上传...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>创建快捷方式</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>删除</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>重命名</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>属性</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>关闭</span></li>\n                    </ul>\n                </li>\n                <li>编辑\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>撤销</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>剪切</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>复制</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>全选</span></li>\n                    </ul>\n                </li>\n                <li>查看\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>工具栏</span> <ul class="submenu"><li class="disabled"><span>标准按钮</span></li><li class="disabled"><span>地址栏</span></li><li class="disabled"><span>链接</span></li></ul></li>\n                        <li class="disabled"><span>状态栏</span></li>\n                        <li class="submenuholder disabled"><span>浏览器栏</span> <ul class="submenu"><li class="disabled"><span>搜索</span></li><li class="disabled"><span>Favorites</span></li><li class="disabled"><span>History</span></li><li class="disabled"><span>Folders</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>缩略图</span></li>\n                        <li data-view-action="tileview"><span>平铺</span></li>\n                        <li data-view-action="iconview"><span>图标</span></li>\n                        <li data-view-action="listview"><span>列表</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>排列图标</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>刷新</span></li>\n                    </ul>\n                </li>\n                <li>收藏夹 <ul class="submenu"><li class="disabled"><span>添加到收藏夹...</span></li><li class="disabled"><span>整理收藏夹...</span></li></ul></li>\n                <li>工具 <ul class="submenu"><li class="disabled"><span>映射网络驱动器...</span></li><li class="disabled"><span>断开网络驱动器...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>文件夹选项...</span></li></ul></li>\n                <li>帮助 <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>帮助和支持中心</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>关于 Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">搜索</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">文件夹</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>Thumbnails</li>\n                        <li id="tileview" class="activeView"><span>•</span>Tiles</li>\n                        <li id="iconview"><span>•</span>Icons</li>\n                        <li id="listview"><span>•</span>List</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>地址</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">转到</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>文件和文件夹任务</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">创建一个新文件夹</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">重命名这个文件</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">删除这个文件</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>其它位置</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">桌面</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">我的文档</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">我的电脑</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>上一级文件夹</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>详细信息</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">正在加载...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
-    iconContent = '<fsicon draggable="false"><icon><img src="res/icons/text.png"></icon><icontitle>Untitled Document</icontitle></fsicon>';
+    windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>文件\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>新建</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>文件夹</span></li>\n                                <li data-action="new-txt"><span>文本文档</span></li>\n                                <li data-action="new-bmp"><span>位图图像</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>从计算机上传...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>创建快捷方式</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>删除</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>重命名</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>属性</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>关闭</span></li>\n                    </ul>\n                </li>\n                <li>编辑\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>撤销</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>剪切</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>复制</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>全选</span></li>\n                    </ul>\n                </li>\n                <li>查看\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>工具栏</span> <ul class="submenu"><li class="disabled"><span>标准按钮</span></li><li class="disabled"><span>地址栏</span></li><li class="disabled"><span>链接</span></li></ul></li>\n                        <li class="disabled"><span>状态栏</span></li>\n                        <li class="submenuholder disabled"><span>浏览器栏</span> <ul class="submenu"><li class="disabled"><span>搜索</span></li><li class="disabled"><span>收藏夹</span></li><li class="disabled"><span>历史记录</span></li><li class="disabled"><span>文件夹</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>缩略图</span></li>\n                        <li data-view-action="tileview"><span>平铺</span></li>\n                        <li data-view-action="iconview"><span>图标</span></li>\n                        <li data-view-action="listview"><span>列表</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>排列图标</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>刷新</span></li>\n                    </ul>\n                </li>\n                <li>收藏夹 <ul class="submenu"><li class="disabled"><span>添加到收藏夹...</span></li><li class="disabled"><span>整理收藏夹...</span></li></ul></li>\n                <li>工具 <ul class="submenu"><li class="disabled"><span>映射网络驱动器...</span></li><li class="disabled"><span>断开网络驱动器...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>文件夹选项...</span></li></ul></li>\n                <li>帮助 <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>帮助和支持中心</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>关于 Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">搜索</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">文件夹</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>缩略图</li>\n                        <li id="tileview" class="activeView"><span>•</span>平铺</li>\n                        <li id="iconview"><span>•</span>图标</li>\n                        <li id="listview"><span>•</span>列表</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>地址</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">转到</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>文件和文件夹任务</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">创建一个新文件夹</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">重命名这个文件</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">删除这个文件</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>其它位置</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">桌面</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">我的文档</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">我的电脑</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>上一级文件夹</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>详细信息</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">正在加载...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
+    iconContent = '<fsicon draggable="false"><icon><img src="res/icons/text.png"></icon><icontitle>无标题文档</icontitle></fsicon>';
     template;
     itemTemplate;
     clipboard = null;
@@ -68,7 +68,7 @@ export class Explorer {
         "winupdate.png": "winupdate.png"
     };
     hiddenFiles = ["thumbs.db"];
-    openWithDialogTemplate = '<appcontentholder class="openwith-dialog" style="padding: 12px; font-size: 13px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;"><div style="flex-grow: 1; overflow-y: auto;"><div style="display: flex; align-items: center; margin-bottom: 10px;"><img src="res/icons/openwith_doc.png" alt="" style="width: 32px; height: 32px; margin-right: 10px; object-fit: contain;" class="ow-file-icon"><div style="line-height: 1.4;">Choose the program you want to use to open this file:<br>File: <span id="ow-filename" style="font-weight: bold;"></span></div></div><div style="margin-bottom: 10px;"><label style="display: block; margin-bottom: 3px; font-weight: normal;">程序</label><div style="border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); padding: 5px; height: 180px; overflow-y: auto;" class="ow-program-list-box-inline"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Recommended Programs:</p><ul id="ow-recommended-programs" style="list-style: none; padding: 0; margin: 0;"></ul><hr style="border: none; border-top: 1px solid var(--border-light, #DFDFDF); margin: 5px 0;"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Other Programs:</p><ul id="ow-other-programs" style="list-style: none; padding: 0; margin: 0;"></ul></div></div><form style="margin: 10px 5px;"><li><label for="ow-always-use-checkbox">Always use the selected program to open this kind of file<input type="checkbox" id="ow-always-use-checkbox" checked><wincheckbox></wincheckbox></label></li></form><div style="line-height: 1.4;">If the program you want is not in the list or on your computer, you can <a href="#" id="ow-look-on-web" style="color: var(--link-color, #003399); text-decoration: underline; cursor: url(\'/res/ui/cursors/link.png\') 4 0, url(\'/res/ui/cursors/link.cur\'), pointer;">look for the appropriate program on the Web</a>.</div></div><btncontainer style="padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-light); flex-shrink: 0; text-align: right;"><winbutton id="ow-ok-btn" class="default" disabled><btnopt>OK</btnopt></winbutton><winbutton id="ow-cancel-btn"><btnopt>Cancel</btnopt></winbutton></btncontainer></appcontentholder>';
+    openWithDialogTemplate = '<appcontentholder class="openwith-dialog" style="padding: 12px; font-size: 13px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;"><div style="flex-grow: 1; overflow-y: auto;"><div style="display: flex; align-items: center; margin-bottom: 10px;"><img src="res/icons/openwith_doc.png" alt="" style="width: 32px; height: 32px; margin-right: 10px; object-fit: contain;" class="ow-file-icon"><div style="line-height: 1.4;">选择您想用来打开此文件的程序：<br>文件： <span id="ow-filename" style="font-weight: bold;"></span></div></div><div style="margin-bottom: 10px;"><label style="display: block; margin-bottom: 3px; font-weight: normal;">程序</label><div style="border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); padding: 5px; height: 180px; overflow-y: auto;" class="ow-program-list-box-inline"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">推荐的程序：</p><ul id="ow-recommended-programs" style="list-style: none; padding: 0; margin: 0;"></ul><hr style="border: none; border-top: 1px solid var(--border-light, #DFDFDF); margin: 5px 0;"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">其他程序：</p><ul id="ow-other-programs" style="list-style: none; padding: 0; margin: 0;"></ul></div></div><form style="margin: 10px 5px;"><li><label for="ow-always-use-checkbox">始终使用选择的程序打开这种文件<input type="checkbox" id="ow-always-use-checkbox" checked><wincheckbox></wincheckbox></label></li></form><div style="line-height: 1.4;">如果您想使用的程序不在列表中或您的计算机上，您可以<a href="#" id="ow-look-on-web" style="color: var(--link-color, #003399); text-decoration: underline; cursor: url(\'/res/ui/cursors/link.png\') 4 0, url(\'/res/ui/cursors/link.cur\'), pointer;">在 Web 上查找合适的程序</a>。</div></div><btncontainer style="padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-light); flex-shrink: 0; text-align: right;"><winbutton id="ow-ok-btn" class="default" disabled><btnopt>确定</btnopt></winbutton><winbutton id="ow-cancel-btn"><btnopt>取消</btnopt></winbutton></btncontainer></appcontentholder>';
     constructor() {
         this.template = document.createElement("template"), this.template.innerHTML = this.windowContent, this.itemTemplate = document.createElement("template"), this.itemTemplate.innerHTML = this.iconContent, this.appDisplayInfo = {
             notepad: {
@@ -100,11 +100,11 @@ export class Explorer {
                 icon: "cmd.png"
             },
             regedit: {
-                name: "Registry Editor",
+                name: "注册表编辑器",
                 icon: "regedit.png"
             },
             fontview: {
-                name: "Font Viewer",
+                name: "字体查看器",
                 icon: "font.png"
             },
             sndrec32: {
@@ -561,7 +561,7 @@ export class Explorer {
             },
             s = [{
                 label: "排列图标",
-                submenu: [i("Name", () => n("name"), "normal", "name" === t.sort, "radio"), i("大小", () => n("size"), "normal", "size" === t.sort, "radio"), i("Type", () => n("type"), "normal", "type" === t.sort, "radio"), i("Modified", () => n("modified"), "normal", "modified" === t.sort, "radio"), i("", null, "divider"), i("Auto Arrange", () => o("autoArrange"), "normal", t.autoArrange, "checkbox"), i("Align to Grid", () => o("alignGrid"), "normal", t.alignGrid, "checkbox"), i("", null, "divider"), i("Show Desktop Icons", () => o("showIcons"), "normal", t.showIcons, "checkbox")],
+                submenu: [i("名称", () => n("name"), "normal", "name" === t.sort, "radio"), i("大小", () => n("size"), "normal", "size" === t.sort, "radio"), i("类型", () => n("type"), "normal", "type" === t.sort, "radio"), i("修改时间", () => n("modified"), "normal", "modified" === t.sort, "radio"), i("", null, "divider"), i("自动排列", () => o("autoArrange"), "normal", t.autoArrange, "checkbox"), i("对齐到网格", () => o("alignGrid"), "normal", t.alignGrid, "checkbox"), i("", null, "divider"), i("显示桌面图标", () => o("showIcons"), "normal", t.showIcons, "checkbox")],
                 isSubmenuHolder: !0
             }, {
                 label: "刷新",
@@ -648,7 +648,7 @@ export class Explorer {
         const t = `fileAssoc_${e.toLowerCase()}`,
             i = localStorage.getItem(t);
         let n = null,
-            o = "Unknown Application",
+            o = "未知应用程序",
             s = "default.png";
         if (i) try {
             const e = JSON.parse(i);
@@ -713,7 +713,7 @@ export class Explorer {
         }
         return {
             appId: null,
-            appName: "Unknown Application",
+            appName: "未知应用程序",
             icon: "default.png"
         }
     }
@@ -743,7 +743,7 @@ export class Explorer {
                     }
                     return
                 }
-                if (parsedLinkData ?.target ? targetToOpen = parsedLinkData.target : "string" == typeof contentStr && (contentStr.startsWith("C:/") || contentStr.startsWith("D:/") || contentStr.startsWith("E:/") || contentStr.startsWith("http:") || contentStr.startsWith("https:")) && (targetToOpen = contentStr.trim()), !targetToOpen) throw new Error("LNK content invalid or target not specified."); {
+                if (parsedLinkData ?.target ? targetToOpen = parsedLinkData.target : "string" == typeof contentStr && (contentStr.startsWith("C:/") || contentStr.startsWith("D:/") || contentStr.startsWith("E:/") || contentStr.startsWith("http:") || contentStr.startsWith("https:")) && (targetToOpen = contentStr.trim()), !targetToOpen) throw new Error("快捷方式内容无效或未指定目标。"); {
                     if (shell._currentUser) targetToOpen = targetToOpen.replace("/Default User/", "/" + shell._currentUser + "/").replace("/My Documents/My Pictures", "/我的文档/图片收藏").replace("/My Documents/My Music", "/我的文档/我的音乐").replace("/My Documents", "/我的文档"); const e = targetToOpen.split(".").pop().toLowerCase(),
                         t = "true" === localStorage.getItem("openFoldersInNewWindow"),
                         i = await dm.open(targetToOpen).catch(() => null);
@@ -751,7 +751,7 @@ export class Explorer {
                         if (i && "file" === i.type) this._handleItemDoubleClick(targetToOpen, i.type, e, null, windowReference, i);
                         else if (i && "folder" === i.type) t || !windowReference ? this.open(targetToOpen) : windowReference ?.navigate ? windowReference.navigate(targetToOpen) : this.open(targetToOpen);
                     else {
-                        if (!targetToOpen.startsWith("http:") && !targetToOpen.startsWith("https:")) throw new Error("LNK target is not a valid file, folder, or URL, or does not exist.");
+                        if (!targetToOpen.startsWith("http:") && !targetToOpen.startsWith("https:")) throw new Error("快捷方式目标不是有效的文件、文件夹或 URL，或者不存在。");
                         await apps.load("iexplore").then(e => {
                             e ?.start && e.start({
                                 contents: targetToOpen
@@ -764,8 +764,8 @@ export class Explorer {
                 }
             } catch (e) {
                 dialogHandler.spawnDialog({
-                    title: "Error Opening Shortcut",
-                    text: `Could not open shortcut: "${dm.basename(filePath)}". ${e.message}`,
+                    title: "打开快捷方式时出错",
+                    text: `无法打开快捷方式："${dm.basename(filePath)}"。${e.message}`,
                     icon: "error",
                     buttons: [
                         ["确定", e => wm.closeWindow(e.target.closest("app").id)]
@@ -773,7 +773,7 @@ export class Explorer {
                 })
             } else dialogHandler.spawnDialog({
                 title: "错误",
-                text: `Shortcut target "${dm.basename(filePath)}" not found or is not a file.`,
+                text: `找不到快捷方式目标"${dm.basename(filePath)}"，或者它不是文件。`,
                 icon: "error",
                 buttons: [
                     ["确定", e => wm.closeWindow(e.target.closest("app").id)]
@@ -844,14 +844,14 @@ export class Explorer {
         const i = this.clipboard.path,
             n = this.clipboard.operation;
         var o;
-        o = `Pasting "${this.clipboard.name}"...`, t ?.showLoadingOverlay ?.(o);
+        o = `正在粘贴"${this.clipboard.name}"...`, t ?.showLoadingOverlay ?.(o);
         try {
             "copy" === n ? await dm.copy(i, e) : "cut" === n && (await dm.move(i, e), this.clipboard = null, document.dispatchEvent(new CustomEvent("clipboardUpdated", {
                 detail: null
             })))
         } catch (e) {
             dialogHandler.spawnDialog({
-                title: "Paste Error",
+                title: "粘贴错误",
                 text: e.message,
                 icon: "error",
                 buttons: [
@@ -866,9 +866,9 @@ export class Explorer {
         if (!e || 0 === e.length) return;
         const n = dm.basename(t) || "root",
             o = document.createElement("div");
-        o.innerHTML = `<p>Uploading to ${n}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="upload-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        o.innerHTML = `<p>正在上传到 ${n}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="upload-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
         const s = dialogHandler.spawnDialog({
-                title: "Uploading...",
+                title: "正在上传...",
                 text: o.innerHTML,
                 icon: "info",
                 noClose: !0,
@@ -882,7 +882,7 @@ export class Explorer {
         try {
             for (let i = 0; i < e.length; i++) {
                 const n = e[i];
-                r && (r.textContent = `Uploading: ${n.name}`);
+                r && (r.textContent = `正在上传：${n.name}`);
                 let o = n.name,
                     s = 1,
                     a = dm.join(t, o);
@@ -897,8 +897,8 @@ export class Explorer {
             }
             i ? i.reload() : this.setupDesktop(), wm._windows[s] && wm.closeWindow(s), dialogHandler.spawnDialog({
                 icon: "info",
-                title: "Upload Complete",
-                text: `${d} file(s) successfully uploaded to ${n}.`,
+                title: "上传完成",
+                text: `已成功将 ${d} 个文件上传到 ${n}。`,
                 buttons: [
                     ["确定", e => wm.closeWindow(e.target.closest("app").id)]
                 ]
@@ -906,8 +906,8 @@ export class Explorer {
         } catch (e) {
             wm._windows[s] && wm.closeWindow(s), dialogHandler.spawnDialog({
                 icon: "error",
-                text: `Could not upload files: ${e.message}`,
-                title: "Upload Error"
+                text: `无法上传文件：${e.message}`,
+                title: "上传错误"
             })
         }
     }
@@ -918,13 +918,13 @@ export class Explorer {
             let s, a, l, r = !1;
             switch (e) {
                 case "new-folder":
-                    s = "New Folder", a = "", l = null;
+                    s = "新建文件夹", a = "", l = null;
                     break;
                 case "new-txt":
-                    s = "New 文本文档", a = ".txt", l = "";
+                    s = "新建文本文档", a = ".txt", l = "";
                     break;
                 case "new-bmp":
-                    s = "New 位图图像", a = ".bmp", l = new Blob([], {
+                    s = "新建位图图像", a = ".bmp", l = new Blob([], {
                         type: "image/bmp"
                     });
                     break;
@@ -944,7 +944,7 @@ export class Explorer {
                     d = 1,
                     c = dm.join(t, r);
                 for (; await dm.open(c);) r = `${s} (${d})${a}`, c = dm.join(t, r), d++;
-                o = `Creating "${r}"...`, i ?.showLoadingOverlay ?.(o), "new-folder" === e ? await dm.mkdir(c) : await dm.writeFile(c, l), n();
+                o = `正在创建"${r}"...`, i ?.showLoadingOverlay ?.(o), "new-folder" === e ? await dm.mkdir(c) : await dm.writeFile(c, l), n();
                 const p = !i && t.startsWith(`C:/Documents and Settings/${shell._currentUser}/Desktop`);
                 setTimeout(() => {
                     const e = p ? wm._desktop.querySelector("scene_iconspace") : i.window.querySelector("items"),
@@ -955,7 +955,7 @@ export class Explorer {
         } catch (e) {
             n(), dialogHandler.spawnDialog({
                 icon: "error",
-                text: `Could not create item: ${e.message}`,
+                text: `无法创建项目：${e.message}`,
                 title: "错误"
             })
         } finally {
@@ -988,7 +988,7 @@ export class Explorer {
                     await dm.rename(t, e)
                 } catch (e) {
                     n.textContent = o, dialogHandler.spawnDialog({
-                        title: "Rename Error",
+                        title: "重命名错误",
                         text: e.message,
                         icon: "error",
                         buttons: [
@@ -1008,19 +1008,19 @@ export class Explorer {
     async _handleDelete(e, t) {
         e.endsWith("_VIRTUAL") ? dialogHandler.spawnDialog({
             title: "错误",
-            text: "System items cannot be moved to the Recycle Bin.",
+            text: "系统项目不能移到回收站。",
             icon: "error",
             buttons: [
                 ["确定", e => wm.closeWindow(e.target.closest("app").id)]
             ]
         }) : dialogHandler.spawnDialog({
-            title: "Confirm File Delete",
-            text: `Are you sure you want to send "${dm.basename(e)}" to the Recycle Bin?`,
+            title: "确认删除文件",
+            text: `确定要将"${dm.basename(e)}"放入回收站吗？`,
             icon: "question",
             buttons: [
                 ["是", async i => {
                     var n;
-                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", n = `Sending "${dm.basename(e)}" to Recycle Bin...`, t ?.showLoadingOverlay ?.(n);
+                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", n = `正在将"${dm.basename(e)}"放入回收站...`, t ?.showLoadingOverlay ?.(n);
                     try {
                         await dm.delete(e)
                     } catch (e) {
@@ -1112,7 +1112,7 @@ export class Explorer {
             skipIteratedPosition: !0,
             noTaskbarButton: !0
         });
-        wm.setCaption(v, "Open With"), wm.setSize(v, 380, "auto"), wm.setDialog(v), wm.removeIcon(v), d.onclick = async () => {
+        wm.setCaption(v, "打开方式"), wm.setSize(v, 380, "auto"), wm.setDialog(v), wm.removeIcon(v), d.onclick = async () => {
             if (u && h) {
                 const t = o.querySelector("#ow-always-use-checkbox");
                 if (t && t.checked && "exe" !== w && "lnk" !== w) {
@@ -1163,12 +1163,12 @@ export class Explorer {
         if (d) m = [{
             label: "还原",
             action: async () => {
-                r && r.showLoadingOverlay(`Restoring "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+                r && r.showLoadingOverlay(`正在还原"${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
                 try {
                     await dm.restoreFromRecycleBin(t)
                 } catch (e) {
                     dialogHandler.spawnDialog({
-                        title: "Restore Error",
+                        title: "还原错误",
                         text: e.message,
                         icon: "error"
                     })
@@ -1190,17 +1190,17 @@ export class Explorer {
         }, {
             label: "删除",
             action: () => dialogHandler.spawnDialog({
-                title: "Confirm File Delete",
-                text: `Are you sure you want to permanently delete "${dm.basename(t)}"?`,
+                title: "确认删除文件",
+                text: `确定要永久删除"${dm.basename(t)}"吗？`,
                 icon: "question",
                 buttons: [
                     ["是", async e => {
-                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`Deleting "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`正在删除"${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
                         try {
                             await dm.permanentDelete(t)
                         } catch (e) {
                             dialogHandler.spawnDialog({
-                                title: "Delete Error",
+                                title: "删除错误",
                                 text: e.message,
                                 icon: "error"
                             })
@@ -1221,8 +1221,8 @@ export class Explorer {
             action: async () => {
                 const e = await dm.open(t);
                 e ?.metadata ?.originalPath ? dialogHandler.spawnDialog({
-                    title: `${e.name} Properties`,
-                    text: `Original Location: ${e.metadata.originalPath}<br>Date Deleted: ${new Date(e.metadata.recycledAt||0).toLocaleString()}<br>Type: ${e.type}`,
+                    title: `${e.name} 属性`,
+                    text: `原始位置：${e.metadata.originalPath}<br>删除日期：${new Date(e.metadata.recycledAt||0).toLocaleString()}<br>类型：${"folder"===e.type?"文件夹":"文件"}`,
                     icon: "info"
                 }) : this._showProperties(t)
             }
@@ -1280,12 +1280,12 @@ export class Explorer {
                 o.length > 0 && o.push({
                     type: "divider"
                 }), o.push({
-                    label: "Choose Program...",
+                    label: "选择程序...",
                     action: () => this._showOpenWithDialog(t, c, u)
                 })
             }
             m = "zip" === c ? [{
-                label: "Extract All...",
+                label: "全部提取...",
                 action: () => this._handleExtract(t, n ? `C:/Documents and Settings/${shell._currentUser}/Desktop` : r.pwd),
                 default: !0
             }, {
@@ -1295,17 +1295,17 @@ export class Explorer {
                 action: () => this._handleItemDoubleClick(t, a, c, i, r, u),
                 default: !0
             }], "file" === a && o.length > 0 && m.push({
-                label: "Open With",
+                label: "打开方式",
                 submenu: o,
                 isSubmenuHolder: !0
             }), "folder" !== a || l || m.push({
                 label: "资源管理器",
                 action: () => this.open(t)
             }), s.push({
-                label: "Compressed (zipped) Folder",
+                label: "压缩(zipped)文件夹",
                 action: () => this._handleCompress(t, n ? `C:/Documents and Settings/${shell._currentUser}/Desktop` : r.pwd)
             }), s.push({
-                label: "Local Computer (Download)",
+                label: "本地计算机（下载）",
                 action: () => this._handleDownload(t)
             }), m.push({
                 label: "发送到",
@@ -1314,7 +1314,7 @@ export class Explorer {
             }), p && !l && "file" === a && (m.push({
                 type: "divider"
             }), m.push({
-                label: "Set as Desktop Background",
+                label: "设为桌面背景",
                 action: async () => {
                     if (document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", !shell._currentUser) return;
                     const e = `user_${shell._currentUser}`;
@@ -1373,14 +1373,14 @@ export class Explorer {
                 const e = await dm.getRecycleBinStatus();
                 e.isEmpty ? dialogHandler.spawnDialog({
                     title: "回收站",
-                    text: "The Recycle Bin is already empty.",
+                    text: "回收站已经是空的。",
                     icon: "info",
                     buttons: [
                         ["确定", e => wm.closeWindow(e.target.closest("app").id)]
                     ]
                 }) : dialogHandler.spawnDialog({
-                    title: "Confirm Action",
-                    text: `Are you sure you want to permanently delete all ${e.count} item(s) in the Recycle Bin?`,
+                    title: "确认操作",
+                    text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
                     icon: "question",
                     buttons: [
                         ["是", async e => {
@@ -1392,7 +1392,7 @@ export class Explorer {
                             } catch (e) {
                                 dialogHandler.spawnDialog({
                                     title: "错误",
-                                    text: `Could not empty Recycle Bin: ${e.message}`,
+                                    text: `无法清空回收站：${e.message}`,
                                     icon: "error",
                                     buttons: [
                                         ["确定", e => wm.closeWindow(e.target.closest("app").id)]
@@ -1428,18 +1428,18 @@ export class Explorer {
                 const e = await dm.getRecycleBinStatus();
                 e.isEmpty ? dialogHandler.spawnDialog({
                     title: "回收站",
-                    text: "The Recycle Bin is already empty.",
+                    text: "回收站已经是空的。",
                     icon: "info",
                     buttons: [
                         ["确定", e => wm.closeWindow(e.target.closest("app").id)]
                     ]
                 }) : dialogHandler.spawnDialog({
-                    title: "Confirm Action",
-                    text: `Are you sure you want to permanently delete all ${e.count} item(s) in the Recycle Bin?`,
+                    title: "确认操作",
+                    text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
                     icon: "question",
                     buttons: [
                         ["是", async e => {
-                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("Emptying Recycle Bin...");
+                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("正在清空回收站...");
                             try {
                                 const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
                                 for (const t of e) await dm.permanentDelete(t.id);
@@ -1447,7 +1447,7 @@ export class Explorer {
                             } catch (e) {
                                 dialogHandler.spawnDialog({
                                     title: "错误",
-                                    text: `Could not empty Recycle Bin: ${e.message}`,
+                                    text: `无法清空回收站：${e.message}`,
                                     icon: "error",
                                     buttons: [
                                         ["确定", e => wm.closeWindow(e.target.closest("app").id)]
@@ -1489,10 +1489,10 @@ export class Explorer {
         }];
         else {
             const e = [{
-                    label: "Compressed (zipped) Folder",
+                    label: "压缩(zipped)文件夹",
                     action: () => this._handleCompress(t, t)
                 }, {
-                    label: "Local Computer (Download)",
+                    label: "本地计算机（下载）",
                     action: () => this._handleDownload(t)
                 }],
                 n = [{
@@ -1596,12 +1596,12 @@ export class Explorer {
         });
         if ("RECYCLE_BIN_VIRTUAL" === e || e === DiskManager.RECYCLE_BIN_PATH) {
             const e = await dm.getRecycleBinStatus(),
-                t = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">General</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="text-align:center; margin-bottom:15px; margin-top:10px;"><img src="res/icons/${e.isEmpty?"recycler empty.png":"recycler full.png"}" style="width:32px; height:32px; margin-bottom:5px;"><p style="font-weight:bold; margin:0;">Recycle Bin</p></div><hr><p>Total items: ${e.count}</p><p>Recycles files and folders you delete.</p><div style="text-align:center; margin-top:20px;"><winbutton id="empty-recycle-bin"><btnopt>Empty Recycle Bin</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>OK</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>Cancel</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>Apply</btnopt></winbutton></btncontainer></appcontentholder>`,
+                t = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">常规</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="text-align:center; margin-bottom:15px; margin-top:10px;"><img src="res/icons/${e.isEmpty?"recycler empty.png":"recycler full.png"}" style="width:32px; height:32px; margin-bottom:5px;"><p style="font-weight:bold; margin:0;">回收站</p></div><hr><p>项目总数：${e.count}</p><p>回收您删除的文件和文件夹。</p><div style="text-align:center; margin-top:20px;"><winbutton id="empty-recycle-bin"><btnopt>清空回收站</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>取消</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>应用</btnopt></winbutton></btncontainer></appcontentholder>`,
                 i = document.createElement("template");
             i.innerHTML = t;
             const n = i.content.firstElementChild.cloneNode(!0),
                 o = wm.createNewWindow("properties", n);
-            wm.setCaption(o, "Recycle Bin Properties"), wm.setIcon(o, e.isEmpty ? "recycler empty.png" : "recycler full.png"), wm.setSize(o, 360, 300), wm.setDialog(o), wm.setupTabs(o);
+            wm.setCaption(o, "回收站 属性"), wm.setIcon(o, e.isEmpty ? "recycler empty.png" : "recycler full.png"), wm.setSize(o, 360, 300), wm.setDialog(o), wm.setupTabs(o);
             const s = wm._windows[o];
             return s.querySelector("#prop-ok").onclick = () => wm.closeWindow(o), s.querySelector("#prop-cancel").onclick = () => wm.closeWindow(o), void(s.querySelector("#empty-recycle-bin").onclick = () => {
                 this._showRecycleBinContextMenu({
@@ -1616,64 +1616,64 @@ export class Explorer {
             const t = dm.basename(e).replace("_VIRTUAL", "").replace(/_/g, " ");
             return void dialogHandler.spawnDialog({
                 title: t,
-                text: "Type: System Object\nLocation: System",
+                text: "类型：系统对象\n位置：系统",
                 icon: "info"
             })
         }
         const t = e => {
-                if (0 === e) return "0 bytes";
+                if (0 === e) return "0 字节";
                 const t = Math.floor(Math.log(e) / Math.log(1024));
-                return parseFloat((e / Math.pow(1024, t)).toFixed(2)) + ` ${["Bytes","KB","MB","GB"][t]}`
+                return parseFloat((e / Math.pow(1024, t)).toFixed(2)) + ` ${["字节","KB","MB","GB"][t]}`
             },
             i = await dm.open(e);
         if (!i) return void dialogHandler.spawnDialog({
             title: "错误",
-            text: "Item not found.",
+            text: "找不到该项目。",
             icon: "error"
         });
         const n = i.name.split(".").pop().toLowerCase(),
             o = await this._getEffectiveFileAssociation(n),
-            s = "folder" === i.type ? "File Folder" : (e => ({
+            s = "folder" === i.type ? "文件夹" : (e => ({
                 txt: "文本文档",
                 log: "文本文档",
-                ini: "Configuration Settings",
-                rtf: "Rich 文本文档",
-                doc: "Microsoft Word Document",
+                ini: "配置设置",
+                rtf: "RTF 文档",
+                doc: "Microsoft Word 文档",
                 bmp: "位图图像",
-                jpg: "JPG File",
-                jpeg: "JPEG File",
-                png: "PNG File",
-                gif: "GIF File",
-                mp3: "MP3 Audio File",
-                wav: "WAV Audio File",
-                wma: "Windows Media Audio file",
-                mp4: "MP4 Video File",
-                wmv: "Windows Media Video file",
-                avi: "AVI Video File",
-                exe: "Application",
-                com: "MS-DOS Application",
-                bat: "MS-DOS Batch File",
-                zip: "Compressed (zipped) Folder",
-                html: "HTML Document",
-                htm: "HTML Document",
-                url: "Internet Shortcut",
+                jpg: "JPG 文件",
+                jpeg: "JPEG 文件",
+                png: "PNG 文件",
+                gif: "GIF 文件",
+                mp3: "MP3 音频文件",
+                wav: "WAV 音频文件",
+                wma: "Windows Media 音频文件",
+                mp4: "MP4 视频文件",
+                wmv: "Windows Media 视频文件",
+                avi: "AVI 视频文件",
+                exe: "应用程序",
+                com: "MS-DOS 应用程序",
+                bat: "MS-DOS 批处理文件",
+                zip: "压缩(zipped)文件夹",
+                html: "HTML 文档",
+                htm: "HTML 文档",
+                url: "Internet 快捷方式",
                 lnk: "快捷方式",
-                fon: "Font File",
-                ttf: "TrueType Font file",
-                otf: "OpenType Font file",
-                theme: "Windows Theme File",
-                msstyles: "Windows Visual Style File",
-                wsz: "Winamp Skin",
-                swf: "Shockwave Flash Object"
-            }[e.toLowerCase()] || `${e.toUpperCase()} File`))(n),
+                fon: "字体文件",
+                ttf: "TrueType 字体文件",
+                otf: "OpenType 字体文件",
+                theme: "Windows 主题文件",
+                msstyles: "Windows 视觉样式文件",
+                wsz: "Winamp 皮肤",
+                swf: "Shockwave Flash 对象"
+            }[e.toLowerCase()] || `${e.toUpperCase()} 文件`))(n),
             a = o.icon.startsWith("C:/") ? dm.getVfsUrl(o.icon) : `res/icons/${o.icon}`,
             l = i.content instanceof Blob ? i.content.size : i.content ? (new TextEncoder).encode(i.content).length : 0,
             r = l > 0 ? 4096 * Math.ceil(l / 4096) : 0,
-            d = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">General</li><li class="disabled">Security</li><li class="disabled">Summary</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="display:flex; align-items:center; margin-bottom:10px; margin-top:5px;"><img id="prop-icon" src="" style="width:32px; height:32px; margin-right:10px;"><div id="prop-filename" style="width:100%; padding: 3px; border: 1px inset #ccc; background-color: #fff; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${i.name}</div></div><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Type of file:</td><td id="prop-filetype">${s}</td></tr><tr><td>Opens with:</td><td style="display:flex; align-items:center;"><img src="${a}" style="width:16px; height:16px; margin-right:5px;">${o.appName} <winbutton id="prop-change-openwith" style="margin-left:8px;"><btnopt>Change...</btnopt></winbutton></td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Location:</td><td id="prop-location">${dm.dirname(i.id)}</td></tr><tr><td>Size:</td><td id="prop-size">${t(l)} (${l.toLocaleString()} bytes)</td></tr><tr><td>Size on disk:</td><td id="prop-size-disk">${t(r)} (${r.toLocaleString()} bytes)</td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Created:</td><td id="prop-created">${new Date(i.createdAt).toLocaleString()}</td></tr><tr><td>Modified:</td><td id="prop-modified">${new Date(i.modifiedAt).toLocaleString()}</td></tr><tr><td>Accessed:</td><td id="prop-accessed">${new Date(i.modifiedAt).toLocaleString()}</td></tr></table><hr><div style="display:flex; align-items:center;"><span style="margin-right:10px;">Attributes:</span><input type="checkbox" id="prop-readonly" disabled><label for="prop-readonly" style="margin-right:15px;">Read-only</label><input type="checkbox" id="prop-hidden" disabled><label for="prop-hidden" style="margin-right:auto;">Hidden</label><winbutton class="disabled"><btnopt>Advanced...</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>OK</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>Cancel</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>Apply</btnopt></winbutton></btncontainer></appcontentholder>`,
+            d = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">常规</li><li class="disabled">安全</li><li class="disabled">摘要</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="display:flex; align-items:center; margin-bottom:10px; margin-top:5px;"><img id="prop-icon" src="" style="width:32px; height:32px; margin-right:10px;"><div id="prop-filename" style="width:100%; padding: 3px; border: 1px inset #ccc; background-color: #fff; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${i.name}</div></div><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">文件类型：</td><td id="prop-filetype">${s}</td></tr><tr><td>打开方式：</td><td style="display:flex; align-items:center;"><img src="${a}" style="width:16px; height:16px; margin-right:5px;">${o.appName} <winbutton id="prop-change-openwith" style="margin-left:8px;"><btnopt>更改...</btnopt></winbutton></td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">位置：</td><td id="prop-location">${dm.dirname(i.id)}</td></tr><tr><td>大小：</td><td id="prop-size">${t(l)} (${l.toLocaleString()} 字节)</td></tr><tr><td>占用空间：</td><td id="prop-size-disk">${t(r)} (${r.toLocaleString()} 字节)</td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">创建时间：</td><td id="prop-created">${new Date(i.createdAt).toLocaleString()}</td></tr><tr><td>修改时间：</td><td id="prop-modified">${new Date(i.modifiedAt).toLocaleString()}</td></tr><tr><td>访问时间：</td><td id="prop-accessed">${new Date(i.modifiedAt).toLocaleString()}</td></tr></table><hr><div style="display:flex; align-items:center;"><span style="margin-right:10px;">属性：</span><input type="checkbox" id="prop-readonly" disabled><label for="prop-readonly" style="margin-right:15px;">只读</label><input type="checkbox" id="prop-hidden" disabled><label for="prop-hidden" style="margin-right:auto;">隐藏</label><winbutton class="disabled"><btnopt>高级...</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>取消</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>应用</btnopt></winbutton></btncontainer></appcontentholder>`,
             c = document.createElement("template");
         c.innerHTML = d;
         const p = wm.createNewWindow("properties", c.content.firstElementChild.cloneNode(!0));
-        wm.setCaption(p, `${i.name} Properties`), wm.setSize(p, 365, 430), wm.setDialog(p), wm.setupTabs(p);
+        wm.setCaption(p, `${i.name} 属性`), wm.setSize(p, 365, 430), wm.setDialog(p), wm.setupTabs(p);
         const m = await ExplorerWindow.determineIconName(i);
         wm.setIcon(p, m.iconNameForWM);
         const u = wm._windows[p].querySelector("#prop-icon");
@@ -1694,9 +1694,9 @@ export class Explorer {
     async _handleDownload(e, t = null, i = null) {
         let n, o;
         const s = document.createElement("div");
-        s.innerHTML = '<p>Preparing download...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="download-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>';
+        s.innerHTML = '<p>正在准备下载...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="download-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>';
         const a = dialogHandler.spawnDialog({
-                title: "Downloading...",
+                title: "正在下载...",
                 text: s.innerHTML,
                 icon: "info",
                 noClose: !0,
@@ -1706,41 +1706,41 @@ export class Explorer {
             r = l ?.querySelector("progress"),
             d = l ?.querySelector("#download-status-text");
         try {
-            if (t && i) n = t, o = i, d && (d.textContent = `Preparing ${o}...`), r && (r.value = 50);
+            if (t && i) n = t, o = i, d && (d.textContent = `正在准备 ${o}...`), r && (r.value = 50);
             else {
                 const t = await dm.open(e);
-                if (!t) throw new Error("File or folder not found.");
-                if ("file" === t.type) d && (d.textContent = `Reading ${t.name}...`), n = t.content instanceof Blob ? t.content : new Blob([t.content], {
+                if (!t) throw new Error("找不到文件或文件夹。");
+                if ("file" === t.type) d && (d.textContent = `正在读取 ${t.name}...`), n = t.content instanceof Blob ? t.content : new Blob([t.content], {
                     type: "text/plain"
                 }), o = t.name, r && (r.value = 100);
                 else if ("folder" === t.type) {
-                    d && (d.textContent = `Zipping ${t.name}...`);
+                    d && (d.textContent = `正在压缩 ${t.name}...`);
                     const e = new JSZip;
                     await this._zipFolderRecursive(e, t.id, t.name), n = await e.generateAsync({
                         type: "blob",
                         compression: "DEFLATE",
                         streamFiles: !0,
                         onUpdate: e => {
-                            r && (r.value = e.percent), d && (d.textContent = e.currentFile ? `Compressing: ${e.currentFile}` : `Compressing... ${e.percent.toFixed(0)}%`)
+                            r && (r.value = e.percent), d && (d.textContent = e.currentFile ? `正在压缩：${e.currentFile}` : `正在压缩... ${e.percent.toFixed(0)}%`)
                         }
                     }), o = `${t.name}.zip`
                 }
             }
-            d && (d.textContent = "Saving to your device..."), r && (r.value = 100);
+            d && (d.textContent = "正在保存到您的设备..."), r && (r.value = 100);
             const s = URL.createObjectURL(n),
                 l = document.createElement("a");
             l.href = s, l.download = o, document.body.appendChild(l), l.click(), document.body.removeChild(l), URL.revokeObjectURL(s), wm._windows[a] && wm.closeWindow(a), dialogHandler.spawnDialog({
                 icon: "info",
-                title: "Download Complete",
-                text: `"${o}" has been successfully downloaded to your device.`,
+                title: "下载完成",
+                text: `"${o}" 已成功下载到您的设备。`,
                 buttons: [
                     ["确定", e => wm.closeWindow(e.target.closest("app").id)]
                 ]
             })
         } catch (e) {
             wm._windows[a] && wm.closeWindow(a), dialogHandler.spawnDialog({
-                title: "Download Error",
-                text: e.message || "Could not complete the download.",
+                title: "下载错误",
+                text: e.message || "无法完成下载。",
                 icon: "error"
             })
         }
@@ -1759,14 +1759,14 @@ export class Explorer {
     async _handleCompress(e, t) {
         const i = await dm.open(e);
         if (!i) return void dialogHandler.spawnDialog({
-            title: "Compress Error",
-            text: "File or folder not found.",
+            title: "压缩错误",
+            text: "找不到文件或文件夹。",
             icon: "error"
         });
         const n = document.createElement("div");
-        n.innerHTML = `<p>Compressing "${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="compress-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        n.innerHTML = `<p>正在压缩"${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="compress-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
         const o = dialogHandler.spawnDialog({
-                title: "Compressing...",
+                title: "正在压缩...",
                 text: n.innerHTML,
                 icon: "info",
                 noClose: !0
@@ -1776,9 +1776,9 @@ export class Explorer {
             l = s ? s.querySelector("#compress-status-text") : null,
             r = new JSZip;
         try {
-            l && (l.textContent = "Preparing files..."), "folder" === i.type ? await this._zipFolderRecursive(r.folder(i.name), i.id, "") : r.file(i.name, i.content);
+            l && (l.textContent = "正在准备文件..."), "folder" === i.type ? await this._zipFolderRecursive(r.folder(i.name), i.id, "") : r.file(i.name, i.content);
             const e = e => {
-                    a && (a.value = e.percent), l && e.currentFile ? l.textContent = `Adding: ${e.currentFile}` : l && (l.textContent = `Compressing... ${e.percent.toFixed(0)}%`)
+                    a && (a.value = e.percent), l && e.currentFile ? l.textContent = `正在添加：${e.currentFile}` : l && (l.textContent = `正在压缩... ${e.percent.toFixed(0)}%`)
                 },
                 n = await r.generateAsync({
                     type: "blob",
@@ -1786,7 +1786,7 @@ export class Explorer {
                     streamFiles: !0,
                     onUpdate: e
                 });
-            l && (l.textContent = "Saving compressed file...");
+            l && (l.textContent = "正在保存压缩文件...");
             const o = i.name.split(".")[0];
             let s = `${o}.zip`,
                 d = 1,
@@ -1795,8 +1795,8 @@ export class Explorer {
             await dm.writeFile(c, n)
         } catch (e) {
             dialogHandler.spawnDialog({
-                title: "Compression Error",
-                text: `Failed to create zip file: ${e.message}`,
+                title: "压缩错误",
+                text: `创建 zip 文件失败：${e.message}`,
                 icon: "error"
             })
         } finally {
@@ -1806,14 +1806,14 @@ export class Explorer {
     async _handleExtract(e, t = null) {
         const i = await dm.open(e);
         if (!(i && i.content instanceof Blob)) return void dialogHandler.spawnDialog({
-            title: "Extract Error",
-            text: "Invalid or empty ZIP file.",
+            title: "提取错误",
+            text: "ZIP 文件无效或为空。",
             icon: "error"
         });
         const n = document.createElement("div");
-        n.innerHTML = `<p>Extracting "${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="extract-status" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        n.innerHTML = `<p>正在提取"${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="extract-status" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
         const o = dialogHandler.spawnDialog({
-                title: "Extracting...",
+                title: "正在提取...",
                 text: n.innerHTML,
                 icon: "info",
                 noClose: !0
@@ -1851,15 +1851,15 @@ export class Explorer {
                         suppressEvents: !0
                     }), c++;
                     const r = d > 0 ? c / d * 100 : 100;
-                    a && (a.value = r), l && (l.textContent = `Extracting: ${t.name}`)
+                    a && (a.value = r), l && (l.textContent = `正在提取：${t.name}`)
                 }
             }
             const p = wm._desktop ? null : Object.values(wm._windows).find(e => e.explorerWindowInstance && e.explorerWindowInstance.pwd === t) ?.explorerWindowInstance;
             p ? p.reload() : this.setupDesktop()
         } catch (e) {
             dialogHandler.spawnDialog({
-                title: "Extraction Error",
-                text: `Failed to extract zip file: ${e.message}`,
+                title: "提取错误",
+                text: `提取 zip 文件失败：${e.message}`,
                 icon: "error"
             })
         } finally {
@@ -1948,7 +1948,7 @@ class ExplorerWindow {
             l = this.window.querySelector(".sidebargroup.details"),
             r = t ?.endsWith("_VIRTUAL");
         e && t && !r ? (i.classList.remove("disabled"), n.classList.remove("disabled"), dm.open(t).then(e => {
-            e && (o && (o.textContent = e.name || "Unknown"), s && (s.textContent = e.type ? e.type.charAt(0).toUpperCase() + e.type.slice(1) : "Unknown"), a && (a.textContent = `Modified: ${new Date(e.modifiedAt).toLocaleDateString()}`), l && l.classList.remove("collapsed"))
+            e && (o && (o.textContent = e.name || "未知"), s && (s.textContent = e.type ? ("folder" === e.type ? "文件夹" : "文件") : "未知"), a && (a.textContent = `修改时间：${new Date(e.modifiedAt).toLocaleDateString()}`), l && l.classList.remove("collapsed"))
         })) : (i.classList.add("disabled"), n.classList.add("disabled"), o && (o.textContent = ""), s && (s.textContent = ""), a && (a.textContent = ""), l && l.classList.add("collapsed"))
     }
     showLoadingOverlay(e = "正在加载...") {
@@ -2064,7 +2064,7 @@ class ExplorerWindow {
         document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.window.querySelector("[name=go-up]").classList.add("disabled"), e && void 0 !== this.pwd && "" !== this.pwd && this.historyPush(this.pwd), this.pwd = "", this.window.querySelector("#sidebar-parentfolder").style.display = "none";
         const t = this.window.querySelector("#explorer-addressbar-combo img"),
             i = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        t && (t.src = "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("Loading drives..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
+        t && (t.src = "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("正在加载驱动器..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
     }
     async navigate(e, {
         modifyHistory: t = !0
@@ -2078,7 +2078,7 @@ class ExplorerWindow {
         if (!n) {
             dialogHandler.spawnDialog({
                 title: "错误",
-                text: `Windows cannot find '${e}'. Check spelling.`,
+                text: `Windows 找不到 '${e}'。请检查拼写是否正确。`,
                 icon: "error",
                 buttons: [
                     ["确定", e => wm.closeWindow(e.target.closest("app").id)]
@@ -2105,7 +2105,7 @@ class ExplorerWindow {
             r = this.pwd.substring(0, 1);
         if (this.pwd === `${r}:/`) {
             l && (l.style.display = "none");
-            const e = `${"A"===r?"3½ Floppy":"E"===r?"CD Drive":"本地磁盘"} (${r}:)`;
+            const e = `${"A"===r?"3½ 软盘":"E"===r?"CD 驱动器":"本地磁盘"} (${r}:)`;
             wm.setCaption(this.hWnd, e), wm.setIcon(this.hWnd, "A" === r ? "floppy.png" : "E" === r ? "cddrive.png" : "drive.png")
         } else {
             if (l) {
@@ -2118,15 +2118,15 @@ class ExplorerWindow {
         shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reload()
     }
     async reloadDrives() {
-        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.showLoadingOverlay("Loading drives...");
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.showLoadingOverlay("正在加载驱动器...");
         const e = this.window.querySelector("items");
         if (!e) return this.hideLoadingOverlay(), void(document.body.style.cursor = "");
         e.innerHTML = "", this.updateSidebarTasks(!1);
         const t = Object.keys(window.dm.storages).sort();
         for (const i of t) {
-            let t = `Local Disk (${i}:)`,
+            let t = `本地磁盘 (${i}:)`,
                 n = "drive.png";
-            "A" === i ? (t = `3½ Floppy (${i}:)`, n = "floppy.png") : "E" === i && (t = `CD Drive (${i}:)`, n = "cddrive.png");
+            "A" === i ? (t = `3½ 软盘 (${i}:)`, n = "floppy.png") : "E" === i && (t = `CD 驱动器 (${i}:)`, n = "cddrive.png");
             const o = {
                 label: t,
                 icon: n,
@@ -2188,7 +2188,7 @@ class ExplorerWindow {
         try {
             if ("" === this.pwd) await this.reloadDrives();
             else {
-                this.showLoadingOverlay(`Loading "${this.pwd}"...`);
+                this.showLoadingOverlay(`正在加载"${this.pwd}"...`);
                 const e = this.window.querySelector("items");
                 if (!e) return this.hideLoadingOverlay(), this._isReloading = !1, void(this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0)));
                 e.innerHTML = "", this.updateSidebarTasks(!1);
@@ -2221,7 +2221,7 @@ class ExplorerWindow {
         } catch (e) {
             this.hideLoadingOverlay(), dialogHandler.spawnDialog({
                 title: "错误",
-                text: `Could not load folder contents: ${e.message}`,
+                text: `无法加载文件夹内容：${e.message}`,
                 icon: "error",
                 buttons: [
                     ["确定", e => wm.closeWindow(e.target.closest("app").id)]

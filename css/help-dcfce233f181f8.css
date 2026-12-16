@@ -231,7 +231,7 @@ helpcontents#updates section:first-of-type {
 }
 
 helpcontents#updates section:first-of-type h1:after {
-    content: " - latest"
+    content: " - 最新"
 }
 
 helpcontents#updates section h1 {

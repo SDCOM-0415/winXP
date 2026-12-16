@@ -162,7 +162,7 @@ taskbar startbtn:before {
 
 taskbar startbtn:after {
     display: inline-block;
-    content: "Start";
+    content: "开始";
     font-family: var(--contentFont);
     font-size: var(--contentFontSize);
     font-weight: 600;
@@ -1858,7 +1858,7 @@ appcontentholder systemfilesprompt span {
 
 appcontentholder systemfilesprompt span:hover {
     text-decoration: underline;
-    content: "I'll do it anyway bitch"
+    content: "我偏要这么干"
 }
 
 app.dialogbox grabber.resize,

@@ -18,27 +18,20 @@ var STRING_WIN = "";
 var showRestartGame = true;
 var cardsAreMoving = false;
 
-if (userLanguage.substring(0,2)=="es")
+STRING_NEWGAME = "新游戏";
+STRING_SELECTDIFFICULTY = "请选择游戏难度：";
+STRING_EASY = "初级：一种花色";
+STRING_MEDIUM = "中级：两种花色";
+STRING_HARD = "高级：四种花色";
+STRING_SCORE = "得分：";
+STRING_MOVES = "步数：";
+STRING_WIN = "恭喜，你赢了！";
+
+// Bitmap fonts above only contain ASCII glyphs, so Chinese UI text is
+// rendered with Phaser Text (system font) instead of bitmapText.
+function makeCnText(x, y, text, size, color, bold)
 	{
-	STRING_NEWGAME = "Nuevo juego";
-	STRING_SELECTDIFFICULTY = "Seleccione el nivel de dificultad de la partida:";
-	STRING_EASY = "F" + String.fromCharCode(225) + "cil: un palo";
-	STRING_MEDIUM = "Medio: dos palos";
-	STRING_HARD = "Dif" + String.fromCharCode(237) + "cil: cuatro palos";
-	STRING_SCORE = "Puntuaci" + String.fromCharCode(243) + "n: ";
-	STRING_MOVES = "Manos: ";
-	STRING_WIN = String.fromCharCode(161) + "Victoria!";
-	}
-	else
-	{
-	STRING_NEWGAME = "New game";
-	STRING_SELECTDIFFICULTY = "Select the game difficulty you want:";
-	STRING_EASY = "Easy: One Suit";
-	STRING_MEDIUM = "Medium: Two Suits";
-	STRING_HARD = "Difficult: Four Suits";
-	STRING_SCORE = "Score: ";
-	STRING_MOVES = "Moves: ";
-	STRING_WIN = "You Won!";
+	return SimpleGame.myGame.make.text(x, y, text, { font: (bold ? "bold " : "") + size + "px \"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", Tahoma, sans-serif", fill: color });
 	}
 
 var Consts = (function()
@@ -301,14 +294,10 @@ var GameUI = (function()
 		GameUI.uiLayer = SimpleGame.myGame.add.group();
 		GameUI.promptLayer = SimpleGame.myGame.add.group();
 		GameUI.topLayer = SimpleGame.myGame.add.group();
-		GameUI.scoreTxt = SimpleGame.myGame.make.bitmapText(440, 501, "ArialWhite", "", 16.4);
-		GameUI.scoreTxt.height = 17;
-		GameUI.scoreTxtBold = SimpleGame.myGame.make.bitmapText(440, 501, "ArialWhite", "", 16.4);
-		GameUI.scoreTxtBold.height = 17;
-		GameUI.stepsText = SimpleGame.myGame.make.bitmapText(440, 531, "ArialWhite", "", 16.4);
-		GameUI.stepsText.height = 17;
-		GameUI.stepsTextBold = SimpleGame.myGame.make.bitmapText(440, 531, "ArialWhite", "", 16.4);
-		GameUI.stepsTextBold.height = 17;
+		GameUI.scoreTxt = makeCnText(440, 501, "", 16, "#ffffff", false);
+		GameUI.scoreTxtBold = makeCnText(440, 501, "", 16, "#ffffff", true);
+		GameUI.stepsText = makeCnText(440, 531, "", 16, "#ffffff", false);
+		GameUI.stepsTextBold = makeCnText(440, 531, "", 16, "#ffffff", true);
 		GameUI.scoreTxt.anchor.set(0.5, 0.5);
 		GameUI.scoreTxtBold.anchor.set(0.5, 0.5);
 		GameUI.stepsText.anchor.set(0.5, 0.5);
@@ -446,9 +435,7 @@ var GameWonAnim = (function()
 		this.colornum = 0;
 		this.loopEvent1 = SimpleGame.myGame.time.events.loop(10, this.update1, this);
 
-		this.text = SimpleGame.myGame.make.bitmapText(x, y + 3, "ArialBlackWhiteBig", STRING_WIN, 51.5);
-		this.text.height = 60;
-		this.text.tint = 0xFFFFFF;
+		this.text = makeCnText(x, y + 3, STRING_WIN, 52, "#ffffff", true);
 		this.text.anchor.set(0.5, 0.5);
 
 		parent.add(this.text);
@@ -470,7 +457,7 @@ var GameWonAnim = (function()
 		var b = Math.floor(colors[previous][2] + db * (t % color_speed));
 		var color = this.rgb2hex(r, g, b);
 		this.colornum = this.colornum % 0xffffff;
-		this.text.tint = color;
+		this.text.fill = "#" + color.slice(2);
 		};
 
 	GameWonAnim.prototype.rgb2hex = function(red, green, blue)
@@ -3194,10 +3181,7 @@ var NewGamePrompt = (function()
 		this.menuBG.y = -20;
 		GameUI.promptLayer.add(this.menuBG);
 
-		this.menuText = SimpleGame.myGame.make.bitmapText(0, 0, "ArialBlackWhite", STRING_NEWGAME, 15);
-		this.menuText.width = 96;
-		this.menuText.height = 17;
-		this.menuText.tint = 0xFFFFFF;
+		this.menuText = makeCnText(0, 0, STRING_NEWGAME, 16, "#ffffff", true);
 		this.menuText.y = this.menuBG.y + 222;
 		GameUI.promptLayer.add(this.menuText);
 
@@ -3206,9 +3190,7 @@ var NewGamePrompt = (function()
 		this.menuText.x = this.menuBG.x + (this.menuBG.width) * 0.5 - 160 + 5;
 		this.menuText.anchor.set(0, 0);
 
-		this.menuText = SimpleGame.myGame.make.bitmapText(0, 0, "ArialWhite", STRING_SELECTDIFFICULTY, 14.3);
-		this.menuText.height = 15;
-		this.menuText.tint = 0x000000;
+		this.menuText = makeCnText(0, 0, STRING_SELECTDIFFICULTY, 14, "#000000", false);
 		this.menuText.x = this.menuBG.x + (this.menuBG.width - this.menuText.width) * 0.5;
 		this.menuText.y = this.menuBG.y + 264;
 
@@ -3280,9 +3262,7 @@ var ButtonTextOnly = (function()
 		this.width = width;
 		this.height = height;
 		this.onClickFunction = onClickFunction;
-		this.buttonText = SimpleGame.myGame.make.bitmapText(x, y, "ArialWhite", this.text, 14.3);
-		this.buttonText.height = 15;
-		this.buttonText.tint = 0x000000;
+		this.buttonText = makeCnText(x, y, this.text, 14, "#000000", false);
 		this.buttonText.inputEnabled = true;
 		this.buttonText.anchor.set(0, 0.5);
 		this.underline = SimpleGame.myGame.make.graphics(this.buttonText.left, this.buttonText.bottom - 1);

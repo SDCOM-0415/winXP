@@ -6,7 +6,7 @@
     _iframe: null,
     _currentVFSPath: null,
     _isDirty: !1,
-    _currentFileName: "Document.rtf",
+    _currentFileName: "文档.rtf",
     _editorReady: !1,
     _iframeReadyForInit: !1,
     _initialContentToLoad: null,
@@ -14,12 +14,12 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html?v=3.2.8" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html?v=3.2.9" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
         (this._boundHandleMessage = this.handleIframeMessage.bind(this)));
     },
     updateWindowTitle: function () {
       if (!this._hWnd) return;
-      const t = this._currentFileName || "Document.rtf";
+      const t = this._currentFileName || "文档.rtf";
       wm.setCaption(this._hWnd, `${this._isDirty ? "*" : ""}${t} - 写字板`);
     },
     sendMessageToIframe: function (i) {
@@ -87,7 +87,7 @@
       if (
         ((this._iframe = n.querySelector('iframe[name="wordpadFrame"]')),
         (this._currentVFSPath = null),
-        (this._currentFileName = "Document.rtf"),
+        (this._currentFileName = "文档.rtf"),
         (this._isDirty = !1),
         (this._editorReady = !1),
         (this._iframeReadyForInit = !1),
@@ -109,7 +109,7 @@
         try {
           const t = await dm.open(i.filePath);
           if (!t || "file" !== t.type)
-            throw new Error("Path is not a file or does not exist.");
+            throw new Error("该路径不是文件或不存在。");
           {
             let e = t.content;
             (e instanceof Blob && (e = await e.text()),
@@ -220,7 +220,7 @@
               this._saveActionPromise &&
                 this._saveActionPromise.reject &&
                 this._saveActionPromise.reject(
-                  new Error("Window closed during save operation."),
+                  new Error("保存过程中窗口已关闭。"),
                 ));
           },
           { once: !0 },
@@ -298,7 +298,7 @@
           const t = await dm.open(i);
           if (!t || "file" !== t.type)
             throw new Error(
-              "Selected path is not a file or could not be opened.",
+              "所选路径不是文件或无法打开。",
             );
           {
             let e = t.content;
@@ -329,12 +329,12 @@
                 this._saveActionPromise &&
                   this._saveActionPromise.reject &&
                   (this._saveActionPromise.reject(
-                    new Error("Timeout waiting for content from iframe."),
+                    new Error("等待编辑器内容超时。"),
                   ),
                   (this._saveActionPromise = null));
               }, 5e3));
           })
-        : Promise.reject(new Error("Editor not ready to provide content."));
+        : Promise.reject(new Error("编辑器尚未就绪，无法提供内容。"));
     },
     handleSave: async function (t) {
       if (!this._editorReady) return !1;
@@ -351,7 +351,7 @@
               extensions: ["htm", "html"],
             },
           ];
-        let o = this._currentFileName || "Document.rtf";
+        let o = this._currentFileName || "文档.rtf";
         const l = await wm.saveFileDialog({
           title: (t ? "另存为" : "保存") + " - 写字板",
           initialPath: i ? dm.dirname(i) : a,

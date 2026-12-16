@@ -74,7 +74,7 @@ function $Component(name, orientation, $el){
 	$c.attr("touch-action", "none");
 	
 	const $w = new $ToolWindow($c);
-	$w.title(name);
+	$w.title({ "Tools": "工具箱", "Extra Tools": "额外工具", "Colors": "颜料盒" }[name] || name);
 	$w.hide();
 	$w.$content.addClass({
 		tall: "vertical",

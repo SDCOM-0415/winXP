@@ -10,10 +10,10 @@
             if (p && p.version > e) return new Promise(e => {
                 window.dialogHandler.spawnDialog({
                     icon: "info",
-                    title: "Update Required",
-                    text: `A new version of <b>${p.displayName}</b> is available and must be installed to continue.`,
+                    title: "需要更新",
+                    text: `<b>${p.displayName}</b> 的新版本已可用，必须安装后才能继续。`,
                     buttons: [
-                        ["Update Now", async t => {
+                        ["立即更新", async t => {
                             const n = t.target.closest("app").id;
                             window.wm.closeWindow(n), window.shell.handleAppStoreInstallRequest({
                                 appData: p,
@@ -114,24 +114,24 @@
                     if ("string" != typeof fileContent || "" === fileContent.trim()) return window.registerApp = originalRegisterApp, window._tempAppOptions && delete window._tempAppOptions, void resolveOuter(null);
                     if ("string" == typeof fileContent) try {
                         const parsedJsonAction = JSON.parse(fileContent);
-                        if (!parsedJsonAction || !parsedJsonAction.action) throw new Error("VFS .exe content is not valid JSON action.");
+                        if (!parsedJsonAction || !parsedJsonAction.action) throw new Error("VFS .exe 内容不是有效的 JSON 操作。");
                         window._tempAppOptions = { ...appOptions || {}
                         }, parsedJsonAction.windowSettings && !window._tempAppOptions.windowSettings && (window._tempAppOptions.windowSettings = parsedJsonAction.windowSettings), eval(parsedJsonAction.action)
                     } catch (a) {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
                             icon: "error",
-                            text: `${dm.basename(appNameOrPath)} is corrupted or invalid. ${a.message}`,
+                            text: `${dm.basename(appNameOrPath)} 已损坏或无效。${a.message}`,
                             title: dm.basename(appNameOrPath)
                         }), resolveOuter(null)
                     } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
                         icon: "error",
-                        text: `${dm.basename(appNameOrPath)} is empty.`,
+                        text: `${dm.basename(appNameOrPath)} 为空。`,
                         title: dm.basename(appNameOrPath)
                     }), resolveOuter(null)
                 }).catch(a => {
                     window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
                         icon: "error",
-                        text: `Cannot access application ${dm.basename(appNameOrPath)}. ${a.message}`,
+                        text: `无法访问应用程序 ${dm.basename(appNameOrPath)}。${a.message}`,
                         title: dm.basename(appNameOrPath)
                     }), resolveOuter(null)
                 });
@@ -144,28 +144,28 @@
                         import (p).catch(a => {
                             window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                                 icon: "error",
-                                text: `Error in ${dm.basename(appNameOrPath)}. ${a.message}`,
+                                text: `${dm.basename(appNameOrPath)} 中出现错误。${a.message}`,
                                 title: dm.basename(appNameOrPath)
                             }), resolveOuter(null)
                         }).finally(() => URL.revokeObjectURL(p))
                     } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                         icon: "error",
-                        text: `${dm.basename(appNameOrPath)} content is invalid.`,
+                        text: `${dm.basename(appNameOrPath)} 的内容无效。`,
                         title: dm.basename(appNameOrPath)
                     }), resolveOuter(null)
                 }).catch(a => {
                     window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                         icon: "error",
-                        text: `Cannot access file ${dm.basename(appNameOrPath)}. ${a.message}`,
+                        text: `无法访问文件 ${dm.basename(appNameOrPath)}。${a.message}`,
                         title: dm.basename(appNameOrPath)
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.8`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.9`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",
-                            text: `${originalPathForMessages}.exe is not a valid Win32 application or could not be found.`,
+                            text: `${originalPathForMessages}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
                             title: `${originalPathForMessages}.exe`
                         }), resolveOuter(null)
                     })

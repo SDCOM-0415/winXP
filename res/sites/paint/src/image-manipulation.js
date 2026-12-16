@@ -1077,7 +1077,7 @@ function draw_grid(ctx, scale) {
 		clamp_brush_sizes();
 		
 		warning_tid = setTimeout(()=> {
-			show_error_message("The WebGL context was lost. You may need to refresh the web page, or restart your computer.");
+			show_error_message("WebGL 上下文已丢失。您可能需要刷新网页或重新启动计算机。");
 		}, 3000);
 	}, false);
 	op_canvas_webgl.addEventListener("webglcontextrestored", ()=> {
@@ -1099,15 +1099,15 @@ function draw_grid(ctx, scale) {
 		const max_size = 100;
 		if (brush_size > max_size) {
 			brush_size = max_size;
-			show_error_message(`Brush size clamped to ${max_size}`);
+			show_error_message(`刷子大小已限制为 ${max_size}`);
 		}
 		if (pencil_size > max_size) {
 			pencil_size = max_size;
-			show_error_message(`Pencil size clamped to ${max_size}`);
+			show_error_message(`铅笔大小已限制为 ${max_size}`);
 		}
 		if (stroke_size > max_size) {
 			stroke_size = max_size;
-			show_error_message(`Stroke size clamped to ${max_size}`);
+			show_error_message(`笔画大小已限制为 ${max_size}`);
 		}
 	}
 

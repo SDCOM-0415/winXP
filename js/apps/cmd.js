@@ -1,8 +1,8 @@
 (function() {
     const cmdTemplate = '\n        <appcontentholder>\n            <div class="cmd-main cmd-bg-0 cmd-fg-7">\n                <div class="cmd-backlog">\n                </div>\n            </div>\n        </appcontentholder>\n    ',
         cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, SimSun, Monaco, monospace;\n            font-size: 14px;\n            line-height: 14px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            min-height: 14px;\n            white-space: pre-wrap;\n            word-break: break-all;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
-        VERSION_STR = "Microsoft Windows XP [Version 5.1.2600]",
-        COPYRIGHT_STR = "(C) Copyright 1985-2001 Microsoft Corp.",
+        VERSION_STR = "Microsoft Windows XP [版本 5.1.2600]",
+        COPYRIGHT_STR = "(C) 版权所有 1985-2001 Microsoft Corp.",
         initializeCmdState = (t, e) => {
             const i = shell._currentUser || "Administrator",
                 n = {
@@ -109,9 +109,9 @@
                 const n = utils.resolvePath(t, i);
                 try {
                     const e = await dm.open(n);
-                    e && "folder" === e.type ? t.currentPath = e.id : e && "file" === e.type ? utils.println(t, "The directory name is invalid.") : utils.println(t, "The system cannot find the path specified.")
+                    e && "folder" === e.type ? t.currentPath = e.id : e && "file" === e.type ? utils.println(t, "目录名称无效。") : utils.println(t, "系统找不到指定的路径。")
                 } catch {
-                    utils.println(t, "The system cannot find the path specified.")
+                    utils.println(t, "系统找不到指定的路径。")
                 }
             },
             chdir: async (t, e) => builtins.cd(t, e),
@@ -140,7 +140,7 @@
                     s = t.currentColors.fg;
                 if (1 === i.length && /^[0-9a-f]$/i.test(i)) s = i.toLowerCase();
                 else {
-                    if (2 !== i.length || !/^[0-9a-f]{2}$/i.test(i)) return void utils.println(t, "Invalid color attribute specified.");
+                    if (2 !== i.length || !/^[0-9a-f]{2}$/i.test(i)) return void utils.println(t, "指定的颜色属性无效。");
                     n = i[0].toLowerCase(), s = i[1].toLowerCase()
                 }
                 t.mainElement.className = `cmd-main cmd-bg-${n} cmd-fg-${s}`, t.currentColors = {
@@ -155,9 +155,9 @@
                 try {
                     s = await dm.open(n)
                 } catch {}
-                if (!s) return void utils.println(t, "File Not Found");
-                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(16)} File(s) ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(14)} bytes`), void utils.println(t, `${String(0).padStart(16)} Dir(s)  ${String("2,147,483,648").padStart(14)} bytes free`);
-                utils.println(t, ` Volume in drive ${n.charAt(0)} has no label.`), utils.println(t, " Volume Serial Number is FAKE-BEEF"), utils.println(t, `\n Directory of ${n.replace(/\//g,"\\")}\n`);
+                if (!s) return void utils.println(t, "找不到文件");
+                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(16)} 个文件 ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(14)} 字节`), void utils.println(t, `${String(0).padStart(16)} 个目录  ${String("2,147,483,648").padStart(14)} 可用字节`);
+                utils.println(t, ` 驱动器 ${n.charAt(0)} 中的卷没有标签。`), utils.println(t, " 卷的序列号是 FAKE-BEEF"), utils.println(t, `\n ${n.replace(/\//g,"\\")} 的目录\n`);
                 const o = await dm.list(n);
                 let a = 0,
                     c = 0,
@@ -173,7 +173,7 @@
                         const s = e.content instanceof Blob ? e.content.size : e.content ? (new TextEncoder).encode(e.content).length : 0;
                         utils.println(t, ` ${i}  ${n} ${String(s).padStart(16)} ${e.name}`), a++, r += s
                     }
-                }), utils.println(t, `\n${String(a).padStart(16)} File(s) ${String(r).padStart(14)} bytes`), utils.println(t, `${String(c).padStart(16)} Dir(s)  ${String("2,147,483,648").padStart(14)} bytes free`)
+                }), utils.println(t, `\n${String(a).padStart(16)} 个文件 ${String(r).padStart(14)} 字节`), utils.println(t, `${String(c).padStart(16)} 个目录  ${String("2,147,483,648").padStart(14)} 可用字节`)
             },
             echo: async (t, e) => {
                 const i = utils.expandEnvVars(t, e);
@@ -182,55 +182,55 @@
             exit: async t => wm.closeWindow(t.hWnd),
             help: async (t, e) => {
                 const i = (e || "").trim().toLowerCase();
-                i && helpTopics[i] ? utils.println(t, helpTopics[i]) : i ? utils.println(t, "This command is not supported by the help utility.") : (utils.println(t, "For more information on a specific command, type HELP command-name\n"), Object.keys(builtins).sort().forEach(e => {
-                    const i = helpTopics[e] ? helpTopics[e].split("\n")[0] : `Executes the ${e.toUpperCase()} command.`;
+                i && helpTopics[i] ? utils.println(t, helpTopics[i]) : i ? utils.println(t, "帮助实用程序不支持此命令。") : (utils.println(t, "有关某个命令的详细信息，请键入 HELP 命令名\n"), Object.keys(builtins).sort().forEach(e => {
+                    const i = helpTopics[e] ? helpTopics[e].split("\n")[0] : `执行 ${e.toUpperCase()} 命令。`;
                     utils.println(t, ` ${e.toUpperCase().padEnd(12)} ${i}`)
                 }))
             },
             md: async (t, e) => {
                 const i = utils.parseArgs(e)[0];
-                if (!i) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (!i) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i);
                 try {
                     await dm.mkdir(n), t.envVars.ERRORLEVEL = "0"
                 } catch (e) {
-                    utils.println(t, e.message.includes("already exists") ? `A subdirectory or file ${dm.basename(n)} already exists.` : e.message), t.envVars.ERRORLEVEL = "1"
+                    utils.println(t, e.message.includes("already exists") ? `子目录或文件 ${dm.basename(n)} 已经存在。` : e.message), t.envVars.ERRORLEVEL = "1"
                 }
             },
             mkdir: async (t, e) => builtins.md(t, e),
             rd: async (t, e) => {
                 const i = utils.parseArgs(e)[0];
-                if (!i) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (!i) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i);
                 try {
                     const e = await dm.open(n);
-                    if (!e) return utils.println(t, "The system cannot find the file specified."), void(t.envVars.ERRORLEVEL = "1");
-                    if ("folder" !== e.type) return utils.println(t, "The directory name is invalid."), void(t.envVars.ERRORLEVEL = "1");
-                    if ((await dm.list(n)).length > 0) return utils.println(t, "The directory is not empty."), void(t.envVars.ERRORLEVEL = "1");
+                    if (!e) return utils.println(t, "系统找不到指定的文件。"), void(t.envVars.ERRORLEVEL = "1");
+                    if ("folder" !== e.type) return utils.println(t, "目录名称无效。"), void(t.envVars.ERRORLEVEL = "1");
+                    if ((await dm.list(n)).length > 0) return utils.println(t, "目录不是空的。"), void(t.envVars.ERRORLEVEL = "1");
                     await dm.permanentDelete(n), t.envVars.ERRORLEVEL = "0"
                 } catch (e) {
-                    utils.println(t, `Error: ${e.message}`), t.envVars.ERRORLEVEL = "1"
+                    utils.println(t, `错误：${e.message}`), t.envVars.ERRORLEVEL = "1"
                 }
             },
             rmdir: async (t, e) => builtins.rd(t, e),
             del: async (t, e) => {
                 const i = utils.parseArgs(e)[0];
-                if (!i) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (!i) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i);
                 try {
                     const e = await dm.open(n);
-                    if (!e) return utils.println(t, `Could Not Find ${n.replace(/\//g,"\\")}`), void(t.envVars.ERRORLEVEL = "1");
-                    if ("folder" === e.type) return utils.println(t, `${n.replace(/\//g,"\\")} is a directory. Use RMDIR.`), void(t.envVars.ERRORLEVEL = "1");
+                    if (!e) return utils.println(t, `找不到 ${n.replace(/\//g,"\\")}`), void(t.envVars.ERRORLEVEL = "1");
+                    if ("folder" === e.type) return utils.println(t, `${n.replace(/\//g,"\\")} 是目录。请使用 RMDIR。`), void(t.envVars.ERRORLEVEL = "1");
                     await dm.permanentDelete(n), t.envVars.ERRORLEVEL = "0"
                 } catch (e) {
-                    utils.println(t, `Error: ${e.message}`), t.envVars.ERRORLEVEL = "1"
+                    utils.println(t, `错误：${e.message}`), t.envVars.ERRORLEVEL = "1"
                 }
             },
             erase: async (t, e) => builtins.del(t, e),
             rem: async () => {},
             start: async (state, argsInput) => {
                 const args = utils.parseArgs(argsInput);
-                if (0 === args.length) return void utils.println(state, "No application specified.");
+                if (0 === args.length) return void utils.println(state, "未指定应用程序。");
                 let appToRun = args[0];
                 const appParams = args.slice(1).join(" ");
                 if (window.apps.defaultAction.hasOwnProperty(appToRun.toLowerCase())) {
@@ -238,7 +238,7 @@
                     if (action) try {
                         eval(action)
                     } catch (t) {
-                        utils.println(state, `Error executing '${appToRun}': ${t.message}`)
+                        utils.println(state, `执行“${appToRun}”时出错：${t.message}`)
                     } else apps.load(appToRun, {
                         arguments: appParams
                     }).then(t => {
@@ -263,8 +263,8 @@
                         e = await dm.open(t);
                     if (e && "file" === e.type) {
                         const i = e.name.split(".").pop().toLowerCase();
-                        window.explorer && window.explorer.handlers[i] ? window.explorer.handlers[i](t) : utils.println(state, `'${appToRun}' is not recognized.`)
-                    } else utils.println(state, `'${appToRun}' is not recognized.`)
+                        window.explorer && window.explorer.handlers[i] ? window.explorer.handlers[i](t) : utils.println(state, `“${appToRun}”不是可识别的命令。`)
+                    } else utils.println(state, `“${appToRun}”不是可识别的命令。`)
                 }
                 state.envVars.ERRORLEVEL = "0"
             },
@@ -274,39 +274,39 @@
             },
             type: async (t, e) => {
                 const i = utils.parseArgs(e)[0];
-                if (!i) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (!i) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i);
                 try {
                     const e = await dm.open(n);
-                    if (!e) return void utils.println(t, "The system cannot find the file specified.");
-                    if ("folder" === e.type) return void utils.println(t, "Access is denied.");
+                    if (!e) return void utils.println(t, "系统找不到指定的文件。");
+                    if ("folder" === e.type) return void utils.println(t, "拒绝访问。");
                     let i = e.content;
                     i instanceof Blob && (i = await i.text()), utils.println(t, i || "")
                 } catch (e) {
-                    utils.println(t, "The system cannot find the file specified.")
+                    utils.println(t, "系统找不到指定的文件。")
                 }
             },
             ver: async t => utils.println(t, `\n${VERSION_STR}\n`),
             call: async (t, e) => {
                 const i = utils.parseArgs(e)[0];
-                if (!i) return void utils.println(t, "The syntax of the command is incorrect. No batch file specified.");
+                if (!i) return void utils.println(t, "命令语法不正确。未指定批处理文件。");
                 const n = utils.resolvePath(t, i);
                 try {
                     const e = await dm.open(n);
-                    if (!e || "file" !== e.type || !e.name.toLowerCase().endsWith(".bat")) return void utils.println(t, `The batch file ${dm.basename(n)} cannot be found.`);
+                    if (!e || "file" !== e.type || !e.name.toLowerCase().endsWith(".bat")) return void utils.println(t, `找不到批处理文件 ${dm.basename(n)}。`);
                     let i = e.content;
                     i instanceof Blob && (i = await i.text()), t.batScriptLines = i.split(/\r\n|\r|\n/), t.batLinePointer = 0, t.batLabelMap = {}, t.batScriptLines.forEach((e, i) => {
                         const n = e.trim();
                         n.startsWith(":") && (t.batLabelMap[n.substring(1).toLowerCase()] = i)
                     }), await processBatQueue(t)
                 } catch (e) {
-                    utils.println(t, `Error loading batch file: ${e.message}`)
+                    utils.println(t, `加载批处理文件时出错：${e.message}`)
                 }
             },
             goto: async (t, e) => {
-                if (!t.isExecutingBat) return void utils.println(t, "'goto' is only valid in a batch file.");
+                if (!t.isExecutingBat) return void utils.println(t, "“goto”仅在批处理文件中有效。");
                 const i = e.trim().toLowerCase();
-                void 0 !== t.batLabelMap[i] ? t.batLinePointer = t.batLabelMap[i] : (utils.println(t, `Label ${e.trim()} not found.`), t.batLinePointer = t.batScriptLines.length)
+                void 0 !== t.batLabelMap[i] ? t.batLinePointer = t.batLabelMap[i] : (utils.println(t, `找不到标签 ${e.trim()}。`), t.batLinePointer = t.batScriptLines.length)
             },
             set: async (t, e) => {
                 const i = e.trim();
@@ -314,8 +314,8 @@
                 const n = i.split("=");
                 if (n.length >= 1) {
                     const e = n[0].trim().toUpperCase();
-                    if (!e) return void utils.println(t, "Environment variable name cannot be empty.");
-                    if (1 === n.length) void 0 !== t.envVars[e] ? utils.println(t, `${e}=${t.envVars[e]}`) : utils.println(t, `Environment variable ${e} not defined`);
+                    if (!e) return void utils.println(t, "环境变量名不能为空。");
+                    if (1 === n.length) void 0 !== t.envVars[e] ? utils.println(t, `${e}=${t.envVars[e]}`) : utils.println(t, `环境变量 ${e} 没有定义`);
                     else {
                         const i = n.slice(1).join("=").trim();
                         t.envVars[e] = i
@@ -327,46 +327,46 @@
             },
             prompt: async (t, e) => {
                 const i = e.trim();
-                i ? t.envVars.PROMPT = i : utils.println(t, `Current prompt is: ${t.envVars.PROMPT||"$P$G"}`)
+                i ? t.envVars.PROMPT = i : utils.println(t, `当前提示符为：${t.envVars.PROMPT||"$P$G"}`)
             },
-            date: async t => utils.println(t, `The current date is: ${(new Date).toLocaleDateString()}`),
-            time: async t => utils.println(t, `The current time is: ${(new Date).toLocaleTimeString()}`),
+            date: async t => utils.println(t, `当前日期是：${(new Date).toLocaleDateString()}`),
+            time: async t => utils.println(t, `当前时间是：${(new Date).toLocaleTimeString()}`),
             copy: async (t, e) => {
                 const i = utils.parseArgs(e);
-                if (i.length < 2) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (i.length < 2) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i[0]),
                     s = i.slice(1).join(" ");
                 let o = utils.resolvePath(t, s);
                 try {
                     const e = await dm.open(n);
-                    if (!e || "folder" === e.type) return void utils.println(t, "The system cannot find the file specified.");
+                    if (!e || "folder" === e.type) return void utils.println(t, "系统找不到指定的文件。");
                     let i = await dm.open(o);
                     if (i && "folder" === i.type) o = dm.join(o, dm.basename(n));
-                    else if (!i && (s.endsWith("/") || s.endsWith("\\"))) return void utils.println(t, "The system cannot find the path specified.");
-                    await dm.copy(n, dm.dirname(o)), utils.println(t, "        1 file(s) copied.")
+                    else if (!i && (s.endsWith("/") || s.endsWith("\\"))) return void utils.println(t, "系统找不到指定的路径。");
+                    await dm.copy(n, dm.dirname(o)), utils.println(t, "        已复制 1 个文件。")
                 } catch (e) {
                     utils.println(t, e.message)
                 }
             },
             move: async (t, e) => {
                 const i = utils.parseArgs(e);
-                if (i.length < 2) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (i.length < 2) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i[0]),
                     s = i.slice(1).join(" ");
                 let o = utils.resolvePath(t, s);
                 try {
-                    if (!await dm.open(n)) return void utils.println(t, "The system cannot find the file specified.");
+                    if (!await dm.open(n)) return void utils.println(t, "系统找不到指定的文件。");
                     let e = await dm.open(o),
                         i = dm.dirname(o),
                         a = dm.basename(o);
-                    e && "folder" === e.type ? (i = o, a = dm.basename(n)) : e || !s.endsWith("/") && !s.endsWith("\\") || (await dm.mkdir(o), i = o, a = dm.basename(n)), dm.dirname(n) === i && dm.basename(n) !== a ? await dm.rename(n, a) : (await dm.move(n, i), dm.basename(n) !== a && i !== dm.dirname(n) && await dm.rename(dm.join(i, dm.basename(n)), a)), utils.println(t, "        1 file(s) moved.")
+                    e && "folder" === e.type ? (i = o, a = dm.basename(n)) : e || !s.endsWith("/") && !s.endsWith("\\") || (await dm.mkdir(o), i = o, a = dm.basename(n)), dm.dirname(n) === i && dm.basename(n) !== a ? await dm.rename(n, a) : (await dm.move(n, i), dm.basename(n) !== a && i !== dm.dirname(n) && await dm.rename(dm.join(i, dm.basename(n)), a)), utils.println(t, "        已移动 1 个文件。")
                 } catch (e) {
                     utils.println(t, e.message)
                 }
             },
             ren: async (t, e) => {
                 const i = utils.parseArgs(e);
-                if (2 !== i.length) return void utils.println(t, "The syntax of the command is incorrect.");
+                if (2 !== i.length) return void utils.println(t, "命令语法不正确。");
                 const n = utils.resolvePath(t, i[0]),
                     s = i[1];
                 try {
@@ -381,47 +381,47 @@
                 let n = 4,
                     s = "127.0.0.1";
                 for (let t = 0; t < i.length; t++) "-n" === i[t].toLowerCase() && i[t + 1] ? (n = parseInt(i[t + 1]) || 4, t++) : i[t].startsWith("-") || (s = i[t]);
-                utils.println(t, `\nPinging ${s} with 32 bytes of data:`);
-                for (let e = 0; e < n; e++) await utils.sleep(1e3), utils.println(t, `Reply from ${s}: bytes=32 time<1ms TTL=128`);
-                utils.println(t, `\nPing statistics for ${s}:\n    Packets: Sent = ${n}, Received = ${n}, Lost = 0 (0% loss),`)
+                utils.println(t, `\n正在 Ping ${s} 具有 32 字节的数据:`);
+                for (let e = 0; e < n; e++) await utils.sleep(1e3), utils.println(t, `来自 ${s} 的回复: 字节=32 时间<1ms TTL=128`);
+                utils.println(t, `\n${s} 的 Ping 统计信息:\n    数据包: 已发送 = ${n}，已接收 = ${n}，丢失 = 0 (0% 丢失)，`)
             },
             mode: async (t, e) => {
-                utils.println(t, `Simulated MODE command: ${e}`)
+                utils.println(t, `模拟的 MODE 命令：${e}`)
             }
         },
         helpTopics = {
-            cd: "Displays the name of or changes the current directory.",
-            chdir: "Displays the name of or changes the current directory.",
-            cls: "Clears the screen.",
-            color: "Sets the default console foreground and background colors.",
-            copy: "Copies one or more files to another location.",
-            date: "Displays or sets the date.",
-            del: "Deletes one or more files.",
-            dir: "Displays a list of files and subdirectories in a directory.",
-            echo: "Displays messages, or turns command echoing on or off.",
-            erase: "Deletes one or more files. (Same as DEL)",
-            exit: "Quits the CMD.EXE program (command interpreter).",
-            help: "Provides Help information for Windows XP commands.",
-            md: "Creates a directory.",
-            mkdir: "Creates a directory.",
-            move: "Moves files and renames files and directories.",
-            path: "Displays or sets a search path for executable files.",
-            ping: "Sends ICMP ECHO_REQUEST packets to network hosts.",
-            prompt: "Changes the cmd.exe command prompt.",
-            rd: "Removes (deletes) a directory.",
-            rem: "Records comments (remarks) in batch files or CONFIG.SYS.",
-            ren: "Renames a file or files.",
-            rename: "Renames a file or files.",
-            rmdir: "Removes (deletes) a directory.",
-            set: "Displays, sets, or removes cmd.exe environment variables.",
-            start: "Starts a separate window to run a specified program or command.",
-            time: "Displays or sets the system time.",
-            title: "Sets the window title for a CMD.EXE session.",
-            type: "Displays the contents of a text file or files.",
-            ver: "Displays the Windows XP version.",
-            call: "Calls one batch program from another.",
-            goto: "Directs cmd.exe to a labeled line in a batch program.",
-            mode: "Configures system devices (cosmetic in this simulation)."
+            cd: "显示当前目录的名称或将其更改。",
+            chdir: "显示当前目录的名称或将其更改。",
+            cls: "清除屏幕。",
+            color: "设置默认的控制台前景和背景颜色。",
+            copy: "将一份或多份文件复制到另一个位置。",
+            date: "显示或设置日期。",
+            del: "删除一个或数个文件。",
+            dir: "显示一个目录中的文件和子目录。",
+            echo: "显示信息，或将命令回显打开或关上。",
+            erase: "删除一个或数个文件。（与 DEL 相同）",
+            exit: "退出 CMD.EXE 程序（命令解释程序）。",
+            help: "提供 Windows XP 命令的帮助信息。",
+            md: "创建一个目录。",
+            mkdir: "创建一个目录。",
+            move: "移动文件并重命名文件和目录。",
+            path: "显示或设置可执行文件的搜索路径。",
+            ping: "向网络主机发送 ICMP ECHO_REQUEST 数据包。",
+            prompt: "更改 cmd.exe 命令提示符。",
+            rd: "删除一个目录。",
+            rem: "在批处理文件或 CONFIG.SYS 中记录注释（批注）。",
+            ren: "重命名文件。",
+            rename: "重命名文件。",
+            rmdir: "删除一个目录。",
+            set: "显示、设置或删除 cmd.exe 环境变量。",
+            start: "启动一个单独的窗口以运行指定的程序或命令。",
+            time: "显示或设置系统时间。",
+            title: "设置 CMD.EXE 会话的窗口标题。",
+            type: "显示文本文件的内容。",
+            ver: "显示 Windows XP 的版本。",
+            call: "从另一个批处理程序调用这一个。",
+            goto: "将 cmd.exe 指向批处理程序中某个带标签的行。",
+            mode: "配置系统设备（在此模拟中仅作外观）。"
         };
     async function executeLine(state, line) {
         if (!state) return;
@@ -466,10 +466,10 @@
                             filePath: e,
                             arguments: args
                         })
-                    }) : (utils.println(state, `'${commandName}' is not recognized as an internal or external command,\noperable program or batch file.\n`), state.envVars.ERRORLEVEL = "1")
-                } else utils.println(state, `'${commandName}' is not recognized as an internal or external command,\noperable program or batch file.\n`), state.envVars.ERRORLEVEL = "1"
+                    }) : (utils.println(state, `“${commandName}”不是内部或外部命令，也不是可运行的程序\n或批处理文件。\n`), state.envVars.ERRORLEVEL = "1")
+                } else utils.println(state, `“${commandName}”不是内部或外部命令，也不是可运行的程序\n或批处理文件。\n`), state.envVars.ERRORLEVEL = "1"
             } catch (t) {
-                utils.println(state, `Error during execution: ${t.message}`), state.envVars.ERRORLEVEL = "1"
+                utils.println(state, `执行期间出错：${t.message}`), state.envVars.ERRORLEVEL = "1"
             }
         }
     }
@@ -500,7 +500,7 @@
                     try {
                         e.trim().length > 0 && (i.commandHistory.unshift(e), i.commandHistory.length > 20 && i.commandHistory.pop(), i.historyIndex = -1, await executeLine(i, e))
                     } catch (t) {
-                        utils.println(i, `Runtime error: ${t.message}`), i.envVars.ERRORLEVEL = "1"
+                        utils.println(i, `运行时错误：${t.message}`), i.envVars.ERRORLEVEL = "1"
                     } finally {
                         if (!i.isExecutingBat && (utils.printPrompt(i), i.editorElement)) {
                             i.editorElement.focus();

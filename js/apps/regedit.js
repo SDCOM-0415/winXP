@@ -14,7 +14,7 @@
                       _localStorageKey: "openFoldersInNewWindow",
                       _defaultValue: "false",
                       _tooltip:
-                        "Open each folder in its own window (true/false).",
+                        "在单独的窗口中打开每个文件夹（true/false）。",
                       _global: !0,
                     },
                   },
@@ -29,7 +29,7 @@
               _type: "REG_SZ_NUMBER",
               _localStorageKey: "bootDelay",
               _defaultValue: "4000",
-              _tooltip: "Boot screen animation delay in milliseconds.",
+              _tooltip: "启动屏幕动画延迟（毫秒）。",
               _global: !0,
             },
           },
@@ -39,14 +39,14 @@
                 _type: "REG_SZ",
                 _localStorageKey: "colorDepth",
                 _defaultValue: "default",
-                _tooltip: "Color depth. Valid: 1,3,3+,4,4+,8,8+,16,default.",
+                _tooltip: "颜色深度。有效值：1、3、3+、4、4+、8、8+、16、default。",
                 _global: !0,
               },
               CRTFilterEnabled: {
                 _type: "REG_BOOL_LS",
                 _localStorageKey: "CRTFilter",
                 _defaultValue: "false",
-                _tooltip: "Enable CRT scanline effect (true/false).",
+                _tooltip: "启用 CRT 扫描线效果（true/false）。",
                 _global: !0,
               },
             },
@@ -77,7 +77,7 @@
         name: "ClassicStartMenu",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Use classic Start Menu (true/false).",
+        _tooltip: "使用经典「开始」菜单（true/false）。",
       },
       taskbarAutoHide: {
         path: [
@@ -91,7 +91,7 @@
         name: "TaskbarAutoHide",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Auto-hide the taskbar (true/false).",
+        _tooltip: "自动隐藏任务栏（true/false）。",
       },
       quickLaunch: {
         path: [
@@ -105,7 +105,7 @@
         name: "QuickLaunchEnabled",
         _type: "REG_BOOL_LS",
         _defaultValue: "true",
-        _tooltip: "Show Quick Launch toolbar (true/false).",
+        _tooltip: "显示快速启动工具栏（true/false）。",
       },
       noClock: {
         path: [
@@ -119,7 +119,7 @@
         name: "ClockHidden",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Hide clock in sys tray (true means hidden).",
+        _tooltip: "隐藏系统托盘中的时钟（true 表示隐藏）。",
       },
       taskbarOnTop: {
         path: [
@@ -133,7 +133,7 @@
         name: "TaskbarOnTop",
         _type: "REG_BOOL_LS",
         _defaultValue: "true",
-        _tooltip: "Keep taskbar on top (true/false).",
+        _tooltip: "将任务栏保持在其他窗口的前端（true/false）。",
       },
       noExplorerSidebar: {
         path: [
@@ -147,7 +147,7 @@
         name: "ClassicFolders",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Use classic folders (no sidebar) (true/false).",
+        _tooltip: "使用经典文件夹（无侧边栏）（true/false）。",
       },
       showHiddenContents: {
         path: [
@@ -161,7 +161,7 @@
         name: "ShowHiddenFiles",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Show hidden files and folders (true/false).",
+        _tooltip: "显示隐藏的文件和文件夹（true/false）。",
       },
       showFileExtensions: {
         path: [
@@ -175,7 +175,7 @@
         name: "HideFileExtensions",
         _type: "REG_BOOL_LS_INVERTED",
         _defaultValue: "false",
-        _tooltip: "Hide extensions for known file types (true means hide).",
+        _tooltip: "隐藏已知文件类型的扩展名（true 表示隐藏）。",
       },
       fullPathInTitle: {
         path: [
@@ -189,35 +189,35 @@
         name: "FullPathInTitleBar",
         _type: "REG_BOOL_LS",
         _defaultValue: "false",
-        _tooltip: "Display full path in Explorer title bar (true/false).",
+        _tooltip: "在资源管理器标题栏中显示完整路径（true/false）。",
       },
       userTheme: {
         path: ["Software", "Microsoft", "Windows", "CurrentVersion", "Themes"],
         name: "CurrentTheme",
         _type: "REG_SZ_RO",
         _defaultValue: "luna",
-        _tooltip: "Current visual theme (read-only via regedit).",
+        _tooltip: "当前视觉主题（在注册表编辑器中只读）。",
       },
       userStyle: {
         path: ["Software", "Microsoft", "Windows", "CurrentVersion", "Themes"],
         name: "CurrentStyle",
         _type: "REG_SZ_RO",
         _defaultValue: "blue",
-        _tooltip: "Current theme style (read-only via regedit).",
+        _tooltip: "当前主题样式（在注册表编辑器中只读）。",
       },
       userWallpaper: {
         path: ["控制面板", "Desktop"],
         name: "Wallpaper",
         _type: "REG_SZ_RO",
         _defaultValue: "stock-wallpapers/Bliss.jpg",
-        _tooltip: "Current wallpaper (read-only via regedit).",
+        _tooltip: "当前壁纸（在注册表编辑器中只读）。",
       },
       userWallpaperMode: {
         path: ["控制面板", "Desktop"],
         name: "WallpaperStyle",
         _type: "REG_SZ_RO",
         _defaultValue: "stretch",
-        _tooltip: "Wallpaper display mode (read-only via regedit).",
+        _tooltip: "壁纸显示方式（在注册表编辑器中只读）。",
       },
     };
   let n = { path: [], isDynamicUserPath: !1, usernameForPath: null },
@@ -308,7 +308,7 @@
                 shell._currentUser
                   ? i(l(t), o, S, shell._currentUser)
                   : (o.innerHTML =
-                      "<li><item><span>(No user logged in)</span></item></li>");
+                      "<li><item><span>（没有用户登录）</span></item></li>");
               else if (f._dynamicUserRoot) {
                 const e = JSON.parse(localStorage.getItem("users") || "[]");
                 e.length > 0
@@ -355,7 +355,7 @@
                         o.appendChild(r));
                     })
                   : (o.innerHTML =
-                      "<li><item><span>(No users defined)</span></item></li>");
+                      "<li><item><span>（未定义用户）</span></item></li>");
               }
           }),
           (E.onclick = (t) => {
@@ -383,7 +383,7 @@
               ? shell._currentUser
                 ? i(l(t), o, S, shell._currentUser)
                 : (o.innerHTML =
-                    "<li><item><span>(No user logged in)</span></item></li>")
+                    "<li><item><span>（没有用户登录）</span></item></li>")
               : f._dynamicUserRoot && (e.click(), e.click())),
           m.appendChild(o));
       }
@@ -394,7 +394,7 @@
     const e = a.querySelector("#currentRegPath");
     e &&
       (0 === n.path.length
-        ? (e.textContent = "My Computer")
+        ? (e.textContent = "我的电脑")
         : (e.textContent = n.path.join("\\")));
   }
   function u(e, t, n, a) {
@@ -415,16 +415,16 @@
     const { path: i, isDynamicUserPath: r, usernameForPath: s } = n,
       c = a.querySelector(".data items");
     c.innerHTML =
-      '\n            <entry class="details-header">\n                <icon></icon>\n                <name>Name</name>\n                <type>Type</type>\n                <data>Data</data>\n            </entry>';
+      '\n            <entry class="details-header">\n                <icon></icon>\n                <name>名称</name>\n                <type>类型</type>\n                <data>数据</data>\n            </entry>';
     const d = a.querySelector("#currentRegPath"),
       p = document.createElement("entry");
     let _;
     if (
       ((p.innerHTML =
-        '\n            <icon><img src="res/ui/regedit/sz.png"></icon>\n            <name>(Default)</name>\n            <type>REG_SZ</type>\n            <data>(value not set)</data>\n        '),
+        '\n            <icon><img src="res/ui/regedit/sz.png"></icon>\n            <name>(默认)</name>\n            <type>REG_SZ</type>\n            <data>(数值未设置)</data>\n        '),
       (p.onclick = () => {
         d &&
-          d.setAttribute("title", "The default, unnamed value for this key.");
+          d.setAttribute("title", "此项的默认未命名数值。");
       }),
       c.appendChild(p),
       r)
@@ -433,7 +433,7 @@
         const e = document.createElement("li"),
           t = document.createElement("span");
         return (
-          (t.textContent = "Select a user or log in to see values."),
+          (t.textContent = "选择一个用户或登录后查看数值。"),
           e.appendChild(t),
           void c.appendChild(e)
         );
@@ -446,7 +446,7 @@
         const e = document.createElement("li"),
           t = document.createElement("span");
         return (
-          (t.textContent = "Log in to see HKEY_CURRENT_USER values."),
+          (t.textContent = "登录后查看 HKEY_CURRENT_USER 的数值。"),
           e.appendChild(t),
           void c.appendChild(e)
         );
@@ -505,7 +505,7 @@
                   if ("0" !== t && "false" !== t.toLowerCase())
                     return (
                       alert(
-                        "Invalid boolean value. Use 0 or 1 (or true/false).",
+                        "布尔值无效。请使用 0 或 1（或 true/false）。",
                       ),
                       void (e.innerHTML = i)
                     );
@@ -513,7 +513,7 @@
                 }
               else if ("REG_SZ_NUMBER" === n._type) {
                 if (isNaN(parseInt(t)))
-                  return (alert("Invalid number."), void (e.innerHTML = i));
+                  return (alert("数字无效。"), void (e.innerHTML = i));
                 s = parseInt(t).toString();
               } else if (
                 "REG_SZ" === n._type &&
@@ -533,7 +533,7 @@
                 if (!n.includes(t))
                   return (
                     alert(
-                      `Invalid color depth. Must be one of: ${n.join(", ")}`,
+                      `颜色深度无效。必须是以下值之一：${n.join(", ")}`,
                     ),
                     void (e.innerHTML = i)
                   );
@@ -586,7 +586,7 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="regedit">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>File</li>\n                    <li>Edit</li>\n                    <li>View</li>\n                    <li>Favorites</li>\n                    <li>Help</li>\n                </ul>\n            </appnavigation>\n            <contentpane class="sidebar">\n                <ul class="root"></ul>\n            </contentpane>\n            <resizer></resizer>\n            <contentpane class="data">\n                <items>\n                    <entry class="details-header">\n                        <icon></icon>\n                        <name>Name</name>\n                        <type>Type</type>\n                        <data>Data</data>\n                    </entry>\n                </items>\n            </contentpane>\n            <statusbar>\n                <span id="currentRegPath">My Computer</span>\n                <div id="grabber"></div>\n            </statusbar>\n        </appcontentholder>\n    '));
+          '\n        <appcontentholder class="regedit">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>文件</li>\n                    <li>编辑</li>\n                    <li>查看</li>\n                    <li>收藏夹</li>\n                    <li>帮助</li>\n                </ul>\n            </appnavigation>\n            <contentpane class="sidebar">\n                <ul class="root"></ul>\n            </contentpane>\n            <resizer></resizer>\n            <contentpane class="data">\n                <items>\n                    <entry class="details-header">\n                        <icon></icon>\n                        <name>名称</name>\n                        <type>类型</type>\n                        <data>数据</data>\n                    </entry>\n                </items>\n            </contentpane>\n            <statusbar>\n                <span id="currentRegPath">我的电脑</span>\n                <div id="grabber"></div>\n            </statusbar>\n        </appcontentholder>\n    '));
     },
     start: function () {
       var t = this._template.content.firstElementChild.cloneNode(!0),

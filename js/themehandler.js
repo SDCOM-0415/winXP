@@ -4,12 +4,12 @@
         t = null;
     const a = {
             luna: {
-                name: "Windows XP style",
+                name: "Windows XP 样式",
                 cssFolder: "luna",
                 schemes: {
-                    blue: "Default (blue)",
-                    homestead: "Olive Green",
-                    metallic: "Silver"
+                    blue: "默认（蓝色）",
+                    homestead: "橄榄绿",
+                    metallic: "银色"
                 }
             },
             royale: {
@@ -21,7 +21,7 @@
                 }
             },
             zune: {
-                name: "Zune style",
+                name: "Zune 样式",
                 cssFolder: "luna",
                 schemes: {
                     zune: "Zune"
@@ -35,33 +35,33 @@
                 }
             },
             classic: {
-                name: "Windows Classic style",
+                name: "Windows 经典样式",
                 cssFolder: "classic",
                 schemes: {
-                    winclassic: "Windows Classic",
-                    winstandard: "Windows Standard",
-                    brick: "Brick",
-                    desert: "Desert",
-                    eggplant: "Eggplant",
-                    highcontr1: "High Contrast #1",
-                    highcontr2: "High Contrast #2",
-                    highcontrblack: "High Contrast Black",
-                    highcontrwhite: "High Contrast White",
-                    hotdog: "Hot Dog Stand",
-                    lilac: "Lilac",
-                    maple: "Maple",
-                    marine: "Marine (High Color)",
-                    plum: "Plum (High Color)",
-                    pumpkin: "Pumpkin",
-                    rainyday: "Rainy Day",
-                    redwhiteblue: "Red, White, and Blue (VGA)",
-                    rose: "Rose",
-                    slate: "Slate",
-                    spruce: "Spruce",
-                    storm: "Storm (VGA)",
-                    teal: "Teal (VGA)",
-                    wheat: "Wheat",
-                    lunaFallback: "Luna Fallback (Classic)"
+                    winclassic: "Windows 经典",
+                    winstandard: "Windows 标准",
+                    brick: "砖色",
+                    desert: "沙漠色",
+                    eggplant: "茄子色",
+                    highcontr1: "高对比度 #1",
+                    highcontr2: "高对比度 #2",
+                    highcontrblack: "高对比度黑色",
+                    highcontrwhite: "高对比度白色",
+                    hotdog: "热狗摊",
+                    lilac: "丁香色",
+                    maple: "枫叶色",
+                    marine: "海洋色（增强色）",
+                    plum: "梅红色（增强色）",
+                    pumpkin: "南瓜色",
+                    rainyday: "雨天",
+                    redwhiteblue: "红、白、蓝（VGA）",
+                    rose: "玫瑰色",
+                    slate: "石板色",
+                    spruce: "云杉色",
+                    storm: "风暴（VGA）",
+                    teal: "蓝绿色（VGA）",
+                    wheat: "小麦色",
+                    lunaFallback: "Luna 回退（经典）"
                 }
             }
         },
@@ -124,27 +124,27 @@
                 r = o;
             if (!l && "classic" !== s) return void dialogHandler.spawnDialog({
                 icon: "error",
-                text: "The theme could not be loaded because the theme service is not running.",
-                title: "Error Loading Theme"
+                text: "由于主题服务未运行，无法加载该主题。",
+                title: "加载主题时出错"
             });
             const n = a[s];
             if (!n) return void dialogHandler.spawnDialog({
                 icon: "error",
-                text: `Theme '${s}' is not defined in themesData.`,
-                title: "UX Theme Error"
+                text: `主题 '${s}' 未在 themesData 中定义。`,
+                title: "UX 主题错误"
             });
             r && n.schemes[r] || (r = "classic" === s ? "winstandard" : "luna" === s && n.schemes.blue ? "blue" : "royale" === s && n.schemes.royale ? "royale" : "zune" === s && n.schemes.zune ? "zune" : "watercolor" === s && n.schemes.watercolor ? "watercolor" : Object.keys(n.schemes)[0]), document.querySelectorAll(".theme").forEach(e => e.remove()), e.classList.remove(...e.classList);
             const p = n.cssFolder;
-            let c = [`css/${p}/controls.css?v=3.2.8`, `css/${p}/modules.css?v=3.2.8`];
+            let c = [`css/${p}/controls.css?v=3.2.9`, `css/${p}/modules.css?v=3.2.9`];
             if (r && n.schemes[r]) {
-                const e = `css/${p}/${r}.css?v=3.2.8`;
+                const e = `css/${p}/${r}.css?v=3.2.9`;
                 c.includes(e) || c.push(e)
             }
             this._currentThemeCSSDesktopColor = null;
             for (const e of c) {
                 if (!e || e.endsWith("null.css") || e.endsWith("undefined.css")) continue;
                 const l = document.createElement("link");
-                if (l.classList.add("theme"), l.rel = "stylesheet", l.href = e, e === `css/${p}/${r}.css?v=3.2.8`) try {
+                if (l.classList.add("theme"), l.rel = "stylesheet", l.href = e, e === `css/${p}/${r}.css?v=3.2.9`) try {
                     const l = await fetch(e);
                     if (l.ok) {
                         const e = (await l.text()).match(/--desktop\s*:\s*([^;\}]+)/);
@@ -158,7 +158,7 @@
                 localStorage.setItem(`${e}.userTheme`, s), localStorage.setItem(`${e}.userStyle`, r), this._isApplyingFullTheme || this.storeAppliedThemeFilePath(null), window.shell.setupStartMenu(shell._currentUser)
             } {
                 let e = document.head.appendChild(document.createElement("link"));
-                e.classList.add("theme"), e.rel = "stylesheet", e.href = "css/pixeltype.css?v=3.2.8"
+                e.classList.add("theme"), e.rel = "stylesheet", e.href = "css/pixeltype.css?v=3.2.9"
             }
             if ("classic" === s) return await this.changeWallpaper("none", "stretch", this._currentThemeCSSDesktopColor), shell._currentUser && localStorage.setItem(`user_${shell._currentUser}.desktopBgColor`, this._currentThemeCSSDesktopColor), void(document.body.style.cursor = "");
             if (!this._isApplyingFullTheme) {
@@ -181,7 +181,7 @@
                 n = !1;
             if (e.startsWith("C:/") || e.startsWith("D:/") || e.startsWith("E:/")) try {
                 const l = await dm.open(e);
-                if (!(l && "file" === l.type && l.content instanceof Blob && l.content.type.startsWith("image/"))) throw new Error("Invalid VFS node or not an image."); {
+                if (!(l && "file" === l.type && l.content instanceof Blob && l.content.type.startsWith("image/"))) throw new Error("VFS 节点无效或不是图片。"); {
                     const t = URL.createObjectURL(l.content);
                     o._currentWallpaperObjectURL = t, o.style.backgroundImage = `url("${t}")`, localStorage.setItem(`${a}.userWallpaper`, e), localStorage.setItem(`${a}.customWallpaperPath`, e), n = !0
                 }

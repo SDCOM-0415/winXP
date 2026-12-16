@@ -6,6 +6,6 @@ registerApp({
     start: function() {
         var t = this._template.content.firstElementChild.cloneNode(!0),
             e = wm.createNewWindow("solitaire", t);
-        return wm._windows[e], wm.setIcon(e, "solitaire.png"), wm.setCaption(e, "Solitaire"), wm.setSize(e, "800", "600"), wm.focusWindow(e), e
+        return wm._windows[e], wm.setIcon(e, "solitaire.png"), wm.setCaption(e, "纸牌"), wm.setSize(e, "800", "600"), wm.focusWindow(e), e
     }
 });

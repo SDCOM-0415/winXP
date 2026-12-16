@@ -3,14 +3,14 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="taskmgr">\n        <style>.taskmgr #tab_applications items entry icon img {\n                    width: 16px;\n                    height: 16px;\n                }</style>\n                        <appnavigation>\n                            <ul class="appmenus">\n                                <li>File</li>\n                                <li>Options</li>\n                                <li>View</li>\n                                <li>Help</li>\n                            </ul>\n                        </appnavigation>\n                        <tab_ui>\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="applications" class="selected">Applications</li>\n                                    <li id="processes">Processes</li>\n                                  \n                                    <li id="users">Users</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_applications" class="selected">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>Task</name>\n                                            <type>Status</type>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="endTaskBtn"><btnopt>End Task</btnopt></winbutton>\n                                    <winbutton id="switchTaskBtn"><btnopt>Switch To</btnopt></winbutton>\n                                    <winbutton id="newTaskBtn"><btnopt>New Task...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_processes">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>Image Name</name>\n                                            <pid>PID</pid>\n                                            <user>User Name</user>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <form style="margin-top:6px; margin-left:4px;">\n                                    <li><label for="allProcesses">Show processes from all users<input type="checkbox" class="allProcesses" checked="checked"><wincheckbox></wincheckbox></label></li>\n                                </form>\n                                <btncontainer class="right" style="margin-top:-20px;">\n                                    <winbutton id="endProcessBtn"><btnopt>End Process</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                           \n                           \n                            <tabcontent id="tab_users">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>User</name>\n                                            <id>ID</id>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="logoffUserBtn"><btnopt>Logoff</btnopt></winbutton>\n                                    <winbutton class="disabled"><btnopt>Send Message...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                        </tab_ui>\n                        <statusbar>\n                            <span>Processes: 0</span>\n                            <div id="grabber"></div>\n                        </statusbar>\n                    </appcontentholder>\n    '));
+        '\n        <appcontentholder class="taskmgr">\n        <style>.taskmgr #tab_applications items entry icon img {\n                    width: 16px;\n                    height: 16px;\n                }</style>\n                        <appnavigation>\n                            <ul class="appmenus">\n                                <li>文件</li>\n                                <li>选项</li>\n                                <li>查看</li>\n                                <li>帮助</li>\n                            </ul>\n                        </appnavigation>\n                        <tab_ui>\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="applications" class="selected">应用程序</li>\n                                    <li id="processes">进程</li>\n                                  \n                                    <li id="users">用户</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_applications" class="selected">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>任务</name>\n                                            <type>状态</type>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="endTaskBtn"><btnopt>结束任务</btnopt></winbutton>\n                                    <winbutton id="switchTaskBtn"><btnopt>切换至</btnopt></winbutton>\n                                    <winbutton id="newTaskBtn"><btnopt>新任务...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_processes">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>映像名称</name>\n                                            <pid>PID</pid>\n                                            <user>用户名</user>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <form style="margin-top:6px; margin-left:4px;">\n                                    <li><label for="allProcesses">显示所有用户的进程<input type="checkbox" class="allProcesses" checked="checked"><wincheckbox></wincheckbox></label></li>\n                                </form>\n                                <btncontainer class="right" style="margin-top:-20px;">\n                                    <winbutton id="endProcessBtn"><btnopt>结束进程</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                           \n                           \n                            <tabcontent id="tab_users">\n                                <contentpane class="tasks">\n                                    <items>\n                                        <entry class="details-header">\n                                            <name>用户</name>\n                                            <id>ID</id>\n                                        </entry>\n                                    </items>\n                                </contentpane>\n                                <btncontainer class="right">\n                                    <winbutton id="logoffUserBtn"><btnopt>注销</btnopt></winbutton>\n                                    <winbutton class="disabled"><btnopt>发送消息...</btnopt></winbutton>\n                                </btncontainer>\n                            </tabcontent>\n                        </tab_ui>\n                        <statusbar>\n                            <span>进程数: 0</span>\n                            <div id="grabber"></div>\n                        </statusbar>\n                    </appcontentholder>\n    '));
   },
   start: function () {
     var n = this._template.content.firstElementChild.cloneNode(!0),
       t = wm.createNewWindow("taskmgr", n),
       e = wm._windows[t];
     (wm.setIcon(t, "taskmgr.png"),
-      wm.setCaption(t, "Windows Task Manager"),
+      wm.setCaption(t, "Windows 任务管理器"),
       wm.setSize(t, 396, 421),
       wm.setupTabs(t));
     let s,
@@ -34,11 +34,11 @@ registerApp({
       (w && (i = w.getAttribute("data-username")),
         (b = 0),
         (r.innerHTML =
-          '\n        <entry class="details-header">\n            <name>Task</name>\n            <type>Status</type>\n        </entry>\n    '),
+          '\n        <entry class="details-header">\n            <name>任务</name>\n            <type>状态</type>\n        </entry>\n    '),
         (l.innerHTML =
-          '\n        <entry class="details-header">\n            <name>Image Name</name>\n            <pid>PID</pid>\n            <user>User Name</user>\n        </entry>\n    '),
+          '\n        <entry class="details-header">\n            <name>映像名称</name>\n            <pid>PID</pid>\n            <user>用户名</user>\n        </entry>\n    '),
         (d.innerHTML =
-          '\n        <entry class="details-header">\n            <name>User</name>\n            <id>ID</id>\n        </entry>\n    '),
+          '\n        <entry class="details-header">\n            <name>用户</name>\n            <id>ID</id>\n        </entry>\n    '),
         (u = m.checked
           ? document.querySelectorAll("scene_desktop:not([data-env='system'])")
           : wm._desktop
@@ -51,7 +51,7 @@ registerApp({
               if (!n.id || "" === n.id) return;
               let t = document.createElement("entry");
               ((t.innerHTML =
-                "\n        <icon></icon>\n        <name>User</name>\n        <id>69</id>\n    "),
+                "\n        <icon></icon>\n        <name>用户</name>\n        <id>69</id>\n    "),
                 (t.querySelector("name").innerText = n.id),
                 (t.querySelector("id").innerText =
                   n.getAttribute("userid") || "N/A"),
@@ -71,7 +71,7 @@ registerApp({
                     if (!e) return;
                     let s = document.createElement("entry");
                     s.innerHTML =
-                      '\n        <icon><img src="res/icons/tray/empty.png"></icon>\n        <name>DWM</name>\n        <type>Running</type>\n    ';
+                      '\n        <icon><img src="res/icons/tray/empty.png"></icon>\n        <name>DWM</name>\n        <type>正在运行</type>\n    ';
                     const a = e.querySelector("img");
                     a &&
                       a.src &&
@@ -81,7 +81,7 @@ registerApp({
                     (i && i.innerText
                       ? (s.querySelector("name").innerText = i.innerText)
                       : (s.querySelector("name").innerText =
-                          t.split("-")[0] || "Unknown Task"),
+                          t.split("-")[0] || "未知任务"),
                       s.setAttribute("data-id", t),
                       r.appendChild(s));
                   })(n, e.id);
@@ -123,7 +123,7 @@ registerApp({
           d
             .querySelector(`[data-username="${CSS.escape(i)}"]`)
             .classList.add("selected"),
-        (p.innerText = `Processes: ${b}`));
+        (p.innerText = `进程数: ${b}`));
     }
     return (
       e.addEventListener("click", (n) => {
@@ -169,28 +169,28 @@ registerApp({
       }),
       e.querySelector("#logoffUserBtn").addEventListener("click", function () {
         const n = d.querySelector("entry.selected");
-        if (!n) return void alert("Please select a user to log off.");
+        if (!n) return void alert("请选择要注销的用户。");
         const t = n.dataset.username;
         t
           ? dialogHandler.spawnDialog({
-              title: "Confirm Logoff",
-              text: `Are you sure you want to log off ${t}?`,
+              title: "确认注销",
+              text: `确定要注销 ${t} 吗？`,
               icon: "question",
               buttons: [
                 [
-                  "Yes",
+                  "是",
                   async (n) => {
                     (wm.closeWindow(n.target.closest("app").id),
                       window.shell &&
                       "function" == typeof window.shell.logoffUser
                         ? (await window.shell.logoffUser(t), w())
-                        : alert("Logoff functionality is not available."));
+                        : alert("注销功能不可用。"));
                   },
                 ],
-                ["No", (n) => wm.closeWindow(n.target.closest("app").id)],
+                ["否", (n) => wm.closeWindow(n.target.closest("app").id)],
               ],
             })
-          : alert("Could not determine the user to log off.");
+          : alert("无法确定要注销的用户。");
       }),
       m.addEventListener("click", w),
       (e.querySelector("appcontents").style.backgroundColor =

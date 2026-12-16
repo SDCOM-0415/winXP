@@ -21,19 +21,19 @@
       const i = r.querySelector("#formatter-content");
       return (
         (i.innerHTML =
-          "Microsoft Windows [Version 5.1.2600]<br>(C) Copyright 1985-2001 Microsoft Corp.<br><br>C:\\>format c:\n\n<br><br>WARNING, ALL DATA ON NON-REMOVABLE DISK\nDRIVE C: WILL BE LOST!\nProceed with Format (Y/N)? Y\n\n"),
+          "Microsoft Windows [版本 5.1.2600]<br>(C) 版权所有 1985-2001 Microsoft Corp.<br><br>C:\\>format c:\n\n<br><br>警告，非可移动磁盘\n驱动器 C: 上的所有数据都将丢失！\n是否继续进行格式化 (Y/N)? Y\n\n"),
         setTimeout(() => {
           let t = 0;
           const e = document.createElement("div");
           e.style.cssText =
             "margin: 5px 0; font-size: 20px; letter-spacing: -2px;";
-          const o = document.createTextNode("0% complete");
+          const o = document.createTextNode("已完成 0%");
           (i.appendChild(e),
             i.appendChild(o),
             (n = setInterval(() => {
               ((t += Math.floor(4 * Math.random()) + 1),
                 t > 100 && (t = 100),
-                (o.textContent = `\n${t}% complete`));
+                (o.textContent = `\n已完成 ${t}%`));
               const r = Math.floor((t / 100) * 20),
                 i = "█".repeat(r) + "░".repeat(20 - r);
               ((e.textContent = `[${i}]`),

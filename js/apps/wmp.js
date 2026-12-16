@@ -14,7 +14,7 @@
         _singleInstance: !0,
         _instanceIdentifier: "wmp",
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wmp-file-menu">File\n                        <ul class="submenu">\n                            <li data-action="open-media-files">Open Media File(s)...</li>\n                            <li class="divider"></li>\n                            <li data-action="clear-playlist">Clear Current Playlist</li>\n                            <li class="divider"></li>\n                            <li data-action="exit-wmp">Exit</li>\n                        </ul>\n                    </li>\n                    <li id="viewmenu" title="Change WMP Appearance">Skin</li>\n                    <li title="Not Implemented">Play</li>\n                    <li title="Not Implemented">Tools</li>\n                    <li id="helpmenu">Help</li>\n                </ul>\n            </appnavigation>\n            <wmpmainframe>\n                <wmpcolorifier>\n                <div class="shapeshader hideable" id="topleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder hideable" id="topleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="topright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="topright">\n                    <div class="wmpshape"></div>\n                    <select class="hasicons" id="playlistselector" title="Current Playlist">\n                        <option id="wmp-currentplaylist-option"><img src="res/icons/tray/wmskin.png">Current Playlist</option>\n                    </select>\n                    <div id="windowcontrols">\n                        <div id="minimize" title="Minimize">_</div><div id="maximize" title="Maximize">🗖</div><div id="close" title="Close">✕</div>\n                    </div>\n                </div>\n                <div class="shapeshader hideable" id="bottomleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder hideable" id="bottomleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div id="brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n                <div class="shapeshader" id="ctrlleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="ctrlmid">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlmid">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="ctrlright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div id="navcollapsed"></div>\n                <div id="nav" class="hideable">\n                    <div id="nowplaying" class="navitem expands selected">Now Playing<div class="expander"></div></div>\n                    <div id="skins" class="navitem">Skin Chooser</div>\n                    <div id="guide" class="navitem">Media Guide</div>\n                    <div id="rip" class="navitem">Copy from CD</div>\n                    <div id="library" class="navitem">Media Library</div>\n                    <div id="radio" class="navitem">Radio Tuner</div>\n                    <div id="burn" class="navitem">Copy to CD or Device</div>\n                    <div id="premium" class="navitem expands">Premium Services<div class="expander"></div></div>\n\n                    <div id="brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n                </div>\n                <div id="navtoggle" title="Toggle Navigation Pane"><div id="arrow">></div></div>\n                <div id="topmetal">\n                    <div class="metaledge left"></div>\n                    <fnbutton id="toggleUIFrame" class="active" title="Show/Hide Menu Bar and Frame"></fnbutton>\n                    <div class="metaledge right"></div>\n                    <fnbutton id="shuffle" title="Shuffle (Not Implemented)"></fnbutton>\n                    <fnbutton id="equalizer" title="Equalizer (Not Implemented)"></fnbutton>\n                    <fnbutton id="playlist" class="active" title="Show/Hide Playlist"></fnbutton>\n                </div>\n                <div id="tinyblue"></div>\n                <div id="sidemetal">\n                    <div class="metaledge top"></div>\n                </div>\n                <div id="lowermetal">\n                    <div class="metaledge left"></div>\n                    <fnbutton id="colorswitch" title="Cycle Color Scheme"></fnbutton>\n                    <fnbutton id="skinmode" title="Switch to Skin Mode (Mini Player)"></fnbutton>\n                </div>\n                <div id="cornermetal">\n                    <div id="wmpresizer"></div>\n                </div>\n                <wmpcontent>\n                    <div id="playbackcontainer">\n                        <span id="artistname"></span>\n                        <span id="songname"></span>\n                        <canvas id="visualizer"></canvas>\n                        <video id="playbackHolder" src="" crossorigin="anonymous" style="display:none; width:100%; height:100%; object-fit:contain;"></video>\n                        <div id="viscontrols">\n                            <fnbutton id="visgroups" title="Cycle Visualization Group (Not Implemented)"><buttonbody></buttonbody></fnbutton>\n                            <fnbutton id="prevvis" title="Previous Visualization"><buttonbody></buttonbody></fnbutton>\n                            <fnbutton id="nextvis" title="Next Visualization"><buttonbody></buttonbody></fnbutton>\n                            <span id="visName">Bars and Waves: Bars</span>\n                            <fnbutton id="fullscreen" title="Toggle Fullscreen Visualization/Video"><buttonbody></buttonbody></fnbutton>\n                        </div>\n                    </div>\n                    <div id="playlistcontainer"><ul></ul></div>\n                    <div id="statusbar"><span id="info">Ready</span></div>\n                </wmpcontent>\n                <playbackcontrols>\n                    <div id="rewind" title="Rewind (Previous Track)"></div>\n                    <div id="seekbar">\n                        <div id="seekbg"></div>\n                        <div id="seekfill"></div>\n                        <div id="seekpointer"></div>\n                    </div>\n                    <div id="ffwd" title="Fast Forward (Next Track)"></div>\n                    <fnbutton id="playpause" title="Play/Pause"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="stop" title="Stop"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="prev" title="Previous Track"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="next" title="Next Track"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="mute" title="Mute/Unmute"><buttonbody></buttonbody></fnbutton>\n                    <div id="volbar">\n                        <div id="volbg"></div>\n                        <div id="volfill"></div>\n                        <div id="volpointer"></div>\n                    </div>\n                </playbackcontrols>\n                <div id="progress">00:00</div>\n                </wmpcolorifier>\n            </wmpmainframe>\n            <div id="wmp9brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wmp-file-menu">文件\n                        <ul class="submenu">\n                            <li data-action="open-media-files">打开媒体文件...</li>\n                            <li class="divider"></li>\n                            <li data-action="clear-playlist">清除当前播放列表</li>\n                            <li class="divider"></li>\n                            <li data-action="exit-wmp">退出</li>\n                        </ul>\n                    </li>\n                    <li id="viewmenu" title="更改 WMP 外观">外观</li>\n                    <li title="未实现">播放</li>\n                    <li title="未实现">工具</li>\n                    <li id="helpmenu">帮助</li>\n                </ul>\n            </appnavigation>\n            <wmpmainframe>\n                <wmpcolorifier>\n                <div class="shapeshader hideable" id="topleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder hideable" id="topleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="topright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="topright">\n                    <div class="wmpshape"></div>\n                    <select class="hasicons" id="playlistselector" title="当前播放列表">\n                        <option id="wmp-currentplaylist-option"><img src="res/icons/tray/wmskin.png">当前播放列表</option>\n                    </select>\n                    <div id="windowcontrols">\n                        <div id="minimize" title="最小化">_</div><div id="maximize" title="最大化">🗖</div><div id="close" title="关闭">✕</div>\n                    </div>\n                </div>\n                <div class="shapeshader hideable" id="bottomleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder hideable" id="bottomleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div id="brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n                <div class="shapeshader" id="ctrlleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlleft">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="ctrlmid">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlmid">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="shapeshader" id="ctrlright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div class="wmpshapeholder" id="ctrlright">\n                    <div class="wmpshape"></div>\n                </div>\n                <div id="navcollapsed"></div>\n                <div id="nav" class="hideable">\n                    <div id="nowplaying" class="navitem expands selected">正在播放<div class="expander"></div></div>\n                    <div id="skins" class="navitem">外观选择器</div>\n                    <div id="guide" class="navitem">媒体指南</div>\n                    <div id="rip" class="navitem">从 CD 复制</div>\n                    <div id="library" class="navitem">媒体库</div>\n                    <div id="radio" class="navitem">收音机调谐器</div>\n                    <div id="burn" class="navitem">复制到 CD 或设备</div>\n                    <div id="premium" class="navitem expands">高级服务<div class="expander"></div></div>\n\n                    <div id="brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n                </div>\n                <div id="navtoggle" title="显示/隐藏导航窗格"><div id="arrow">></div></div>\n                <div id="topmetal">\n                    <div class="metaledge left"></div>\n                    <fnbutton id="toggleUIFrame" class="active" title="显示/隐藏菜单栏和框架"></fnbutton>\n                    <div class="metaledge right"></div>\n                    <fnbutton id="shuffle" title="随机播放（未实现）"></fnbutton>\n                    <fnbutton id="equalizer" title="均衡器（未实现）"></fnbutton>\n                    <fnbutton id="playlist" class="active" title="显示/隐藏播放列表"></fnbutton>\n                </div>\n                <div id="tinyblue"></div>\n                <div id="sidemetal">\n                    <div class="metaledge top"></div>\n                </div>\n                <div id="lowermetal">\n                    <div class="metaledge left"></div>\n                    <fnbutton id="colorswitch" title="切换配色方案"></fnbutton>\n                    <fnbutton id="skinmode" title="切换到外观模式（迷你播放器）"></fnbutton>\n                </div>\n                <div id="cornermetal">\n                    <div id="wmpresizer"></div>\n                </div>\n                <wmpcontent>\n                    <div id="playbackcontainer">\n                        <span id="artistname"></span>\n                        <span id="songname"></span>\n                        <canvas id="visualizer"></canvas>\n                        <video id="playbackHolder" src="" crossorigin="anonymous" style="display:none; width:100%; height:100%; object-fit:contain;"></video>\n                        <div id="viscontrols">\n                            <fnbutton id="visgroups" title="切换可视化组（未实现）"><buttonbody></buttonbody></fnbutton>\n                            <fnbutton id="prevvis" title="上一个可视化效果"><buttonbody></buttonbody></fnbutton>\n                            <fnbutton id="nextvis" title="下一个可视化效果"><buttonbody></buttonbody></fnbutton>\n                            <span id="visName">条形和波形：条形</span>\n                            <fnbutton id="fullscreen" title="切换全屏可视化效果/视频"><buttonbody></buttonbody></fnbutton>\n                        </div>\n                    </div>\n                    <div id="playlistcontainer"><ul></ul></div>\n                    <div id="statusbar"><span id="info">就绪</span></div>\n                </wmpcontent>\n                <playbackcontrols>\n                    <div id="rewind" title="快退（上一曲目）"></div>\n                    <div id="seekbar">\n                        <div id="seekbg"></div>\n                        <div id="seekfill"></div>\n                        <div id="seekpointer"></div>\n                    </div>\n                    <div id="ffwd" title="快进（下一曲目）"></div>\n                    <fnbutton id="playpause" title="播放/暂停"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="stop" title="停止"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="prev" title="上一曲目"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="next" title="下一曲目"><buttonbody></buttonbody></fnbutton>\n                    <fnbutton id="mute" title="静音/取消静音"><buttonbody></buttonbody></fnbutton>\n                    <div id="volbar">\n                        <div id="volbg"></div>\n                        <div id="volfill"></div>\n                        <div id="volpointer"></div>\n                    </div>\n                </playbackcontrols>\n                <div id="progress">00:00</div>\n                </wmpcolorifier>\n            </wmpmainframe>\n            <div id="wmp9brand"><img src="res/ui/wmp/xplogo_small.png"></div>\n        </appcontentholder>\n    '
         },
         handleNewData: async function(n = {}) {
             const i = wm._desktop.querySelector(`app#${this.hWnd}`);
@@ -33,7 +33,7 @@
                 miniPlayerEnabled: !1,
                 UIFrameHidden: !1,
                 playlistHidden: !1,
-                visualizers: ["Bars", "Ocean Mist", "Fire Storm", "Cover Art"],
+                visualizers: ["条形", "海洋薄雾", "火焰风暴", "封面"],
                 selectedVis: 0,
                 currentCoverArtImage: null,
                 songDisplayNames: [],
@@ -55,7 +55,7 @@
             const u = new Promise(i => {
                 c.wmpUiCssLink = document.getElementById(`wmpCSS_instance_${c.hWnd}`), c.wmpUiCssLink || (c.wmpUiCssLink = document.createElement("link"), c.wmpUiCssLink.id = `wmpCSS_instance_${c.hWnd}`, c.wmpUiCssLink.rel = "stylesheet", c.wmpUiCssLink.type = "text/css", document.head.appendChild(c.wmpUiCssLink)), c.wmpUiCssLink.onload = () => i(), c.wmpUiCssLink.onerror = () => {
                     i()
-                }, c.wmpUiCssLink.href = `css/${n[c.currentUI]}?v=3.2.8`
+                }, c.wmpUiCssLink.href = `css/${n[c.currentUI]}?v=3.2.9`
             });
             await u, r.querySelector("wmpmainframe");
             const m = r.querySelector("wmpcolorifier"),
@@ -115,7 +115,7 @@
                         if (c.killVizProcess) return;
                         requestAnimationFrame(e);
                         const o = c.songVFSPaths[c.songIndex] || c.songDisplayNames[c.songIndex];
-                        if ("Cover Art" === c.visualizers[c.selectedVis] || "video" === sn(o)) return void("video" === sn(o) && Z && Z.clearRect(0, 0, U.width, U.height));
+                        if ("封面" === c.visualizers[c.selectedVis] || "video" === sn(o)) return void("video" === sn(o) && Z && Z.clearRect(0, 0, U.width, U.height));
                         if (!c.playing || !c.audioAnalyzer) return;
                         const a = 1e3 / 24;
                         let s, l, d, r, p, u, m, v, f;
@@ -165,16 +165,16 @@
                         if (!(n.content instanceof Blob)) {
                             dialogHandler.spawnDialog({
                                 icon: "error",
-                                title: "Load Error",
-                                text: `Cannot play "${dm.basename(i)}". File content is not in expected Blob format.`
+                                title: "加载错误",
+                                text: `无法播放“${dm.basename(i)}”。文件内容不是预期的 Blob 格式。`
                             });
                             continue
                         }
                         c.songDisplayNames.push(dm.basename(i)), c.songVFSPaths.push(i), c.songBlobs.push(n.content), c.songCoverArtData.push(null), o = !0
                     } else dialogHandler.spawnDialog({
                         icon: "error",
-                        title: "Load Error",
-                        text: `Could not open or find file: "${i}"`
+                        title: "加载错误",
+                        text: `无法打开或找到文件：“${i}”`
                     })
                 }
                 if (o)
@@ -185,14 +185,14 @@
             }
 
             function en() {
-                fn(), ln(), c.songDisplayNames = [], c.songPlayableSources = [], c.songVFSPaths = [], c.songBlobs = [], c.songCoverArtData = [], c.songIndex = 0, c.currentCoverArtImage = null, N.src = "", z.textContent = "", F.textContent = "Playlist Cleared", I.textContent = "Ready", B.textContent = "00:00", tn(), Z && Z.clearRect(0, 0, U.width, U.height)
+                fn(), ln(), c.songDisplayNames = [], c.songPlayableSources = [], c.songVFSPaths = [], c.songBlobs = [], c.songCoverArtData = [], c.songIndex = 0, c.currentCoverArtImage = null, N.src = "", z.textContent = "", F.textContent = "播放列表已清除", I.textContent = "就绪", B.textContent = "00:00", tn(), Z && Z.clearRect(0, 0, U.width, U.height)
             }
 
             function tn() {
                 M.innerHTML = "";
                 for (let n = 0; n < c.songDisplayNames.length; n++) {
                     let i = document.createElement("li");
-                    i.innerHTML = c.songDisplayNames[n] || "Untitled Track", i.dataset.index = n, M.appendChild(i), i.addEventListener("dblclick", async function() {
+                    i.innerHTML = c.songDisplayNames[n] || "未命名曲目", i.dataset.index = n, M.appendChild(i), i.addEventListener("dblclick", async function() {
                         const n = parseInt(this.dataset.index);
                         isNaN(n) || await an(n)
                     })
@@ -207,29 +207,29 @@
                 if (n < 0 || n >= c.songDisplayNames.length) return void(0 === c.songDisplayNames.length && fn());
                 fn(), c.songIndex = n;
                 const i = c.songVFSPaths[c.songIndex],
-                    e = c.songDisplayNames[c.songIndex] || dm.basename(i || "Untitled Track");
+                    e = c.songDisplayNames[c.songIndex] || dm.basename(i || "未命名曲目");
                 let t = c.songBlobs[c.songIndex];
                 if (!t && i) {
                     const n = await dm.open(i);
                     if (!(n && n.content instanceof Blob)) return dialogHandler.spawnDialog({
                         icon: "error",
-                        title: "Playback Error",
-                        text: `Could not load media content for "${e}".`
-                    }), void(I.textContent = `Error loading: ${e}`);
+                        title: "播放错误",
+                        text: `无法加载“${e}”的媒体内容。`
+                    }), void(I.textContent = `加载出错：${e}`);
                     t = n.content, c.songBlobs[c.songIndex] = t
                 }
                 if (!t) return dialogHandler.spawnDialog({
                     icon: "error",
-                    title: "Playback Error",
-                    text: `No data for: "${e}".`
-                }), void(I.textContent = `No data for: ${e}`);
+                    title: "播放错误",
+                    text: `“${e}”无数据。`
+                }), void(I.textContent = `无数据：${e}`);
                 const o = URL.createObjectURL(t);
                 c.songPlayableSources[c.songIndex] = o;
                 const a = sn(i || e);
                 c.currentCoverArtImage = null, "video" === a ? (v.classList.add("videomode"), U.style.display = "none", N.style.display = "block", Z && Z.clearRect(0, 0, U.width, U.height)) : (v.classList.remove("videomode"), U.style.display = "block", N.style.display = "none", t && await async function(n, i) {
                     c.currentCoverArtImage = null;
                     const e = n => {
-                        "Cover Art" === c.visualizers[c.selectedVis] && Z && (c.currentCoverArtImage ? rn() : cn())
+                        "封面" === c.visualizers[c.selectedVis] && Z && (c.currentCoverArtImage ? rn() : cn())
                     };
                     if (c.songCoverArtData[n]) {
                         const i = new Image;
@@ -279,7 +279,7 @@
                             e()
                         } else e();
                         else e()
-                }(c.songIndex, t), "Cover Art" === c.visualizers[c.selectedVis] && (c.currentCoverArtImage && Z ? rn() : Z && cn())), N.src = o, z.textContent = "", F.textContent = e, I.textContent = `Loading: ${e}`, on(c.songIndex), dn(), N.load(), mn()
+                }(c.songIndex, t), "封面" === c.visualizers[c.selectedVis] && (c.currentCoverArtImage && Z ? rn() : Z && cn())), N.src = o, z.textContent = "", F.textContent = e, I.textContent = `正在加载：${e}`, on(c.songIndex), dn(), N.load(), mn()
             }
 
             function sn(n) {
@@ -294,7 +294,7 @@
 
             function dn() {
                 const n = U.parentElement.getBoundingClientRect();
-                n.width <= 0 || n.height <= 0 || (U.width = n.width, U.height = n.height, N && (N.width = n.width, N.height = n.height), "Cover Art" === c.visualizers[c.selectedVis] && Z && (c.currentCoverArtImage ? rn() : cn()))
+                n.width <= 0 || n.height <= 0 || (U.width = n.width, U.height = n.height, N && (N.width = n.width, N.height = n.height), "封面" === c.visualizers[c.selectedVis] && Z && (c.currentCoverArtImage ? rn() : cn()))
             }
 
             function rn() {
@@ -309,11 +309,11 @@
             }
 
             function cn() {
-                Z && U.width && U.height && (Z.clearRect(0, 0, U.width, U.height), Z.fillStyle = "black", Z.fillRect(0, 0, U.width, U.height), Z.fillStyle = "white", Z.textAlign = "center", Z.font = "12px sans-serif", Z.fillText("No Cover Art Available", U.width / 2, U.height / 2))
+                Z && U.width && U.height && (Z.clearRect(0, 0, U.width, U.height), Z.fillStyle = "black", Z.fillRect(0, 0, U.width, U.height), Z.fillStyle = "white", Z.textAlign = "center", Z.font = "12px sans-serif", Z.fillText("无可用封面", U.width / 2, U.height / 2))
             }
 
             function pn(n = !1) {
-                n ? (c.selectedVis -= 1, c.selectedVis < 0 && (c.selectedVis = c.visualizers.length - 1)) : (c.selectedVis += 1, c.selectedVis > c.visualizers.length - 1 && (c.selectedVis = 0)), "Cover Art" === c.visualizers[c.selectedVis] ? (V.innerText = "Visualizer: Cover Art", c.currentCoverArtImage && Z ? rn() : Z && cn()) : V.innerText = `Bars and waves: ${c.visualizers[c.selectedVis]}`
+                n ? (c.selectedVis -= 1, c.selectedVis < 0 && (c.selectedVis = c.visualizers.length - 1)) : (c.selectedVis += 1, c.selectedVis > c.visualizers.length - 1 && (c.selectedVis = 0)), "封面" === c.visualizers[c.selectedVis] ? (V.innerText = "可视化效果：封面", c.currentCoverArtImage && Z ? rn() : Z && cn()) : V.innerText = `条形和波形：${c.visualizers[c.selectedVis]}`
             }
 
             function un(n = !1) {
@@ -322,18 +322,18 @@
 
             function mn() {
                 !N.src || N.src === window.location.href || N.src.endsWith("#") || N.src.endsWith("/") || (c.audioContext && "suspended" === c.audioContext.state && c.audioContext.resume().catch(n => {}), N.play().then(() => {
-                    c.playing = !0, _.classList.add("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `Playing: ${c.songDisplayNames[c.songIndex]}` : I.textContent = "Playing"
+                    c.playing = !0, _.classList.add("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `正在播放：${c.songDisplayNames[c.songIndex]}` : I.textContent = "正在播放"
                 }).catch(n => {
-                    c.playing = !1, _.classList.remove("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `Error: Could not play ${c.songDisplayNames[c.songIndex]}` : I.textContent = "Error: Could not play media"
+                    c.playing = !1, _.classList.remove("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `错误：无法播放 ${c.songDisplayNames[c.songIndex]}` : I.textContent = "错误：无法播放媒体"
                 }))
             }
 
             function vn() {
-                N.pause(), c.playing = !1, _.classList.remove("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `Paused: ${c.songDisplayNames[c.songIndex]}` : c.songDisplayNames.length > 0 ? I.textContent = "Paused" : I.textContent = "Ready"
+                N.pause(), c.playing = !1, _.classList.remove("playing"), c.songDisplayNames.length > 0 && c.songDisplayNames[c.songIndex] ? I.textContent = `已暂停：${c.songDisplayNames[c.songIndex]}` : c.songDisplayNames.length > 0 ? I.textContent = "已暂停" : I.textContent = "就绪"
             }
 
             function fn() {
-                vn(), N && (N.currentTime = 0), I.textContent = "Stopped"
+                vn(), N && (N.currentTime = 0), I.textContent = "已停止"
             }
             async function wn() {
                 if (0 === c.songDisplayNames.length) return;
@@ -393,25 +393,25 @@
             }
 
             function xn() {
-                c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}?v=3.2.8`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
+                c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}?v=3.2.9`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
             }
             async function Pn() {
                 let n = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
                 c.songVFSPaths.length > 0 && c.songVFSPaths[c.songVFSPaths.length - 1] && (n = dm.dirname(c.songVFSPaths[c.songVFSPaths.length - 1]));
                 const i = await wm.openFileDialog({
-                    title: "Open Media File(s)",
+                    title: "打开媒体文件",
                     initialPath: n,
                     filters: [{
-                        name: "All Media Files",
+                        name: "所有媒体文件",
                         extensions: ["mp3", "mp4", "wav", "ogg", "webm", "aac", "flac", "wma", "wmv", "mid"]
                     }, {
-                        name: "Audio Files",
+                        name: "音频文件",
                         extensions: ["mp3", "wav", "ogg", "aac", "flac", "wma", "mid"]
                     }, {
-                        name: "Video Files",
+                        name: "视频文件",
                         extensions: ["mp4", "webm", "wmv"]
                     }, {
-                        name: "All Files",
+                        name: "所有文件",
                         extensions: ["*.*"]
                     }]
                 });
@@ -429,8 +429,8 @@
             }), N.addEventListener("canplay", () => {
                 dn(), mn()
             }), N.addEventListener("error", n => {
-                const i = c.songDisplayNames[c.songIndex] || "current track";
-                I.textContent = `Error playing ${i}. Unsupported format or file error.`
+                const i = c.songDisplayNames[c.songIndex] || "当前曲目";
+                I.textContent = `播放 ${i} 时出错。格式不受支持或文件有误。`
             }), j.addEventListener("pointerdown", n => {
                 if (!N.duration || isNaN(N.duration)) return;
                 j.setPointerCapture(n.pointerId);
@@ -518,11 +518,11 @@
             }), $.addEventListener("pointerup", xn), A.addEventListener("pointerup", () => {
                 dialogHandler.spawnDialog({
                     icon: "info",
-                    title: "Windows Media Player Help",
-                    text: 'Use "File > Open Media File(s)..." to add songs from your virtual drives to the playlist. <br>Use Explorer to upload songs from your computer to your virtual drives first.',
+                    title: "Windows Media Player 帮助",
+                    text: '使用“文件 > 打开媒体文件...”将虚拟驱动器中的歌曲添加到播放列表。<br>请先使用资源管理器将歌曲从您的计算机上传到虚拟驱动器。',
                     windowSize: [390, "auto"],
                     buttons: [
-                        ["OK", n => window.wm.closeWindow(n.target.closest("app").id)]
+                        ["确定", n => window.wm.closeWindow(n.target.closest("app").id)]
                     ]
                 })
             });

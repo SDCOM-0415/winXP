@@ -30,10 +30,10 @@
             const n = t(i);
             if (a && n) try {
                 const t = await dm.open(a);
-                if (!t) throw new Error("File not found.");
-                if ("file" !== t.type) throw new Error("Cannot open folder.");
+                if (!t) throw new Error("找不到文件。");
+                if ("file" !== t.type) throw new Error("无法打开文件夹。");
                 const o = t.content;
-                if (!(o instanceof Blob && o.type.startsWith("image/"))) throw new Error(`"${dm.basename(a)}" is not a recognized image.`);
+                if (!(o instanceof Blob && o.type.startsWith("image/"))) throw new Error(`"${dm.basename(a)}" 不是可识别的图片。`);
                 const r = URL.createObjectURL(o);
                 n.imageElement.src = r, n.currentFilePath = a, wm.setCaption(i, `${dm.basename(a)} - Windows 图片和传真查看器`), n.imageElement.onload = () => {
                     n.currentRotation = 0, n.currentTranslateX = 0, n.currentTranslateY = 0, n.fitToWindow = !0, n.currentZoom = 1, e(n), n.imageElement.onload = null
@@ -75,7 +75,7 @@
     registerApp({
         _template: null,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="imgviewer">\n            <imagewrapper style="overflow: hidden; position: relative; cursor: grab;">\n                <span class="imagehelper"></span>\n                <img name="imageholder" referrerpolicy="no-referrer" src="res/icons/empty.png"\n                     draggable="false"\n                     style="transform-origin: center center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform 0.05s linear;">\n            </imagewrapper>\n            <imgviewcontrols>\n                <ul>\n                    <li data-action="previous-image" title="Previous Image"></li>\n                    <li data-action="next-image" title="Next Image"></li>\n                    <divide></divide>\n                    <li data-action="zoom-actual" title="Actual Size"></li>\n                    <li data-action="zoom-fit" title="Fit to Window"></li>\n                    <li data-action="slideshow" title="Start Slideshow" class="disabled"></li>\n                    <divide></divide>\n                    <li data-action="zoom-in" title="Zoom In"></li>\n                    <li data-action="zoom-out" title="Zoom Out"></li>\n                    <divide></divide>\n                    <li data-action="rotate-ccw" title="Rotate Counter Clockwise"></li>\n                    <li data-action="rotate-cw" title="Rotate Clockwise"></li>\n                    <divide></divide>\n                    <li data-action="delete-image" title="Delete"></li>\n                    <li data-action="print-image" title="Print" class="disabled"></li>\n                    <li data-action="save-image" title="Save As" class="disabled"></li>\n                    <li data-action="open-paint" title="Open with Paint"></li>\n                    <divide></divide>\n                    <li data-action="help-imgviewer" title="Help" class="disabled"></li>\n                </ul>\n            </imgviewcontrols>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="imgviewer">\n            <imagewrapper style="overflow: hidden; position: relative; cursor: grab;">\n                <span class="imagehelper"></span>\n                <img name="imageholder" referrerpolicy="no-referrer" src="res/icons/empty.png"\n                     draggable="false"\n                     style="transform-origin: center center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform 0.05s linear;">\n            </imagewrapper>\n            <imgviewcontrols>\n                <ul>\n                    <li data-action="previous-image" title="上一张图片"></li>\n                    <li data-action="next-image" title="下一张图片"></li>\n                    <divide></divide>\n                    <li data-action="zoom-actual" title="实际大小"></li>\n                    <li data-action="zoom-fit" title="最适合窗口"></li>\n                    <li data-action="slideshow" title="开始幻灯片放映" class="disabled"></li>\n                    <divide></divide>\n                    <li data-action="zoom-in" title="放大"></li>\n                    <li data-action="zoom-out" title="缩小"></li>\n                    <divide></divide>\n                    <li data-action="rotate-ccw" title="逆时针旋转"></li>\n                    <li data-action="rotate-cw" title="顺时针旋转"></li>\n                    <divide></divide>\n                    <li data-action="delete-image" title="删除"></li>\n                    <li data-action="print-image" title="打印" class="disabled"></li>\n                    <li data-action="save-image" title="另存为" class="disabled"></li>\n                    <li data-action="open-paint" title="用画图打开"></li>\n                    <divide></divide>\n                    <li data-action="help-imgviewer" title="帮助" class="disabled"></li>\n                </ul>\n            </imgviewcontrols>\n        </appcontentholder>\n    '
         },
         start: async function(r = {}) {
             const l = r.filePath || ("string" == typeof r.contents ? r.contents : null);
@@ -122,8 +122,8 @@
                             const n = a.currentFilePath,
                                 o = dm.basename(n);
                             dialogHandler.spawnDialog({
-                                title: "Confirm Delete",
-                                text: `Are you sure you want to delete "${o}"?`,
+                                title: "确认删除",
+                                text: `确定要删除"${o}"吗？`,
                                 icon: "question",
                                 buttons: [
                                     ["Yes", async t => {
@@ -138,8 +138,8 @@
                                             }
                                         } catch (t) {
                                             dialogHandler.spawnDialog({
-                                                title: "Delete Error",
-                                                text: `Could not delete "${o}": ${t.message}`
+                                                title: "删除错误",
+                                                text: `无法删除"${o}"：${t.message}`
                                             })
                                         }
                                     }],
@@ -159,8 +159,8 @@
                                     filePath: e.currentFilePath
                                 })
                             } else dialogHandler.spawnDialog({
-                                title: "Open with Paint",
-                                text: "No image is currently loaded to open in Paint.",
+                                title: "用画图打开",
+                                text: "当前没有加载可在画图中打开的图片。",
                                 icon: "info"
                             })
                         }

@@ -2,130 +2,130 @@
     const e = {
         email1: {
             from: "Alex Carter <alex.carter@timetraveler.net>",
-            subject: "Reborn XP is Peak 2002 Vibes!",
-            date: "Dec 15, 2025",
-            body: "Yo! I’m messing around with Quenq.com’s Windows XP simulator, Reborn XP, in 2025, and it’s like I’m back in 2002! The CRT filter, that dial-up screech, and Outlook Express; it’s pure nostalgia. Feels like I’m chatting on MSN or hunting for MP3s on Kazaa. You gotta check this out! <br><br>- Alex"
+            subject: "Reborn XP 满满的 2002 年氛围！",
+            date: "2025年12月15日",
+            body: "嘿！我在 2025 年玩 Quenq.com 的 Windows XP 模拟器 Reborn XP，感觉就像回到了 2002 年！CRT 滤镜、拨号上网的刺耳声，还有 Outlook Express，满满的怀旧感。仿佛我正在 MSN 上聊天，或者在 Kazaa 上找 MP3。你一定要看看！<br><br>- Alex"
         },
         email2: {
             from: "Quensoft <support@quensoft.com>",
-            subject: "Welcome to Outlook Express",
-            date: "Dec 14, 2002",
-            body: "Welcome to Outlook Express! Enjoy the best email experience with Windows XP. Features include multiple accounts, HTML emails, and an address book. Get started today! <br><br>Best,<br>The Quenq Team"
+            subject: "欢迎使用 Outlook Express",
+            date: "2002年12月14日",
+            body: "欢迎使用 Outlook Express！在 Windows XP 上享受最佳的电子邮件体验。功能包括多个账户、HTML 邮件和通讯簿。今天就开始使用吧！<br><br>祝好，<br>Quenq 团队"
         },
         email3: {
             from: "Earthlink Support <support@earthlink.net>",
-            subject: "December Newsletter",
-            date: "Dec 13, 2002",
-            body: "Our latest Earthlink Newsletter is here! Check out holiday dial-up deals, XP tips, and community forums. Visit earthlink.net for more. <br><br>- Earthlink Team"
+            subject: "12 月通讯",
+            date: "2002年12月13日",
+            body: "我们最新的 Earthlink 通讯来了！来看看节日期间的拨号上网优惠、XP 使用技巧和社区论坛。访问 earthlink.net 了解更多。<br><br>- Earthlink 团队"
         },
         email4: {
             from: "Doug Muder <doug@muder.com>",
-            subject: "Catch Up Soon?",
-            date: "Dec 12, 2002",
-            body: "Hey! Been a minute. Outlook Express is cool, but I’m drowning in chain emails—you see that one about free Xboxes? 😅 Wanna grab coffee at Starbucks this weekend? <br><br>- Doug"
+            subject: "最近聚聚？",
+            date: "2002年12月12日",
+            body: "嘿！好久不见。Outlook Express 很酷，但我被连锁邮件淹没了——你看到那封关于免费 Xbox 的了吗？😅 这周末想在 Starbucks 喝杯咖啡吗？<br><br>- Doug"
         },
         email5: {
             from: "Sarah Lee <sarah.lee@email.com>",
-            subject: "Retro Y2K Party Invite",
-            date: "Dec 11, 2002",
-            body: "Yo! Y2K was a flop, but I’m hosting a retro Y2K party this Saturday! Silver clothes, glow sticks, and a *NSYNC-heavy playlist. Bringing my PS2 for some Tekken. You in? <br><br>- Sarah"
+            subject: "复古 Y2K 派对邀请",
+            date: "2002年12月11日",
+            body: "嘿！Y2K 虽然没掀起什么波澜，但我这周六要办一场复古 Y2K 派对！银色服装、荧光棒，还有 *NSYNC 风格的播放列表。我会带 PS2 来玩《铁拳》。你来吗？<br><br>- Sarah"
         },
         email6: {
             from: "Jenna Brooks <jenna.brooks@aol.com>",
-            subject: "AIM Tonight?",
-            date: "Dec 10, 2002",
-            body: "Hey! Free tonight? Let’s hit up AOL Instant Messenger around 9 PM. Been craving a nostalgia chat—maybe plan a winter break road trip? Lemme know! <br><br>- Jenna"
+            subject: "今晚 AIM 聊天？",
+            date: "2002年12月10日",
+            body: "嘿！今晚有空吗？9 点左右上 AOL Instant Messenger 聊聊吧。一直想怀旧聊聊天——也许计划一次寒假公路旅行？告诉我一声！<br><br>- Jenna"
         },
         email7: {
             from: "Netscape Support <support@netscape.net>",
-            subject: "Netscape 7.0 is Here!",
-            date: "Dec 9, 2002",
-            body: "Upgrade to Netscape 7.0 for a faster, smoother web experience. Better email support and pop-up blocking included. Download at netscape.com! <br><br>- Netscape Team"
+            subject: "Netscape 7.0 发布了！",
+            date: "2002年12月9日",
+            body: "升级到 Netscape 7.0，享受更快、更流畅的网络体验。包含改进的邮件支持和弹窗拦截。在 netscape.com 下载！<br><br>- Netscape 团队"
         },
         email8: {
             from: "Mike Thompson <mike.thompson@yahoo.com>",
-            subject: "Kazaa vs. LimeWire?",
-            date: "Dec 8, 2002",
-            body: "Dude, Napster’s gone, and I’m torn between Kazaa and LimeWire for music. Kazaa’s got more songs, but LimeWire feels faster. What you using? Hit me up! <br><br>- Mike"
+            subject: "Kazaa 还是 LimeWire？",
+            date: "2002年12月8日",
+            body: "伙计，Napster 没了，我在 Kazaa 和 LimeWire 之间纠结选哪个听音乐。Kazaa 歌曲更多，但 LimeWire 感觉更快。你在用哪个？回复我！<br><br>- Mike"
         },
         email9: {
             from: "Lisa Wong <lisa.wong@hotmail.com>",
-            subject: "My Geocities Page Rules!",
-            date: "Dec 7, 2002",
-            body: "Just dropped my new Geocities site! Got spinning GIFs, a guestbook, and a MIDI of “Sweet Child O’ Mine.” Visit geocities.com/lisawong2002 and sign the guestbook! <br><br>- Lisa"
+            subject: "我的 Geocities 页面超酷！",
+            date: "2002年12月7日",
+            body: "刚发布了我的新 Geocities 网站！有旋转的 GIF、留言簿，还有一首《Sweet Child O' Mine》的 MIDI。访问 geocities.com/lisawong2002 并在留言簿留言吧！<br><br>- Lisa"
         },
         email10: {
             from: "Tom Harris <tom.harris@msn.com>",
-            subject: "LAN Party This Weekend",
-            date: "Dec 6, 2002",
-            body: "Yo! Hosting a LAN party Saturday. Quake III and Counter-Strike all night. Bring your rig and some Mountain Dew. You down? Reply with your ICQ if you’re coming. <br><br>- Tom"
+            subject: "这周末局域网派对",
+            date: "2002年12月6日",
+            body: "嘿！周六办局域网派对。整晚玩《雷神之锤 III》和《反恐精英》。带上你的电脑和一些 Mountain Dew。你来吗？来的话回复你的 ICQ。<br><br>- Tom"
         },
         email11: {
             from: "Rachel Kim <rachel.kim@aol.com>",
-            subject: "FWD: Good Luck Chain!",
-            date: "Dec 5, 2002",
-            body: "Okay, I know chain emails are dumb, but this one promises good luck if you forward to 10 people. I’m not risking bad vibes! 😜 Pass it on! <br><br>- Rachel"
+            subject: "转发：好运连锁信！",
+            date: "2002年12月5日",
+            body: "好吧，我知道连锁邮件很傻，但这封承诺转发给 10 个人就会带来好运。我可不想招来霉运！😜 转发下去吧！<br><br>- Rachel"
         },
         email12: {
             from: "Chris Patel <chris.patel@compuserve.com>",
-            subject: "New XP Theme?",
-            date: "Dec 4, 2002",
-            body: "Hey! Found a dope Windows XP theme that makes it look like Windows 95. Kinda retro but clean. Want me to send you the file? Also, you still on ICQ? <br><br>- Chris"
+            subject: "新的 XP 主题？",
+            date: "2002年12月4日",
+            body: "嘿！发现一个超酷的 Windows XP 主题，能让它看起来像 Windows 95。有点复古但很简洁。想让我把文件发给你吗？另外，你还在用 ICQ 吗？<br><br>- Chris"
         },
         email13: {
             from: "Emily Chen <emily.chen@yahoo.com>",
-            subject: "Holiday Mixtape Plans",
-            date: "Dec 3, 2002",
-            body: "Yo! I’m burning a holiday mixtape CD—thinking some Blink-182, OutKast, and maybe Avril Lavigne. Got any song recs? Also, wanna swap CDs at the mall? <br><br>- Emily"
+            subject: "节日混音带计划",
+            date: "2002年12月3日",
+            body: "嘿！我正在刻一张节日混音 CD——想放一些 Blink-182、OutKast，也许还有 Avril Lavigne。有什么歌曲推荐吗？另外，想在商场交换 CD 吗？<br><br>- Emily"
         },
         email14: {
             from: "Brian Lee <brian.lee@hotmail.com>",
-            subject: "Dial-Up Keeps Dropping!",
-            date: "Dec 2, 2002",
-            body: "Ugh, my dial-up keeps disconnecting every 20 minutes. AOL’s driving me nuts. You got any tricks to stay online longer? Need to finish downloading this game! <br><br>- Brian"
+            subject: "拨号连接老是断！",
+            date: "2002年12月2日",
+            body: "唉，我的拨号连接每 20 分钟就断一次。AOL 快把我逼疯了。你有什么让连接保持更久的技巧吗？需要把这个游戏下载完！<br><br>- Brian"
         },
         email15: {
             from: "Kelly Nguyen <kelly.nguyen@aol.com>",
-            subject: "Harry Potter Game Night",
-            date: "Dec 1, 2002",
-            body: "Hey! Got the new Harry Potter PC game, and it’s awesome. Wanna come over Friday for a game night? We can also play some Sims. Lemme know! <br><br>- Kelly"
+            subject: "哈利·波特游戏之夜",
+            date: "2002年12月1日",
+            body: "嘿！我买了新的哈利·波特 PC 游戏，太棒了。周五想来我家玩游戏吗？我们还可以玩《模拟人生》。告诉我一声！<br><br>- Kelly"
         },
         email16: {
             from: "Mark Davis <mark.davis@msn.com>",
-            subject: "LOTR Two Towers Hype!",
-            date: "Dec 1, 2002",
-            body: "Dude, Lord of the Rings: The Two Towers is out soon! Planning to hit the theater opening night. You wanna join? Also, found a sick LOTR fan site on Geocities. <br><br>- Mark"
+            subject: "《双塔奇兵》热潮！",
+            date: "2002年12月1日",
+            body: "伙计，《指环王：双塔奇兵》快上映了！计划首映之夜去影院。你想一起去吗？另外，在 Geocities 上发现了一个超酷的《指环王》粉丝站。<br><br>- Mark"
         },
         email17: {
             from: "Tina Rodriguez <tina.rodriguez@yahoo.com>",
-            subject: "WebTV Anyone?",
-            date: "Dec 2, 2002",
-            body: "Hey! My cousin got a WebTV, and it’s kinda cool but super slow. You ever tried one? Thinking of sticking to my PC for surfing. What’s your setup like? <br><br>- Tina"
+            subject: "有人用 WebTV 吗？",
+            date: "2002年12月2日",
+            body: "嘿！我表哥买了台 WebTV，有点酷但超级慢。你试过吗？我在考虑继续用我的 PC 上网。你的配置是什么样的？<br><br>- Tina"
         },
         email18: {
             from: "Greg Wilson <greg.wilson@earthlink.net>",
-            subject: "Winamp Skins Galore",
-            date: "Dec 3, 2002",
-            body: "Yo! Found a site with hundreds of Winamp skins. Got one that looks like a retro boombox. Want me to send you some? Also, you going to the LAN party? <br><br>- Greg"
+            subject: "Winamp 皮肤大集合",
+            date: "2002年12月3日",
+            body: "嘿！发现一个有几百个 Winamp 皮肤的网站。有一个看起来像复古手提音响的。想让我发一些给你吗？另外，你去局域网派对吗？<br><br>- Greg"
         },
         email19: {
             from: "Amanda Brooks <amanda.brooks@hotmail.com>",
-            subject: "Petz 4 Tournament?",
-            date: "Dec 4, 2002",
-            body: "Hey! Me and some friends are doing a Petz 4 tournament this weekend—virtual cats and dogs showdown! Wanna join? It’s so cheesy but fun. 😄 <br><br>- Amanda"
+            subject: "Petz 4 锦标赛？",
+            date: "2002年12月4日",
+            body: "嘿！我和几个朋友这周末要办 Petz 4 锦标赛——虚拟猫狗大对决！想参加吗？超土但很好玩。😄<br><br>- Amanda"
         },
         email20: {
             from: "Steve Park <steve.park@aol.com>",
-            subject: "Matrix Reloaded Trailer!",
-            date: "Dec 5, 2002",
-            body: "Yo, the trailer for Matrix Reloaded just dropped online! Took forever to download on my 56k, but it’s WORTH it. Wanna watch it together on AIM this weekend? <br><br>- Steve"
+            subject: "《黑客帝国2》预告片！",
+            date: "2002年12月5日",
+            body: "嘿，《黑客帝国2：重装上阵》的预告片刚在网上发布！用我的 56k 下载了好久，但值了。想这周末在 AIM 上一起看吗？<br><br>- Steve"
         }
     };
     registerApp({
         _template: null,
         _splashDiv: null,
         setup: async function() {
-            this._splashDiv = document.createElement("div"), this._splashDiv.style.width = "400px", this._splashDiv.style.height = "247px", this._splashDiv.style.position = "fixed", this._splashDiv.style.left = "50%", this._splashDiv.style.top = "50%", this._splashDiv.style.transform = "translate(-200px, -123.5px)", this._splashDiv.style.background = "url('res/ui/outlook/splash.png') no-repeat center center", this._splashDiv.style.zIndex = "500", window.wm && window.wm._windowspace ? wm._windowspace.appendChild(this._splashDiv) : document.body.appendChild(this._splashDiv), await new Promise(e => setTimeout(e, 4e3)), this._template = document.createElement("template"), this._template.innerHTML = '\n<appcontentholder class="outlook-container" style="padding: 0px !important;">\n    <style>\n    .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }\n    .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }\n    .outlook-main-content { display: flex; flex-grow: 1; overflow: hidden; }\n    .outlook-left-pane { width: 200px; min-width: 150px; flex-shrink: 0; display: flex; flex-direction: column; padding: 10px; }\n    .outlook-left-pane .folder-list, .outlook-left-pane .contact-list { list-style: none; margin: 0; padding: 0; }\n    .outlook-left-pane .folder-list li, .outlook-left-pane .contact-list li { padding: 3px 5px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-left-pane .folder-list li:hover, .outlook-left-pane .contact-list li:hover { background-color: #e0e0e0; }\n    .outlook-left-pane .folder-list li.active { background-color: #316ac5; color: white; }\n    .outlook-right-pane { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; padding: 10px; margin-right: 10px; }\n    .outlook-right-pane > grouper { display: flex; flex-direction: column; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-list-grouper { min-height: 100px; flex-shrink: 0; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-preview-grouper { flex-grow: 1; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-list-grouper scrollbox { flex-grow: 1; max-height: 100px; overflow-y: auto; }\n    .outlook-right-pane > .outlook-email-preview-grouper scrollbox { flex-grow: 1; max-height: 300px; overflow-y: auto; }\n    .outlook-email-list-grouper ul { list-style: none; margin: 0; padding: 0; }\n    .outlook-email-list-grouper li { padding: 3px 5px; border-bottom: 1px solid #e0e0e0; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-email-list-grouper li:hover { background-color: #f0f0f0; }\n    .outlook-email-list-grouper li.active { background-color: #316ac5; color: white; }\n    .outlook-email-preview-content { \n        padding: 5px; \n        font-size: 12px; \n        font-family: Tahoma, sans-serif; /* Changed to Tahoma */\n    }\n    .outlook-email-preview-content h3 { margin-top: 0; font-size: 1.1em; }\n    .outlook-info-section { flex-shrink: 0; display: flex; gap: 5px; }\n    .outlook-info-section > grouper { flex-basis: 50%; }\n    .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }\n    .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }\n</style>\n    \n    <appnavigation>\n        <ul class="appmenus">\n            <li>File\n                <ul class="submenu">\n                    <li><span>New</span></li>\n                    <li><span>Open</span></li>\n                    <li><span>Save</span></li>\n                    <li class="divider"></li>\n                    <li><span>Exit</span></li>\n                </ul>\n            </li>\n            <li>Edit\n                <ul class="submenu">\n                    <li><span>Cut</span></li>\n                    <li><span>Copy</span></li>\n                    <li><span>Paste</span></li>\n                </ul>\n            </li>\n            <li>View\n                <ul class="submenu">\n                    <li><span>Show All Messages</span></li>\n                    <li><span>Layout...</span></li>\n                </ul>\n            </li>\n            <li>Tools\n                <ul class="submenu">\n                    <li><span>Address Book...</span></li>\n                    <li class="divider"></li>\n                    <li><span>Options...</span></li>\n                </ul>\n            </li>\n            <li>Message\n                <ul class="submenu">\n                    <li><span>New Message</span></li>\n                    <li><span>Reply</span></li>\n                    <li><span>Forward</span></li>\n                </ul>\n            </li>\n            <li>Help\n                <ul class="submenu">\n                    <li><span>Help Topics</span></li>\n                    <li class="divider"></li>\n                    <li data-action="about"><span>关于 Outlook Express</span></li>\n                </ul>\n            </li>\n        </ul>\n        <navflag></navflag>\n    </appnavigation>\n\n    <div class="outlook-toolbar">\n        <winbutton><btnopt>Create Mail</btnopt></winbutton><winbutton><btnopt>Reply</btnopt></winbutton><winbutton><btnopt>Reply All</btnopt></winbutton><winbutton><btnopt>Forward</btnopt></winbutton><winbutton><btnopt>Print</btnopt></winbutton><winbutton><btnopt>Delete</btnopt></winbutton><winbutton><btnopt>Addresses</btnopt></winbutton>\n    </div>\n    <div class="outlook-main-content">\n        <div class="outlook-left-pane">\n            <grouper><grouperHeading>Folders</grouperHeading><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  Inbox</li><li data-folder="sent">  Sent Items</li><li data-folder="deleted">  Deleted Items (7)</li><li data-folder="drafts">  Drafts</li></ul></grouper>\n            <br>\n            <grouper><grouperHeading>Contacts</grouperHeading><ul class="contact-list" id="outlookContactList"><li>Alex Carter</li><li>Sarah Lee</li><li>Jenna Brooks</li><li>Mike Thompson</li></ul></grouper>\n        </div>\n        <div class="outlook-right-pane">\n            <grouper class="outlook-email-list-grouper"><grouperHeading id="emailListHeader">Inbox</grouperHeading><scrollbox><ul id="outlookEmailListUL"></ul></scrollbox></grouper>\n            <grouper class="outlook-email-preview-grouper"><grouperHeading id="emailPreviewHeader">Preview</grouperHeading><scrollbox><div class="outlook-email-preview-content" id="outlookEmailPreviewContent"><p>Select an email to read it.</p></div></scrollbox></grouper>\n            <div class="outlook-info-section">\n                <grouper><grouperHeading>Microsoft Outlook Express</grouperHeading><p>The solution for all your messaging needs</p><ul><li>E-mail and Newsgroups</li><li>Multiple accounts and Identities</li><li>HTML message support</li><li>Address Book and directory services</li></ul></grouper>\n                <grouper><grouperHeading>InfoBeat</grouperHeading><p>Surf, search and sift no more! InfoBeat delivers personalized news straight to your e-mail box. Add your Outlook Express account now!</p></grouper>\n            </div>\n        </div>\n    </div>\n</appcontentholder>\n    '
+            this._splashDiv = document.createElement("div"), this._splashDiv.style.width = "400px", this._splashDiv.style.height = "247px", this._splashDiv.style.position = "fixed", this._splashDiv.style.left = "50%", this._splashDiv.style.top = "50%", this._splashDiv.style.transform = "translate(-200px, -123.5px)", this._splashDiv.style.background = "url('res/ui/outlook/splash.png') no-repeat center center", this._splashDiv.style.zIndex = "500", window.wm && window.wm._windowspace ? wm._windowspace.appendChild(this._splashDiv) : document.body.appendChild(this._splashDiv), await new Promise(e => setTimeout(e, 4e3)), this._template = document.createElement("template"), this._template.innerHTML = '\n<appcontentholder class="outlook-container" style="padding: 0px !important;">\n    <style>\n    .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }\n    .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }\n    .outlook-main-content { display: flex; flex-grow: 1; overflow: hidden; }\n    .outlook-left-pane { width: 200px; min-width: 150px; flex-shrink: 0; display: flex; flex-direction: column; padding: 10px; }\n    .outlook-left-pane .folder-list, .outlook-left-pane .contact-list { list-style: none; margin: 0; padding: 0; }\n    .outlook-left-pane .folder-list li, .outlook-left-pane .contact-list li { padding: 3px 5px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-left-pane .folder-list li:hover, .outlook-left-pane .contact-list li:hover { background-color: #e0e0e0; }\n    .outlook-left-pane .folder-list li.active { background-color: #316ac5; color: white; }\n    .outlook-right-pane { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; padding: 10px; margin-right: 10px; }\n    .outlook-right-pane > grouper { display: flex; flex-direction: column; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-list-grouper { min-height: 100px; flex-shrink: 0; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-preview-grouper { flex-grow: 1; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-list-grouper scrollbox { flex-grow: 1; max-height: 100px; overflow-y: auto; }\n    .outlook-right-pane > .outlook-email-preview-grouper scrollbox { flex-grow: 1; max-height: 300px; overflow-y: auto; }\n    .outlook-email-list-grouper ul { list-style: none; margin: 0; padding: 0; }\n    .outlook-email-list-grouper li { padding: 3px 5px; border-bottom: 1px solid #e0e0e0; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-email-list-grouper li:hover { background-color: #f0f0f0; }\n    .outlook-email-list-grouper li.active { background-color: #316ac5; color: white; }\n    .outlook-email-preview-content { \n        padding: 5px; \n        font-size: 12px; \n        font-family: Tahoma, sans-serif; /* Changed to Tahoma */\n    }\n    .outlook-email-preview-content h3 { margin-top: 0; font-size: 1.1em; }\n    .outlook-info-section { flex-shrink: 0; display: flex; gap: 5px; }\n    .outlook-info-section > grouper { flex-basis: 50%; }\n    .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }\n    .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }\n</style>\n    \n    <appnavigation>\n        <ul class="appmenus">\n            <li>文件\n                <ul class="submenu">\n                    <li><span>新建</span></li>\n                    <li><span>打开</span></li>\n                    <li><span>保存</span></li>\n                    <li class="divider"></li>\n                    <li><span>退出</span></li>\n                </ul>\n            </li>\n            <li>编辑\n                <ul class="submenu">\n                    <li><span>剪切</span></li>\n                    <li><span>复制</span></li>\n                    <li><span>粘贴</span></li>\n                </ul>\n            </li>\n            <li>查看\n                <ul class="submenu">\n                    <li><span>显示所有邮件</span></li>\n                    <li><span>布局...</span></li>\n                </ul>\n            </li>\n            <li>工具\n                <ul class="submenu">\n                    <li><span>通讯簿...</span></li>\n                    <li class="divider"></li>\n                    <li><span>选项...</span></li>\n                </ul>\n            </li>\n            <li>邮件\n                <ul class="submenu">\n                    <li><span>新邮件</span></li>\n                    <li><span>答复</span></li>\n                    <li><span>转发</span></li>\n                </ul>\n            </li>\n            <li>帮助\n                <ul class="submenu">\n                    <li><span>帮助主题</span></li>\n                    <li class="divider"></li>\n                    <li data-action="about"><span>关于 Outlook Express</span></li>\n                </ul>\n            </li>\n        </ul>\n        <navflag></navflag>\n    </appnavigation>\n\n    <div class="outlook-toolbar">\n        <winbutton><btnopt>创建邮件</btnopt></winbutton><winbutton><btnopt>答复</btnopt></winbutton><winbutton><btnopt>全部答复</btnopt></winbutton><winbutton><btnopt>转发</btnopt></winbutton><winbutton><btnopt>打印</btnopt></winbutton><winbutton><btnopt>删除</btnopt></winbutton><winbutton><btnopt>地址</btnopt></winbutton>\n    </div>\n    <div class="outlook-main-content">\n        <div class="outlook-left-pane">\n            <grouper><grouperHeading>文件夹</grouperHeading><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  收件箱</li><li data-folder="sent">  已发送邮件</li><li data-folder="deleted">  已删除邮件 (7)</li><li data-folder="drafts">  草稿</li></ul></grouper>\n            <br>\n            <grouper><grouperHeading>联系人</grouperHeading><ul class="contact-list" id="outlookContactList"><li>Alex Carter</li><li>Sarah Lee</li><li>Jenna Brooks</li><li>Mike Thompson</li></ul></grouper>\n        </div>\n        <div class="outlook-right-pane">\n            <grouper class="outlook-email-list-grouper"><grouperHeading id="emailListHeader">收件箱</grouperHeading><scrollbox><ul id="outlookEmailListUL"></ul></scrollbox></grouper>\n            <grouper class="outlook-email-preview-grouper"><grouperHeading id="emailPreviewHeader">预览</grouperHeading><scrollbox><div class="outlook-email-preview-content" id="outlookEmailPreviewContent"><p>选择一封邮件进行阅读。</p></div></scrollbox></grouper>\n            <div class="outlook-info-section">\n                <grouper><grouperHeading>Microsoft Outlook Express</grouperHeading><p>满足您所有消息传递需求的解决方案</p><ul><li>电子邮件和新闻组</li><li>多个账户和标识</li><li>HTML 邮件支持</li><li>通讯簿和目录服务</li></ul></grouper>\n                <grouper><grouperHeading>InfoBeat</grouperHeading><p>不再需要浏览、搜索和筛选！InfoBeat 会将个性化新闻直接发送到您的电子邮箱。现在就添加您的 Outlook Express 账户吧！</p></grouper>\n            </div>\n        </div>\n    </div>\n</appcontentholder>\n    '
         },
         start: async function() {
             var o = this._template.content.firstElementChild.cloneNode(!0),
@@ -140,19 +140,19 @@
             function s(o) {
                 i.innerHTML = "";
                 const t = String(o || "Inbox");
-                r.textContent = t.charAt(0).toUpperCase() + t.slice(1), Object.keys(e).forEach(o => {
+                r.textContent = ({ inbox: "收件箱", sent: "已发送邮件", deleted: "已删除邮件", drafts: "草稿" })[t.toLowerCase()] || t, Object.keys(e).forEach(o => {
                     const n = e[o],
                         a = document.createElement("li");
-                    a.dataset.emailId = o, a.textContent = `From: ${n.from.split("<")[0].trim()} - ${n.subject}`, "email1" === o && "inbox" === t.toLowerCase() && a.classList.add("active"), i.appendChild(a)
+                    a.dataset.emailId = o, a.textContent = `发件人：${n.from.split("<")[0].trim()} - ${n.subject}`, "email1" === o && "inbox" === t.toLowerCase() && a.classList.add("active"), i.appendChild(a)
                 });
                 const n = i.querySelector(".active");
                 n ? u(n.dataset.emailId) : i.firstChild ? (i.firstChild.classList.add("active"), u(i.firstChild.dataset.emailId)) : u(null)
             }
 
             function u(o) {
-                if (!o || !e[o]) return l.textContent = "Preview", void(a.innerHTML = "<p>Select an email to read it.</p>");
+                if (!o || !e[o]) return l.textContent = "预览", void(a.innerHTML = "<p>选择一封邮件进行阅读。</p>");
                 const t = e[o];
-                l.textContent = `Subject: ${t.subject}`, a.innerHTML = `\n                    <p><strong>From:</strong> ${t.from}</p>\n                    <p><strong>Date:</strong> ${t.date}</p>\n                    <hr>\n                    <p>${t.body.replace(/\n/g,"<br>")}</p>\n                `
+                l.textContent = `主题：${t.subject}`, a.innerHTML = `\n                    <p><strong>发件人：</strong>${t.from}</p>\n                    <p><strong>日期：</strong>${t.date}</p>\n                    <hr>\n                    <p>${t.body.replace(/\n/g,"<br>")}</p>\n                `
             }
             o.querySelector('[data-action="about"]').addEventListener("click", () => {
                 apps.load("winver").then(e => {

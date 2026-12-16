@@ -1,9 +1,9 @@
 import {
     DiskManager as e
-} from "./DiskManager.js?v=3.2.8";
+} from "./DiskManager.js?v=3.2.9";
 import {
     MimeTypeUtil as t
-} from "./MimeTypeUtil.js?v=3.2.8";
+} from "./MimeTypeUtil.js?v=3.2.9";
 export class StateSnapper {
     static _blobToDataURL(e) {
         return new Promise((t, o) => {
@@ -18,7 +18,7 @@ export class StateSnapper {
     static async createSnapshotBlob(e = () => {}) {
         e({
             percent: 5,
-            message: "Preparing snapshot..."
+            message: "正在准备快照..."
         });
         const t = new JSZip,
             o = {},
@@ -29,7 +29,7 @@ export class StateSnapper {
         }
         t.file("registry.json", JSON.stringify(o)), e({
             percent: 15,
-            message: "Registry captured."
+            message: "已捕获注册表。"
         });
         const a = {},
             s = ["C"];
@@ -56,7 +56,7 @@ export class StateSnapper {
                     } = t;
                     "string" == typeof o ? n._isString = !0 : o instanceof Blob && (n._mimeType = o.type), c.push(n), "folder" === t.type ? l.folder(t.id.substring(3)) : "file" === t.type && o && l.file(t.id.substring(3), o), r++, e({
                         percent: 15 + Math.round(r / i * 75),
-                        message: `Processing: ${t.id}`
+                        message: `正在处理：${t.id}`
                     })
                 }
                 a[o] = c
@@ -64,7 +64,7 @@ export class StateSnapper {
         }
         t.file("metadata.json", JSON.stringify(a)), e({
             percent: 95,
-            message: "Creating backup file..."
+            message: "正在创建备份文件..."
         });
         const c = await t.generateAsync({
             type: "blob",
@@ -75,41 +75,41 @@ export class StateSnapper {
         });
         return e({
             percent: 100,
-            message: "Backup complete."
+            message: "备份完成。"
         }), c
     }
     static async restoreFromBlob(o, n = () => {}) {
         n({
             percent: 5,
-            message: "Reading transfer file..."
+            message: "正在读取传输文件..."
         });
         const a = await JSZip.loadAsync(o),
             s = a.file("registry.json");
-        if (!s) throw new Error("Invalid backup file: registry.json not found."); {
+        if (!s) throw new Error("备份文件无效：找不到 registry.json。"); {
             const e = await s.async("string"),
                 t = JSON.parse(e);
             localStorage.clear();
             for (const e in t) localStorage.setItem(e, t[e]);
             n({
                 percent: 15,
-                message: "Registry restored."
+                message: "已还原注册表。"
             })
         }
         n({
             percent: 20,
-            message: "Preparing to clear virtual C: drive..."
+            message: "正在准备清除虚拟 C: 驱动器..."
         }), navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({
             action: "close_db"
         }), window.dm && "function" == typeof window.dm.closeAll && await window.dm.closeAll(), await Promise.all([new Promise(e => window.indexedDB.deleteDatabase("rebornxp_fs_C").onsuccess = e)]), await new Promise(e => setTimeout(e, 500)), window.dm = new e, await window.dm.ready(), n({
             percent: 30,
-            message: "Virtual C: drive prepared."
+            message: "虚拟 C: 驱动器已准备就绪。"
         });
         const i = a.file("vfs.json"),
             r = a.file("metadata.json");
         if (i) {
             n({
                 percent: 35,
-                message: "Old backup format detected. Converting..."
+                message: "检测到旧备份格式。正在转换..."
             });
             const e = await i.async("string"),
                 t = JSON.parse(e),
@@ -124,14 +124,14 @@ export class StateSnapper {
                 if (i && o)
                     for (const e of o) "string" == typeof e.content && e.content.startsWith("data:") && (e.content = await this._dataURLtoBlob(e.content)), await i.putNode(e), s++, n({
                         percent: 30 + Math.round(s / a * 70),
-                        message: `Restoring: ${e.id}`
+                        message: `正在还原：${e.id}`
                     })
             }
         } else {
-            if (!r) throw new Error("Invalid backup file: vfs.json or metadata.json not found."); {
+            if (!r) throw new Error("备份文件无效：找不到 vfs.json 或 metadata.json。"); {
                 n({
                     percent: 35,
-                    message: "New backup format detected. Restoring structure..."
+                    message: "检测到新备份格式。正在还原结构..."
                 });
                 const e = await r.async("string"),
                     o = JSON.parse(e),
@@ -170,7 +170,7 @@ export class StateSnapper {
                         }
                         c++, n({
                             percent: 30 + Math.round(c / i * 70),
-                            message: `Restoring: ${o.id}`
+                            message: `正在还原：${o.id}`
                         })
                     }
                 }
@@ -178,7 +178,7 @@ export class StateSnapper {
         }
         n({
             percent: 100,
-            message: "Restore complete. Rebooting..."
+            message: "还原完成。正在重新启动..."
         })
     }
 }

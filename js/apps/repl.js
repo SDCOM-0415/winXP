@@ -3,14 +3,14 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="repl">\n            <img class="dialogicon" src="res/icons/error.png">\n            <span>Uncontained replication in process.</span>\n            <center>\n                <winbutton class="default" tabindex="0"><btnopt>OK</btnopt></winbutton>\n            </center>\n        </appcontentholder>\n    '));
+        '\n        <appcontentholder class="repl">\n            <img class="dialogicon" src="res/icons/error.png">\n            <span>正在进行不受控制的复制。</span>\n            <center>\n                <winbutton class="default" tabindex="0"><btnopt>确定</btnopt></winbutton>\n            </center>\n        </appcontentholder>\n    '));
   },
   start: function () {
     var n = this._template.content.firstElementChild.cloneNode(!0),
       t = wm.createNewWindow("repl", n),
       e = wm._windows[t];
     (wm.removeIcon(t),
-      wm.setCaption(t, "System Fault"),
+      wm.setCaption(t, "系统故障"),
       wm.setSize(t, 250, 80),
       wm.setDialog(t),
       window.playSystemSound("error"));

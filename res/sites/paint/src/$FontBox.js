@@ -45,14 +45,14 @@ function $FontBox(){
 	$size.on("change", update_font);
 	
 	const $w = $ToolWindow();
-	$w.title("Fonts");
+	$w.title("字体");
 	$w.$content.append($fb);
 	$w.center();
 	return $w;
 	
 	
 	function $Toggle(xi, thing){
-		const $button = $(E("button"));
+		const $button = $(E("button")).attr("title", { bold: "加粗", italic: "倾斜", underline: "下划线", vertical: "竖排文字" }[thing] || thing);
 		const $image = $(E("span")).appendTo($button);
 		$button.css({
 			width: 23,

@@ -5,7 +5,7 @@
       const e = await fetch(t);
       if (!e.ok)
         throw new Error(
-          `Failed to fetch data URL: ${e.status} ${e.statusText}`,
+          `获取数据失败：${e.status} ${e.statusText}`,
         );
       return await e.blob();
     } catch (t) {
@@ -23,7 +23,7 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="mspaint-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: var(--app-workspace, #808080);">\n            <iframe src="res/sites/paint/index.html?v=3.2.8" style="width: 100%; height: 100%; border: none;" name="jspaintFrame"></iframe>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="mspaint-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: var(--app-workspace, #808080);">\n            <iframe src="res/sites/paint/index.html?v=3.2.9" style="width: 100%; height: 100%; border: none;" name="jspaintFrame"></iframe>\n        </appcontentholder>\n    '),
         (this._boundHandleJSPaintMessage =
           this.handleJSPaintMessage.bind(this)));
     },
@@ -99,7 +99,7 @@
             i.content.type.startsWith("image/")
           ))
             throw new Error(
-              `File is not a recognized image or could not be opened: ${e}`,
+              `该文件不是可识别的图片或无法打开：${e}`,
             );
           {
             const n = new FileReader();
@@ -118,8 +118,8 @@
           }
         } catch (e) {
           (dialogHandler.spawnDialog({
-            title: "Paint - File Error",
-            text: `Could not load image from VFS: ${e.message}`,
+            title: "画图 - 文件错误",
+            text: `无法从虚拟文件系统加载图片：${e.message}`,
             icon: "error",
           }),
             this._iframe.contentWindow.postMessage(
@@ -169,7 +169,7 @@
           case "documentNameChanged":
             (i.vfsPath
               ? (this._currentVFSPath = i.vfsPath)
-              : ("untitled.png" !== i.fileName && "untitled" !== i.fileName) ||
+              : ("未命名.png" !== i.fileName && "未命名" !== i.fileName && "untitled.png" !== i.fileName && "untitled" !== i.fileName) ||
                 (this._currentVFSPath = null),
               this.updateWindowTitle());
             break;
@@ -205,13 +205,13 @@
           try {
             const t = await dm.open(a);
             if (!t || "folder" !== t.type)
-              throw new Error("My Pictures not found or not a folder");
+              throw new Error("找不到“图片收藏”文件夹。");
           } catch (t) {
             a = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
             try {
               const t = await dm.open(a);
               if (!t || "folder" !== t.type)
-                throw new Error("My Documents not found or not a folder");
+                throw new Error("找不到“我的文档”文件夹。");
             } catch (t) {
               a = `C:/Documents and Settings/${shell._currentUser}/Desktop`;
             }
@@ -232,15 +232,15 @@
             localStorage.setItem(`${r}.userWallpaper`, o));
         } catch (t) {
           dialogHandler.spawnDialog({
-            title: "Set Wallpaper Error",
-            text: `Could not set wallpaper: ${t.message}`,
+            title: "设置墙纸错误",
+            text: `无法设置墙纸：${t.message}`,
             icon: "error",
           });
         }
       else
         dialogHandler.spawnDialog({
-          title: "Set Wallpaper Error",
-          text: "Could not set wallpaper: User not logged in or missing data.",
+          title: "设置墙纸错误",
+          text: "无法设置墙纸：用户未登录或缺少数据。",
           icon: "error",
         });
     },
@@ -287,7 +287,7 @@
         title: "打开图片 - 画图",
         filters: [
           {
-            name: "All Picture Files",
+            name: "所有图片文件",
             extensions: [
               "png",
               "jpg",
@@ -301,9 +301,9 @@
           },
           { name: "PNG (*.png)", extensions: ["png"] },
           { name: "JPEG (*.jpg, *.jpeg)", extensions: ["jpg", "jpeg"] },
-          { name: "Bitmap (*.bmp)", extensions: ["bmp"] },
+          { name: "位图 (*.bmp)", extensions: ["bmp"] },
           { name: "GIF (*.gif)", extensions: ["gif"] },
-          { name: "All Files (*.*)", extensions: ["*.*"] },
+          { name: "所有文件 (*.*)", extensions: ["*.*"] },
         ],
       });
       e && (await this.sendVFSFileToJSPaint(e));
@@ -319,12 +319,12 @@
               n ||
               (this._currentVFSPath
                 ? dm.basename(this._currentVFSPath)
-                : "untitled.png"),
+                : "未命名.png"),
             filters: [
               { name: "PNG (*.png)", extensions: ["png"] },
               { name: "JPEG (*.jpg)", extensions: ["jpg"] },
-              { name: "Bitmap (*.bmp)", extensions: ["bmp"] },
-              { name: "All Files (*.*)", extensions: ["*.*"] },
+              { name: "位图 (*.bmp)", extensions: ["bmp"] },
+              { name: "所有文件 (*.*)", extensions: ["*.*"] },
             ],
           })),
         o)
@@ -347,8 +347,8 @@
             s && wm.closeWindow(this._hWnd));
         } catch (e) {
           (dialogHandler.spawnDialog({
-            title: "Paint - Save Error",
-            text: `Could not save image to VFS: ${e.message}`,
+            title: "画图 - 保存错误",
+            text: `无法将图片保存到虚拟文件系统：${e.message}`,
             icon: "error",
           }),
             this._jspaintReady &&
@@ -376,17 +376,17 @@
           : "未命名";
         dialogHandler.spawnDialog({
           title: "画图",
-          text: `Save changes to ${e}?`,
+          text: `保存对 ${e} 的更改吗？`,
           icon: "question",
           buttons: [
             [
-              "Yes",
+              "是(Y)",
               (e) => {
                 (wm.closeWindow(e.target.closest("app").id), t("save"));
               },
             ],
             [
-              "No",
+              "否(N)",
               (e) => {
                 (wm.closeWindow(e.target.closest("app").id), t("dontsave"));
               },

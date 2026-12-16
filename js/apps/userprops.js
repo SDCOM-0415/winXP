@@ -1,6 +1,6 @@
 !(function () {
   const e = (e) =>
-    `\n        <div id="name-change-dialog" class="dialogsrv-32" style="padding: 15px;">\n            <p>Enter the new name for <strong>${e}</strong>:</p>\n            <input type="text" id="new-username-input" value="${e}" style="width: calc(100% - 10px); margin-bottom: 10px; padding: 3px;" maxlength="32">\n            <div style="text-align: right;">\n                <winbutton id="name-change-ok" class="default" style="margin-right: 5px;"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="name-change-cancel"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `;
+    `\n        <div id="name-change-dialog" class="dialogsrv-32" style="padding: 15px;">\n            <p>请输入 <strong>${e}</strong> 的新名称：</p>\n            <input type="text" id="new-username-input" value="${e}" style="width: calc(100% - 10px); margin-bottom: 10px; padding: 3px;" maxlength="32">\n            <div style="text-align: right;">\n                <winbutton id="name-change-ok" class="default" style="margin-right: 5px;"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="name-change-cancel"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `;
   let n = null,
     t = null,
     a = null,
@@ -97,9 +97,9 @@
     ) {
       case "mainAccountList":
         ((w.innerHTML =
-          '\n        <div class="cpl-page-content" style="background-color: #6473D4; color: white; padding: 15px 20px; height: 110%;">\n            <h2 style="color: white;font-weight:bold;padding: 8px;margin: -15px -20px;background: linear-gradient(to right, #3567cd, #6074d7);">\n            <img src="res/icons/users.png" style="width:36px; height:36px; vertical-align: middle; margin-right:5px;">  User Accounts</h2>\n            <div style="margin-top: 20px;">\n                <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #cad6f8 !important; font-family: \'Tahoma\', sans-serif;">Pick a Task...</h2>\n                <ul class="cpl-tasklist" style="list-style:none; padding-left:0; margin-top:10px;">\n                    <li data-action="change-existing-account-generic"><img src="res/icons/go.png" class="cpl-go-icon">Change an account</li>\n                    <li data-action="create-new-account"><img src="res/icons/go.png" class="cpl-go-icon">Create a new account</li>\n                </ul>\n            </div>\n            <div style="margin-top: 30px;" id="accounts-to-change-section">\n                <h3 style="font-size: 1.1em; border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color:white; font-weight:normal;">or pick an account to change</h3>\n                <div id="user-list-container-mainpage" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">\n                </div>\n            </div>\n        </div>\n    '),
+          '\n        <div class="cpl-page-content" style="background-color: #6473D4; color: white; padding: 15px 20px; height: 110%;">\n            <h2 style="color: white;font-weight:bold;padding: 8px;margin: -15px -20px;background: linear-gradient(to right, #3567cd, #6074d7);">\n            <img src="res/icons/users.png" style="width:36px; height:36px; vertical-align: middle; margin-right:5px;">  用户账户</h2>\n            <div style="margin-top: 20px;">\n                <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #cad6f8 !important; font-family: \'Tahoma\', sans-serif;">挑选一项任务...</h2>\n                <ul class="cpl-tasklist" style="list-style:none; padding-left:0; margin-top:10px;">\n                    <li data-action="change-existing-account-generic"><img src="res/icons/go.png" class="cpl-go-icon">更改账户</li>\n                    <li data-action="create-new-account"><img src="res/icons/go.png" class="cpl-go-icon">创建一个新账户</li>\n                </ul>\n            </div>\n            <div style="margin-top: 30px;" id="accounts-to-change-section">\n                <h3 style="font-size: 1.1em; border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color:white; font-weight:normal;">或挑选一个要更改的账户</h3>\n                <div id="user-list-container-mainpage" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">\n                </div>\n            </div>\n        </div>\n    '),
           (f.innerHTML =
-            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Learn About</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">User accounts</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">User account types</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Switching users</li>\n            </ul>\n        </div>\n    '),
+            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">了解</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">用户账户</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">用户账户类型</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">切换用户</li>\n            </ul>\n        </div>\n    '),
           w.classList.add("main-list-bg"),
           (function (e) {
             const n = e.querySelector("#user-list-container-mainpage");
@@ -109,7 +109,7 @@
             t.forEach((t) => {
               const a = document.createElement("div");
               ((a.innerHTML = ((e) =>
-                `\n        <div class="cpl-user-item-main" data-username="${e.username}" style="display:flex; align-items:center; padding:8px; cursor:pointer; background-color:rgba(255,255,255,0.1); border:1px solid transparent; border-radius:3px;">\n            <img src="${e.pfp}" alt="${e.username}" style="width:40px; height:40px; margin-right:10px; border-radius:3px; background-color:white; padding:1px; border:1px solid #ccc;">\n            <div>\n                <span style="font-weight:bold; display:block; color:white;">${e.username}</span>\n                <span style="font-size:0.9em; color:#DDE8F7;">Computer administrator</span>\n            </div>\n        </div>\n    `)(
+                `\n        <div class="cpl-user-item-main" data-username="${e.username}" style="display:flex; align-items:center; padding:8px; cursor:pointer; background-color:rgba(255,255,255,0.1); border:1px solid transparent; border-radius:3px;">\n            <img src="${e.pfp}" alt="${e.username}" style="width:40px; height:40px; margin-right:10px; border-radius:3px; background-color:white; padding:1px; border:1px solid #ccc;">\n            <div>\n                <span style="font-weight:bold; display:block; color:white;">${e.username}</span>\n                <span style="font-size:0.9em; color:#DDE8F7;">计算机管理员</span>\n            </div>\n        </div>\n    `)(
                 t,
               )),
                 (a.firstElementChild.onclick = () => {
@@ -146,14 +146,14 @@
         ((a = m),
           (t = m.username),
           (w.innerHTML = ((e) => {
-            const n = e.password ? "Change my password" : "Create a password",
+            const n = e.password ? "更改我的密码" : "创建密码",
               t = e.password
-                ? '<li data-action="remove-password"><img src="res/icons/go.png" class="cpl-go-icon">Remove my password</li>'
+                ? '<li data-action="remove-password"><img src="res/icons/go.png" class="cpl-go-icon">删除我的密码</li>'
                 : "";
-            return `\n        <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%;">\n            <div style="display:flex; align-items:center; margin-bottom:20px;">\n                <img src="${e.pfp}" alt="${e.username}'s picture" style="width:48px; height:48px; border-radius:3px; margin-right:10px;">\n                <div>\n                    <h2 style="font-size: 1.3em; color: #2A5FAA; margin:0; font-weight:bold;">${e.username}</h2>\n                    <span style="font-size:0.9em; color:grey;">Computer administrator</span>\n                </div>\n            </div>\n            <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #4a82d0 !important;  font-family: 'Tahoma', sans-serif;">What do you want to change about your account?</h2>\n            <ul class="cpl-tasklist" style="list-style:none; padding-left:0; margin-top:10px;">\n                <li data-action="change-name"><img src="res/icons/go.png" class="cpl-go-icon">Change my name</li>\n                <li data-action="create-password"><img src="res/icons/go.png" class="cpl-go-icon">${n}</li>\n                ${t}\n                <li data-action="change-picture"><img src="res/icons/go.png" class="cpl-go-icon">Change my picture</li>\n                <li data-action="delete-account"><img src="res/icons/go.png" class="cpl-go-icon">Delete the account</li>\n            </ul>\n        </div>\n        `;
+            return `\n        <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%;">\n            <div style="display:flex; align-items:center; margin-bottom:20px;">\n                <img src="${e.pfp}" alt="${e.username} 的图片" style="width:48px; height:48px; border-radius:3px; margin-right:10px;">\n                <div>\n                    <h2 style="font-size: 1.3em; color: #2A5FAA; margin:0; font-weight:bold;">${e.username}</h2>\n                    <span style="font-size:0.9em; color:grey;">计算机管理员</span>\n                </div>\n            </div>\n            <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #4a82d0 !important;  font-family: 'Tahoma', sans-serif;">您想更改账户的什么内容？</h2>\n            <ul class="cpl-tasklist" style="list-style:none; padding-left:0; margin-top:10px;">\n                <li data-action="change-name"><img src="res/icons/go.png" class="cpl-go-icon">更改我的名称</li>\n                <li data-action="create-password"><img src="res/icons/go.png" class="cpl-go-icon">${n}</li>\n                ${t}\n                <li data-action="change-picture"><img src="res/icons/go.png" class="cpl-go-icon">更改我的图片</li>\n                <li data-action="delete-account"><img src="res/icons/go.png" class="cpl-go-icon">删除账户</li>\n            </ul>\n        </div>\n        `;
           })(m)),
           (f.innerHTML =
-            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Related Tasks</h4>\n            <ul class="cpl-sidebar-list">\n                <li data-sidebar-action="change-another-account"><img src="res/icons/users.png" class="cpl-sidebar-icon">Change another account</li>\n                <li data-sidebar-action="create-new-account-sidebar"><img src="res/icons/users.png" class="cpl-sidebar-icon">Create a new account</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Learn About</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Deleting your own account</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Switching users</li>\n            </ul>\n        </div>\n    '),
+            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">相关任务</h4>\n            <ul class="cpl-sidebar-list">\n                <li data-sidebar-action="change-another-account"><img src="res/icons/users.png" class="cpl-sidebar-icon">更改另一个账户</li>\n                <li data-sidebar-action="create-new-account-sidebar"><img src="res/icons/users.png" class="cpl-sidebar-icon">创建一个新账户</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">了解</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">删除您自己的账户</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">切换用户</li>\n            </ul>\n        </div>\n    '),
           w.classList.add("actions-bg"),
           (function (s, o) {
             ((t = o.username),
@@ -169,7 +169,7 @@
                     skipIteratedPosition: !0,
                     noTaskbarButton: !0,
                   });
-                  (wm.setCaption(p, "Change User Name"),
+                  (wm.setCaption(p, "更改用户名"),
                     wm.setSize(p, 300, 135),
                     wm.setIcon(p, "users.png"),
                     wm.setDialog(p));
@@ -183,8 +183,8 @@
                       const o = e.trim();
                       if (!i(o))
                         return void dialogHandler.spawnDialog({
-                          title: "Invalid Name",
-                          text: "Invalid new username.",
+                          title: "名称无效",
+                          text: "新用户名无效。",
                           icon: "error",
                           buttons: [
                             [
@@ -201,8 +201,8 @@
                         )
                       )
                         return void dialogHandler.spawnDialog({
-                          title: "Name Taken",
-                          text: "That username is already taken.",
+                          title: "名称已被占用",
+                          text: "该用户名已被占用。",
                           icon: "warning",
                           buttons: [
                             [
@@ -253,11 +253,11 @@
                           l(s, "userActions", a, !1),
                           window.dispatchEvent(new Event("usersUpdated")),
                           dialogHandler.spawnDialog({
-                            title: "Success",
+                            title: "成功",
                             text:
-                              "Username changed successfully." +
+                              "用户名已成功更改。" +
                               (g
-                                ? " You will be logged off to apply changes."
+                                ? " 您将被注销以应用更改。"
                                 : ""),
                             icon: "info",
                             buttons: [
@@ -274,8 +274,8 @@
                           }));
                       } catch (e) {
                         dialogHandler.spawnDialog({
-                          title: "Error",
-                          text: `Failed to rename user: ${e.message}.`,
+                          title: "错误",
+                          text: `重命名用户失败：${e.message}。`,
                           icon: "error",
                           buttons: [
                             [
@@ -307,8 +307,8 @@
                 (async function (e, n) {
                   if (((t = n.username), t === shell._currentUser))
                     return void dialogHandler.spawnDialog({
-                      title: "Cannot Delete",
-                      text: "You cannot delete the account you are currently logged in with. Please log off or switch to another user first.",
+                      title: "无法删除",
+                      text: "您无法删除当前登录的账户。请先注销或切换到其他用户。",
                       icon: "warning",
                       buttons: [
                         [
@@ -320,8 +320,8 @@
                   const a = JSON.parse(localStorage.getItem("users") || "[]");
                   a.length <= 1
                     ? dialogHandler.spawnDialog({
-                        title: "Cannot Delete",
-                        text: "You cannot delete the last user account.",
+                        title: "无法删除",
+                        text: "您无法删除最后一个用户账户。",
                         icon: "warning",
                         buttons: [
                           [
@@ -331,12 +331,12 @@
                         ],
                       })
                     : dialogHandler.spawnDialog({
-                        title: "Confirm Delete",
-                        text: `Are you sure you want to delete the account for ${t}?\nThis will delete their files and settings.`,
+                        title: "确认删除",
+                        text: `确定要删除 ${t} 的账户吗？\n这将删除其文件和设置。`,
                         icon: "warning",
                         buttons: [
                           [
-                            "Yes",
+                            "是",
                             async (n) => {
                               wm.closeWindow(n.target.closest("app").id);
                               const s = `C:/Documents and Settings/${t}`;
@@ -363,8 +363,8 @@
                                 l(e, "mainAccountList"),
                                 window.dispatchEvent(new Event("usersUpdated")),
                                 dialogHandler.spawnDialog({
-                                  title: "Account Deleted",
-                                  text: "Account has been deleted.",
+                                  title: "账户已删除",
+                                  text: "账户已删除。",
                                   icon: "info",
                                   buttons: [
                                     [
@@ -379,7 +379,7 @@
                             },
                           ],
                           [
-                            "No",
+                            "否",
                             (e) => wm.closeWindow(e.target.closest("app").id),
                           ],
                         ],
@@ -411,16 +411,16 @@
           (t = m.username),
           (w.innerHTML =
             ((y = m),
-            `\n      <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%; display:flex; flex-direction:column;">\n        <h2 style="color: #4a82d0 !important; margin-top:0; font-family: 'Tahoma', sans-serif;">\n        Pick a new picture for your account</h2>\n        <p style="font-size:0.9em; margin-bottom:15px;">The picture you choose will appear on the Welcome screen.</p>\n        <div id="pfp-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; border: 1px solid #A5C5E9; padding: 10px; margin-bottom:10px; background-color: #F7F7F7; flex-grow:1;">\n            ${s
+            `\n      <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%; display:flex; flex-direction:column;">\n        <h2 style="color: #4a82d0 !important; margin-top:0; font-family: 'Tahoma', sans-serif;">\n        为您的账户挑选一张新图片</h2>\n        <p style="font-size:0.9em; margin-bottom:15px;">您选择的图片将出现在欢迎屏幕上。</p>\n        <div id="pfp-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; border: 1px solid #A5C5E9; padding: 10px; margin-bottom:10px; background-color: #F7F7F7; flex-grow:1;">\n            ${s
               .map((e) => {
                 const n = `res/users/${e}`;
                 return `<img src="${n}" data-pfpfile="${e}" style="width:52px; height:52px; cursor:pointer; border:3px solid ${n === y.pfp || y.pfp.endsWith(e) ? "#316AC5" : "transparent"}; padding:1px; object-fit:cover; background-color:#fff; margin:auto;" alt="${e}">`;
               })
               .join(
                 "",
-              )}\n        </div>\n        <div style="margin-bottom: 15px;">\n            <a href="#" id="pfp-browse-vfs" style="color: #003399; text-decoration:none;"><img src="res/icons/go.png" class="cpl-go-icon">Browse for more pictures...</a>\n        </div>\n        <div style="text-align: right; padding-top:10px; border-top:1px solid #A5C5E9;">\n            <winbutton id="pfp-change-picture-btn" class="default" style="margin-right:5px;"><btnopt>Change Picture</btnopt></winbutton>\n            <winbutton id="pfp-cancel-btn"><btnopt>取消</btnopt></winbutton>\n        </div>\n      </div>\n    `)),
+              )}\n        </div>\n        <div style="margin-bottom: 15px;">\n            <a href="#" id="pfp-browse-vfs" style="color: #003399; text-decoration:none;"><img src="res/icons/go.png" class="cpl-go-icon">浏览更多图片...</a>\n        </div>\n        <div style="text-align: right; padding-top:10px; border-top:1px solid #A5C5E9;">\n            <winbutton id="pfp-change-picture-btn" class="default" style="margin-right:5px;"><btnopt>更改图片</btnopt></winbutton>\n            <winbutton id="pfp-cancel-btn"><btnopt>取消</btnopt></winbutton>\n        </div>\n      </div>\n    `)),
           (f.innerHTML = ((e) =>
-            `\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Current Picture</h4>\n            <img src="${e.pfp}" alt="Current PFP" style="width:64px; height:64px; margin:5px auto; display:block; border:1px solid grey; background-color:white; padding:1px;">\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Related Tasks</h4>\n            <ul class="cpl-sidebar-list">\n                 <li data-sidebar-action="back-to-user-actions"><img src="res/icons/users.png" class="cpl-sidebar-icon">Manage your account</li>\n                <li><img src="res/icons/theme.png" class="cpl-sidebar-icon">Change the computer theme</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Learn About</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Using your own picture</li>\n            </ul>\n        </div>\n    `)(
+            `\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">当前图片</h4>\n            <img src="${e.pfp}" alt="当前头像" style="width:64px; height:64px; margin:5px auto; display:block; border:1px solid grey; background-color:white; padding:1px;">\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">相关任务</h4>\n            <ul class="cpl-sidebar-list">\n                 <li data-sidebar-action="back-to-user-actions"><img src="res/icons/users.png" class="cpl-sidebar-icon">管理您的账户</li>\n                <li><img src="res/icons/theme.png" class="cpl-sidebar-icon">更改计算机主题</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">了解</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">使用您自己的图片</li>\n            </ul>\n        </div>\n    `)(
             m,
           )),
           w.classList.add("picture-bg"),
@@ -447,14 +447,14 @@
               }),
               (e.querySelector("#pfp-browse-vfs").onclick = async () => {
                 const e = await wm.openFileDialog({
-                  title: "Select Custom Picture",
+                  title: "选择自定义图片",
                   initialPath: `C:/Documents and Settings/${a.username}/我的文档/图片收藏`,
                   filters: [
                     {
-                      name: "Image Files",
+                      name: "图像文件",
                       extensions: ["jpg", "jpeg", "png", "gif", "bmp"],
                     },
-                    { name: "All Files", extensions: ["*.*"] },
+                    { name: "所有文件", extensions: ["*.*"] },
                   ],
                 });
                 if (e) {
@@ -499,8 +499,8 @@
                     }
                   } else
                     dialogHandler.spawnDialog({
-                      title: "Invalid File",
-                      text: "Please select a valid image file.",
+                      title: "文件无效",
+                      text: "请选择有效的图像文件。",
                       icon: "warning",
                       buttons: [
                         [
@@ -521,8 +521,8 @@
                       t = await r(e);
                     } catch (e) {
                       return void dialogHandler.spawnDialog({
-                        title: "Image Error",
-                        text: "Could not process the selected image.",
+                        title: "图像错误",
+                        text: "无法处理所选图像。",
                         icon: "error",
                         buttons: [
                           [
@@ -549,8 +549,8 @@
                       }
                     } catch (e) {
                       return void dialogHandler.spawnDialog({
-                        title: "Image Error",
-                        text: "Could not process selected image.",
+                        title: "图像错误",
+                        text: "无法处理所选图像。",
                         icon: "error",
                         buttons: [
                           [
@@ -575,8 +575,8 @@
                     ),
                     d &&
                       dialogHandler.spawnDialog({
-                        title: "Picture Changed",
-                        text: "Your picture has been updated. You will be logged off to apply this change.",
+                        title: "图片已更改",
+                        text: "您的图片已更新。您将被注销以应用此更改。",
                         icon: "info",
                         buttons: [
                           [
@@ -608,11 +608,11 @@
         ((a = m),
           (t = m.username),
           (w.innerHTML = ((e) =>
-            `\n        <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%;">\n            <div style="display:flex; align-items:center; margin-bottom:20px;">\n                <img src="${e.pfp}" alt="${e.username}'s picture" style="width:48px; height:48px; border-radius:3px; margin-right:10px;">\n                <div>\n                    <h2 style="font-size: 1.3em; color: #2A5FAA; margin:0; font-weight:bold;">${e.username}</h2>\n                    <span style="font-size:0.9em; color:grey;">Computer administrator</span>\n                </div>\n            </div>\n            <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #4a82d0 !important; font-family: 'Tahoma', sans-serif;">${e.password ? "Change your password" : "Create a password for your account"}</h2>\n            <p style="font-size:0.9em;">If you forget your password, you won't be able to log on. Make sure you remember it or write it down in a safe place.</p>\n            <div style="margin-top:15px;">\n                <label for="new-pass-input" style="display:block; margin-bottom:3px;">Type a new password:</label>\n                <input type="password" id="new-pass-input" style="width:250px; margin-bottom:10px;">\n                <label for="confirm-pass-input" style="display:block; margin-bottom:3px;">Type the new password again to confirm:</label>\n                <input type="password" id="confirm-pass-input" style="width:250px; margin-bottom:10px;">\n                <p id="password-error-msg" style="color:#bf0000; min-height:1.2em;"></p>\n            </div>\n            <div style="text-align: right; padding-top:10px; border-top:1px solid #A5C5E9; margin-top:20px;">\n                <winbutton id="password-create-btn" class="default"><btnopt>${e.password ? "Change Password" : "Create Password"}</btnopt></winbutton>\n                <winbutton id="password-cancel-btn"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `)(
+            `\n        <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%;">\n            <div style="display:flex; align-items:center; margin-bottom:20px;">\n                <img src="${e.pfp}" alt="${e.username} 的图片" style="width:48px; height:48px; border-radius:3px; margin-right:10px;">\n                <div>\n                    <h2 style="font-size: 1.3em; color: #2A5FAA; margin:0; font-weight:bold;">${e.username}</h2>\n                    <span style="font-size:0.9em; color:grey;">计算机管理员</span>\n                </div>\n            </div>\n            <h2 style="border-bottom: 1px solid #A5C5E9; padding-bottom: 3px; color: #4a82d0 !important; font-family: 'Tahoma', sans-serif;">${e.password ? "更改您的密码" : "为您的账户创建密码"}</h2>\n            <p style="font-size:0.9em;">如果您忘记密码，将无法登录。请确保记住密码，或将其写在安全的地方。</p>\n            <div style="margin-top:15px;">\n                <label for="new-pass-input" style="display:block; margin-bottom:3px;">输入新密码：</label>\n                <input type="password" id="new-pass-input" style="width:250px; margin-bottom:10px;">\n                <label for="confirm-pass-input" style="display:block; margin-bottom:3px;">再次输入新密码以确认：</label>\n                <input type="password" id="confirm-pass-input" style="width:250px; margin-bottom:10px;">\n                <p id="password-error-msg" style="color:#bf0000; min-height:1.2em;"></p>\n            </div>\n            <div style="text-align: right; padding-top:10px; border-top:1px solid #A5C5E9; margin-top:20px;">\n                <winbutton id="password-create-btn" class="default"><btnopt>${e.password ? "更改密码" : "创建密码"}</btnopt></winbutton>\n                <winbutton id="password-cancel-btn"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `)(
             m,
           )),
           (f.innerHTML =
-            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Related Tasks</h4>\n            <ul class="cpl-sidebar-list">\n                <li data-sidebar-action="change-another-account"><img src="res/icons/users.png" class="cpl-sidebar-icon">Change another account</li>\n                <li data-sidebar-action="create-new-account-sidebar"><img src="res/icons/users.png" class="cpl-sidebar-icon">Create a new account</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">Learn About</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Deleting your own account</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">Switching users</li>\n            </ul>\n        </div>\n    '),
+            '\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">相关任务</h4>\n            <ul class="cpl-sidebar-list">\n                <li data-sidebar-action="change-another-account"><img src="res/icons/users.png" class="cpl-sidebar-icon">更改另一个账户</li>\n                <li data-sidebar-action="create-new-account-sidebar"><img src="res/icons/users.png" class="cpl-sidebar-icon">创建一个新账户</li>\n            </ul>\n        </div>\n        <div class="cpl-sidebar-group">\n            <h4 class="cpl-sidebar-heading">了解</h4>\n            <ul class="cpl-sidebar-list">\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">删除您自己的账户</li>\n                <li><img src="res/icons/hlp.png" class="cpl-sidebar-icon">切换用户</li>\n            </ul>\n        </div>\n    '),
           w.classList.add("picture-bg"),
           (function (e, n) {
             t = n.username;
@@ -631,7 +631,7 @@
                 const a = o.value;
                 if (a !== i.value)
                   return void (r.textContent =
-                    "The passwords you typed do not match.");
+                    "您输入的密码不匹配。");
                 if (a.length < 1 && n.password) return void p(e, n, !0);
                 const s = JSON.parse(localStorage.getItem("users") || "[]"),
                   c = s.find((e) => e.username === t);
@@ -640,8 +640,8 @@
                     localStorage.setItem("users", JSON.stringify(s)),
                     window.dispatchEvent(new Event("usersUpdated")),
                     dialogHandler.spawnDialog({
-                      title: "Success",
-                      text: "Password has been updated.",
+                      title: "成功",
+                      text: "密码已更新。",
                       icon: "info",
                       buttons: [
                         [
@@ -651,7 +651,7 @@
                       ],
                     }),
                     l(e, "userActions", c, !1))
-                  : (r.textContent = "Error: Could not find user to update.");
+                  : (r.textContent = "错误：找不到要更新的用户。");
               }));
           })(u, m));
     }
@@ -666,24 +666,24 @@
     const t = JSON.parse(localStorage.getItem("users") || "[]");
     if (t.length >= 5)
       return void dialogHandler.spawnDialog({
-        title: "Limit Reached",
-        text: "You cannot create more than 5 user accounts.",
+        title: "已达到上限",
+        text: "您最多只能创建 5 个用户账户。",
         icon: "warning",
         buttons: [["确定", (e) => wm.closeWindow(e.target.closest("app").id)]],
       });
     const a = document.createElement("div");
-    a.innerHTML = e("New User");
+    a.innerHTML = e("新用户");
     const o = wm.createNewWindow("newUserPrompt", a, {
       skipIteratedPosition: !0,
       noTaskbarButton: !0,
     });
-    (wm.setCaption(o, "Create New Account"),
+    (wm.setCaption(o, "创建新账户"),
       wm.setSize(o, 300, 135),
       wm.setIcon(o, "users.png"),
       wm.setDialog(o));
     const r = a.querySelector("#new-username-input");
     ((r.value = ""),
-      (r.placeholder = "Type user name here"),
+      (r.placeholder = "在此处输入用户名"),
       r.focus(),
       (a.querySelector("#name-change-ok").onclick = async () => {
         const e = r.value;
@@ -691,8 +691,8 @@
         const a = e.trim();
         if (!i(a))
           return void dialogHandler.spawnDialog({
-            title: "Invalid Name",
-            text: "Invalid username.",
+            title: "名称无效",
+            text: "用户名无效。",
             icon: "error",
             buttons: [
               ["确定", (e) => wm.closeWindow(e.target.closest("app").id)],
@@ -700,8 +700,8 @@
           });
         if (t.some((e) => e.username.toLowerCase() === a.toLowerCase()))
           return void dialogHandler.spawnDialog({
-            title: "Name Taken",
-            text: "This username already exists.",
+            title: "名称已被占用",
+            text: "该用户名已存在。",
             icon: "warning",
             buttons: [
               ["确定", (e) => wm.closeWindow(e.target.closest("app").id)],
@@ -731,8 +731,8 @@
           await shell.setupUserProfilesVFS([u]);
         } catch (e) {
           dialogHandler.spawnDialog({
-            title: "Error",
-            text: "Failed to create user's folders.",
+            title: "错误",
+            text: "创建用户文件夹失败。",
             icon: "error",
             buttons: [
               ["确定", (e) => wm.closeWindow(e.target.closest("app").id)],
@@ -749,8 +749,8 @@
           l(n, "mainAccountList"),
           window.dispatchEvent(new Event("usersUpdated")),
           dialogHandler.spawnDialog({
-            title: "Account Created",
-            text: `User account "${a}" created successfully.`,
+            title: "账户已创建",
+            text: `用户账户“${a}”已成功创建。`,
             icon: "info",
             buttons: [
               ["确定", (e) => wm.closeWindow(e.target.closest("app").id)],
@@ -773,8 +773,8 @@
         localStorage.setItem("users", JSON.stringify(t)),
         window.dispatchEvent(new Event("usersUpdated")),
         dialogHandler.spawnDialog({
-          title: "Success",
-          text: "Your password has been removed.",
+          title: "成功",
+          text: "您的密码已删除。",
           icon: "info",
           buttons: [["确定", (e) => wm.closeWindow(e.target.closest("app").id)]],
         }),
@@ -783,17 +783,17 @@
     t
       ? a()
       : dialogHandler.spawnDialog({
-          title: "Remove Password",
-          text: `Are you sure you want to remove the password for ${n.username}?`,
+          title: "删除密码",
+          text: `确定要删除 ${n.username} 的密码吗？`,
           icon: "question",
           buttons: [
             [
-              "Yes",
+              "是",
               (e) => {
                 (wm.closeWindow(e.target.closest("app").id), a());
               },
             ],
-            ["No", (e) => wm.closeWindow(e.target.closest("app").id)],
+            ["否", (e) => wm.closeWindow(e.target.closest("app").id)],
           ],
         });
   }
@@ -802,7 +802,7 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="userprops-cpl" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: #EBF3FD;">\n            <appnavigation>\n                <ul class="navbuttons">\n                    <li id="up-back-btn" class="disabled"><img src="res/ui/nav/back.png">Back</li>\n                    <li id="up-forward-btn" class="disabled"><img src="res/ui/nav/forward.png"></li>\n                    <li class="divider"></li>\n                    <li id="up-home-btn"><img src="res/icons/users.png">Home</li>\n                </ul>\n            </appnavigation>\n            <div class="cpl-contentarea" style="display: flex; flex-grow: 1; overflow: hidden;">\n                <div class="cpl-sidebar" style="width: 180px; padding: 10px; border-right: 1px solid #7F9DB9; overflow-y: auto;">\n                </div>\n                <div class="cpl-mainpane" style="flex-grow: 1; padding: 0; overflow-y: auto;">\n                </div>\n            </div>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="userprops-cpl" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: #EBF3FD;">\n            <appnavigation>\n                <ul class="navbuttons">\n                    <li id="up-back-btn" class="disabled"><img src="res/ui/nav/back.png">后退</li>\n                    <li id="up-forward-btn" class="disabled"><img src="res/ui/nav/forward.png"></li>\n                    <li class="divider"></li>\n                    <li id="up-home-btn"><img src="res/icons/users.png">主页</li>\n                </ul>\n            </appnavigation>\n            <div class="cpl-contentarea" style="display: flex; flex-grow: 1; overflow: hidden;">\n                <div class="cpl-sidebar" style="width: 180px; padding: 10px; border-right: 1px solid #7F9DB9; overflow-y: auto;">\n                </div>\n                <div class="cpl-mainpane" style="flex-grow: 1; padding: 0; overflow-y: auto;">\n                </div>\n            </div>\n        </appcontentholder>\n    '),
         (s =
           window.shell && window.shell._availablePfpsForUserAccounts
             ? [

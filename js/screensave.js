@@ -5,17 +5,17 @@ const e = {
         path: "res/ui/screensave.png"
     },
     "3d-pipes": {
-        name: "3D Pipes",
+        name: "三维管道",
         type: "iframe",
         path: "res/screensavers/pipes/index.html"
     },
     "3d-text": {
-        name: "3D Text",
+        name: "三维文字",
         type: "iframe",
         path: "res/screensavers/3dtext/index.html"
     },
     blank: {
-        name: "Blank",
+        name: "空白",
         type: "blank",
         path: null
     }

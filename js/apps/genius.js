@@ -3,7 +3,7 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="genius-virus" style="padding: 0; overflow: hidden;">\n            <img src="res/anim/genius.gif" alt="You are an idiot" style="width: 100%; height: 100%; object-fit: fill;">\n        </appcontentholder>\n    '));
+        '\n        <appcontentholder class="genius-virus" style="padding: 0; overflow: hidden;">\n            <img src="res/anim/genius.gif" alt="你是个白痴" style="width: 100%; height: 100%; object-fit: fill;">\n        </appcontentholder>\n    '));
   },
   start: function () {
     const e = this._template.content.firstElementChild.cloneNode(!0),

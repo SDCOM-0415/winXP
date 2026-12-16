@@ -229,7 +229,7 @@
         };
     const getFileDialogHTMLTemplate = () => {
         const t = window.shell ?._currentUser || "Administrator";
-        return `\n        <div style="display: flex; flex-direction: column; height: 100%; font-family: Tahoma, Arial, sans-serif; font-size: 11px; background-color: var(--dialog-bg, #ECE9D8); color: var(--text-color, black);">\n            <div style="padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <span style="margin-right: 5px;">Look in:</span>\n                <div class="file-dialog-path-combobox" style="flex-grow: 1; display: flex; align-items: center; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white; padding: 1px 2px; height: 21px;">\n                    <img class="file-dialog-path-icon" src="res/icons/tray/mycomputer.png" style="width: 16px; height: 16px; margin-right: 4px;">\n                    <span class="file-dialog-path-text" style="flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">My Computer</span>\n                </div>\n                <button class="file-dialog-up" title="Up One Level" style="margin-left: 6px; width: 23px; height: 21px; border: 1px solid var(--button-border, #003C74); background-color: var(--button-bg, #ECE9D8); padding: 0;"><img src="res/ui/nav/up.png" style="width:16px; height:16px;"></button>\n            </div>\n            <div style="display: flex; flex-grow: 1; overflow: hidden; border-top: 1px solid var(--border-dark, #808080);">\n                <div class="file-dialog-places-bar" style="width: 120px; background-color: var(--places-bar-bg, #EBF3FD); border-right: 1px solid var(--border-dark, #808080); padding-top: 10px; overflow-y: auto;">\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/Desktop" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/desktop.png" style="width:32px; height:32px; margin-right:8px;"><span>Desktop</span></div>\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/我的文档" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mydocuments.png" style="width:32px; height:32px; margin-right:8px;"><span>My Documents</span></div>\n                    <div class="place-item" data-path-target="" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mycomputer.png" style="width:32px; height:32px; margin-right:8px;"><span>My Computer</span></div>\n                </div>\n                <div class="file-dialog-item-view" style="flex-grow: 1; background-color: white; overflow-y: auto; padding: 5px; border: 1px inset var(--input-inset-border, #808080);">\n                </div>\n            </div>\n            <div style="padding: 8px 12px; border-top: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <div style="display: flex; align-items: center; margin-bottom: 5px;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">File name:</span>\n                    <input type="text" class="file-dialog-filename-input" style="flex-grow: 1; height: 21px; border: 1px solid var(--input-border-color, #7F9DB9); padding: 1px 2px;">\n                </div>\n                <div style="display: flex; align-items: center;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">Files of type:</span>\n                    <select class="file-dialog-type-filter" style="flex-grow: 1; height: 21px; width: 100px; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white;">\n                        <option value="*.*">All Files (*.*)</option>\n                    </select>\n                </div>\n            </div>\n            <div style="padding: 8px 12px; text-align: right; border-top: 1px solid var(--border-dark, #808080); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <winbutton class="file-dialog-action-btn default" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>Open</btnopt></winbutton>\n                <winbutton class="file-dialog-cancel-btn" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>Cancel</btnopt></winbutton>\n            </div>\n        </div>\n    `
+        return `\n        <div style="display: flex; flex-direction: column; height: 100%; font-family: Tahoma, Arial, sans-serif; font-size: 11px; background-color: var(--dialog-bg, #ECE9D8); color: var(--text-color, black);">\n            <div style="padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <span style="margin-right: 5px;">查找范围：</span>\n                <div class="file-dialog-path-combobox" style="flex-grow: 1; display: flex; align-items: center; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white; padding: 1px 2px; height: 21px;">\n                    <img class="file-dialog-path-icon" src="res/icons/tray/mycomputer.png" style="width: 16px; height: 16px; margin-right: 4px;">\n                    <span class="file-dialog-path-text" style="flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">我的电脑</span>\n                </div>\n                <button class="file-dialog-up" title="向上一级" style="margin-left: 6px; width: 23px; height: 21px; border: 1px solid var(--button-border, #003C74); background-color: var(--button-bg, #ECE9D8); padding: 0;"><img src="res/ui/nav/up.png" style="width:16px; height:16px;"></button>\n            </div>\n            <div style="display: flex; flex-grow: 1; overflow: hidden; border-top: 1px solid var(--border-dark, #808080);">\n                <div class="file-dialog-places-bar" style="width: 120px; background-color: var(--places-bar-bg, #EBF3FD); border-right: 1px solid var(--border-dark, #808080); padding-top: 10px; overflow-y: auto;">\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/Desktop" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/desktop.png" style="width:32px; height:32px; margin-right:8px;"><span>桌面</span></div>\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/我的文档" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mydocuments.png" style="width:32px; height:32px; margin-right:8px;"><span>我的文档</span></div>\n                    <div class="place-item" data-path-target="" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mycomputer.png" style="width:32px; height:32px; margin-right:8px;"><span>我的电脑</span></div>\n                </div>\n                <div class="file-dialog-item-view" style="flex-grow: 1; background-color: white; overflow-y: auto; padding: 5px; border: 1px inset var(--input-inset-border, #808080);">\n                </div>\n            </div>\n            <div style="padding: 8px 12px; border-top: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <div style="display: flex; align-items: center; margin-bottom: 5px;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件名：</span>\n                    <input type="text" class="file-dialog-filename-input" style="flex-grow: 1; height: 21px; border: 1px solid var(--input-border-color, #7F9DB9); padding: 1px 2px;">\n                </div>\n                <div style="display: flex; align-items: center;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件类型：</span>\n                    <select class="file-dialog-type-filter" style="flex-grow: 1; height: 21px; width: 100px; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white;">\n                        <option value="*.*">所有文件 (*.*)</option>\n                    </select>\n                </div>\n            </div>\n            <div style="padding: 8px 12px; text-align: right; border-top: 1px solid var(--border-dark, #808080); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <winbutton class="file-dialog-action-btn default" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>打开</btnopt></winbutton>\n                <winbutton class="file-dialog-cancel-btn" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `
     };
     window.wm = {
         _windows: {},
@@ -303,9 +303,9 @@
                 let e = ["C", "D"];
                 "true" === localStorage.getItem("addCdGoodies") && e.push("E");
                 for (const i of e) {
-                    let e = `Local Disk (${i}:)`,
+                    let e = `本地磁盘 (${i}:)`,
                         s = "drive.png";
-                    "E" === i && (e = `CD Drive (${i}:)`, s = "cddrive.png");
+                    "E" === i && (e = `CD 驱动器 (${i}:)`, s = "cddrive.png");
                     const o = {
                         id: `${i}:/`,
                         name: e,
@@ -331,7 +331,7 @@
                     }).sort((t, e) => "folder" === t.type && "folder" !== e.type ? -1 : "folder" !== t.type && "folder" === e.type ? 1 : t.name.toLowerCase().localeCompare(e.name.toLowerCase()));
                 for (const e of o) await this._addNodeToFileDialogView(t, e, n)
             } catch (t) {
-                n.textContent = `Error loading: ${t.message}`
+                n.textContent = `加载出错：${t.message}`
             }
         },
         async _addNodeToFileDialogView(t, e, n) {
@@ -372,12 +372,12 @@
                     const o = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
                         a = dm.join(i.currentPath || `${o}:/`, s.value.trim()),
                         l = await dm.open(a);
-                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : alert(`File not found: ${s.value.trim()}`)
-                } else alert("Please select a file.");
+                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : alert(`找不到文件：${s.value.trim()}`)
+                } else alert("请选择一个文件。");
                 else if ("save" === i.mode) {
                     let t = s.value.trim();
-                    if (!t) return void alert("Please enter a file name.");
-                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void alert("File name contains invalid characters.");
+                    if (!t) return void alert("请输入文件名。");
+                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void alert("文件名包含无效字符。");
                     const o = a.value.split(",")[0].trim();
                     if ("*" !== o && "*.*" !== o && !t.toLowerCase().endsWith(`.${o}`)) {
                         const e = t.match(/\.([a-zA-Z0-9]+)$/);
@@ -386,8 +386,8 @@
                     const l = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
                         c = dm.join(i.currentPath || `${l}:/`, t);
                     await dm.open(c) ? dialogHandler.spawnDialog({
-                        title: "Confirm Save As",
-                        text: `"${t}" already exists.\nDo you want to replace it?`,
+                        title: "确认另存为",
+                        text: `"${t}" 已存在。\n是否要替换它？`,
                         icon: "question",
                         buttons: [
                             ["是", t => {
@@ -400,7 +400,7 @@
             }, s.addEventListener("keypress", t => {
                 "Enter" === t.key && o.click()
             }), a.innerHTML = "", (n.filters || [{
-                name: "All Files",
+                name: "所有文件",
                 extensions: ["*.*"]
             }]).forEach(t => {
                 const e = document.createElement("option");

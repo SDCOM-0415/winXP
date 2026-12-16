@@ -212,7 +212,7 @@ function parseThemeFileString(themeIni) {
 	var theme = parseINIString(themeIni);
 	var colors = theme["Control Panel\\Colors"];
 	if (!colors) {
-		alert("Invalid theme file, no [Control Panel\\Colors] section");
+		alert("主题文件无效，缺少 [Control Panel\\Colors] 节");
 		console.log(theme);
 	}
 	for (var k in colors) {

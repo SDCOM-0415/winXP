@@ -1,7 +1,7 @@
 // xp-paint/src/app.js (FULL, with targeted integrations)
 
 window.jspaint_parent_origin = null;
-window.current_file_name = "untitled.png"; // Default, will be updated
+window.current_file_name = "未命名.png"; // Default, will be updated
 window.jspaint_main_canvas_element = null; // Will be the main canvas object
 let currentFilePathFromParent = null; // Stores VFS path when loaded from parent
 
@@ -38,7 +38,7 @@ window.addEventListener('message', function(event) {
                     ctx.clearRect(0, 0, window.jspaint_main_canvas_element.width, window.jspaint_main_canvas_element.height);
                     ctx.drawImage(img, 0, 0);
 
-                    window.current_file_name = data.fileName || "untitled.png"; // Update global
+                    window.current_file_name = data.fileName || "未命名.png"; // Update global
                     document_file_path = null; 
                     saved = true; 
                     update_title(); 
@@ -59,7 +59,7 @@ window.addEventListener('message', function(event) {
                     $canvas_area.trigger("resize"); 
                 };
                 img.onerror = function() {
-                    show_error_message("XP Paint: Error loading image data received from parent.");
+                    show_error_message("加载图片数据时出错。");
                 };
                 img.src = data.dataUrl;
             }
@@ -68,7 +68,7 @@ window.addEventListener('message', function(event) {
         case 'newImage':
             file_new(true); 
             currentFilePathFromParent = null;
-            window.current_file_name = "untitled.png"; // Update global
+            window.current_file_name = "未命名.png"; // Update global
             if (window.jspaint_parent_origin) {
                 parent.postMessage({ xpPaintAction: 'dirtyStateChanged', isDirty: false }, window.jspaint_parent_origin);
                 parent.postMessage({ xpPaintAction: 'documentNameChanged', fileName: window.current_file_name, vfsPath: null }, window.jspaint_parent_origin);
@@ -109,7 +109,7 @@ window.addEventListener('message', function(event) {
         case 'triggerSaveThenExit':
             if (window.jspaint_main_canvas_element && window.jspaint_parent_origin && typeof window.current_file_name !== 'undefined') {
                 const imageDataUrlForExit = window.jspaint_main_canvas_element.toDataURL("image/png");
-                const currentFileNameForExit = window.current_file_name || "untitled.png";
+                const currentFileNameForExit = window.current_file_name || "未命名.png";
                 parent.postMessage({
                     xpPaintAction: 'requestSave',
                     imageDataUrl: imageDataUrlForExit,
@@ -294,7 +294,7 @@ const $news_indicator_html_original = `
 	<a class='news-indicator' href='#project-news'>
 		<img src='images/winter/present.png' width='24' height='22' alt=''/>
 		<span class='not-the-icon'>
-			<strong>New!</strong> Holiday theme, multitouch panning, and revamped history
+			<strong>新功能！</strong> 节日主题、多点触控平移和改进的历史记录
 		</span>
 	</a>
 `;
@@ -442,7 +442,7 @@ $G.on("cut copy paste", e => {
 				item.getAsString(text => {
 					const uris = get_URIs(text);
 					if (uris.length > 0) { load_image_from_URI(uris[0], (error, img) => { if(error){ return show_resource_load_error_message(error); } paste(img); });
-					} else { show_error_message("The information on the Clipboard can't be inserted into Paint."); }
+					} else { show_error_message("无法将剪贴板中的信息插入画图。"); }
 				});
 				break;
 			}else if(item.type.match(/^image\//)){ paste_image_from_file(item.getAsFile()); break; }
@@ -687,8 +687,8 @@ function init_eye_gaze_mode() {
 	const animate_eye_gaze = ()=> { raf_id_eye_gaze = requestAnimationFrame(animate_eye_gaze); update_eye_gaze(); };
 	raf_id_eye_gaze = requestAnimationFrame(animate_eye_gaze);
 	const $floating_buttons = $("<div/>").appendTo("body").css({ position: "fixed", bottom: 0, left: 0, transformOrigin: "bottom left", transform: "scale(3)", });
-	$("<button title='Undo'/>").on("click", undo).appendTo($floating_buttons).css({ width: 28, height: 28, verticalAlign: "bottom", position: "relative", }).append( $("<div>").css({ position: "absolute", left: 0, top: 0, width: 24, height: 24, backgroundImage: "url(images/classic/undo.svg)", }) );
-	const pause_button_text_eye_gaze = "Pause Dwell Clicking"; const resume_button_text_eye_gaze = "Resume Dwell Clicking";
+	$("<button title='撤消'/>").on("click", undo).appendTo($floating_buttons).css({ width: 28, height: 28, verticalAlign: "bottom", position: "relative", }).append( $("<div>").css({ position: "absolute", left: 0, top: 0, width: 24, height: 24, backgroundImage: "url(images/classic/undo.svg)", }) );
+	const pause_button_text_eye_gaze = "暂停注视点击"; const resume_button_text_eye_gaze = "恢复注视点击";
 	$pause_button = $(`<button title="${pause_button_text_eye_gaze}"/>`).on("click", ()=> { paused = !paused; $pause_button.attr("title", paused ? resume_button_text_eye_gaze : pause_button_text_eye_gaze).find("div").css({ backgroundImage: paused ? "url(images/classic/eye-gaze-unpause.svg)" : "url(images/classic/eye-gaze-pause.svg)", }); }).appendTo($floating_buttons).css({ width: 28, height: 28, verticalAlign: "bottom", position: "relative", }).append( $("<div>").css({ position: "absolute", left: 0, top: 0, width: 24, height: 24, backgroundImage: "url(images/classic/eye-gaze-pause.svg)", }) );
 	clean_up_eye_gaze_mode = ()=> { console.log("Cleaning up / disabling eye gaze mode"); cancelAnimationFrame(raf_id_eye_gaze); $halo.remove(); $dwell_indicator.remove(); $floating_buttons.remove(); $G.off("pointermove", on_pointer_move); $G.off("pointerup pointercancel", on_pointer_up_or_cancel); $G.off("focus", on_focus); $G.off("blur", on_blur); $(document).off("mouseleave", on_mouse_leave_page); $(document).off("mouseenter", on_mouse_enter_page); clean_up_eye_gaze_mode = ()=> {}; };
 }

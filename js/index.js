@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.8";
+window.CURRENT_APP_VERSION = "3.2.9";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -50,7 +50,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                                 "install-xp" === o ? m("confirm") : "confirm-wipe" === o ? async function() {
                                     c.style.display = "none", s.style.display = "none";
                                     const n = document.createElement("div");
-                                    n.className = "boot-message", n.style.cssText = "font-family: vga8x14; font-size:22px; position:fixed; top:0; left:0; width:100%; height:100%; z-index:999999999; background-color:#000; color:#fff; display:flex; align-items:center; justify-content:center;", document.body.appendChild(n), n.textContent = "Formatting virtual disks...", localStorage.clear(), await Promise.all([new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_C").onsuccess = n), new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_E").onsuccess = n)]), await new Promise(n => setTimeout(n, 2e3)), n.textContent = "Restarting computer...", await new Promise(n => setTimeout(n, 1500)), window.location.reload()
+                                    n.className = "boot-message", n.style.cssText = "font-family: vga8x14; font-size:22px; position:fixed; top:0; left:0; width:100%; height:100%; z-index:999999999; background-color:#000; color:#fff; display:flex; align-items:center; justify-content:center;", document.body.appendChild(n), n.textContent = "正在格式化虚拟磁盘...", localStorage.clear(), await Promise.all([new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_C").onsuccess = n), new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_E").onsuccess = n)]), await new Promise(n => setTimeout(n, 2e3)), n.textContent = "正在重新启动计算机...", await new Promise(n => setTimeout(n, 1500)), window.location.reload()
                                 }() : "cancel-wipe" === o ? m("main") : n()
                             }
 

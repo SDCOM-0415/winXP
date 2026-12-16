@@ -1,6 +1,6 @@
 import {
     IDBStorage as t
-} from "./VFS/IDBStorage.js?v=3.2.8";
+} from "./VFS/IDBStorage.js?v=3.2.9";
 export class DiskManager extends EventTarget {
     storages = {};
     _isReady = !1;
@@ -10,7 +10,7 @@ export class DiskManager extends EventTarget {
     static DEFAULT_USER_PROFILE_TEMPLATE_NAME_IN_JSON = "Default User";
     constructor() {
         super(), this.storages.C = new t("C"), this.storages.D = new t("D"), this.storages.E = new t("E"), this._readyPromise = this._initializeStorages(), this._readyPromise.catch(t => {
-            alert("CRITICAL BOOT ERROR: DiskManager failed to initialize. Check console. Details: " + t.message)
+            alert("严重启动错误：DiskManager 初始化失败。请查看控制台。详细信息：" + t.message)
         })
     }
     async _initializeStorages() {
@@ -47,12 +47,12 @@ export class DiskManager extends EventTarget {
                     })
                 } catch (e) {
                     const i = await t.getNode(a.path);
-                    if (!i || "folder" !== i.type) throw new Error(`Failed to initialize persistent directory ${a.path}: ${e.message}`)
+                    if (!i || "folder" !== i.type) throw new Error(`初始化持久目录 ${a.path} 失败：${e.message}`)
                 }
             }
             this.dispatchEvent(new Event("disksReady"))
         } catch (t) {
-            throw alert("Fatal Error: Could not initialize virtual drives. Check console. Details: " + t.message), t
+            throw alert("致命错误：无法初始化虚拟驱动器。请查看控制台。详细信息：" + t.message), t
         }
     }
     async ready() {
@@ -60,13 +60,13 @@ export class DiskManager extends EventTarget {
     }
     _getStorage(t) {
         const e = this.storages[t.toUpperCase()];
-        if (!e) throw new Error(`Storage for drive ${t}: not found.`);
+        if (!e) throw new Error(`找不到驱动器 ${t}: 的存储。`);
         return e
     }
     _normalizeAndSplitPath(t) {
-        if ("string" != typeof t) throw new Error(`Invalid path input to _normalizeAndSplitPath: ${t}`);
+        if ("string" != typeof t) throw new Error(`_normalizeAndSplitPath 的路径输入无效：${t}`);
         const e = t.match(/^([A-Za-z]):\/?(.*)/);
-        if (!e) throw new Error(`Invalid path format: "${t}"`);
+        if (!e) throw new Error(`路径格式无效："${t}"`);
         const a = e[1].toUpperCase();
         let i = ("/" + e[2].replace(/\\/g, "/")).replace(/\/+/g, "/").replace(/\/$/, "");
         return "" === i && (i = "/"), {
@@ -134,7 +134,7 @@ export class DiskManager extends EventTarget {
                 } = e;
                 try {
                     const e = await fetch(r);
-                    if (!e.ok) throw new Error(`Fetch failed for ${r}: ${e.statusText} (${e.status})`);
+                    if (!e.ok) throw new Error(`获取 ${r} 失败：${e.statusText} (${e.status})`);
                     const a = r.split(".").pop().toLowerCase();
                     let o;
                     o = ["html", "htm", "txt", "json", "js", "css", "xml", "ini"].includes(a) ? await e.text() : await e.blob();
@@ -184,7 +184,7 @@ export class DiskManager extends EventTarget {
         }));
         try {
             const t = await fetch("res/data/drive_c_system.json");
-            if (!t.ok) throw new Error(`Failed to fetch system base for C: ${t.statusText}`);
+            if (!t.ok) throw new Error(`获取 C: 系统基础数据失败：${t.statusText}`);
             a = await t.json()
         } catch (t) {
             throw this.dispatchEvent(new CustomEvent("drivePopulationError", {
@@ -252,7 +252,7 @@ export class DiskManager extends EventTarget {
         }));
         try {
             const t = await fetch("res/data/drive_e_goodies.json");
-            if (!t.ok) throw new Error(`Failed to fetch drive_e_goodies.json: ${t.statusText}`);
+            if (!t.ok) throw new Error(`获取 drive_e_goodies.json 失败：${t.statusText}`);
             r = await t.json()
         } catch (t) {
             throw this.dispatchEvent(new CustomEvent("drivePopulationError", {
@@ -314,7 +314,7 @@ export class DiskManager extends EventTarget {
     async readFile(t) {
         const e = await this.open(t);
         if (e && "file" === e.type) return e.content;
-        if (e && "file" !== e.type) throw new Error(`"${t}" is not a file.`);
+        if (e && "file" !== e.type) throw new Error(`"${t}" 不是文件。`);
         return null
     }
     async writeFile(t, e, a = {}) {
@@ -325,14 +325,14 @@ export class DiskManager extends EventTarget {
             fullPath: o
         } = this._normalizeAndSplitPath(t), n = this._getStorage(i);
         let s = await n.getNode(o);
-        if (s && "folder" === s.type) throw new Error(`Cannot write to "${t}", it's a folder.`);
+        if (s && "folder" === s.type) throw new Error(`无法写入"${t}"，它是一个文件夹。`);
         if (s) s.content = e, s.modifiedAt = Date.now(), a.metadata && (s.metadata = { ...s.metadata,
             ...a.metadata
         });
         else {
             const t = this.dirname(o),
                 i = await n.getNode(t);
-            if (!i || "folder" !== i.type) throw new Error(`Cannot create file, parent folder "${t}" not found or is not a folder.`);
+            if (!i || "folder" !== i.type) throw new Error(`无法创建文件，父文件夹"${t}"不存在或不是文件夹。`);
             s = {
                 id: o,
                 name: this.basename(o),
@@ -366,7 +366,7 @@ export class DiskManager extends EventTarget {
         if ("/" !== i) {
             const t = this.dirname(r),
                 e = await o.getNode(t);
-            if (!e || "folder" !== e.type) throw new Error(`Cannot create folder, parent "${t}" not found or is not a folder.`)
+            if (!e || "folder" !== e.type) throw new Error(`无法创建文件夹，父文件夹"${t}"不存在或不是文件夹。`)
         }
         const n = {
             id: r,
@@ -394,16 +394,16 @@ export class DiskManager extends EventTarget {
         return o && "folder" === o.type ? r.listChildren(i) : []
     }
     async rename(t, e) {
-        if (await this.ready(), !e || e.match(/[\\\/:\*\?"<>\|]/g)) throw new Error(`Invalid new name: "${e}"`);
-        if ("string" != typeof t || !t.trim()) throw new Error(`Invalid old path for rename: "${t}"`);
+        if (await this.ready(), !e || e.match(/[\\\/:\*\?"<>\|]/g)) throw new Error(`新名称无效："${e}"`);
+        if ("string" != typeof t || !t.trim()) throw new Error(`重命名的原路径无效："${t}"`);
         const {
             drive: a,
             path: i,
             fullPath: r
         } = this._normalizeAndSplitPath(t), o = this._getStorage(a), n = await o.getNode(r);
-        if (!n) throw new Error(`"${r}" not found for rename.`);
-        if ("/" === i) throw new Error("Cannot rename root directory.");
-        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), DiskManager.RECYCLE_BIN_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(r.toUpperCase())) throw new Error(`Cannot rename the system folder "${r}".`);
+        if (!n) throw new Error(`找不到要重命名的"${r}"。`);
+        if ("/" === i) throw new Error("无法重命名根目录。");
+        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), DiskManager.RECYCLE_BIN_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(r.toUpperCase())) throw new Error(`无法重命名系统文件夹"${r}"。`);
         const s = this.dirname(r),
             l = this.join(s, e);
         if (await o.getNode(l)) throw new Error(`"${l}" already exists.`);
@@ -472,10 +472,10 @@ export class DiskManager extends EventTarget {
             path: a,
             fullPath: i
         } = this._normalizeAndSplitPath(t), r = this._getStorage(e), o = await r.getNode(i);
-        if (!o) throw new Error(`"${i}" not found to move to Recycle Bin.`);
-        if ("/" === a) throw new Error("Cannot move root directory to Recycle Bin.");
-        if (i.startsWith(DiskManager.RECYCLE_BIN_PATH)) throw new Error("Cannot move items already in the Recycle Bin to the Recycle Bin.");
-        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(i.toUpperCase())) throw new Error(`Cannot move the system folder "${i}" to Recycle Bin.`);
+        if (!o) throw new Error(`找不到要移到回收站的"${i}"。`);
+        if ("/" === a) throw new Error("无法将根目录移到回收站。");
+        if (i.startsWith(DiskManager.RECYCLE_BIN_PATH)) throw new Error("无法将已在回收站中的项目移到回收站。");
+        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(i.toUpperCase())) throw new Error(`无法将系统文件夹"${i}"移到回收站。`);
         let n = o.name,
             s = 1,
             l = this.join(DiskManager.RECYCLE_BIN_PATH, n);
@@ -518,8 +518,8 @@ export class DiskManager extends EventTarget {
             path: a,
             fullPath: i
         } = this._normalizeAndSplitPath(t), r = this._getStorage(e), o = await r.getNode(i);
-        if (!o) throw new Error(`Recycled item "${i}" not found.`);
-        if (!o.metadata || !o.metadata.originalPath) throw new Error(`Recycled item "${i}" is missing original path information.`);
+        if (!o) throw new Error(`找不到回收站项目"${i}"。`);
+        if (!o.metadata || !o.metadata.originalPath) throw new Error(`回收站项目"${i}"缺少原始路径信息。`);
         const n = o.metadata.originalPath;
         let s = n,
             l = 1;
@@ -566,8 +566,8 @@ export class DiskManager extends EventTarget {
             fullPath: r
         } = this._normalizeAndSplitPath(t), o = this._getStorage(a), n = await o.getNode(r);
         if (n) {
-            if ("/" === i) throw new Error("Cannot delete root directory.");
-            if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(r.toUpperCase()) && !r.startsWith(DiskManager.RECYCLE_BIN_PATH + "/")) throw new Error(`Cannot permanently delete the system folder "${r}".`);
+            if ("/" === i) throw new Error("无法删除根目录。");
+            if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(r.toUpperCase()) && !r.startsWith(DiskManager.RECYCLE_BIN_PATH + "/")) throw new Error(`无法永久删除系统文件夹"${r}"。`);
             "folder" === n.type ? await o.deleteFolderRecursive(r) : await o.deleteNode(r), e.suppressEvents || (this.dispatchEvent(new CustomEvent("fileChanged", {
                 detail: {
                     path: r,
@@ -604,9 +604,9 @@ export class DiskManager extends EventTarget {
             drive: r,
             fullPath: o
         } = this._normalizeAndSplitPath(e), n = this._getStorage(a), s = this._getStorage(r), l = await n.getNode(i);
-        if (!l) throw new Error(`Source "${i}" not found.`);
+        if (!l) throw new Error(`找不到源"${i}"。`);
         const d = await s.getNode(o);
-        if (!d || "folder" !== d.type) throw new Error(`Destination "${o}" is not a valid folder.`);
+        if (!d || "folder" !== d.type) throw new Error(`目标"${o}"不是有效的文件夹。`);
         let c = l.name,
             h = 1,
             w = this.join(o, c);
@@ -645,7 +645,7 @@ export class DiskManager extends EventTarget {
             drive: r,
             fullPath: o
         } = this._normalizeAndSplitPath(e);
-        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase(), DiskManager.RECYCLE_BIN_PATH.toUpperCase()].includes(i.toUpperCase())) throw new Error(`Cannot move the system folder "${i}".`);
+        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase(), DiskManager.RECYCLE_BIN_PATH.toUpperCase()].includes(i.toUpperCase())) throw new Error(`无法移动系统文件夹"${i}"。`);
         if (a === r && this.dirname(i) === o) {
             let t = this.basename(i),
                 e = 1,

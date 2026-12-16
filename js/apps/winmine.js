@@ -3,13 +3,13 @@
     registerApp({
         _template: null,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="minesweeper-app">\n            <style>\n                .minesweeper-app {\n                    background-color: #C0C0C0;\n                    display: flex;\n                    flex-direction: column;\n                }\n                .minesweeper-app table {\n                    border-collapse: collapse;\n                }\n                .minesweeper-app td {\n                    padding: 0;\n                }\n                .minesweeper-app .game-container {\n                    padding: 5px;\n                }\n            </style>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="gamemenu">Game\n                        <ul class="submenu">\n                            <li value="0">Beginner</li>\n                            <li value="1">Intermediate</li>\n                            <li value="2">Expert</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div class="game-container"></div>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="minesweeper-app">\n            <style>\n                .minesweeper-app {\n                    background-color: #C0C0C0;\n                    display: flex;\n                    flex-direction: column;\n                }\n                .minesweeper-app table {\n                    border-collapse: collapse;\n                }\n                .minesweeper-app td {\n                    padding: 0;\n                }\n                .minesweeper-app .game-container {\n                    padding: 5px;\n                }\n            </style>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="gamemenu">游戏\n                        <ul class="submenu">\n                            <li value="0">初级</li>\n                            <li value="1">中级</li>\n                            <li value="2">高级</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div class="game-container"></div>\n        </appcontentholder>\n    '
         },
         start: function() {
             const i = this._template.content.firstElementChild.cloneNode(!0),
                 s = wm.createNewWindow("minesweeper", i),
                 e = wm._windows[s];
-            wm.setNoResize(s), wm.setIcon(s, "mines.png"), wm.setCaption(s, "Minesweeper");
+            wm.setNoResize(s), wm.setIcon(s, "mines.png"), wm.setCaption(s, "扫雷");
             const h = e.querySelector(".game-container"),
                 n = e.querySelector("#gamemenu");
             let r;

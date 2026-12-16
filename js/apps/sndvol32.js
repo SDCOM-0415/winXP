@@ -1,13 +1,13 @@
 registerApp({
     _template: null,
     setup: async function() {
-        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="sndvol32">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>Options</li>\n                    <li>Help</li>\n                </ul>\n            </appnavigation>\n            <volcontents>\n            </volcontents>\n            <statusbar>Creative SoundBlaster PCI</statusbar>\n        </appcontentholder>\n    '
+        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="sndvol32">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>选项</li>\n                    <li>帮助</li>\n                </ul>\n            </appnavigation>\n            <volcontents>\n            </volcontents>\n            <statusbar>Creative SoundBlaster PCI</statusbar>\n        </appcontentholder>\n    '
     },
     start: function() {
         var n = this._template.content.firstElementChild.cloneNode(!0),
             t = wm.createNewWindow("sndvol32_app", n),
             e = wm._windows[t];
-        e.classList.add("noresize"), wm.setIcon(t, "sndvol.png"), wm.setCaption(t, "Volume Control"), wm.setSize(t, 460, 269);
+        e.classList.add("noresize"), wm.setIcon(t, "sndvol.png"), wm.setCaption(t, "音量控制"), wm.setSize(t, 460, 269);
         const o = e.querySelector("volcontents"),
             l = function(n) {
                 let t = n.target.id.substr(7),
@@ -35,7 +35,7 @@ registerApp({
         i.includes(c) || i.unshift(c);
         for (const n of i) {
             const t = document.createElement("volentry");
-            t.innerHTML = '\n        <form>\n            <span class="name">Volume</span>\n            <span>Volume:</span>\n            <input type="range" class="vertical segmented" orient="vertical"></input>\n            <li><label for="mute">Mute<input id="mute" type="checkbox"><wincheckbox></wincheckbox></label></li>\n        </form>\n    ', t.querySelector(".name").textContent = n.getAttribute("friendlyname");
+            t.innerHTML = '\n        <form>\n            <span class="name">音量</span>\n            <span>音量：</span>\n            <input type="range" class="vertical segmented" orient="vertical"></input>\n            <li><label for="mute">静音<input id="mute" type="checkbox"><wincheckbox></wincheckbox></label></li>\n        </form>\n    ', t.querySelector(".name").textContent = ({System: "系统"})[n.getAttribute("friendlyname")] || n.getAttribute("friendlyname");
             const e = t.querySelector(".vertical");
             e.id = "slider-" + n.id, t.querySelector("#mute").id = n.id, t.querySelector("label").setAttribute("for", n.id), t.querySelector("label").addEventListener("click", s), a(n), n.addEventListener("volumechange", () => a(n)), e.addEventListener("input", l), o.appendChild(t)
         }

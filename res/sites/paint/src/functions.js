@@ -265,7 +265,7 @@ function show_custom_zoom_window() {
 	if ($custom_zoom_window) {
 		$custom_zoom_window.close();
 	}
-	const $w = new $FormToolWindow("Custom Zoom");
+	const $w = new $FormToolWindow("自定义缩放");
 	$custom_zoom_window = $w;
 
 	// @TODO: show Current zoom: blah% ?
@@ -274,7 +274,7 @@ function show_custom_zoom_window() {
 		.attr("style", "background-color: #ece9d8;")
 		.appendTo($w.$main);
 
-	$fieldset.append("<legend>Zoom to</legend>");
+	$fieldset.append("<legend>缩放到</legend>");
 	$fieldset.append("<label><input type='radio' name='custom-zoom-radio' value='1'/>100%</label>");
 	$fieldset.append("<label><input type='radio' name='custom-zoom-radio' value='2'/>200%</label>");
 	$fieldset.append("<label><input type='radio' name='custom-zoom-radio' value='4'/>400%</label>");
@@ -303,7 +303,7 @@ function show_custom_zoom_window() {
 
 	$fieldset.find("label").css({display: "block"});
 
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		let option_val = $fieldset.find("input[name='custom-zoom-radio']:checked").val();
 		let mag;
 		if(option_val === "really-custom"){
@@ -314,9 +314,9 @@ function show_custom_zoom_window() {
 				mag = parseFloat(option_val) / 100;
 			}
 			if(isNaN(mag)){
-				const $msgw = new $FormToolWindow("Invalid Value").addClass("dialogue-window");
-				$msgw.$main.text("The value specified for custom zoom was invalid.");
-				$msgw.$Button("OK", () => {
+				const $msgw = new $FormToolWindow("值无效").addClass("dialogue-window");
+				$msgw.$main.text("为自定义缩放指定的值无效。");
+				$msgw.$Button("确定", () => {
 					$msgw.close();
 				});
 				return;
@@ -329,7 +329,7 @@ function show_custom_zoom_window() {
 
 		$w.close();
 	})[0].focus();
-	$w.$Button("Cancel", () => {
+	$w.$Button("取消", () => {
 		$w.close();
 	});
 
@@ -353,7 +353,7 @@ function reset_colors(){
 
 function reset_file(){
 	document_file_path = null;
-	file_name = "untitled";
+	file_name = "未命名";
 	update_title();
 	saved = true;
 }
@@ -426,7 +426,7 @@ function make_history_node({
 }
 
 function update_title(){
-	document.title = `${file_name} - Paint`;
+	document.title = `${file_name} - 画图`;
 }
 
 function create_and_trigger_input(attrs, callback){
@@ -518,14 +518,14 @@ function load_image_from_URI(uri, callback){
 	const try_next_uri = ()=> {
 		const uri_to_try = uris_to_try[index];
 		if (is_download) {
-			$status_text.text("Downloading picture...");
+			$status_text.text("正在下载图片...");
 		}
 
 		const handle_fetch_fail = ()=> {
 			index += 1;
 			if (index >= uris_to_try.length) {
 				if (is_download) {
-					$status_text.text("Failed to download picture.");
+					$status_text.text("图片下载失败。");
 				}
 				callback && callback(new Error(`failed to download image from any of three URIs (${JSON.stringify(uris_to_try)}).`));
 			} else {
@@ -534,7 +534,7 @@ function load_image_from_URI(uri, callback){
 		};
 		const show_progress = ({loaded, total})=> {
 			if (is_download) {
-				$status_text.text(`Downloading picture... (${Math.round(loaded/total*100)}%)`);
+				$status_text.text(`正在下载图片... (${Math.round(loaded/total*100)}%)`);
 			}
 		};
 
@@ -596,7 +596,7 @@ function load_image_from_URI(uri, callback){
 		.then(blob => {
 			if (is_download) {
 				console.log("Download complete.");
-				$status_text.text("Download complete.");
+				$status_text.text("下载完成。");
 			}
 			const img = new Image();
 			img.crossOrigin = "Anonymous";
@@ -659,7 +659,7 @@ function open_from_FileList(files, user_input_method_verb_past_tense){
 	for (const file of files) {
 		if (file.type.match(/^image/)) {
 			open_from_File(file, err => {
-				if(err){ return show_error_message("Failed to open file:", err); }
+				if(err){ return show_error_message("无法打开文件：", err); }
 			});
 			return;
 		} else if (file.name.match(/\.theme(pack)?$/i)) {
@@ -668,9 +668,9 @@ function open_from_FileList(files, user_input_method_verb_past_tense){
 		}
 	}
 	if(files.length > 1){
-		show_error_message(`None of the files ${user_input_method_verb_past_tense} appear to be images.`);
+		show_error_message(`所选文件均不是图片。`);
 	}else{
-		show_error_message(`File ${user_input_method_verb_past_tense} does not appear to be an image.`);
+		show_error_message(`所选文件不是图片。`);
 	}
 }
 
@@ -757,18 +757,18 @@ function are_you_sure(action, canceled){
 		action();
 	}else{
 		const $w = new $FormToolWindow().addClass("dialogue-window");
-		$w.title("Paint");
-		$w.$main.text(`Save changes to ${file_name}?`);
-		$w.$Button("Save", () => {
+		$w.title("画图");
+		$w.$main.text(`保存对 ${file_name} 的更改吗？`);
+		$w.$Button("保存", () => {
 			$w.close();
 			file_save();
 			action();
 		})[0].focus();
-		$w.$Button("Discard", () => {
+		$w.$Button("不保存", () => {
 			$w.close();
 			action();
 		});
-		$w.$Button("Cancel", () => {
+		$w.$Button("取消", () => {
 			$w.close();
 			canceled && canceled();
 		});
@@ -780,7 +780,7 @@ function are_you_sure(action, canceled){
 }
 
 function show_error_message(message, error){
-	const $w = $FormToolWindow().title("Error").addClass("dialogue-window");
+	const $w = $FormToolWindow().title("错误").addClass("dialogue-window");
 	$w.$main.text(message);
 	$w.$main.css("max-width", "600px");
 	if(error){
@@ -797,7 +797,7 @@ function show_error_message(message, error){
 			overflow: "auto",
 		});
 	}
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		$w.close();
 	});
 	$w.center();
@@ -811,35 +811,35 @@ function show_error_message(message, error){
 // @TODO: close are_you_sure windows and these Error windows when switching sessions
 // because it can get pretty confusing
 function show_resource_load_error_message(error){
-	const $w = $FormToolWindow().title("Error").addClass("dialogue-window");
+	const $w = $FormToolWindow().title("错误").addClass("dialogue-window");
 	const firefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
 	if (error.code === "cors-blob-uri") {
 		$w.$main.html(`
-			<p>Can't load image from address starting with "blob:".</p>
+			<p>无法从以“blob:”开头的地址加载图片。</p>
 			${
 				firefox ?
-					`<p>Try "Copy Image" instead of "Copy Image Location".</p>` :
-					`<p>Try "Copy image" instead of "Copy image address".</p>`
+					`<p>请尝试“复制图片”，而不是“复制图片位置”。</p>` :
+					`<p>请尝试“复制图片”，而不是“复制图片地址”。</p>`
 			}
 		`);
 	} else if (error.code === "html-not-image") {
 		$w.$main.html(`
-			<p>Address points to a web page, not an image file.</p>
-			<p>Try copying and pasting an image instead of a URL.</p>
+			<p>该地址指向网页，而不是图片文件。</p>
+			<p>请尝试复制并粘贴图片本身，而不是 URL。</p>
 		`);
 	} else if (error.code === "decode-fail") {
 		$w.$main.html(`
-			<p>Address doesn't point to an image file of a supported format.</p>
-			<p>Try copying and pasting an image instead of a URL.</p>
+			<p>该地址未指向受支持格式的图片文件。</p>
+			<p>请尝试复制并粘贴图片本身，而不是 URL。</p>
 		`);
 	} else {
 		$w.$main.html(`
-			<p>Failed to load image from URL.</p>
-			<p>Check your browser's devtools for details.</p>
+			<p>无法从 URL 加载图片。</p>
+			<p>详情请查看浏览器开发人员工具。</p>
 		`);
 	}
 	$w.$main.css({maxWidth: "500px"});
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		$w.close();
 	});
 	$w.center();
@@ -944,9 +944,9 @@ function paste_from_file_select_dialog(){
 			}
 		}
 		if(files.length > 1){
-			show_error_message(`None of the files selected appear to be images.`);
+			show_error_message(`所选文件均不是图片。`);
 		}else{
-			show_error_message(`File selected does not appear to be an image.`);
+			show_error_message(`所选文件不是图片。`);
 		}
 	});
 }
@@ -955,12 +955,12 @@ function paste(img){
 
 	if(img.width > canvas.width || img.height > canvas.height){
 		const $w = new $FormToolWindow().addClass("dialogue-window");
-		$w.title("Paint");
+		$w.title("画图");
 		$w.$main.html(
-			"The image is bigger than the canvas.<br>" +
-			"Would you like the canvas to be enlarged?<br>"
+			"图片比画布大。<br>" +
+			"是否放大画布？<br>"
 		);
-		$w.$Button("Enlarge", () => {
+		$w.$Button("放大", () => {
 			$w.close();
 			// The resize gets its own undoable, as in mspaint
 			resize_canvas_and_save_dimensions(img.width, img.height, {
@@ -970,11 +970,11 @@ function paste(img){
 			do_the_paste();
 			$canvas_area.trigger("resize");
 		})[0].focus();
-		$w.$Button("Crop", () => {
+		$w.$Button("裁剪", () => {
 			$w.close();
 			do_the_paste();
 		});
-		$w.$Button("Cancel", () => {
+		$w.$Button("取消", () => {
 			$w.close();
 		});
 		$w.center();
@@ -1004,7 +1004,7 @@ function go_to_history_node(target_history_node, canceling) {
 
 	if (!target_history_node.image_data) {
 		if (!canceling) {
-			show_error_message("History entry has no image data.");
+			show_error_message("历史记录中没有图片数据。");
 			window.console && console.log("Target history entry has no image data:", target_history_node);
 		}
 		return;
@@ -1118,7 +1118,7 @@ function undoable({name, icon, use_loose_canvas_changes, soft}, callback){
 	const before_callback_history_node = current_history_node;
 	callback && callback();
 	if (current_history_node !== before_callback_history_node) {
-		show_error_message(`History node switched during undoable callback for ${name}. This shouldn't happen.`);
+		show_error_message(`执行“${name}”时历史记录节点被切换，这不应发生。`);
 		window.console && console.log(`History node switched during undoable callback for ${name}, from`, before_callback_history_node, "to", current_history_node);
 	}
 
@@ -1295,15 +1295,15 @@ function select_all(){
 	});
 }
 
-const browserRecommendationForClipboardAccess = "Try using Chrome 76+";
+const browserRecommendationForClipboardAccess = "请尝试使用 Chrome 76 或更高版本。";
 function try_exec_command(commandId) {
 	if (document.queryCommandEnabled(commandId)) { // not a reliable source for whether it'll work, if I recall
 		document.execCommand(commandId);
 		if (!navigator.userAgent.includes("Firefox") || commandId === "paste") {
-			return show_error_message(`That ${commandId} probably didn't work. ${browserRecommendationForClipboardAccess}`);
+			return show_error_message(`“${commandId}”操作可能未成功。${browserRecommendationForClipboardAccess}`);
 		}
 	} else {
-		return show_error_message(`Cannot perform ${commandId}. ${browserRecommendationForClipboardAccess}`);
+		return show_error_message(`无法执行“${commandId}”。${browserRecommendationForClipboardAccess}`);
 	}
 }
 
@@ -1331,7 +1331,7 @@ async function edit_copy(execCommandFallback){
 			if (execCommandFallback) {
 				return try_exec_command("copy");
 			} else {
-				throw new Error(`The Async Clipboard API is not supported by this browser. ${browserRecommendationForClipboardAccess}`);
+				throw new Error(`此浏览器不支持异步剪贴板 API。${browserRecommendationForClipboardAccess}`);
 			}
 		}
 		navigator.clipboard.writeText(text);
@@ -1340,7 +1340,7 @@ async function edit_copy(execCommandFallback){
 			if (execCommandFallback) {
 				return try_exec_command("copy");
 			} else {
-				throw new Error(`The Async Clipboard API is not supported by this browser. ${browserRecommendationForClipboardAccess}`);
+				throw new Error(`此浏览器不支持异步剪贴板 API。${browserRecommendationForClipboardAccess}`);
 			}
 		}
 		selection.canvas.toBlob(blob => {
@@ -1353,7 +1353,7 @@ async function edit_copy(execCommandFallback){
 				]).then(() => {
 					window.console && console.log("Copied image to the clipboard.");
 				}, error => {
-					show_error_message("Failed to copy to the Clipboard.", error);
+					show_error_message("无法复制到剪贴板。", error);
 				});
 			});
 		});
@@ -1364,7 +1364,7 @@ function edit_cut(execCommandFallback){
 		if (execCommandFallback) {
 			return try_exec_command("cut");
 		} else {
-			throw new Error(`The Async Clipboard API is not supported by this browser. ${browserRecommendationForClipboardAccess}`);
+			throw new Error(`此浏览器不支持异步剪贴板 API。${browserRecommendationForClipboardAccess}`);
 		}
 	}
 	edit_copy();
@@ -1382,7 +1382,7 @@ async function edit_paste(execCommandFallback){
 			if (execCommandFallback) {
 				return try_exec_command("paste");
 			} else {
-				throw new Error(`The Async Clipboard API is not supported by this browser. ${browserRecommendationForClipboardAccess}`);
+				throw new Error(`此浏览器不支持异步剪贴板 API。${browserRecommendationForClipboardAccess}`);
 			}
 		}
 		const clipboardText = await navigator.clipboard.readText();
@@ -1393,7 +1393,7 @@ async function edit_paste(execCommandFallback){
 		if (execCommandFallback) {
 			return try_exec_command("paste");
 		} else {
-			throw new Error(`The Async Clipboard API is not supported by this browser. ${browserRecommendationForClipboardAccess}`);
+			throw new Error(`此浏览器不支持异步剪贴板 API。${browserRecommendationForClipboardAccess}`);
 		}
 	}
 	try {
@@ -1412,16 +1412,16 @@ async function edit_paste(execCommandFallback){
 							paste(img);
 						});
 					} else {
-						show_error_message("The information on the Clipboard can't be inserted into Paint.");
+						show_error_message("无法将剪贴板中的信息插入画图。");
 					}
 				} else {
-					show_error_message("The information on the Clipboard can't be inserted into Paint.");
+					show_error_message("无法将剪贴板中的信息插入画图。");
 				}
 			} catch(error) {
-				show_error_message("Failed to read from the Clipboard.", error);
+				show_error_message("无法读取剪贴板。", error);
 			}
 		} else {
-			show_error_message("Failed to read from the Clipboard.", error);
+			show_error_message("无法读取剪贴板。", error);
 		}
 	}
 }
@@ -1699,16 +1699,16 @@ function image_attributes(){
 	if(image_attributes.$window){
 		image_attributes.$window.close();
 	}
-	const $w = image_attributes.$window = new $FormToolWindow("Attributes");
+	const $w = image_attributes.$window = new $FormToolWindow("属性");
 
 	const $main = $w.$main;
 
 	// Information
 
 	const table = {
-		"File last saved": "Not available", // @TODO
-		"Size on disk": "Not available", // @TODO
-		"Resolution": "72 x 72 dots per inch",
+		"上次保存文件": "不可用", // @TODO
+		"磁盘大小": "不可用", // @TODO
+		"分辨率": "72 x 72 点/英寸",
 	};
 	const $table = $(E("table"))
 		.attr("style", "margin-bottom: 10px")
@@ -1727,8 +1727,8 @@ function image_attributes(){
 	let width_in_px = canvas.width;
 	let height_in_px = canvas.height;
 
-	const $width_label = $(E("label")).appendTo($main).text("Width:");
-	const $height_label = $(E("label")).appendTo($main).text("Height:");
+	const $width_label = $(E("label")).appendTo($main).text("宽度：");
+	const $height_label = $(E("label")).appendTo($main).text("高度：");
 	const $width = $(E("input"))
 		.attr({type: "number", min: 1})
 		.attr("style", "margin-bottom: 10px; margin-right: 6px;")
@@ -1754,11 +1754,11 @@ function image_attributes(){
 		.addClass("xp-groupbox")
 		.attr("style", "background-color: #ece9d8; width: 200px; display: flex; justify-content: space-between;")
 		.appendTo($main)
-		.append('<legend>Units</legend>');
+		.append('<legend>单位</legend>');
 
-	$units.append('<label><input type="radio" name="units" value="in">Inches</label>');
-	$units.append('<label><input type="radio" name="units" value="cm">Cm</label>');
-	$units.append('<label><input type="radio" name="units" value="px">Pixels</label>');
+	$units.append('<label><input type="radio" name="units" value="in">英寸</label>');
+	$units.append('<label><input type="radio" name="units" value="cm">厘米</label>');
+	$units.append('<label><input type="radio" name="units" value="px">像素</label>');
 	$units.find(`[value=${current_unit}]`).attr({checked: true});
 	$units.on("change", () => {
 		const new_unit = $units.find(":checked").val();
@@ -1771,25 +1771,25 @@ function image_attributes(){
 		.addClass("xp-groupbox")
 		.attr("style", "background-color: #ece9d8; width: 200px; display: flex; justify-content: space-between;")
 		.appendTo($main)
-		.append('<legend>Colors</legend>');
+		.append('<legend>颜色</legend>');
 
-	$colors.append('<label><input type="radio" name="colors" value="monochrome">Black and White</label>');
-	$colors.append('<label><input type="radio" name="colors" value="polychrome">Color</label>');
+	$colors.append('<label><input type="radio" name="colors" value="monochrome">黑白</label>');
+	$colors.append('<label><input type="radio" name="colors" value="polychrome">彩色</label>');
 	$colors.find(`[value=${monochrome ? "monochrome" : "polychrome"}]`).attr({checked: true});
 
 	const $transparency = $(E("fieldset"))
 		.addClass("xp-groupbox")
 		.attr("style", "background-color: #ece9d8; width: 200px; display: flex; justify-content: space-between;")
 		.appendTo($main)
-		.append('<legend>Transparency</legend>');
+		.append('<legend>透明度</legend>');
 
-	$transparency.append('<label><input type="radio" name="transparency" value="transparent">Transparent</label>');
-	$transparency.append('<label><input type="radio" name="transparency" value="opaque">Opaque</label>');
+	$transparency.append('<label><input type="radio" name="transparency" value="transparent">透明</label>');
+	$transparency.append('<label><input type="radio" name="transparency" value="opaque">不透明</label>');
 	$transparency.find(`[value=${transparency ? "transparent" : "opaque"}]`).attr({checked: true});
 
 	// Buttons on the right
 
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		const transparency_option = $transparency.find(":checked").val();
 		const colors_option = $colors.find(":checked").val();
 		const unit = $units.find(":checked").val();
@@ -1826,11 +1826,11 @@ function image_attributes(){
 		image_attributes.$window.close();
 	})[0].focus();
 
-	$w.$Button("Cancel", () => {
+	$w.$Button("取消", () => {
 		image_attributes.$window.close();
 	});
 
-	$w.$Button("Default", () => {
+	$w.$Button("默认值", () => {
 		width_in_px = default_canvas_width;
 		height_in_px = default_canvas_height;
 		$width.val(width_in_px / unit_sizes_in_px[current_unit]);
@@ -1846,9 +1846,9 @@ function image_attributes(){
 }
 
 function show_convert_to_black_and_white() {
-	const $w = new $FormToolWindow("Convert to Black and White");
+	const $w = new $FormToolWindow("转换为黑白");
 	$w.addClass("convert-to-black-and-white");
-	$w.$main.append("<fieldset><legend>Threshold</legend><input type='range' min='0' max='1' step='0.01' value='0.5'></fieldset>");
+	$w.$main.append("<fieldset><legend>阈值</legend><input type='range' min='0' max='1' step='0.01' value='0.5'></fieldset>");
 	const $slider = $w.$main.find("input[type='range']");
 	const original_canvas = make_canvas(canvas);
 	let threshold;
@@ -1866,10 +1866,10 @@ function show_convert_to_black_and_white() {
 	update_threshold();
 	$slider.on("input", debounce(update_threshold, 100));
 
-	$w.$Button("OK", ()=> {
+	$w.$Button("确定", ()=> {
 		$w.close();
 	});
-	$w.$Button("Cancel", ()=> {
+	$w.$Button("取消", ()=> {
 		if (current_history_node.name === "Make Monochrome") {
 			undo();
 		} else {
@@ -1886,7 +1886,7 @@ function show_convert_to_black_and_white() {
 }
 
 function image_flip_and_rotate(){
-	const $w = new $FormToolWindow("Flip and Rotate");
+	const $w = new $FormToolWindow("翻转和旋转");
 	$w.addClass("flip-and-rotate");
 
 	const $fieldset = $(E("fieldset"))
@@ -1895,10 +1895,10 @@ function image_flip_and_rotate(){
 		.appendTo($w.$main);
 
 	$fieldset.append(`
-		<legend>Flip or rotate</legend>
-		<label><input type="radio" name="flip-or-rotate" value="flip-horizontal" checked/>Flip horizontal</label>
-		<label><input type="radio" name="flip-or-rotate" value="flip-vertical"/>Flip vertical</label>
-		<label><input type="radio" name="flip-or-rotate" value="rotate-by-angle"/>Rotate by angle</label>
+		<legend>翻转或旋转</legend>
+		<label><input type="radio" name="flip-or-rotate" value="flip-horizontal" checked/>水平翻转</label>
+		<label><input type="radio" name="flip-or-rotate" value="flip-vertical"/>垂直翻转</label>
+		<label><input type="radio" name="flip-or-rotate" value="rotate-by-angle"/>按一定角度旋转</label>
 	`);
 
 	const $rotate_by_angle = $(E("div")).appendTo($fieldset);
@@ -1907,7 +1907,7 @@ function image_flip_and_rotate(){
 		<label><input type="radio" name="rotate-by-angle" value="90" checked/>90°</label>
 		<label><input type="radio" name="rotate-by-angle" value="180"/>180°</label>
 		<label><input type="radio" name="rotate-by-angle" value="270"/>270°</label>
-		<label><input type="radio" name="rotate-by-angle" value="arbitrary"/><input type="number" min="-360" max="360" name="rotate-by-arbitrary-angle" value="" class="no-spinner" style="width: 50px"/> Degrees</label>
+		<label><input type="radio" name="rotate-by-angle" value="arbitrary"/><input type="number" min="-360" max="360" name="rotate-by-arbitrary-angle" value="" class="no-spinner" style="width: 50px"/> 度</label>
 	`);
 	$rotate_by_angle.find("input").attr({disabled: true});
 
@@ -1935,7 +1935,7 @@ function image_flip_and_rotate(){
 
 	$fieldset.find("label").css({display: "block"});
 
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		const action = $fieldset.find("input[name='flip-or-rotate']:checked").val();
 		let angle_val = $fieldset.find("input[name='rotate-by-angle']:checked").val();
 		if(angle_val === "arbitrary"){
@@ -1945,9 +1945,9 @@ function image_flip_and_rotate(){
 		const angle = angle_deg / 360 * TAU;
 
 		if(isNaN(angle)){
-			const $msgw = new $FormToolWindow("Invalid Value").addClass("dialogue-window");
-			$msgw.$main.text("The value specified for Degrees was invalid.");
-			$msgw.$Button("OK", () => {
+			const $msgw = new $FormToolWindow("值无效").addClass("dialogue-window");
+			$msgw.$main.text("为角度指定的值无效。");
+			$msgw.$Button("确定", () => {
 				$msgw.close();
 			});
 			return;
@@ -1969,7 +1969,7 @@ function image_flip_and_rotate(){
 
 		$w.close();
 	})[0].focus();
-	$w.$Button("Cancel", () => {
+	$w.$Button("取消", () => {
 		$w.close();
 	});
 
@@ -1980,21 +1980,21 @@ function image_flip_and_rotate(){
 }
 
 function image_stretch_and_skew(){
-	const $w = new $FormToolWindow("Stretch and Skew");
+	const $w = new $FormToolWindow("拉伸和扭曲");
 
 	const $fieldset_stretch = $(E("fieldset"))
 		.addClass("xp-groupbox")
 		.attr("style", "background-color: #ece9d8;")
 		.appendTo($w.$main);
 
-	$fieldset_stretch.append("<legend>Stretch</legend><table></table>");
+	$fieldset_stretch.append("<legend>拉伸</legend><table></table>");
 
 	const $fieldset_skew = $(E("fieldset"))
 		.addClass("xp-groupbox")
 		.attr("style", "background-color: #ece9d8;")
 		.appendTo($w.$main);
 		
-	$fieldset_skew.append("<legend>Skew</legend><table></table>");
+	$fieldset_skew.append("<legend>扭曲</legend><table></table>");
 
 	const $RowInput = ($table, img_src, label_text, default_value, label_unit, min, max) => {
 		const $tr = $(E("tr")).appendTo($table);
@@ -2023,12 +2023,12 @@ function image_stretch_and_skew(){
 		return $input;
 	};
 
-	const stretch_x = $RowInput($fieldset_stretch.find("table"), STRETCH_X_BASE64, "Horizontal:", 100, "%", 1, 5000);
-	const stretch_y = $RowInput($fieldset_stretch.find("table"), STRETCH_Y_BASE64, "Vertical:", 100, "%", 1, 5000);
-	const skew_x = $RowInput($fieldset_skew.find("table"), SKEW_X_BASE64, "Horizontal:", 0, "Degrees", -90, 90);
-	const skew_y = $RowInput($fieldset_skew.find("table"), SKEW_Y_BASE64, "Vertical:", 0, "Degrees", -90, 90);
+	const stretch_x = $RowInput($fieldset_stretch.find("table"), STRETCH_X_BASE64, "水平：", 100, "%", 1, 5000);
+	const stretch_y = $RowInput($fieldset_stretch.find("table"), STRETCH_Y_BASE64, "垂直：", 100, "%", 1, 5000);
+	const skew_x = $RowInput($fieldset_skew.find("table"), SKEW_X_BASE64, "水平：", 0, "度", -90, 90);
+	const skew_y = $RowInput($fieldset_skew.find("table"), SKEW_Y_BASE64, "垂直：", 0, "度", -90, 90);
 
-	$w.$Button("OK", () => {
+	$w.$Button("确定", () => {
 		const xscale = parseFloat(stretch_x.val())/100;
 		const yscale = parseFloat(stretch_y.val())/100;
 		const hskew = parseFloat(skew_x.val())/360*TAU;
@@ -2038,7 +2038,7 @@ function image_stretch_and_skew(){
 		$w.close();
 	})[0].focus();
 
-	$w.$Button("Cancel", () => {
+	$w.$Button("取消", () => {
 		$w.close();
 	});
 
@@ -2108,7 +2108,7 @@ function get_array_buffer_from_canvas(canvas) {
 		};
 
 		file_reader.onerror = () => {
-			reject(new Error("Failed to read canvas image to array buffer"));
+			reject(new Error("无法将画布图片读入数组缓冲区"));
 		};
 
 		canvas.toBlob(blob => {
@@ -2133,14 +2133,14 @@ function sanity_check_blob(blob, okay_callback){
 	if(blob.size > 0){
 		okay_callback();
 	}else{
-		const $w = $FormToolWindow().title("Warning").addClass("dialogue-window");
+		const $w = $FormToolWindow().title("警告").addClass("dialogue-window");
 		$w.$main.html(`
-			<p>Tried to save file, but file was empty.</p>
-			<p>Try again, or if the problem persists, report here:
+			<p>尝试保存文件，但文件为空。</p>
+			<p>请重试；如果问题仍然存在，请在此报告：
 			<a href='https://github.com/1j01/jspaint/issues/118'>Issue #118</a>
 		`);
 		$w.$main.css({maxWidth: "500px"});
-		$w.$Button("OK", () => {
+		$w.$Button("确定", () => {
 			$w.close();
 		});
 		$w.center();

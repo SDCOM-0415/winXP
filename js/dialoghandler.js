@@ -1,7 +1,7 @@
 window.dialogHandler = {
-    windowTemplate: '\n            <appcontentholder class="dialogsrv-32">\n                <img class="dialogicon" src="res/icons/info.png">\n                <span class="dialogtext">Default Message Text</span>\n                <div class="dialogbuttons" style="padding-top: 8px;"></div>\n            </appcontentholder>\n        ',
-    buttonTemplate: "\n            <btnopt>Text</btnopt>\n        ",
-    windowTitle: "Default Title",
+    windowTemplate: '\n            <appcontentholder class="dialogsrv-32">\n                <img class="dialogicon" src="res/icons/info.png">\n                <span class="dialogtext">默认消息文本</span>\n                <div class="dialogbuttons" style="padding-top: 8px;"></div>\n            </appcontentholder>\n        ',
+    buttonTemplate: "\n            <btnopt>文本</btnopt>\n        ",
+    windowTitle: "默认标题",
     windowSize: [300, "auto"],
     spawnDialog: function(t) {
         this.dialogOrigin = document.createElement("template"), this.dialogOrigin.innerHTML = dialogHandler.windowTemplate, this.dialogOrigin = this.dialogOrigin.content.firstElementChild.cloneNode(!0), this.dialogOrigin.querySelector(".dialogicon").src = `res/icons/${t.icon}.png`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
