@@ -162,13 +162,18 @@
                 });
                 else if ("string" == typeof appNameOrPath) {
                     const a = `./apps/${appNameOrPath}.js?v=3.2.31`;
-                    import (a).then(a => {}).catch(a => {
-                        window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
-                            icon: "error",
-                            text: `${originalPathForMessages}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
-                            title: `${originalPathForMessages}.exe`
-                        }), resolveOuter(null)
-                    })
+                    let attempt = 0;
+                    const tryImport = () => {
+                        import (attempt ? `${a}&retry=${attempt}` : a).then(a => {}).catch(a => {
+                            if (attempt < 2) return attempt++, void setTimeout(tryImport, 2000 * attempt);
+                            window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
+                                icon: "error",
+                                text: `${originalPathForMessages}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
+                                title: `${originalPathForMessages}.exe`
+                            }), resolveOuter(null)
+                        })
+                    };
+                    tryImport()
                 } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, resolveOuter(null)
             });
             const loadedApp = await promise;
