@@ -431,7 +431,7 @@
         if (0 === commandParts.length) return;
         let commandName = commandParts[0].replace(/"/g, "").toLowerCase();
         if (commandName.startsWith("cd..")) { commandParts.splice(1, 0, ".."); commandName = "cd"; } else if (commandName.startsWith("cd\\")) { commandParts.splice(1, 0, commandName.slice(2)); commandName = "cd"; }
-            args = commandParts.slice(1).map(t => t.replace(/"/g, "")).join(" ");
+        const args = commandParts.slice(1).map(t => t.replace(/"/g, "")).join(" ");
         if ("format" === commandName && args.toLowerCase().trim().startsWith("c:")) window.apps && "function" == typeof window.apps.load && apps.load("bsod", {
             file: "format.com",
             message: "ATTEMPTED_WRITE_TO_READONLY_MEMORY",
