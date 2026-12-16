@@ -15,7 +15,7 @@
         start: function() {
             if (!window.StateSnapper) {
                 const t = document.createElement("script");
-                t.type = "module", t.innerHTML = "import { StateSnapper } from './js/StateSnapper.js?v=3.2.3'; window.StateSnapper = StateSnapper;", document.head.appendChild(t)
+                t.type = "module", t.innerHTML = "import { StateSnapper } from './js/StateSnapper.js?v=3.2.4'; window.StateSnapper = StateSnapper;", document.head.appendChild(t)
             }
             const e = this._template.content.firstElementChild.cloneNode(!0),
                 n = wm.createNewWindow("migwiz", e);

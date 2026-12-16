@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.3`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.4`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",
