@@ -473,7 +473,7 @@ export class Explorer {
             f = (e, i, n, s, m, f, b = null) => {
                 const y = this.itemTemplate.content.firstElementChild.cloneNode(!0);
                 let x, v, k = i;
-                b && b.name.toLowerCase().endsWith(".lnk") && y.classList.add("shortcut"), y.querySelector("icontitle").textContent = e, y.querySelector("img").src = k, y.addEventListener("dblclick", m), y.dataset.filePath = n, y.dataset.isSystem = String(f), y.dataset.itemType = s, f ? ("回收站" === e && (this._recycleBinIconElement = y.querySelector("img")), y.addEventListener("contextmenu", t => {
+                b && b.name.toLowerCase().endsWith(".lnk") && y.classList.add("shortcut"), y.querySelector("icontitle").textContent = e, (() => { const img = y.querySelector("img"); img.onerror = () => { if (!img.dataset.iconRetried && k.startsWith("res/icons/") && !k.includes("?v=")) { img.dataset.iconRetried = "1"; img.src = k + "?v=3.2.31"; } else if (img.src.includes("/tray/")) { img.src = img.src.replace("/tray/", "/"); } else { img.onerror = null; img.src = "res/icons/default.png?v=3.2.31"; } }; img.src = k; })(), y.addEventListener("dblclick", m), y.dataset.filePath = n, y.dataset.isSystem = String(f), y.dataset.itemType = s, f ? ("回收站" === e && (this._recycleBinIconElement = y.querySelector("img")), y.addEventListener("contextmenu", t => {
                     t.preventDefault(), t.stopPropagation(), "回收站" === e ? this._showRecycleBinContextMenu(t, DiskManager.RECYCLE_BIN_PATH, y, !0) : this._showItemContextMenu(t, n, y, !0)
                 })) : y.addEventListener("contextmenu", e => {
                     e.preventDefault(), e.stopPropagation(), this._showItemContextMenu(e, n, y, !0)
@@ -498,7 +498,7 @@ export class Explorer {
                 }
                 return y.style.left = `${x}px`, y.style.top = `${v}px`, this._setupDesktopIconDrag(y, n), g.appendChild(y), y
             };
-        f("我的电脑", "res/icons/mycomputer.png", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler empty.png", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
+        f("我的电脑", "res/icons/mycomputer.png?v=3.2.31", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler empty.png?v=3.2.31", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
         try {
             let e = await dm.open(n);
             if (!e || "folder" !== e.type) try {
@@ -622,9 +622,9 @@ export class Explorer {
         }
         try {
             const e = await dm.getRecycleBinStatus();
-            this._recycleBinIconElement.src = "res/icons/" + (e.isEmpty ? "recycler empty.png" : "recycler full.png")
+            this._recycleBinIconElement.src = "res/icons/" + (e.isEmpty ? "recycler empty.png" : "recycler full.png") + "?v=3.2.31"
         } catch (e) {
-            this._recycleBinIconElement.src = "res/icons/recycler empty.png"
+            this._recycleBinIconElement.src = "res/icons/recycler empty.png?v=3.2.31"
         }
     }
     _updateContextMenuPasteStates() {
