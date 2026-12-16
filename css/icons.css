@@ -74,10 +74,12 @@ scene_iconspace fsicon icontitle[contenteditable=true] {
 
 scene_iconspace fsicon.selected icontitle,
 scene_iconspace fsicon:active icontitle {
-    background-color: var(--highlightColor);
-    color: var(--highlightText);
-    text-shadow: none;
-    outline: 1px dotted var(--highlightText)
+    background-color: #0b61ff;
+    color: #fff;
+    text-shadow: 0 1px 1px #000;
+    outline: 1px dotted #000;
+    outline-offset: -1px;
+    padding: 0 3px 2px
 }
 
 scene_iconspace fsicon.shortcut icon:before {
