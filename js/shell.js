@@ -156,6 +156,10 @@ export class Shell {
         e.innerHTML = "";
         const n = JSON.parse(localStorage.getItem("users") || "[]");
         if (0 === n.length && localStorage.getItem("oobepassed")) return localStorage.removeItem("oobepassed"), localStorage.removeItem("cDriveSystemVersion"), localStorage.removeItem("eDriveVersion"), void await this.runOobe();
+        for (const u of n) {
+            const profilePath = `${DiskManager.USER_PROFILES_BASE_PATH}/${u.username}`;
+            if (!(await dm.open(profilePath).catch(() => null))) await this.setupUserProfilesVFS([u]);
+        }
         n.forEach(n => {
             const s = document.createElement("user");
             s.id = n.username, s.setAttribute("data-theme", n.theme || "luna"), s.setAttribute("data-style", n.style || "blue"), s.setAttribute("data-wallpaper", n.wallpaper || "stock-wallpapers/Bliss.jpg"), s.setAttribute("data-wpmode", n.wpMode || "stretch"), s.onclick = () => this.logonUser(s);
@@ -170,22 +174,38 @@ export class Shell {
             const e = `${DiskManager.USER_PROFILES_BASE_PATH}/${s.username}`;
             try {
                 await dm.mkdir(e).catch(() => {});
-                const s = dm.join(e, "我的文档");
+                const s = dm.join(e, "My Documents");
                 await dm.mkdir(s).catch(() => {});
-                const t = dm.join(n, "我的文档"),
+                const t = dm.join(n, "My Documents"),
                     a = await dm.list(t);
                 for (const e of a) await dm.copy(e.id, s);
-                const i = dm.join(e, "桌面");
+                const i = dm.join(e, "Desktop");
                 await dm.mkdir(i).catch(() => {});
-                const o = dm.join(e, "「开始」菜单");
-                await dm.mkdir(o).catch(() => {}), await dm.mkdir(dm.join(o, "程序")).catch(() => {});
-                const l = dm.join(n, "桌面"),
-                    r = dm.join(n, "「开始」菜单"),
+                const o = dm.join(e, "Start Menu");
+                await dm.mkdir(o).catch(() => {}), await dm.mkdir(dm.join(o, "Programs")).catch(() => {});
+                const l = dm.join(n, "Desktop"),
+                    r = dm.join(n, "Start Menu"),
                     c = await dm.list(l);
                 for (const e of c) await dm.copy(e.id, i);
                 const p = await dm.list(r);
                 for (const e of p) await dm.copy(e.id, o)
             } catch (e) {}
+        }
+    }
+    async _ensureUserProfile(username) {
+        await dm.ready();
+        const base = DiskManager.USER_PROFILES_BASE_PATH;
+        const profile = `${base}/${username}`;
+        const template = `${base}/Default User`;
+        for (const dir of ["", "My Documents", "Desktop", "Start Menu", "Start Menu/Programs"]) {
+            await dm.mkdir(dir ? `${profile}/${dir}` : profile).catch(() => {});
+        }
+        for (const dir of ["My Documents", "Desktop", "Start Menu"]) {
+            const existing = new Set((await dm.list(`${profile}/${dir}`).catch(() => [])).map(x => x.name));
+            const items = await dm.list(`${template}/${dir}`).catch(() => []);
+            for (const item of items) {
+                if (!existing.has(item.name)) await dm.copy(item.id, `${profile}/${dir}`).catch(() => {});
+            }
         }
     }
     createWindowManagerLinks(e, n, s) {
@@ -380,6 +400,7 @@ export class Shell {
         return r && r.appendChild(t), window.wm._desktop && window.wm._desktop.id === e && (window.wm._startMenu = t), t
     }
     async setupUser(e, n, s, t, a = !1) {
+        await this._ensureUserProfile(e).catch(() => {});
         a || (this._currentUser = e, this._loggedOnUsers.includes(e) || this._loggedOnUsers.push(e));
         let i = this._desktopInsert.cloneNode(!0);
         i.style.display = "none", this._origin.appendChild(i), this._userShell = i.querySelector("scene_shell");
