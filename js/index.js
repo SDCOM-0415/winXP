@@ -1,8 +1,13 @@
-window.CURRENT_APP_VERSION = "3.2.12";
+window.CURRENT_APP_VERSION = "3.2.13";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
+        let bootStarted = !1;
+        try {
+            sessionStorage.removeItem("rebornxp_reboot_to_bios")
+        } catch (e) {}
         async function n() {
+            while (!window.dm || !window.shell || !window.wm || !window.apps) await new Promise(e => setTimeout(e, 50));
             document.getElementById("post-screen").style.display = "none", document.getElementById("bootloader").style.display = "none", document.getElementById("reinstall-confirm").style.display = "none", document.getElementById("seo-content").style.display = "none", await window.dm.ready(), window.shell.showBootScreen(), window.APP_VERSION = window.CURRENT_APP_VERSION, window.shell.setup().then(() => {
                 window.wm.setup(), window.apps.setup()
             }).then(() => {
@@ -11,13 +16,15 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
         }
 
         function e() {
+            if (bootStarted) return;
+            bootStarted = !0;
             const e = document.getElementById("post-screen"),
                 t = document.getElementById("post-text"),
                 o = document.getElementById("bootloader");
             if (document.getElementById("reinstall-confirm"), !e || !o) return n();
             const i = ["Main Processor : Intel® Pentium® 4 @ 2.80GHz", "Memory Testing :  2097152K OK", "", "Detecting Pri Master ... Virtual Hard Disk C:", "Detecting Pri Slave  ... Virtual Hard Disk D:", "Detecting Sec Master ... Virtual CD/DVD E:", "Detecting Sec Slave  ... None", "", "Initializing USB Controllers ... Done", ""];
             let r = 0;
-            e.style.display = "flex";
+            t && (t.innerHTML = ""), e.style.display = "flex";
             const c = () => {
                 r < i.length ? (t.innerHTML += i[r] + "\n", r++, setTimeout(c, 100)) : setTimeout(() => {
                     e.style.display = "none",
@@ -90,7 +97,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             };
             c()
         }
-        if (function() {
+        (function() {
                 const n = () => {
                     !async function() {
                         if (navigator.storage && navigator.storage.persist) try {
@@ -113,14 +120,14 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                 })
             }(), window.playSystemSound = function(n) {
                 window.shell && shell.playSystemSound(n)
-            }, "serviceWorker" in navigator) {
+            });
+        if ("serviceWorker" in navigator) {
             let n;
             navigator.serviceWorker.addEventListener("controllerchange", () => {
                 n || (window.location.reload(), n = !0)
-            }), navigator.serviceWorker.register("/sw.js").then(() => e()).catch(n => {
-                e()
-            })
-        } else window.addEventListener("load", e);
+            }), navigator.serviceWorker.register("/sw.js").catch(() => {})
+        }
+        e();
         const t = localStorage.getItem("userPreferredZoom");
         if (t) document.body.style.zoom = `${t}%`;
         else {
