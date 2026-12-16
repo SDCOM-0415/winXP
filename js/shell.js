@@ -249,6 +249,9 @@ export class Shell {
                     await dm.permanentDelete(item.id).catch(() => {});
                 } else if (/^(Web App Installer|App Market)\.lnk$/i.test(item.name)) {
                     await dm.permanentDelete(item.id).catch(() => {});
+                } else if (renames[item.name] && names.has(renames[item.name]) && item.name.endsWith(".lnk")) {
+                    // 中文版快捷方式已存在时删除英文旧名残留 (如桌面 My Documents.lnk 与 我的文档.lnk 并存)
+                    await dm.permanentDelete(item.id).catch(() => {});
                 } else if (renames[item.name] && !names.has(renames[item.name])) {
                     await dm.rename(item.id, renames[item.name]).catch(() => {});
                     if ("folder" === item.type && depth > 0) await cleanup(`${dir}/${renames[item.name]}`, depth - 1);
@@ -263,6 +266,7 @@ export class Shell {
         await cleanup(`${base}/All Users/Desktop`, 0);
         await cleanup(`${profile}/Start Menu`, 0);
         await cleanup(`${base}/All Users/Start Menu`, 0);
+        await cleanup(`${template}/Desktop`, 0);
         // 旧 VFS 兼容: 示例图片/欢迎音乐条目缺失时补种子
         const reseed = async (vfsPath, resPath) => {
             const node = await dm.open(vfsPath).catch(() => null);
@@ -371,7 +375,7 @@ export class Shell {
         let t = 0;
         const a = async (e, n = null, s) => {
                 try {
-                    const a = (await dm.list(e)).filter(e => !(n && e.name.toLowerCase() === n.toLowerCase() && "folder" === e.type || e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
+                    const a = (await dm.list(e)).filter(e => !(n && (Array.isArray(n) ? n : [n]).some(x => e.name.toLowerCase() === x.toLowerCase()) && "folder" === e.type || e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
                     for (const e of a) await this._addMenuItemFromNode(e, s), t++;
                     return a.length > 0
                 } catch (e) {
@@ -379,7 +383,8 @@ export class Shell {
                 }
             },
             i = document.createDocumentFragment();
-        await a(n, "程序", i), await a(s, "程序", i);
+        // Start Menu 根下的 Programs 是所有程序本体容器 (其内容在下方展开), 列表时排除避免顶部多出英文 Programs 文件夹
+        await a(n, ["程序", "Programs"], i), await a(s, ["程序", "Programs"], i);
         let o = !1;
         if (t > 0 && i.children.length > 0) {
             let e = document.createElement("li");
