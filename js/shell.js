@@ -1,9 +1,9 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.25";
+} from "./DiskManager.js?v=3.2.26";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.25";
+} from "./MimeTypeUtil.js?v=3.2.26";
 export class Shell {
     windowTemplate = '\n                <appheader ondblclick="window.wm.toggleMaximizeWindow(this.parentElement.id);" data-has-contextmenu="true">\n                        <img ondblclick="wm.closeWindow(event.target.closest(\'app\').id)" src="res/icons/tray/defaultapp.png"><span>Windows 运行时应用程序</span>\n                        <contextmenu class="hasicons">\n                                <ul>\n                                        <li class="disabled"><img class="windowcontrols" src="res/ui/classic/restore_classic.png"><span>还原</span></li>\n                                        <li onclick="window.wm.setPosition(wm._contextParent.closest(\'app\').id,0,0);"><span>移到原点</span></li>\n                                        <li class="disabled"><span>大小</span></li>\n                                        <li onclick="window.wm.minimizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/minimize_classic.png"><span>最小化</span></li>\n                                        <li onclick="window.wm.toggleMaximizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/maximize_classic.png"><span>最大化</span></li>\n                                        <li class="divider"></li>\n                                        <li onclick="window.wm.closeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/close_classic.png"><span>关闭</span></li>\n                                </ul>\n                        </contextmenu>\n                </appheader>\n                <appanimator><img src="res/icons/tray/defaultapp.png"><span>Windows 运行时应用程序</span></appanimator>\n                <appcontrols>\n                        <captionbutton class="help"><div></div></captionbutton>\n                        <captionbutton class="min" onclick="window.wm.minimizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="max" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="res" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="closebtn" onclick="window.wm.closeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                </appcontrols>\n                <appcontents>\n         <div class="iframe-focus-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: none;"></div>\n                </appcontents>\n\n                <appresizers>\n                        <grabber id="n" class="resize n"></grabber>\n                        <grabber id="s" class="resize s"></grabber>\n                        <grabber id="w" class="resize w"></grabber>\n                        <grabber id="e" class="resize e"></grabber>\n                        <grabber id="nw" class="resize nw"></grabber>\n                        <grabber id="ne" class="resize ne"></grabber>\n                        <grabber id="sw" class="resize sw"></grabber>\n                        <grabber id="se" class="resize se"></grabber>\n                </appresizers>\n        ';
     taskbarTemplate = '\n    <startbtn>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="default" onclick="window.explorer.open(DiskManager.USER_PROFILES_BASE_PATH + \'/All Users/Start Menu\'); wm.closeStartMenu();"><span>打开</span></li>\n          <li class="disabled"><span>资源管理器</span></li>\n          <li class="disabled"><span>搜索...</span></li>\n          <li class="disabled submenuholder"><span>共享到</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>打开所有用户</span></li>\n          <li class="disabled"><span>浏览所有用户</span></li>\n        </ul>\n      </contextmenu>\n    </startbtn>\n    <quicklaunch><img onclick="wm.minimizeAllWindows()" src="res/icons/tray/desktop.png"><img onclick="window.explorer.open();" src="res/icons/tray/explorer.png"><img onclick="apps.load(\'wmp\').then(app => { if(app) app.start(); });" src="res/icons/tray/wmplayer.png"></quicklaunch>\n    <taskarea>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li onclick="wm.cascadeWindows();"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li onclick="wm.minimizeAllWindows();"><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </taskarea>\n    <trayarea>\n      <balloonpopup>\n        <balloontitle><img class="balloonicon" src="res/icons/tray/info.png">Windows XP 之旅</balloontitle>\n        <closeballoon onclick="this.parentNode.remove();"><img src="res/ui/luna/close.png"></closeballoon><span class="messagetext" onclick="apps.load(\'help\').then(app => { if(app) app.start(); }); this.parentNode.remove(); wm.closeStartMenu();">要了解 Windows XP 的有趣功能，请单击此处。以后要查找这些信息，请单击「开始」菜单上的“帮助和支持”。</span>\n      </balloonpopup>\n      <traycontain><img src="res/icons/tray/xptour.png" onclick="apps.load(\'xptour\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/sound.png" title="音量" onclick="shell.toggleTrayVolume(this, event)" ondblclick="apps.load(\'sndvol32\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/security.png" ondblclick="apps.load(\'tbd\').then(app => { if(app) app.start(); });"><span id="clock"></span></traycontain>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li><span>调整日期/时间</span></li>\n          <li><span>自定义通知...</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </trayarea>\n  ';
@@ -832,28 +832,92 @@ export class Shell {
             window.location.reload()
         }, 3e3)
     }
-    async _populateVFSForUpdate() {
-        await window.dm.ready(), localStorage.getItem("lastKnownAppVersion");
+    async _populateVFSForUpdate(onProgress) {
+        const report = pct => { try { onProgress && onProgress(Math.max(0, Math.min(100, Math.round(pct)))) } catch (e) {} };
+        const withTimeout = (promise, ms, label) => Promise.race([
+            Promise.resolve(promise),
+            new Promise((_, reject) => setTimeout(() => reject(new Error(label + " 超时")), ms))
+        ]);
+        const version = window.APP_VERSION || "0.0.0";
+        const markUpdated = () => {
+            try {
+                localStorage.setItem("cDriveSystemVersion", version);
+                "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", version);
+                localStorage.setItem("lastKnownAppVersion", version);
+            } catch (e) {}
+        };
+        report(2);
         try {
-            /* 种子 JSON 未变时跳过全量重灌 (188 个资产请求): 只比对哈希, 变了才重灌 */
-            const seedHash = async url => {
-                const buf = await (await fetch(url)).arrayBuffer();
-                const digest = await crypto.subtle.digest("SHA-256", buf);
-                return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("")
-            };
-            const [cHash, eHash] = await Promise.all([seedHash("res/data/drive_c_system.json"), seedHash("res/data/drive_e_goodies.json")]);
-            if (cHash === localStorage.getItem("vfsSeedHashC") && eHash === localStorage.getItem("vfsSeedHashE")) {
-                const e = window.APP_VERSION || "0.0.0";
-                localStorage.setItem("cDriveSystemVersion", e), "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", e), localStorage.setItem("lastKnownAppVersion", e);
-                return
-            }
-            localStorage.setItem("vfsSeedHashC", cHash), localStorage.setItem("vfsSeedHashE", eHash);
-            await Promise.all([window.dm.populateCoreSystemDrive(!0), window.dm.populateEDriveFromJSON(!0)]);
-            const e = window.APP_VERSION || "0.0.0";
-            localStorage.setItem("cDriveSystemVersion", e), "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", e), localStorage.setItem("lastKnownAppVersion", e)
+            await withTimeout(window.dm.ready(), 15000, "虚拟驱动器初始化");
         } catch (e) {
-            throw alert("更新系统文件时出现问题。虚拟驱动器可能不一致。如果问题仍然存在，请尝试重新安装。"), e
+            console.warn("更新: 虚拟驱动器初始化未就绪, 跳过重灌进桌面", e);
+            markUpdated(); report(100); return;
         }
+        report(6);
+        /* 种子哈希: https 用 SHA-256; http 非安全上下文 crypto.subtle 不可用, 用 FNV-1a 兜底, 绝不因哈希失败卡死 */
+        const seedHash = async url => {
+            const ctrl = "undefined" != typeof AbortController ? new AbortController() : null;
+            const timer = ctrl && setTimeout(() => ctrl.abort(), 10000);
+            try {
+                const res = await fetch(url, ctrl ? { signal: ctrl.signal } : void 0);
+                if (!res.ok) throw new Error("获取 " + url + " 失败: " + res.status);
+                const buf = await res.arrayBuffer();
+                if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+                    const digest = await withTimeout(crypto.subtle.digest("SHA-256", buf), 10000, "种子哈希计算");
+                    return "sha256:" + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+                }
+                const bytes = new Uint8Array(buf);
+                let h1 = 0x811c9dc5, h2 = 0x01000193 ^ bytes.length;
+                for (let i = 0; i < bytes.length; i++) {
+                    h1 = Math.imul(h1 ^ bytes[i], 0x01000193) >>> 0;
+                    h2 = Math.imul(h2 ^ bytes[bytes.length - 1 - i], 0x85ebca6b) >>> 0;
+                }
+                return "fnv:" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + ":" + bytes.length;
+            } finally {
+                timer && clearTimeout(timer);
+            }
+        };
+        let cHash = null, eHash = null;
+        try {
+            [cHash, eHash] = await withTimeout(Promise.all([
+                seedHash("res/data/drive_c_system.json"),
+                seedHash("res/data/drive_e_goodies.json")
+            ]), 20000, "种子哈希比对");
+        } catch (e) {
+            console.warn("更新: 种子哈希比对失败, 走旧重灌路径", e);
+            cHash = eHash = null;
+        }
+        report(12);
+        if (cHash && eHash && cHash === localStorage.getItem("vfsSeedHashC") && eHash === localStorage.getItem("vfsSeedHashE")) {
+            markUpdated(); report(100); return;
+        }
+        /* 重灌: 进度由 vfs:progress 实际写入事件驱动 (C 盘 12-70%, E 盘 70-98%), 心跳防长时间停滞 */
+        let lastPct = 12;
+        const onVfs = (lo, hi) => ev => {
+            const { completed, total } = ev.detail || {};
+            if (total > 0) { lastPct = Math.max(lastPct, lo + (hi - lo) * completed / total); report(lastPct); }
+        };
+        const onC = onVfs(12, 70), onE = onVfs(70, 98);
+        dm.addEventListener("vfs:progress", onC);
+        dm.addEventListener("vfs:progress-e", onE);
+        const heartbeat = setInterval(() => { if (lastPct < 95) { lastPct = Math.min(95, lastPct + 1); report(lastPct); } }, 3000);
+        try {
+            await withTimeout(Promise.all([
+                window.dm.populateCoreSystemDrive(!0),
+                window.dm.populateEDriveFromJSON(!0)
+            ]), 120000, "系统文件重灌");
+            if (cHash && eHash) {
+                try { localStorage.setItem("vfsSeedHashC", cHash); localStorage.setItem("vfsSeedHashE", eHash); } catch (e) {}
+            }
+        } catch (e) {
+            /* 重灌失败/超时也不卡开机: 保留现有 VFS 进桌面, 不写种子哈希, 下个版本再重试 */
+            console.warn("更新: 系统文件重灌未完成, 保留现有虚拟驱动器进桌面", e);
+        } finally {
+            clearInterval(heartbeat);
+            dm.removeEventListener("vfs:progress", onC);
+            dm.removeEventListener("vfs:progress-e", onE);
+        }
+        markUpdated(); report(100);
     }
     async runOobe() {
         if (localStorage.getItem("oobepassed")) {
@@ -931,14 +995,17 @@ export class Shell {
                         const e = this._origin.querySelector("scene_updatescreen_xp"),
                             n = e.querySelector("#update-xp-text");
                         this._boot.style.display = "none", e.classList.add("active");
-                        const s = e => {
-                            const {
-                                completed: s,
-                                total: t
-                            } = e.detail, a = t > 0 ? Math.round(s / t * 100) : 100;
-                            n && (n.textContent = `正在安装 Windows 更新... ${a}%`)
-                        };
-                        dm.addEventListener("vfs:progress", s), await this._populateVFSForUpdate(), dm.removeEventListener("vfs:progress", s), await new Promise(e => setTimeout(e, 150)), e.classList.remove("active")
+                        n && (n.textContent = "正在安装 Windows 更新... 0%");
+                        try {
+                            await this._populateVFSForUpdate(pct => {
+                                n && (n.textContent = `正在安装 Windows 更新... ${pct}%`)
+                            })
+                        } catch (err) {
+                            console.warn("更新流程异常, 直接进桌面", err)
+                        } finally {
+                            n && (n.textContent = "正在安装 Windows 更新... 100%")
+                        }
+                        await new Promise(e => setTimeout(e, 150)), e.classList.remove("active")
                     }
                     this._boot.style.display = "none", this._boot.style.cursor = "none", this.setColorDepth(localStorage.getItem("colorDepth")), await this.runOobe(), localStorage.getItem("oobepassed") && (this._logon.style.display = "grid"), e.remove(), document.body.style.cursor = ""
                 }, 300)
