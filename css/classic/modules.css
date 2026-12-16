@@ -139,6 +139,7 @@ taskbar.autohide:hover {
 }
 
 taskbar startbtn {
+    flex: 0 0 auto;
     width: 50px;
     height: 20px;
     background: var(--mainColor);

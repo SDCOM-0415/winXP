@@ -423,18 +423,19 @@ taskbar {
 }
 
 taskbar startbtn {
+    flex: 0 0 auto;
     width: 97px;
-    background: url('../../res/ui/luna/blue/start.png');
+    background: url('../../res/ui/luna/blue/start.png?v=3.2.32') no-repeat left center, linear-gradient(to bottom, #7db35a, #4c8a34);
     filter: drop-shadow(1px 1px 1px #97b051)
 }
 
 taskbar startbtn:hover {
-    background: url('../../res/ui/luna/blue/start_hover.png')
+    background: url('../../res/ui/luna/blue/start_hover.png?v=3.2.32') no-repeat left center, linear-gradient(to bottom, #8fc46a, #5a9a40)
 }
 
 taskbar startbtn.active,
 taskbar startbtn:active {
-    background: url('../../res/ui/luna/blue/start_press.png')
+    background: url('../../res/ui/luna/blue/start_press.png?v=3.2.32') no-repeat left center, linear-gradient(to bottom, #4c8a34, #3c7028)
 }
 
 taskbar taskarea task {
