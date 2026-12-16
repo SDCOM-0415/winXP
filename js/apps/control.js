@@ -22,6 +22,7 @@
       ["netprops", "connections", "网络连接"],
       ["timedate", "timedate", "日期和时间"],
       ["userprops", "users", "用户账户"],
+      ["ntbackup", "tray/backup", "备份与还原"],
     ];
   registerApp({
     _template: null,
@@ -55,7 +56,7 @@
           ((itemData = document.createElement("fsicon")),
             (itemData.innerHTML = this._itemTemplate.innerHTML),
             (itemData.querySelector("icon").innerHTML =
-              `<img src="res/icons/${item[1]}.png?v=3.2.22" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.22'">`),
+              `<img src="res/icons/${item[1]}.png?v=3.2.23" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.23'">`),
             (itemData.querySelector("icontitle").innerHTML = item[2]),
             contentFrame.appendChild(itemData),
             item[3]

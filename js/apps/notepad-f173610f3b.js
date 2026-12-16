@@ -240,7 +240,7 @@
     registerApp({
         _template: null,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="notepad">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="np-file-menu">文件\n                        <ul class="submenu">\n                            <li data-action="new">新建</li>\n                            <li data-action="open">打开...</li>\n                            <li data-action="save">保存</li>\n                            <li data-action="saveas">另存为...</li>\n                            <li class="divider"></li>\n                            <li data-action="pagesetup" class="disabled">页面设置...</li>\n                            <li data-action="print" class="disabled">打印...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出</li>\n                        </ul>\n                    </li>\n                    <li id="np-edit-menu">编辑\n                        <ul class="submenu">\n                            <li data-action="undo" class="disabled">撤销</li>\n                            <li class="divider"></li>\n                            <li data-action="cut" class="disabled">剪切</li>\n                            <li data-action="copy" class="disabled">复制</li>\n                            <li data-action="paste" class="disabled">粘贴</li>\n                            <li data-action="delete" class="disabled">删除</li>\n                            <li class="divider"></li>\n                            <li data-action="find" class="disabled">查找...</li>\n                            <li data-action="findnext" class="disabled">查找下一个</li>\n                            <li data-action="replace" class="disabled">替换...</li>\n                            <li data-action="goto" class="disabled">转到...</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选</li>\n                            <li data-action="datetime">时间/日期</li>\n                        </ul>\n                    </li>\n                    <li id="np-format-menu">格式\n                        <ul class="submenu">\n                            <li data-action="wordwrap">自动换行</li>\n                            <li data-action="font">字体...</li>\n                        </ul>\n                    </li>\n                    <li id="np-view-menu">查看\n                        <ul class="submenu">\n                            <li id="np-zoom-menu" class="submenuholder">缩放\n                                <ul class="submenu">\n                                    <li data-action="zoom-in">放大</li>\n                                    <li data-action="zoom-out">缩小</li>\n                                    <li data-action="zoom-reset">恢复默认缩放</li>\n                                </ul>\n                            </li>\n                            <li data-action="statusbar" class="disabled">状态栏</li>\n                        </ul>\n                    </li>\n                    <li id="np-help-menu" class="disabled">帮助\n                        <ul class="submenu">\n                            <li data-action="help-view">帮助主题</li>\n                            <li class="divider"></li>\n                            <li data-action="help-about">关于记事本</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div name="contentinput" contenteditable="true" spellcheck="false" style="height: calc(100% - 21px); user-select: text; -webkit-user-select: text; font-family: \'Lucida Console\', \'Courier New\', monospace; font-size: 14px; padding: 0px 3px;"></div>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="notepad">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="np-file-menu">文件\n                        <ul class="submenu">\n                            <li data-action="new">新建</li>\n                            <li data-action="open">打开...</li>\n                            <li data-action="save">保存</li>\n                            <li data-action="saveas">另存为...</li>\n                            <li class="divider"></li>\n                            <li data-action="pagesetup" class="disabled">页面设置...</li>\n                            <li data-action="print" class="disabled">打印...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出</li>\n                        </ul>\n                    </li>\n                    <li id="np-edit-menu">编辑\n                        <ul class="submenu">\n                            <li data-action="undo" class="disabled">撤销</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切</li>\n                            <li data-action="copy">复制</li>\n                            <li data-action="paste">粘贴</li>\n                            <li data-action="delete" class="disabled">删除</li>\n                            <li class="divider"></li>\n                            <li data-action="find" class="disabled">查找...</li>\n                            <li data-action="findnext" class="disabled">查找下一个</li>\n                            <li data-action="replace" class="disabled">替换...</li>\n                            <li data-action="goto" class="disabled">转到...</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选</li>\n                            <li data-action="datetime">时间/日期</li>\n                        </ul>\n                    </li>\n                    <li id="np-format-menu">格式\n                        <ul class="submenu">\n                            <li data-action="wordwrap">自动换行</li>\n                            <li data-action="font">字体...</li>\n                        </ul>\n                    </li>\n                    <li id="np-view-menu">查看\n                        <ul class="submenu">\n                            <li id="np-zoom-menu" class="submenuholder">缩放\n                                <ul class="submenu">\n                                    <li data-action="zoom-in">放大</li>\n                                    <li data-action="zoom-out">缩小</li>\n                                    <li data-action="zoom-reset">恢复默认缩放</li>\n                                </ul>\n                            </li>\n                            <li data-action="statusbar" class="disabled">状态栏</li>\n                        </ul>\n                    </li>\n                    <li id="np-help-menu" class="disabled">帮助\n                        <ul class="submenu">\n                            <li data-action="help-view">帮助主题</li>\n                            <li class="divider"></li>\n                            <li data-action="help-about">关于记事本</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div name="contentinput" contenteditable="true" spellcheck="false" style="height: calc(100% - 21px); user-select: text; -webkit-user-select: text; font-family: \'Lucida Console\', \'Courier New\', monospace; font-size: 14px; padding: 0px 3px;"></div>\n        </appcontentholder>\n    '
         },
         start: async function(o = {}) {
             const p = this._template.content.firstElementChild.cloneNode(!0),
@@ -249,6 +249,43 @@
                 w = n(m);
             w.currentFilePath = o.filePath || null, w.isDirty = !1, w.wordWrapEnabled = null === localStorage.getItem("notepadWordWrap") || "true" === localStorage.getItem("notepadWordWrap"), w.currentZoomLevel = parseInt(localStorage.getItem("notepadZoomLevel")) || 100, w.textfield.style.whiteSpace = w.wordWrapEnabled ? "pre-wrap" : "pre", w.textfield.style.overflowX = w.wordWrapEnabled ? "hidden" : "auto", w.textfield.style.zoom = `${w.currentZoomLevel}%`, e(w), wm.setIcon(m, "notepad.png"), wm.setSize(m, 657, 397), w.currentFilePath ? await i(m, w.currentFilePath) : o && "string" == typeof o.contents ? (w.textfield.innerText = o.contents, a(m, w.isDirty, w.currentFilePath)) : a(m, w.isDirty, w.currentFilePath), w.textfield.oninput = () => {
                 w.isDirty || (w.isDirty = !0, a(m, w.isDirty, w.currentFilePath))
+            };
+            const saveRange = () => {
+                const sel = window.getSelection();
+                if (sel.rangeCount > 0 && w.textfield.contains(sel.getRangeAt(0).commonAncestorContainer))
+                    w._savedRange = sel.getRangeAt(0).cloneRange();
+            };
+            document.addEventListener("selectionchange", saveRange);
+            w._saveRangeListener = saveRange;
+            const clipboardOp = async op => {
+                const sel = window.getSelection();
+                let range = sel.rangeCount > 0 && w.textfield.contains(sel.getRangeAt(0).commonAncestorContainer)
+                    ? sel.getRangeAt(0) : w._savedRange;
+                const hb = window.HostBridge && HostBridge.hostClipboard;
+                if ("paste" === op) {
+                    const text = hb ? await hb.read() : "";
+                    if (!text) return;
+                    w.textfield.focus();
+                    if (!range) { w.textfield.innerText += text; }
+                    else {
+                        range.deleteContents();
+                        const node = document.createTextNode(text);
+                        range.insertNode(node);
+                        range.setStartAfter(node), range.collapse(!0);
+                        sel.removeAllRanges(), sel.addRange(range);
+                    }
+                    w.isDirty = !0, a(m, w.isDirty, w.currentFilePath), saveRange();
+                } else {
+                    const text = range ? range.toString() : "";
+                    if (!text) return;
+                    hb && hb.write(text);
+                    if ("cut" === op && range) {
+                        w.textfield.focus();
+                        range.deleteContents(), range.collapse(!0);
+                        sel.removeAllRanges(), sel.addRange(range);
+                        w.isDirty = !0, a(m, w.isDirty, w.currentFilePath), saveRange();
+                    }
+                }
             };
             const f = u.querySelector('[data-action="wordwrap"]');
             f && (f.innerHTML = w.wordWrapEnabled ? "<span>✓ 自动换行</span>" : "<span>自动换行</span>"), u.querySelectorAll("[data-action]").forEach(o => {
@@ -383,6 +420,15 @@
                             c(m, "reset"), localStorage.setItem("notepadZoomLevel", w.currentZoomLevel)
                         };
                         break;
+                    case "cut":
+                        o.onclick = () => clipboardOp("cut");
+                        break;
+                    case "copy":
+                        o.onclick = () => clipboardOp("copy");
+                        break;
+                    case "paste":
+                        o.onclick = () => clipboardOp("paste");
+                        break;
                     case "selectall":
                         o.onclick = () => (t => {
                             const e = n(t);
@@ -418,6 +464,7 @@
                 }
             }
             return u.addEventListener("wm:windowClosed", () => {
+                w._saveRangeListener && document.removeEventListener("selectionchange", w._saveRangeListener),
                 u._notepadState && delete u._notepadState
             }, {
                 once: !0

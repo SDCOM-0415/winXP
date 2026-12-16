@@ -1,7 +1,7 @@
 registerApp({
     _template: null,
     setup: async function() {
-        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="solitaire">\n            <iframecontents>\n                <iframe class="embeddedAppFrame" name="solitaire" src="res/sites/solitaire/index.html?v=3.2.22">\n                </iframe>\n            </iframecontents>\n        </appcontentholder>\n    '
+        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="solitaire">\n            <iframecontents>\n                <iframe class="embeddedAppFrame" name="solitaire" src="res/sites/solitaire/index.html?v=3.2.23">\n                </iframe>\n            </iframecontents>\n        </appcontentholder>\n    '
     },
     start: function() {
         var t = this._template.content.firstElementChild.cloneNode(!0),

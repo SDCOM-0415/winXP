@@ -14,7 +14,7 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html?v=3.2.22" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html?v=3.2.23" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
         (this._boundHandleMessage = this.handleIframeMessage.bind(this)));
     },
     updateWindowTitle: function () {
@@ -69,6 +69,9 @@
               this._saveActionPromise.resolve &&
               this._saveActionPromise.resolve(e),
               (this._saveActionPromise = null));
+            break;
+          case "clipboardWrite":
+            window.HostBridge && HostBridge.hostClipboard.write(e.text || "");
             break;
           case "requestSaveFromIframe":
             await this.handleSave(!1);
@@ -172,11 +175,18 @@
               });
             break;
           case "paste":
-            t.onclick = () =>
-              this.sendMessageToIframe({
-                xpWordpadAction: "executeCommand",
-                command: "Paste",
-              });
+            t.onclick = async () => {
+              const text = window.HostBridge
+                ? await HostBridge.hostClipboard.read()
+                : "";
+              if (text)
+                this.sendMessageToIframe({ xpWordpadAction: "pasteText", text });
+              else
+                this.sendMessageToIframe({
+                  xpWordpadAction: "executeCommand",
+                  command: "Paste",
+                });
+            };
             break;
           case "selectall":
             t.onclick = () =>

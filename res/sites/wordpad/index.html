@@ -468,7 +468,19 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     break;
                 case 'executeCommand':
                     if (data.command && editor) {
+                        if (data.command === 'Copy' || data.command === 'Cut') {
+                            // 选区文本回传父窗口写宿主机剪贴板（失败静默回退内部剪贴板）
+                            var selText = editor.selection.getContent({format: 'text'});
+                            if (selText) window.parent.postMessage({ xpWordpadAction: 'clipboardWrite', text: selText }, parentOriginForPostMessage);
+                        }
                         editor.execCommand(data.command);
+                    }
+                    break;
+                case 'pasteText':
+                    if (editor && typeof data.text === 'string' && data.text) {
+                        var esc = data.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r\n|\r|\n/g, '<br>');
+                        editor.insertContent(esc);
+                        editor.focus();
                     }
                     break;
             }

@@ -1,6 +1,6 @@
 ! function() {
     const t = {
-        welcome: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">欢迎使用备份或还原向导</h1>\n                <p>本向导帮助您备份或还原文件和设置。</p>\n                <p><b>警告：</b>此功能将备份您的 C: 驱动器和设置，不包括 D: 或 E: 驱动器。</p>\n                <p>要继续，请单击“下一步”。</p>\n            </div>',
+        welcome: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">欢迎使用备份或还原向导</h1>\n                <p>本向导帮助您备份或还原文件和设置。</p>\n                <p>备份范围：您的用户文件（桌面、我的文档等个人文件夹与 D: 驱动器）和外观设置，不包括系统文件与账号密码。</p>\n                <p>要继续，请单击“下一步”。</p>\n            </div>',
         action: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">备份或还原</h1>\n                <p>请选择备份还是还原您的文件和设置。</p>\n                <form>\n                    <li style="margin: 15px 0; list-style:none;"><label style="display:flex; align-items:start; cursor:pointer;"><input type="radio" name="backupAction" value="backup" checked><winradio></winradio><span style="margin-left:8px;">备份文件和设置</span></label></li>\n                    <li style="margin: 15px 0; list-style:none;"><label style="display:flex; align-items:start; cursor:pointer;"><input type="radio" name="backupAction" value="restore"><winradio></winradio><span style="margin-left:8px;">还原文件和设置</span></label></li>\n                </form>\n            </div>',
         backupDest: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">备份目标</h1>\n                <p>选择保存备份文件 (.bkf) 的位置：</p>\n                <select id="backup-dest-select" style="width: 100%; height: 21px; margin-bottom: 10px;">\n                    <option value="download">下载到我的计算机</option>\n                    <option value="D">本地磁盘 (D:)</option>\n                </select>\n                <p>键入此备份的名称：</p>\n                <input type="text" id="backup-name-input" style="width: 100%; height: 21px; border: 1px solid #7F9DB9; padding: 1px 2px;">\n            </div>',
         restoreSource: '\n            <div style="padding: 20px 25px; display:flex; flex-direction:column; height:100%;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">要还原的内容</h1>\n                <p>选择要还原的备份文件 (.bkf)。</p>\n                <div id="restore-file-list" style="border: 1px inset; flex-grow:1; background: white; overflow-y: auto; padding: 5px;"></div>\n                <div style="text-align: right; margin-top: 10px; flex-shrink:0;">\n                    <winbutton id="restore-browse-btn"><btnopt>浏览...</btnopt></winbutton>\n                </div>\n                <input type="file" id="restore-file-input" style="display:none;" accept=".bkf">\n            </div>',
@@ -17,7 +17,7 @@
         start: function() {
             if (!window.StateSnapper) {
                 const t = document.createElement("script");
-                t.type = "module", t.innerHTML = "import { StateSnapper } from './js/StateSnapper.js?v=3.2.22'; window.StateSnapper = StateSnapper;", document.head.appendChild(t)
+                t.type = "module", t.innerHTML = "import { StateSnapper } from './js/StateSnapper.js?v=3.2.23'; window.StateSnapper = StateSnapper;", document.head.appendChild(t)
             }
             const e = this._template.content.firstElementChild.cloneNode(!0),
                 n = wm.createNewWindow("ntbackup", e);
@@ -101,7 +101,7 @@
                             text: "请选择要还原的备份文件。",
                             icon: "warning"
                         });
-                        c("confirm"), o.querySelector("#confirm-summary").innerHTML = `\n                        <p><b>操作：</b>还原</p>\n                        <p><b>还原自：</b>${d.restoreFileNode.name}</p>\n                        <p><b>警告：</b>这将完全覆盖当前所有文件和设置，且无法撤消。</p>`
+                        c("confirm"), o.querySelector("#confirm-summary").innerHTML = `\n                        <p><b>操作：</b>还原</p>\n                        <p><b>还原自：</b>${d.restoreFileNode.name}</p>\n                        <p><b>警告：</b>同名文件和外观设置将被备份中的版本覆盖，其它现有文件保留。此操作无法撤消。</p>`
                     } else if ("confirm" === t) {
                         c("progress");
                         const t = o.querySelector("#progress-header"),
