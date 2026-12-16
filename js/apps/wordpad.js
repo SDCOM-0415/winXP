@@ -14,13 +14,13 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">File\n                        <ul class="submenu">\n                            <li data-action="new">New</li>\n                            <li data-action="open">Open...</li>\n                            <li data-action="save">Save</li>\n                            <li data-action="saveas">Save As...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">Print...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">Exit</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">Edit\n                        <ul class="submenu">\n                            <li data-action="undo">Undo</li>\n                            <li data-action="redo">Redo</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">Cut</li>\n                            <li data-action="copy">Copy</li>\n                            <li data-action="paste">Paste</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">Select All</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">Format\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">Font...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">Help\n                        <ul class="submenu">\n                        <li>Help Topics</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">About Wordpad</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
         (this._boundHandleMessage = this.handleIframeMessage.bind(this)));
     },
     updateWindowTitle: function () {
       if (!this._hWnd) return;
       const t = this._currentFileName || "Document.rtf";
-      wm.setCaption(this._hWnd, `${this._isDirty ? "*" : ""}${t} - Wordpad`);
+      wm.setCaption(this._hWnd, `${this._isDirty ? "*" : ""}${t} - 写字板`);
     },
     sendMessageToIframe: function (i) {
       this._iframe &&
@@ -121,8 +121,8 @@
           }
         } catch (t) {
           dialogHandler.spawnDialog({
-            title: "Wordpad Error",
-            text: `Could not load file "${i.filePath}": ${t.message}`,
+            title: "写字板",
+            text: `无法加载文件“${i.filePath}”：${t.message}`,
           });
         }
       n.querySelectorAll("[data-action]").forEach((t) => {
@@ -231,18 +231,18 @@
     promptSaveChanges: async function () {
       return new Promise((t) => {
         dialogHandler.spawnDialog({
-          title: "Wordpad",
-          text: `Save changes to ${this._currentFileName || "Document"}?`,
+          title: "写字板",
+          text: `要保存对 ${this._currentFileName || "文档"} 的更改吗？`,
           icon: "question",
           buttons: [
             [
-              "Yes",
+              "是(Y)",
               (i) => {
                 (wm.closeWindow(i.target.closest("app").id), t("yes"));
               },
             ],
             [
-              "No",
+              "否(N)",
               (i) => {
                 (wm.closeWindow(i.target.closest("app").id), t("no"));
               },
@@ -279,18 +279,18 @@
       }
       const t = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/我的文档`,
         i = await wm.openFileDialog({
-          title: "Open - Wordpad",
+          title: "打开 - 写字板",
           initialPath: this._currentVFSPath
             ? dm.dirname(this._currentVFSPath)
             : t,
           filters: [
-            { name: "Rich Text Format (*.rtf)", extensions: ["rtf"] },
-            { name: "Text Documents (*.txt)", extensions: ["txt"] },
+            { name: "RTF 文档 (*.rtf)", extensions: ["rtf"] },
+            { name: "文本文档 (*.txt)", extensions: ["txt"] },
             {
-              name: "HTML Documents (*.htm, *.html)",
+              name: "HTML 文档 (*.htm, *.html)",
               extensions: ["htm", "html"],
             },
-            { name: "All Files (*.*)", extensions: ["*.*"] },
+            { name: "所有文件 (*.*)", extensions: ["*.*"] },
           ],
         });
       if (i)
@@ -312,8 +312,8 @@
           }
         } catch (t) {
           dialogHandler.spawnDialog({
-            title: "Wordpad Open Error",
-            text: `Could not open file: ${t.message}`,
+            title: "写字板",
+            text: `无法打开文件：${t.message}`,
           });
         }
     },
@@ -344,16 +344,16 @@
       if (t || !i) {
         const a = `C:/Documents and Settings/${window.shell?._currentUser || "Administrator"}/我的文档`,
           s = [
-            { name: "Rich Text Format (*.rtf)", extensions: ["rtf"] },
-            { name: "Text Document (*.txt)", extensions: ["txt"] },
+            { name: "RTF 文档 (*.rtf)", extensions: ["rtf"] },
+            { name: "文本文档 (*.txt)", extensions: ["txt"] },
             {
-              name: "HTML Document (*.htm, *.html)",
+              name: "HTML 文档 (*.htm, *.html)",
               extensions: ["htm", "html"],
             },
           ];
         let o = this._currentFileName || "Document.rtf";
         const l = await wm.saveFileDialog({
-          title: (t ? "Save As" : "Save") + " - Wordpad",
+          title: (t ? "另存为" : "保存") + " - 写字板",
           initialPath: i ? dm.dirname(i) : a,
           defaultName: o,
           filters: s,
@@ -388,8 +388,8 @@
       } catch (t) {
         return (
           dialogHandler.spawnDialog({
-            title: "Wordpad Save Error",
-            text: `Could not save file: ${t.message}`,
+            title: "写字板",
+            text: `无法保存文件：${t.message}`,
           }),
           !1
         );

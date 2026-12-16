@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Wordpad Editor</title>
+    <title>写字板</title>
     <script src="../tinymce/tinymce.min.js" referrerpolicy="origin"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
@@ -32,10 +32,11 @@
         let isDirty = false;
         let currentFileName = "Document.rtf";
         let currentVFSPath = null;
+        let editorIsReady = false;
 
         tinymce.init({
             selector: '#wordpad-editor',
-            plugins: 'print preview paste importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount imagetools textpattern noneditable help charmap quickbars emoticons',
+            plugins: 'preview searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount quickbars emoticons help importcss',
             theme: 'silver', 
             menubar: false,
             toolbar: [
@@ -51,7 +52,7 @@
                 return false; 
             },
             save_enablewhendirty: true,
-            contextmenu: 'link image imagetools table',
+            contextmenu: 'link image table',
             autosave_ask_before_unload: false,
             height: "100%",
             promotion: false,
@@ -59,13 +60,14 @@
             content_style: 'html { height: 100%; overflow: hidden; } body { font-family: "Times New Roman", Times, serif; font-size: 12pt; background-color: #FFFFFF; color: #000000; margin: 0; padding: 8px; height: 100%; box-sizing: border-box; overflow-y: scroll !important; } p { margin-top: 0; margin-bottom: 1em; }',
             init_instance_callback: function(editor) {
                 editor.show();
+                editorIsReady = true;
                 if (parentOriginForPostMessage) {
                     window.parent.postMessage({ xpWordpadAction: 'editorReady', editorId: editor.id }, parentOriginForPostMessage);
                 }
             },
             setup: function(editor) {
                 editor.ui.registry.addButton('xpopen', {
-                  tooltip: 'Open',
+                  tooltip: '打开',
                   icon: 'browse',
                   onAction: function () {
                     if (parentOriginForPostMessage) {
@@ -114,6 +116,7 @@
                 parentOriginForPostMessage = data.parentOrigin || "*";
                 if (window.parent && parentOriginForPostMessage) {
                      window.parent.postMessage({ xpWordpadAction: 'iframeAckInit' }, parentOriginForPostMessage);
+                    if (editorIsReady) window.parent.postMessage({ xpWordpadAction: 'editorReady' }, parentOriginForPostMessage);
                 }
                 return;
             }
