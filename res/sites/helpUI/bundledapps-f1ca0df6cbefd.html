@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Help and About - Apps</title>
+    <link rel="stylesheet" type="text/css" href="/css/help.css">
+</head>
+
+<body>
+    <helpheader>
+        <h2>Search</h2><input id="search-input" type="text" placeholder="Search..."><img id="go" src="/res/ui/nav/go.png" alt="Go">
+        <span id="titletext">Help and About Center</span><img class="icon" src="/res/icons/help.png"><br>
+        <span id="subtext">Reborn XP Professional</span>
+    </helpheader>
+    <helpcontents id="appslist">
+        <ul class="suggestions">
+            <h1>See Also</h1>
+            <a href="index.html">
+                <li>Help and Support Home</li>
+            </a>
+            <a href="updates.html">
+                <li>What's New in Reborn XP</li>
+            </a>
+            <a href="guides/customization_guide.html">
+                <li>Customizing Reborn XP</li>
+            </a>
+        </ul><br>
+        <h1>Included Applications</h1>
+        <listwrapper>
+            <section onclick="parent.explorer.open();">
+                <img src="/res/icons/explorer.png">
+                <h1>Windows Explorer</h1>
+                <p>Explore files on your virtual drives. Create, delete, and manage files and folders with a familiar interface.</p>
+            </section>
+            <section onclick="parent.apps.load('iexplore').then(app => app.start());">
+                <img src="/res/icons/iexplore.png">
+                <h1>Internet Explorer</h1>
+                <p>A browser inside a browser! Experience the web like it's 2002. Some modern sites may require a CORS bypass extension to load.</p>
+            </section>
+            <section onclick="parent.apps.load('wmp').then(app => app.start());">
+                <img src="/res/icons/wmplayer.png">
+                <h1>Windows Media Player</h1>
+                <p>A replica of Windows Media Player with an active visualizer, skin support, and the ability to play media files from your virtual drives.</p>
+            </section>
+            <section onclick="parent.apps.load('msnmsgr').then(app => app.start());">
+                <img src="/res/icons/messenger.png">
+                <h1>MSN Messenger</h1>
+                <p>Chat with NPCs in this recreation of the original MSN Messenger. Features emoticons, winks, nudges and even preloaded conversations.</p>
+            </section>
+            <section onclick="parent.apps.load('pinball').then(app => app.start());">
+                <img src="/res/icons/pinball.png">
+                <h1>3D Space Cadet Pinball</h1>
+                <p>The timeless classic, 3D Pinball, is here for you to enjoy. Instanced from alula's web port.</p>
+            </section>
+            <section onclick="parent.apps.load('sol').then(app => app.start());">
+                <img src="/res/icons/solitaire.png">
+                <h1>Solitaire</h1>
+                <p>A classic replica of Windows XP Solitaire. The perfect way to pass the time while your virtual downloads finish.</p>
+            </section>
+            <section onclick="parent.apps.load('winmine').then(app => app.start());">
+                <img src="/res/icons/mines.png">
+                <h1>Minesweeper</h1>
+                <p>A faithful replica of XP Minesweeper. Find all the mines without getting blown up!</p>
+            </section>
+            <section onclick="parent.apps.load('spider').then(app => app.start());">
+                <img src="/res/icons/spider.png">
+                <h1>Spider Solitaire</h1>
+                <p>The other Solitaire. A more challenging card game for when you've mastered the original.</p>
+            </section>
+            <section onclick="parent.apps.load('mspaint').then(app => app.start());">
+                <img src="/res/icons/mspaint.png">
+                <h1>Paint</h1>
+                <p>An instance of JSPaint, a web-based replica of MS Paint, running natively in Reborn XP for all your artistic needs.</p>
+            </section>
+            <section onclick="parent.apps.load('notepad').then(app => app.start());">
+                <img src="/res/icons/notepad.png">
+                <h1>Notepad</h1>
+                <p>A simple text editor, just like the original. Perfect for jotting down notes or viewing text files.</p>
+            </section>
+            <section onclick="parent.apps.load('wordpad').then(app => app.start());">
+                <img src="/res/icons/wordpad.png">
+                <h1>WordPad</h1>
+                <p>A basic word processor for creating formatted documents, powered by a web-based rich text editor.</p>
+            </section>
+            <section onclick="parent.apps.load('imgviewer').then(app => app.start());">
+                <img src="/res/icons/imgviewer.png">
+                <h1>Windows Picture and Fax Viewer</h1>
+                <p>View photos and images from your virtual drives, with basic zoom and rotation controls.</p>
+            </section>
+            <section onclick="parent.apps.load('cmd').then(app => app.start());">
+                <img src="/res/icons/cmd.png">
+                <h1>Command Prompt</h1>
+                <p>A simulated Windows Command Prompt with various commands to interact with the virtual file system.</p>
+            </section>
+            <section onclick="parent.apps.load('calc').then(app => app.start());">
+                <img src="/res/icons/calc.png">
+                <h1>Calculator</h1>
+                <p>A basic calculator that gets the job done for simple arithmetic.</p>
+            </section>
+            <section onclick="parent.apps.load('sndrec32').then(app => app.start());">
+                <img src="/res/icons/sound.png">
+                <h1>Sound Recorder</h1>
+                <p>Record audio from your microphone, apply simple effects, and save it to your virtual disk.</p>
+            </section>
+            <section onclick="parent.apps.load('taskmgr').then(app => app.start());">
+                <img src="/res/icons/taskmgr.png">
+                <h1>Task Manager</h1>
+                <p>View and manage your running applications and virtual processes.</p>
+            </section>
+            <section onclick="parent.apps.load('control').then(app => app.start());">
+                <img src="/res/icons/control.png">
+                <h1>Control Panel</h1>
+                <p>A home for your Reborn XP settings. Customize the look and feel of your virtual desktop.</p>
+            </section>
+            <section onclick="parent.apps.load('sndvol32').then(app => app.start());">
+                <img src="/res/icons/sndvol.png">
+                <h1>Volume Control</h1>
+                <p>Manage the sound levels of all your audio sources with this tool.</p>
+            </section>
+            <section onclick="parent.apps.load('regedit').then(app => app.start());">
+                <img src="/res/icons/regedit.png">
+                <h1>Registry Editor</h1>
+                <p>A simulated Registry Editor that lets you view and edit locally stored settings for the simulation.</p>
+            </section>
+            <section onclick="parent.apps.load('winver').then(app => app.start());">
+                <img src="/res/icons/winupdate.png">
+                <h1>About Reborn XP</h1>
+                <p>View version information for the Reborn XP simulation.</p>
+            </section>
+        </listwrapper>
+    </helpcontents>
+    <script src="res/search.js"></script>
+    <script>
+        window.onload = setupSearch;
+    </script>
+</body>
+
+</html>

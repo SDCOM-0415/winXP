@@ -1,0 +1,451 @@
+! function() {
+    const e = "res/msn-messenger/",
+        t = "res/msn-messenger/avatars/",
+        n = "res/msn-messenger/sounds/",
+        s = ["beach", "chess", "dog", "duck", "flower", "horses", "moto", "msn", "palm", "rocket", "skate", "soccer"],
+        i = {
+            heart: "heart.gif",
+            laugh: "laugh.gif",
+            break: "break.gif",
+            lips: "lips.gif",
+            knock: "knock.gif",
+            peek: "peek.gif",
+            smile: "smile.gif",
+            water: "water.gif"
+        },
+        o = {
+            online: "Online",
+            busy: "Busy",
+            "be-right-back": "Be Right Back",
+            away: "Away",
+            "on-the-phone": "On the Phone",
+            "out-to-lunch": "Out to Lunch",
+            "appear-offline": "Appear Offline"
+        },
+        a = window.emoticonMap || {
+            ":)": {
+                file: "smile.png"
+            },
+            ":D": {
+                file: "open-mouthed-smile.png"
+            },
+            ";)": {
+                file: "winking-smile.gif"
+            },
+            ":-O": {
+                file: "surprised-smile.png"
+            },
+            ":P": {
+                file: "smile-with-tongue-out.png"
+            },
+            "(H)": {
+                file: "hot-smile.png"
+            },
+            ":@": {
+                file: "angry-smile.png"
+            },
+            ":$": {
+                file: "embarrassed-smile.png"
+            },
+            ":S": {
+                file: "confused-smile.png"
+            },
+            ":(": {
+                file: "sad-smile.png"
+            },
+            ":'(": {
+                file: "crying-face.gif"
+            },
+            ":|": {
+                file: "disappointed-smile.png"
+            },
+            "(6)": {
+                file: "devil.png"
+            },
+            "(A)": {
+                file: "angel.png"
+            },
+            "(L)": {
+                file: "red-heart.png"
+            },
+            "(U)": {
+                file: "broken-heart.png"
+            },
+            "(M)": {
+                file: "messenger.png"
+            },
+            "(@)": {
+                file: "cat-face.png"
+            },
+            "(&)": {
+                file: "dog-face.png"
+            },
+            "(S)": {
+                file: "sleeping-half-moon.png"
+            },
+            "(*)": {
+                file: "star.png"
+            },
+            "(~)": {
+                file: "filmstrip.png"
+            },
+            "(E)": {
+                file: "e-mail.png"
+            },
+            "(F)": {
+                file: "red-rose.png"
+            },
+            "(W)": {
+                file: "wilted-rose.png"
+            },
+            "(O)": {
+                file: "clock.png"
+            },
+            "(K)": {
+                file: "red-lips.png"
+            },
+            "(G)": {
+                file: "gift-with-a-bow.png"
+            },
+            "(^)": {
+                file: "birthday-cake.gif"
+            },
+            "(P)": {
+                file: "camera.png"
+            },
+            "(I)": {
+                file: "light-bulb.png"
+            },
+            "(C)": {
+                file: "coffee-cup.png"
+            },
+            "(T)": {
+                file: "telephone-receiver.png"
+            },
+            "(Y)": {
+                file: "thumbs-up.png"
+            },
+            "(N)": {
+                file: "thumbs-down.png"
+            },
+            "(8)": {
+                file: "note.png"
+            },
+            "({)": {
+                file: "left-hug.png"
+            },
+            "(})": {
+                file: "right-hug.png"
+            },
+            "(B)": {
+                file: "beer-mug.png"
+            },
+            "(D)": {
+                file: "martini-glass.png"
+            },
+            "(Z)": {
+                file: "boy.png"
+            },
+            "(X)": {
+                file: "girl.png"
+            },
+            ":[": {
+                file: "vampire-bat.gif"
+            },
+            "(nnh)": {
+                file: "goat.png"
+            },
+            "(#)": {
+                file: "sun.png"
+            },
+            "(R)": {
+                file: "rainbow.png"
+            },
+            ":-#": {
+                file: "dont-tell-anyone-smile.png"
+            },
+            "8o|": {
+                file: "baring-teeth-smile.png"
+            },
+            "8-|": {
+                file: "nerd-smile.png"
+            },
+            "^o)": {
+                file: "sarcastic-smile.png"
+            },
+            ":-*": {
+                file: "secret-telling-smile.png"
+            },
+            "+o(": {
+                file: "sick-smile.png"
+            },
+            "(sn)": {
+                file: "snail.png"
+            },
+            "(tu)": {
+                file: "turtle.png"
+            },
+            "(pl)": {
+                file: "plate.png"
+            },
+            "(||)": {
+                file: "bowl.png"
+            },
+            "(pi)": {
+                file: "pizza.png"
+            },
+            "(so)": {
+                file: "soccer-ball.png"
+            },
+            "(au)": {
+                file: "auto.png"
+            },
+            "(ap)": {
+                file: "airplane.png"
+            },
+            "(um)": {
+                file: "umbrella.png"
+            },
+            "(ip)": {
+                file: "island-with-a-palm-tree.png"
+            },
+            "(co)": {
+                file: "computer.png"
+            },
+            "(mp)": {
+                file: "mobile-phone.png"
+            },
+            "(brb)": {
+                file: "be-right-back.png"
+            },
+            "(st)": {
+                file: "storm-cloud.png"
+            },
+            "(h5)": {
+                file: "high-five.png"
+            },
+            "(mo)": {
+                file: "money.png"
+            },
+            "(bah)": {
+                file: "black-sheep.png"
+            },
+            ":^)": {
+                file: "i-dont-know-smile.gif"
+            },
+            "*-)": {
+                file: "thinking-smile.gif"
+            },
+            "(li)": {
+                file: "lightning.gif"
+            },
+            "<:o)": {
+                file: "party-smile.gif"
+            },
+            "8-)": {
+                file: "eye-rolling-smile.gif"
+            },
+            "|-)": {
+                file: "sleepy-smile.gif"
+            },
+            "('.')": {
+                file: "bunny.png"
+            }
+        };
+
+    function r(e) {
+        return e ? e.includes(":") || e.includes("/") ? e : s.includes(e) ? `${t}${e}.png` : `${t}chess.png` : `${t}chess.png`
+    }
+
+    function l(e) {
+        return o[e] || e
+    }
+    registerApp({
+        _loginContactsTemplate: null,
+        _chatTemplate: null,
+        _contactsHWnd: null,
+        _chatHWnd: null,
+        _isLoggedIn: !1,
+        _currentUserInfo: {
+            name: "",
+            avatar: "chess",
+            id: ""
+        },
+        _unreadCounts: {},
+        _activeConversationId: null,
+        _botResponseTimer: null,
+        _messageStore: {},
+        _isMuted: !1,
+        _botsData: {
+            contacts: []
+        },
+        setup: async function() {
+            this._loginContactsTemplate = document.createElement("template"), this._loginContactsTemplate.innerHTML = '\n<appcontentholder class="msn-container">\n    <style>\n    .msn-container { height: 100%; background: white linear-gradient(to bottom, white, #EEF2F6, #DFE7EF, #CADAEB, #DFE7EF, #EEF2F6, white); display: flex; flex-direction: column; overflow: hidden; }\n    .msn-login-view { display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: 100%; position: relative; }\n    .login-view-bg { position: absolute; bottom: -65px; right: -5px; width: 150px; height: 210px; background: url(\'res/msn-messenger/ui/login-bg.png\') no-repeat; background-size: contain; opacity: 0.5; z-index: 1; pointer-events: none; }\n    .login-content { flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding-top: 30px; z-index: 2; } \n    .login-box { padding: 15px 25px 20px 25px; width: 300px; text-align: center; }\n    .msn-btn { padding: 0.25em 1.5em; border: 1px solid #064381; color: #064381; border-radius: 3px; font-weight: bold; font-size: 11px; font-family: Tahoma; line-height: 1.5; background: white linear-gradient(to bottom, white, #D9E1FA); cursor: url(\'/res/ui/cursors/link.cur\'), pointer; }\n    .msn-btn.default { box-shadow: inset -1px -2px 0 0 orange, inset 1px 1px 0 0 orange, -2px -1px 3px 0 rgba(0,0,0,0.35); }    \n    .msn-btn:hover { background: #E6EEF7; border-color: #000080; }\n    .passport-footer { padding: 5px 8px; display: flex; align-items: center; flex-shrink: 0; z-index: 2; }\n    .passport-footer img { width: 16px; margin-right: 5px; }\n    .msn-contacts-view { background: #D7E4F5; display: flex; flex-direction: column; height: 100%; background: #D7E4F5 url(res/msn-messenger/ui/main-background.png) bottom right no-repeat; }\n    .msn-user-header { background: linear-gradient(to bottom, #EFF5FB, #E1EAF7); border-bottom: 1px solid #9DB2CE; padding: 5px; color: black; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 0px 3px #acb8d0, 0 0px 0px #d0d8ec, 0 1px 10px #dce0f2; z-index: 2; }\n    .user-info-main { display: flex; align-items: center; }\n    #msn-contacts-avatar { width: 48px; height: 48px; border: 1px solid #70809C; margin-right: 8px; object-fit: cover; flex-shrink: 0; border-radius: 10px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }\n    .contacts-body { display: flex; flex-grow: 1; min-height: 0; }\n    .contacts-sidebar { width: 28px; background: linear-gradient(to right, #eeeef7, #ebf0f3, #eceff3, #ebf0f1, #ebeff6, #eaeffb, #e0e7f8); border-right: 0.5px solid #8e92ad; box-shadow: 2px 0 3px #acb8d0, 4px 0 6px #d0d8ec, 6px 0 10px #dce0f2; display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; z-index: 1; }\n    .contacts-sidebar img { width: 32px; }\n    .msn-contacts-list-container { flex-grow: 1; background-color: #fff; overflow-y: auto; border-top: 1px solid white; padding: 10px; z-index: 1; }\n    .contact-group-header { padding: 3px 5px; font-weight: bold; color: #2861A8; border-bottom: 1px solid #DEDEDC; display: flex; align-items: center; gap: 4px; margin-bottom: 5px; cursor:pointer;}\n    .msn-contacts-list li { display: flex; align-items: center; cursor: url(\'/res/ui/cursors/link.cur\'), pointer; margin-bottom: 4px; padding-left: 10px; }      \n    .msn-contacts-list li:hover, .msn-contacts-list li.active { background-color: #E9EFF7; }\n    .msn-contacts-list img { width: 24px; height: 24px; margin-right: 8px; object-fit: cover; }\n    .unread-badge { background-color: #f44336; color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: flex; justify-content: center; align-items: center; margin-left: auto; margin-right: 5px; font-weight: bold; }\n    .ad-banner { display: flex; justify-content: center; align-items: center; background-color: white; border: 1px solid #9DB2CE; padding: 5px; }\n    .login-input-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }\n    .label-input { display: flex; flex-direction: column; align-items: flex-start; width: 200px; margin-bottom: 5px; }\n    .label-input label { text-align: left; margin-bottom: 2px; color: #12368D; }\n    .label-input input { width: 100%; box-sizing: border-box; height: 21px; border: 1px solid #7F9DB9; padding: 2px; }\n    .msn-checkbox { text-align: left; }\n    .msn-checkbox input[type="checkbox"] { -webkit-appearance: none; background: white linear-gradient(125deg, #DBDBDB, white 75%); padding: 6px; border: 1px solid #7F9DB9; position: relative; top: 4px; margin-right: 4px; }\n    .msn-checkbox input[type="checkbox"]:checked { background-color: #e9ecee; border: 1px solid #7F9DB9; color: #333; }\n    .msn-checkbox input[type="checkbox"]:checked:after { content: \'✔\'; font-size: 10px; position: absolute; top: -1px; left: 2px; font-weight: bolder; color: #43ae43; }\n    .msn-checkbox input[type="checkbox"]:disabled { background: #ddd; cursor: not-allowed; }\n    .msn-select { margin-bottom: 15px; text-align: center; }\n    .msn-select select { border: 1px solid transparent; background: none; color: #12368D; font-size: 11px; font-family: \'Tahoma\', sans-serif; height: 21px; padding: 2px; }\n    .msn-select select:focus { outline: none; background: white; border: 1px solid #7F9DB9; border-radius: 2px; box-shadow: -1px -2px 3px 0 rgba(0,0,0,0.15); }\n    .msn-links { margin-top: 20px; text-align: center; }\n    .msn-links a { color: #12368D; text-decoration: underline; margin: 0 10px; cursor: url(\'/res/ui/cursors/link.cur\'), pointer;}\n    #msn-avatar-preview { width: 96px; height: 96px; border: 2px solid #4C6D9E; border-radius: 15px; background: white; margin-bottom: 20px; object-fit: cover; }\n    #loading-img { display: none; margin: 5px auto; }\n    .group-container { margin-bottom: 5px; }\n    #login-error-msg { color: #d00; margin-bottom: 10px; font-size: 11px; min-height: 1.2em; text-align:center; }\n  </style>\n    <div class="msn-login-view">\n        <div class="login-content">\n            <div class="login-box">\n                <img id="msn-avatar-preview" src="res/msn-messenger/avatars/chess.png">\n                <div class="login-input-container">\n                    <div class="label-input">\n                        <label for="msn-username-input">Display Name:</label>\n                        <input type="text" id="msn-username-input">\n                    </div>\n                </div>\n                <div class="msn-select">\n                    <select id="msn-status-select">\n                        <option value="online">Online</option> <option value="busy">Busy</option> <option value="be-right-back">Be Right Back</option> <option value="away">Away</option> <option value="on-the-phone">On the Phone</option> <option value="out-to-lunch">Out to Lunch</option> <option value="appear-offline">Appear Offline</option>\n                    </select>\n                </div>\n                <div style="width: 200px; margin: 0 auto;">\n                    <div class="msn-checkbox"> <input type="checkbox" id="msn-remember-me"> <label style="color: #12368D;" for="msn-remember-me">Remember Me</label> </div>\n                    <div class="msn-checkbox"> <input type="checkbox" id="msn-signin-auto"> <label style="color: #12368D;" for="msn-signin-auto">Sign Me In Automatically</label> </div>\n                </div>\n                <br>\n                <div id="login-error-msg"></div>\n                <button id="msn-login-btn" class="msn-btn default" style="margin-top: 5px;">Sign In</button>\n                <img id="loading-img" src="res/msn-messenger/signin.gif" width="48" height="36">\n            </div>\n        </div>\n        <div class="login-view-bg"></div>\n        <div class="passport-footer"> <img src="res/msn-messenger/ui/passport.png" alt="Key"> <span>Microsoft Passport Network</span> </div>\n    </div>\n    <div class="msn-contacts-view" style="display: none;">\n        <div class="msn-user-header">\n            <div class="user-info-main">\n                <img id="msn-contacts-avatar" src="res/msn-messenger/avatars/chess.png">        \n                <div style="flex-grow: 1;">\n                    <span id="msn-contacts-username" style="font-weight: bold;">User</span><br>\n                    <span id="msn-contacts-status" style="color: #70809C;">(Online)</span>\n                </div>\n            </div>\n            <button id="msn-signout-btn" class="msn-btn">Sign Out</button>\n        </div>\n        <div class="contacts-body">\n            <div class="contacts-sidebar"> <img src="res/msn-messenger/ui/contacts.jpg" alt="Chat"> </div>\n            <div class="msn-contacts-list-container">\n                <div class="group-container" id="group-online">\n                    <div class="contact-group-header"> <span style="display: inline-block; width: 10px; height: 10px; background-color: #4CAF50; border-radius: 50%;"></span> <span>Online (<span id="online-count">0</span>)</span> </div>\n                    <ul class="msn-contacts-list" style="list-style: none; padding: 0; margin: 0; display: grid; gap: 4px;"></ul>\n                </div>\n            </div>\n        </div>\n        <div class="contacts-footer">\n            <div class="ad-banner">\n                <img src="res/msn-messenger/ui/ad1.gif" style="width: 250px; cursor: url(\'/res/ui/cursors/link.cur\'), pointer;" onclick="window.open(\'https://quenq.com\', \'_blank\')">\n            </div>\n        </div>\n    </div>\n</appcontentholder>\n', this._chatTemplate = document.createElement("template"), this._chatTemplate.innerHTML = '\n        <style> @font-face { font-family: "Verdana"; src: url("res/msn-messenger/fonts/verdana.woff2") format("woff2"), url("res/msn-messenger/fonts/verdana.woff") format("woff"), url("res/msn-messenger/fonts/verdana.ttf") format("truetype"); font-display: swap; } .msn-chat-body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; } msn-messenger-window { display: block; } </style>\n        <div class="msn-chat-body"> <msn-messenger-window></msn-messenger-window> </div>\n    ';
+            try {
+                const e = await fetch("res/msn-messenger/bots.json");
+                if (!e.ok) throw new Error("Network response was not ok");
+                this._botsData = await e.json()
+            } catch (e) {
+                this._botsData = {
+                    contacts: []
+                }
+            }
+            window.addEventListener("mousedown", e => {
+                e.target.closest("appheader") && (document.body.classList.add("window-dragging"), document.querySelectorAll("msn-messenger-window").forEach(e => {
+                    const t = e.shadowRoot.querySelector(".iframe-blocker");
+                    t && (t.style.display = "block")
+                }))
+            }), window.addEventListener("mouseup", () => {
+                document.body.classList.remove("window-dragging"), document.querySelectorAll("msn-messenger-window").forEach(e => {
+                    const t = e.shadowRoot.querySelector(".iframe-blocker");
+                    t && (t.style.display = "none")
+                })
+            });
+            const e = document.createElement("style");
+            e.textContent = "body.window-dragging iframe { pointer-events: none !important; }", document.head.appendChild(e), window.addEventListener("beforeunload", () => this.handleSignOut(!0))
+        },
+        playSound: function(e) {
+            if (this._isMuted) return;
+            const t = new Audio(n + e);
+            t.volume = 1, t.play().catch(e => {})
+        },
+        start: async function() {
+            const e = this._loginContactsTemplate.content.firstElementChild.cloneNode(!0);
+            return this._contactsHWnd = await wm.createNewWindow("msnmsgr", e), wm.setIcon(this._contactsHWnd, "messenger.png"), wm.setCaption(this._contactsHWnd, "MSN Messenger"), wm.setSize(this._contactsHWnd, 270, 500), wm._windows[this._contactsHWnd].addEventListener("wm:windowClosed", () => {
+                this.handleSignOut(!0)
+            }, {
+                once: !0
+            }), this.initLoginView(), this._contactsHWnd
+        },
+        initLoginView: async function() {
+            const e = wm._windows[this._contactsHWnd],
+                t = e.querySelector("#msn-username-input"),
+                n = e.querySelector("#msn-remember-me"),
+                s = e.querySelector("#msn-signin-auto"),
+                i = e.querySelector("#msn-status-select"),
+                o = e.querySelector("#msn-login-btn"),
+                a = e.querySelector("#loading-img"),
+                l = e.querySelector("#msn-avatar-preview"),
+                c = e.querySelector("#login-error-msg");
+            window.shell && window.shell._currentUser && (t.value = window.shell._currentUser);
+            const d = window.shell && window.shell._currentUser ? localStorage.getItem(`user_${window.shell._currentUser}.userIcon`) : null,
+                p = localStorage.getItem("msn_saved_user"),
+                m = d || "chess";
+            p && (n.checked = !0, t.value = p), i.value = localStorage.getItem("msn_last_status") || "online", l.src = r(m), o.onclick = async () => {
+                const e = t.value.trim(),
+                    r = i.value;
+                e ? (this._currentUserInfo = {
+                    id: "user_local",
+                    name: e,
+                    avatar: m,
+                    status: r
+                }, n.checked ? (localStorage.setItem("msn_remember", "true"), localStorage.setItem("msn_saved_user", e)) : (localStorage.removeItem("msn_remember"), localStorage.removeItem("msn_saved_user")), s.checked ? localStorage.setItem("msn_auto", "true") : localStorage.removeItem("msn_auto"), localStorage.setItem("msn_last_status", r), o.style.display = "none", a.style.display = "block", setTimeout(() => {
+                    this.transitionToLoggedIn()
+                }, 3e3)) : c.textContent = "Please enter a Display Name."
+            }, "true" === localStorage.getItem("msn_auto") && p && (s.checked = !0, o.style.display = "none", a.style.display = "block", setTimeout(() => {
+                this.transitionToLoggedIn()
+            }, 3e3))
+        },
+        _preloadBotHistories: function() {
+            this._messageStore = {}, this._botsData.contacts.forEach(t => {
+                this._messageStore[t.id] = [], t.conversation.forEach(n => {
+                    let s = {
+                        senderId: "currentuser" === n.from ? this._currentUserInfo.id : t.id,
+                        senderName: "currentuser" === n.from ? this._currentUserInfo.name : t.display_name,
+                        sender: "currentuser" === n.from ? "local" : "remote"
+                    };
+                    "wink" === n.type && i[n.content] ? (s.type = "wink", s.content = `${e}winks/${i[n.content]}`) : "nudge" === n.type ? s.type = "nudge" : (s.type = "text", s.content = n.text || n.content), this._messageStore[t.id].push(s)
+                })
+            })
+        },
+        triggerBotResponse: function(e, t) {
+            this._botResponseTimer && clearTimeout(this._botResponseTimer);
+            const n = this._botsData.contacts.find(e => e.id === t);
+            n && n.fallback_replies && 0 !== n.fallback_replies.length && (this._botResponseTimer = setTimeout(() => {
+                let s = n.fallback_replies[Math.floor(Math.random() * n.fallback_replies.length)];
+                "nudge" === e && (s = "Hey, stop that! :@");
+                const i = {
+                    senderId: n.id,
+                    senderName: n.display_name,
+                    type: "text",
+                    content: s,
+                    sender: "remote"
+                };
+                this.storeMessage(t, i);
+                const o = wm._windows[this._chatHWnd] ?.querySelector("msn-messenger-window");
+                o && o.contactId === t ? (o.receiveMessage(i), this.playSound("type.mp3")) : (this._unreadCounts[t] = (this._unreadCounts[t] || 0) + 1, this.populateContactsList(), this.playSound("type.mp3"))
+            }, 1200 + 1e3 * Math.random()))
+        },
+        storeMessage: function(e, t) {
+            this._messageStore[e] || (this._messageStore[e] = []), this._messageStore[e].push(t), this._messageStore[e].length > 100 && this._messageStore[e].shift()
+        },
+        transitionToLoggedIn: async function() {
+            this._isLoggedIn = !0, this._preloadBotHistories();
+            const e = wm._windows[this._contactsHWnd];
+            e.querySelector(".msn-login-view").style.display = "none", e.querySelector(".msn-contacts-view").style.display = "flex";
+            const t = e.querySelector("#loading-img");
+            t && (t.style.display = "none"), e.querySelector("#msn-contacts-username").textContent = this._currentUserInfo.name, e.querySelector("#msn-contacts-status").textContent = `(${l(this._currentUserInfo.status)})`, e.querySelector("#msn-contacts-avatar").src = r(this._currentUserInfo.avatar), wm.setCaption(this._contactsHWnd, "MSN Messenger"), this.populateContactsList(), await this.openChatWindow(), this.initSignOut()
+        },
+        handleSignOut: function(e = !1) {
+            if (!this._isLoggedIn) return;
+            this._isLoggedIn = !1, this._isMuted = !1, this._botResponseTimer && clearTimeout(this._botResponseTimer), this._unreadCounts = {}, this._messageStore = {};
+            const t = wm._windows[this._contactsHWnd];
+            t && (t.querySelector(".msn-contacts-view").style.display = "none", t.querySelector(".msn-login-view").style.display = "flex", t.querySelector("#msn-login-btn").style.display = "inline-block", t.querySelector("#loading-img").style.display = "none", wm.setCaption(this._contactsHWnd, "MSN Messenger"), t.querySelector("#msn-signin-auto").checked = !1, localStorage.removeItem("msn_auto")), this._chatHWnd && wm._windows[this._chatHWnd] && (wm.closeWindow(this._chatHWnd), this._chatHWnd = null)
+        },
+        initSignOut: function() {
+            wm._windows[this._contactsHWnd].querySelector("#msn-signout-btn").onclick = () => this.handleSignOut(!1)
+        },
+        populateContactsList: function() {
+            this._isLoggedIn && wm._windows[this._contactsHWnd] && this._botsData.contacts && (wm._windows[this._contactsHWnd].querySelector("#online-count").textContent = this._botsData.contacts.length, this.syncList(wm._windows[this._contactsHWnd].querySelector("#group-online ul"), this._botsData.contacts))
+        },
+        syncList: function(e, t) {
+            e.innerHTML = "", t.forEach(t => {
+                let n = document.createElement("li");
+                n.dataset.contactId = t.id;
+                const s = {
+                    id: t.id,
+                    name: t.display_name,
+                    avatar: t.avatar,
+                    status: t.status
+                };
+                n.onclick = () => this.openPrivateChat(s);
+                const i = this._unreadCounts[t.id] || 0,
+                    o = i > 0 ? `<span class="unread-badge">${i>9?"9+":i}</span>` : "",
+                    a = `${t.display_name} (${l(t.status)})`,
+                    c = r(t.avatar);
+                n.innerHTML = `<img src="${c}" style="width: 24px; height: 24px; margin-right: 8px; object-fit: cover; border-radius: 3px;"><span class="c-name">${a}</span><div class="c-status" style="margin-left:auto;">${o}</div>`, e.appendChild(n), t.id === this._activeConversationId && n.classList.add("active")
+            })
+        },
+        openChatWindow: async function() {
+            if (this._chatHWnd && wm._windows[this._chatHWnd]) return void wm.focusWindow(this._chatHWnd);
+            const e = this._chatTemplate.content.cloneNode(!0);
+            if (this._chatHWnd = await wm.createNewWindow("msnmsgr msn-chat", e, {
+                    parent: this._contactsHWnd
+                }), wm.setIcon(this._chatHWnd, "messenger.png"), wm.setSize(this._chatHWnd, 550, 500), await this.initChatWindowLogic(this._chatHWnd, this), this._botsData.contacts.length > 0) {
+                const e = this._botsData.contacts[0];
+                this.openPrivateChat({
+                    id: e.id,
+                    name: e.display_name,
+                    avatar: e.avatar,
+                    status: e.status
+                })
+            }
+        },
+        openPrivateChat: async function(e) {
+            this._chatHWnd && wm._windows[this._chatHWnd] || await this.openChatWindow(), this._activeConversationId = e.id, this._unreadCounts[e.id] = 0, this.populateContactsList();
+            const t = wm._windows[this._chatHWnd].querySelector("msn-messenger-window");
+            t && (await t.setContact(e), wm.setCaption(this._chatHWnd, `${e.name} - Conversation`), wm.focusWindow(this._chatHWnd))
+        },
+        initChatWindowLogic: async function(i, o) {
+            const r = wm._windows[i];
+            if (!customElements.get("msn-messenger-window")) {
+                const i = `\n                const assetPath = '${e}';\n                const avatarPath = '${t}';\n                const soundPath = '${n}';\n                const SAFE_AVATARS = ${JSON.stringify(s)};\n                \n                const getAvPath = (name) => {\n                    if (!name) return avatarPath + 'chess.png';\n                    if (name.includes(':') || name.includes('/')) return name;\n                    return SAFE_AVATARS.includes(name) ? avatarPath + name + '.png' : avatarPath + 'chess.png';\n                };\n\n                class ImageButton extends HTMLElement { \n                    constructor() { super(); this.attachShadow({ mode: 'open' }); } \n                    static get styles() { return \`.container { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: url('/res/ui/cursors/link.cur'), pointer; } .text { font-family: Verdana; font-size: 10.5px; letter-spacing: -0.25px; color: #434C4B; } .text span { text-decoration: underline; }\`; } \n                    connectedCallback() { this.image = assetPath + 'toolbar/' + this.getAttribute('image') + '.png'; this.text = this.getAttribute('text') ?? 'Sin texto'; this.bind = this.getAttribute('bind'); this.label = this.bind ? this.text.replace(this.bind, \`<span>\${this.bind}</span>\`) : this.text; this.render(); } \n                    render() { this.shadowRoot.innerHTML = \`<style>\${ImageButton.styles}</style><div class="container"><img src="\${this.image}" alt="\${this.text}"><div class="text">\${this.label}</div></div>\`; } \n                } \n                customElements.define('image-button', ImageButton);\n                \n                class ImageCircularButton extends HTMLElement { \n                    constructor() { super(); this.attachShadow({ mode: 'open' }); } \n                    static get styles() { return \`.container { width: var(--size, 16px); height: var(--size, 16px); display: flex; justify-content: center; align-items: center; background: url(\${assetPath}ui/small-circle-button.png) no-repeat; background-size: cover; cursor: url('/res/ui/cursors/link.cur'), pointer; } .container img { width: var(--image-size, 11px); height: var(--image-size, 11px); }\`; } \n                    connectedCallback() { this.render(); } \n                    static get observedAttributes() { return ['image']; }\n                    attributeChangedCallback() { this.render(); }\n                    render() { this.text = this.getAttribute('image') ?? 'notext'; this.image = assetPath + 'toolbar/small-' + this.text + '.png'; this.shadowRoot.innerHTML = \`<style>\${ImageCircularButton.styles}</style><div class="container"><img src="\${this.image}" alt="\${this.text}"></div>\`; } \n                } \n                customElements.define('image-circular-button', ImageCircularButton);\n                \n                class MSNMessengerAvatar extends HTMLElement { \n                    constructor() { super(); this.attachShadow({ mode: 'open' }); } \n                    static get observedAttributes() { return ['image']; } \n                    static get styles() { return \`.container { width: 114px; height: 114px; display: flex; justify-content: center; align-items: center; flex-direction: column; border: 1px solid #586170; border-radius: 8px; position: relative; } .picture { width: 96px; height: 96px; border: 1px solid #586170; border-radius: 8px; transform: translateY(4px); object-fit: cover; } .down { border: 0; background: transparent; color: #4D5967; transform: scaleY(0.5); align-self: flex-end; } .expand { position: absolute; top: 4px; right: -9px; }\`; } \n                    connectedCallback() { this.render(); } \n                    attributeChangedCallback(name, oldValue, newValue) { if (name === 'image' && this.shadowRoot.querySelector('.picture')) this.shadowRoot.querySelector('.picture').src = getAvPath(newValue); } \n                    render() { const imageName = this.getAttribute('image') || 'chess'; this.shadowRoot.innerHTML = \`<style>\${MSNMessengerAvatar.styles}</style><div class="container"><img class="picture" src="\${getAvPath(imageName)}" alt="Avatar"><button class="down">&#9660;</button><img class="expand" src="\${assetPath}ui/expand-left.png" alt="expand arrow"></div>\`; } \n                } \n                customElements.define('msn-messenger-avatar', MSNMessengerAvatar);\n\n                class SimpleButton extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } static get styles() { return \`.container { display: flex; align-items: center; padding: 0 6px; height: 100%; cursor: url('/res/ui/cursors/link.cur'), pointer; } .container:hover { background: #fff6; } .container img { height: 16px; } .container span:not(:empty) { font-family: Verdana; font-size: 10px; color: #444; display: inline-block; width: 50px; padding-left: 3px; } .container button { border: 0; background: transparent; transform: scale(0.6); padding: 0; cursor: url('/res/ui/cursors/link.cur'), pointer; }\`; } connectedCallback() { this.imageSrc = assetPath + 'simple/' + this.getAttribute('image') + '.png'; this.text = this.getAttribute('image'); this.label = this.getAttribute('label') ?? ''; this.arrowButton = this.hasAttribute('arrow') ? '<button>&#9660;</button>' : ''; this.render(); this.shadowRoot.querySelector('.container').addEventListener('click', () => this.dispatchEvent(new CustomEvent('simple-button-click', { detail: { type: this.text }, bubbles: true, composed: true }))); } render() { this.shadowRoot.innerHTML = \`<style>\${SimpleButton.styles}</style><div class="container" title="\${this.label || this.text}"><img src="\${this.imageSrc}" alt="\${this.text}"><span>\${this.label}</span>\${this.arrowButton}</div>\`; } } customElements.define('simple-button', SimpleButton);\n                class TabButton extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } static get styles() { return \`.container { min-width: 25px; height: 18px; border: 1px solid #ABB0C6; border-top: 0; border-radius: 0 0 6px 6px; display: flex; justify-content: center; background: #EDF2F8; cursor: url('/res/ui/cursors/link.cur'), pointer; } :host([focus]) .container { background: #fff; border-bottom: 3px solid #E2C47B; border-top: 0; transform: translateY(-1px); } img { width: 16px; height: 16px; }\`; } connectedCallback() { this.image = assetPath + 'tabs/' + this.getAttribute('image') + '.png'; this.text = this.getAttribute('image'); this.render(); } render() { this.shadowRoot.innerHTML = \`<style>\${TabButton.styles}</style><div class="container"><img src="\${this.image}" alt="\${this.text}"></div>\`; } } customElements.define('tab-button', TabButton);\n                \n                class MSNMessengerChat extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } static get styles() { return \`.container { display: grid; grid-template-rows: 24px 1fr 24px; min-height: 122px; background: #fff; width: 97%; border: 1px solid #586170; border-radius: 6px; } .actionbar, .tabs { background: linear-gradient(#D8E8F7, #F5F2F9, #D8E8F7); } .actionbar { border-bottom: 1px solid #586170; border-radius: 6px 6px 0 0; display: flex; } .tabs { border-top: 1px solid #565F70; border-radius: 0 0 6px 6px; display: flex; justify-content: flex-end; padding-right: 12px; } .chat-area { display: grid; grid-template-columns: 1fr auto; margin: 3px; gap: 5px; } #message-input { border: 0; resize: none; font-family: Verdana; font-size: 13px; outline: none; padding: 5px; } .send-button { border: 1px solid #93989C; background: #FBFBFB; box-shadow: -4px -4px 4px #C0C9E0 inset; width: 58px; border-radius: 5px; font-family: Tahoma; font-weight: bold; font-size: 11px; color: #4f618d; cursor: url('/res/ui/cursors/link.cur'), pointer; height: 30px; } .send-button:hover { background: #fff; } .send-button:active { background: #eee; } .send-button span { text-decoration: underline; } .send-button:disabled { color: #999; cursor: default; }\`; } connectedCallback() { this.render(); this.addEventListeners(); } updateInputStyle(style) { this.shadowRoot.querySelector('#message-input').style.cssText = \`font-weight: \${style.bold ? 'bold' : 'normal'}; font-style: \${style.italic ? 'italic' : 'normal'}; text-decoration: \${style.underline ? 'underline' : 'none'}; \`; }\n                addEventListeners() {\n                    this.shadowRoot.querySelector('#send-button').addEventListener('click', () => this.dispatchEvent(new CustomEvent('sendMessage', { composed: true, bubbles: true })));\n                    this.shadowRoot.querySelector('#message-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.shadowRoot.querySelector('#send-button').click(); } });\n                    this.shadowRoot.querySelectorAll('simple-button').forEach(btn => {\n                        btn.addEventListener('click', (e) => {\n                            e.stopPropagation();\n                            const type = btn.getAttribute('image');\n                            const popupTypeMap = { 'letter': 'font', 'happy': 'emoticon', 'wink': 'wink' };\n                            if (popupTypeMap[type]) this.dispatchEvent(new CustomEvent('open-popup', { detail: { type: popupTypeMap[type], element: btn }, composed: true, bubbles: true }));\n                            if (type === 'nudge') this.dispatchEvent(new CustomEvent('nudge', { composed: true, bubbles: true }));\n                        });\n                    });\n                    const paintTab = this.shadowRoot.querySelector('tab-button[image="paint"]');\n                    if(paintTab) paintTab.addEventListener('click', () => { apps.load('mspaint').then(a=>a.start()); });\n                } \n                render() { this.shadowRoot.innerHTML = \`<style>\${MSNMessengerChat.styles}</style><div class="container"><div class="actionbar"><simple-button image="letter"></simple-button><simple-button image="happy" arrow></simple-button><simple-button image="wink" arrow></simple-button><simple-button image="nudge"></simple-button></div><div class="chat-area"><textarea id="message-input" placeholder="Type your message here..."></textarea><div class="buttons"><button id="send-button" class="send-button"><span>S</span>end</button></div></div><div class="tabs"><tab-button image="paint"></tab-button><tab-button image="letter" focus></tab-button></div></div>\`; } } customElements.define('msn-messenger-chat', MSNMessengerChat);\n                \n                class MSNMessengerStatusbar extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } connectedCallback() { this.shadowRoot.innerHTML = \`<style>.container { width: 100%; height: 24px; border-radius: 0 0 var(--border-radius) var(--border-radius); border-top: 1px solid #505E67; background: #FDFDFF; position: relative; display: flex; align-items: center; padding-left: 8px; } .text { font-family: Verdana; font-size: 10px; color: navy; }</style><div class="container"><div class="text">Last message sent at: <span id="last-message-time">Never</span></div></div>\`; } updateTime() { this.shadowRoot.querySelector('#last-message-time').textContent = new Date().toLocaleTimeString(); } } customElements.define('msn-messenger-statusbar', MSNMessengerStatusbar);\n                \n                class MSNMessengerToolbar extends HTMLElement { \n                    constructor() { super(); this.attachShadow({ mode: 'open' }); this.isBlocked = false; } \n                    connectedCallback() { this.render(); this.setupListeners(); } \n                    setupListeners() {\n                        this.shadowRoot.querySelector('#btn-paint-small').addEventListener('click', () => { apps.load('mspaint').then(a=>a.start()); });\n                        const blockBtn = this.shadowRoot.querySelector('#btn-block');\n                        blockBtn.addEventListener('click', () => { \n                            this.isBlocked = !this.isBlocked;\n                            blockBtn.setAttribute('image', this.isBlocked ? 'block' : 'unblock');\n                            this.dispatchEvent(new CustomEvent('toggle-mute', { detail: { muted: this.isBlocked }, bubbles: true, composed: true }));\n                        });\n                    }\n                    render() {\n                        this.shadowRoot.innerHTML = \`<style>.container { width: 100%; height: 100%; border-radius: var(--border-radius) var(--border-radius) 0 0; display: grid; grid-template-columns: 310px 1fr; position: relative; } .toolbar-container { display: grid; grid-template-columns: 40px 56px 44px 40px 54px 44px; gap: 0; justify-content: flex-end; align-items: center; background: url(\${assetPath}ui/toolbar-background.png) repeat; background-size: contain; padding-right: 0; } .toolbar-small-container { display: grid; grid-template-columns: 50px 50px 37px 1fr; height: 100%; } .toolbar-small-container .left { background: url(\${assetPath}ui/small-toolbar-left-background.png) no-repeat; } .toolbar-small-container .center { background: url(\${assetPath}ui/msn-logo.png) top left 4px, url(\${assetPath}ui/small-toolbar-center-background.png); background-repeat: no-repeat, repeat-x; } .toolbar-small-container .right { background: url(\${assetPath}ui/small-toolbar-right-background.png) no-repeat; } .toolbar-small-container .end { background: url(\${assetPath}ui/small-toolbar-end-background.png) repeat-x; } .center .buttons { display: flex; gap: 0 4px; transform: translate(2px, 23px); } .center image-circular-button { --size: 19px; --image-size: 13px; } .up-down { --image-size: 15px; position: absolute; top: 2px; left: 2px; }</style><div class="container"><div class="toolbar-container"><image-circular-button class="up-down" image="up-down"></image-circular-button><image-button id="btn-invite" image="invite" text="Invite" bind="I"></image-button><image-button image="send" text="Send Files" bind="l"></image-button><image-button image="video" text="Video" bind="o"></image-button><image-button image="voice" text="Voice" bind="c"></image-button><image-button image="activities" text="Activities" bind="v"></image-button><image-button image="games" text="Games" bind="G"></image-button></div><div class="toolbar-small-container"><div class="left"></div><div class="center"><div class="buttons"><image-circular-button id="btn-block" image="unblock"></image-circular-button><image-circular-button id="btn-paint-small" image="paint"></image-circular-button></div></div><div class="right"></div><div class="end"></div></div></div>\`;\n                    }\n                }\n                customElements.define('msn-messenger-toolbar', MSNMessengerToolbar);\n                \n                class MSNMessengerLocalUser extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } static get observedAttributes() { return ['avatar']; } connectedCallback() { this.render(); } attributeChangedCallback(name, oldValue, newValue) { if (name === 'avatar' && this.shadowRoot.querySelector('msn-messenger-avatar')) this.shadowRoot.querySelector('msn-messenger-avatar').setAttribute('image', newValue); } render() { const avatar = this.getAttribute('avatar') || 'chess'; this.shadowRoot.innerHTML = \`<style>.container { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 140px; margin: 4px 8px; }</style><div class="container"><msn-messenger-chat></msn-messenger-chat><msn-messenger-avatar image="\${avatar}"></msn-messenger-avatar></div>\`; } } customElements.define('msn-messenger-local-user', MSNMessengerLocalUser);\n                \n                class MSNMessengerRemoteUser extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } static get observedAttributes() { return ['avatar', 'contact-name']; } connectedCallback() { this.render(); } attributeChangedCallback(name, oldValue, newValue) { if (oldValue === newValue) return; if (name === 'avatar' && this.shadowRoot.querySelector('msn-messenger-avatar')) { this.shadowRoot.querySelector('msn-messenger-avatar').setAttribute('image', newValue); } if (name === 'contact-name' && this.shadowRoot.querySelector('msn-messenger-history-chat')) { this.shadowRoot.querySelector('msn-messenger-history-chat').setAttribute('contact-name', newValue); } } render() { const avatar = this.getAttribute('avatar') || 'msn'; const contactName = this.getAttribute('contact-name') || ''; this.shadowRoot.innerHTML = \`<style>.container { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 140px; margin: 4px 8px; box-sizing: border-box; }</style><div class="container"><msn-messenger-history-chat contact-name="\${contactName}"></msn-messenger-history-chat><msn-messenger-avatar image="\${avatar}"></msn-messenger-avatar></div>\`; } } customElements.define('msn-messenger-remote-user', MSNMessengerRemoteUser);    \n\n                class MSNMessengerHistoryChat extends HTMLElement {\n                    constructor() { super(); this.attachShadow({ mode: 'open' }); }\n                    static get styles() { return \`.container { display: flex; flex-direction: column; height: 95%; font-family: Verdana; font-size: 10px; width: 97%; border: 1px solid #586170; border-radius: 8px 8px 0 0; margin: 2px 1px; box-sizing: border-box; } .subject { flex-shrink: 0; height: 28px; border-radius: 8px 8px 0 0; background: #EEF0FD; display: flex; align-items: center; padding-left: 6px; border-bottom: 1px solid #586170; } .subject strong { padding-left: 3px; } .history { flex-grow: 1; overflow-y: auto; min-height: 0; background: #fff; padding: 5px; height: 140px; }\n                    .history::-webkit-scrollbar { width: 10px; }\n                    .history::-webkit-scrollbar-track { background: #E0EBF7; border-left: 1px solid #8FA2C2; }\n                    .history::-webkit-scrollbar-thumb { background: linear-gradient(to right, #D2E0F5, #88A6D9, #D2E0F5); border: 1px solid #7F9DB9; border-radius: 2px; }\n                    .message { margin-bottom: 8px; } \n                    .message.local { color: blue !important; } \n                    .message.remote { color: red !important; } \n                    .message-header { font-weight: bold; } .message-content { padding: 10px; word-wrap: break-word; word-break: break-word; } .emoticon { width: 20px; height: 20px; vertical-align: middle; border: none; } .system-message { color: grey; font-style: italic; text-align: center; margin: 15px 0; }\n                    \`; }\n\n                    addMessage(message) {\n                        const messageEl = document.createElement('div');\n                        if (message.type === 'system') {\n                            messageEl.className = 'system-message';\n                            messageEl.textContent = message.content;\n                        } else {\n                            const senderClass = message.sender === 'local' ? 'local' : 'remote';\n                            messageEl.className = \`message \${senderClass}\`;\n                            let contentHTML = '';\n                            if (message.type === 'text') {\n                                let cleanText = message.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");\n                                let styleSpan = '';\n                                if(message.style) {\n                                    let s = [];\n                                    if(message.style.bold) s.push('font-weight:bold');\n                                    if(message.style.italic) s.push('font-style:italic');\n                                    if(message.style.underline) s.push('text-decoration:underline');\n                                    styleSpan = \` style="\${s.join(';')}"\`;\n                                }\n                                Object.entries(window.emoticonMap).forEach(([shortcut, data]) => {\n                                    cleanText = cleanText.split(shortcut).join(\`<img src="\${assetPath}emoticons/\${data.file}" class="emoticon" title="\${shortcut}">\`);\n                                });\n                                contentHTML = \`<span\${styleSpan}>\${cleanText}</span>\`;\n                            } else if (message.type === 'wink') {\n                                contentHTML = \`<img src="\${message.content}" width="128px" style="border-radius: 8px" alt="Wink">\`;\n                            }\n                            messageEl.innerHTML = \`<div class="message-header">\${message.senderName} says:</div><div class="message-content">\${contentHTML}</div>\`;\n                        }\n                        this.history.appendChild(messageEl);\n                        this.scrollToBottom();\n                    }\n                    scrollToBottom() { this.history.scrollTop = this.history.scrollHeight; }\n                    connectedCallback() { this.render(); this.history = this.shadowRoot.querySelector('.history'); }\n                    attributeChangedCallback(name, oldValue, newValue) { if (name === 'contact-name' && this.shadowRoot.querySelector('strong')) this.shadowRoot.querySelector('strong').textContent = newValue; }\n                    render() { const contactName = this.getAttribute('contact-name'); this.shadowRoot.innerHTML = \`<style>\${MSNMessengerHistoryChat.styles}</style><div class="container"><div class="subject">To: <strong>\${contactName}</strong></div><div class="history"></div></div>\`; }\n                }\n                customElements.define('msn-messenger-history-chat', MSNMessengerHistoryChat);\n\n                const nudgeSound = new Audio(soundPath + 'nudge.mp3');\n\n                class MSNMessengerWindow extends HTMLElement {\n                    constructor() { super(); this.attachShadow({ mode: 'open' }); this.fontStyle = { bold: false, italic: false, underline: false }; this.lastNudgeTime = 0; this.nudgeCooldown = 5000; this.mainApp = null; this.activePopup = null; }        \n                    static get styles() { return \`:host { display: block; width: 100%; height: 100%; --border-radius: 0; } .container { position: relative; width: 100%; height: 100%; background: #D7E4F5 url(\${assetPath}ui/main-background.png) bottom right no-repeat; background-size: cover; display: grid; grid-template-rows: 60px 1fr 140px 24px; overflow: hidden; } .popup { position: absolute; background: #fff; border: 1px solid #aaa; box-shadow: 2px 2px 5px #0005; padding: 5px; border-radius: 3px; z-index: 100; display: flex; gap: 5px; flex-wrap: wrap; } .font-style-btn { border: 1px solid #ccc; background: #eee; cursor: url('/res/ui/cursors/link.cur'), pointer; font-family: 'Times New Roman'; width: 24px; height: 24px; } .font-style-btn.active { background: var(--msn-blue, #0000FF); color: white; border-color: var(--msn-blue, #0000FF); } .emoticon-picker { max-width: 210px; max-height: 90px; overflow-y: auto; } .emoticon-picker img { width: 24px; height: 24px; cursor: url('/res/ui/cursors/link.cur'), pointer; border-radius: 3px; padding: 2px; } .emoticon-picker img:hover { background: #eee; } .wink-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000a; z-index: 200; display: flex; justify-content: center; align-items: center; } .wink-overlay img { max-width: 80%; max-height: 80%; } .border-window { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background-image: url(\${assetPath}ui/main-corner-right.png); background-repeat: no-repeat; background-position: bottom -4.5px right -4.5px; pointer-events: none; }\n                    .iframe-blocker { position:absolute; top:0; left:0; width:100%; height:100%; z-index:9999; display:none; }  \n                    \`; }\n\n                    async connectedCallback() { await Promise.all([ customElements.whenDefined('msn-messenger-chat'), customElements.whenDefined('msn-messenger-local-user'), customElements.whenDefined('msn-messenger-remote-user'), customElements.whenDefined('msn-messenger-statusbar'), customElements.whenDefined('msn-messenger-toolbar') ]); this.render(); this.initComponents(); this.addEventListeners(); }\n                    attributeChangedCallback(name, oldValue, newValue) { if (name === 'my-avatar' && this.shadowRoot.querySelector('msn-messenger-local-user')) this.shadowRoot.querySelector('msn-messenger-local-user').setAttribute('avatar', newValue); }\n\n                    async waitForComponents() {\n                        return new Promise(resolve => {\n                            const check = () => {\n                                const remote = this.shadowRoot.querySelector('msn-messenger-remote-user');\n                                const local = this.shadowRoot.querySelector('msn-messenger-local-user');\n                                if (remote && remote.shadowRoot && local && local.shadowRoot) {\n                                    const hist = remote.shadowRoot.querySelector('msn-messenger-history-chat');\n                                    const chat = local.shadowRoot.querySelector('msn-messenger-chat');\n                                    if (hist && chat) return resolve({ hist, chat, local });\n                                }\n                                requestAnimationFrame(check);\n                            };\n                            check();\n                        });\n                    }\n\n                    async initComponents() {\n                        const comps = await this.waitForComponents();\n                        this.historyChat = comps.hist;\n                        this.chatInputComponent = comps.chat;\n                        this.chatInput = this.chatInputComponent.shadowRoot.querySelector('#message-input');\n                        this.statusbar = this.shadowRoot.querySelector('msn-messenger-statusbar');\n                    }\n\n                    addEventListeners() {\n                        this.addEventListener('sendMessage', this.handleSendMessage.bind(this));\n                        this.addEventListener('nudge', this.handleNudge.bind(this));\n                        this.addEventListener('open-popup', e => { e.stopPropagation(); this.openPopup(e.detail.type, e.detail.element); });\n                        this.addEventListener('toggle-mute', (e) => { if(this.mainApp) this.mainApp._isMuted = e.detail.muted; });\n                        this.shadowRoot.addEventListener('click', () => { if(this.activePopup) this.removePopup(); });\n                    }\n\n                    sendMessage(messagePayload) {\n                        const app = this.mainApp;\n                        messagePayload.sender = 'local';\n                        this.historyChat.addMessage(messagePayload);\n                        app.storeMessage(this.contactId, messagePayload);\n                        const textContent = messagePayload.type === 'text' ? messagePayload.content : messagePayload.type;\n                        app.triggerBotResponse(textContent, this.contactId);\n                    }\n\n                    handleSendMessage() {\n                        let text = this.chatInput?.value.trim();\n                        if (!text || !this.mainApp) return;\n                        if (text.length > 500) text = text.substring(0, 500) + "... (truncated)";\n                        const app = this.mainApp;\n                        const messagePayload = { senderId: app._currentUserInfo.id, senderName: app._currentUserInfo.name, type: 'text', content: text, style: this.fontStyle };\n                        this.sendMessage(messagePayload);\n                        this.chatInput.value = '';\n                        this.chatInput.focus();\n                        this.statusbar.updateTime();\n                        app.playSound('type.mp3');\n                    }\n\n                    handleNudge() {\n                        const now = Date.now();\n                        if (now - this.lastNudgeTime < this.nudgeCooldown) { this.historyChat.addMessage({ type: 'system', content: \`You have just sent a nudge, please wait a moment.\` }); return; }\n                        this.lastNudgeTime = now;\n                        this.nudge();\n                        if (!this.mainApp) return;\n                        this.historyChat.addMessage({ type: 'system', content: 'You have sent a nudge.' });\n                        this.mainApp.triggerBotResponse('nudge', this.contactId);\n                    }\n\n                    openPopup(type, element) {\n                        if(this.activePopup === type) { this.removePopup(); return; }\n                        this.removePopup();\n                        this.activePopup = type;\n                        const popup = document.createElement('div'); popup.className = 'popup'; const btnRect = element.getBoundingClientRect(); const contRect = this.shadowRoot.querySelector('.container').getBoundingClientRect(); popup.style.left = \`\${btnRect.left - contRect.left}px\`; popup.style.top = \`\${btnRect.bottom - contRect.top}px\`; if (type === 'font') { popup.innerHTML = \`<button class="font-style-btn" data-style="bold" style="font-weight:bold;">B</button><button class="font-style-btn" data-style="italic" style="font-style:italic;">I</button><button class="font-style-btn" data-style="underline" style="text-decoration:underline;">U</button>\`; popup.querySelectorAll('button').forEach(btn => { if (this.fontStyle[btn.dataset.style]) btn.classList.add('active'); btn.onclick = (e) => { e.stopPropagation(); this.fontStyle[btn.dataset.style] = !this.fontStyle[btn.dataset.style]; this.chatInputComponent.updateInputStyle(this.fontStyle); btn.classList.toggle('active'); }; }); } else { popup.classList.add('emoticon-picker'); if (type === 'emoticon') { Object.entries(window.emoticonMap).forEach(([shortcut, data]) => { const img = document.createElement('img'); img.src = \`\${assetPath}emoticons/\${data.file}\`; img.title = shortcut; img.onclick = (e) => { e.stopPropagation(); this.chatInput.value += \` \${shortcut} \`; this.chatInput.focus(); this.removePopup(); }; popup.appendChild(img); }); } else if (type === 'wink') { ['heart', 'laugh', 'break', 'lips', 'knock', 'peek', 'smile', 'water'].forEach(name => { const img = document.createElement('img'); img.src = \`\${assetPath}winks/\${name}.gif\`; img.onclick = (e) => { e.stopPropagation(); this.sendWink(\`\${assetPath}winks/\${name}.gif\`); this.removePopup(); }; popup.appendChild(img); }); } }\n                        this.shadowRoot.querySelector('.container').appendChild(popup);\n                        popup.addEventListener('click', e => e.stopPropagation());\n                    }\n\n                    removePopup() { this.shadowRoot.querySelector('.popup')?.remove(); this.activePopup = null; }\n                    sendWink(src) { if (!this.mainApp) return; const app = this.mainApp; const winkPayload = { senderId: app._currentUserInfo.id, senderName: app._currentUserInfo.name, type: 'wink', content: src }; this.sendMessage(winkPayload); this.statusbar.updateTime(); }\n                    nudge() { if(this.mainApp && !this.mainApp._isMuted) nudgeSound.play(); const windowElement = this.closest('app'); if (windowElement) { windowElement.animate([ { transform: 'translate(0, 0)' }, { transform: 'translate(-8px, -8px)' }, { transform: 'translate(8px, 8px)' }, { transform: 'translate(-8px, 8px)' }, { transform: 'translate(8px, -8px)' }, { transform: 'translate(0, 0)' } ], { duration: 300, iterations: 3, easing: 'ease-in-out' }); } }\n\n                    async setContact(contact) {\n                        this.contactId = contact.id;\n                        const comps = await this.waitForComponents();\n                        this.updateContactHeader(contact);\n                        comps.hist.shadowRoot.querySelector('.history').innerHTML = '';\n                        const msgs = this.mainApp._messageStore[this.contactId] || [];\n                        msgs.forEach(m => this.receiveMessage(m));\n                        comps.hist.scrollToBottom();\n                    }\n                    \n                    updateContactHeader(contact) {\n                        const remoteUser = this.shadowRoot.querySelector('msn-messenger-remote-user');\n                        if (remoteUser) {\n                           remoteUser.setAttribute('contact-name', contact.name);\n                           remoteUser.setAttribute('avatar', contact.avatar);\n                        }\n                    }\n\n                    receiveMessage(message) {\n                        if (!this.historyChat) return;\n                        if(message.type === 'nudge') {\n                            this.nudge();\n                            const sysMsg = { type: 'system', content: \`\${message.senderName} has sent you a nudge!\` };\n                            this.historyChat.addMessage(sysMsg);\n                        } else {\n                            this.historyChat.addMessage(message);\n                        }\n                    }\n\n                    render() { const myAvatar = this.getAttribute('my-avatar') || 'chess'; this.shadowRoot.innerHTML = \`<style>\${MSNMessengerWindow.styles}</style><div class="container"><div class="iframe-blocker"></div><msn-messenger-toolbar></msn-messenger-toolbar><msn-messenger-remote-user></msn-messenger-remote-user><msn-messenger-local-user avatar="\${myAvatar}"></msn-messenger-local-user><msn-messenger-statusbar></msn-messenger-statusbar><div class="border-window"></div></div>\`; }\n                }\n                customElements.define('msn-messenger-window', MSNMessengerWindow);`,
+                    o = document.createElement("script");
+                window.emoticonMap = a, o.textContent = i, r.appendChild(o)
+            }
+            await customElements.whenDefined("msn-messenger-window");
+            const l = r.querySelector("msn-messenger-window");
+            l && (l.mainApp = o, l.setAttribute("my-user-name", this._currentUserInfo.name), l.setAttribute("my-avatar", this._currentUserInfo.avatar))
+        }
+    })
+}();

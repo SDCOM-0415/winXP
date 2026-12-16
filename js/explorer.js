@@ -1,0 +1,2236 @@
+import {
+    DiskManager
+} from "./DiskManager.js";
+import {
+    MimeTypeUtil
+} from "./MimeTypeUtil.js";
+export class Explorer {
+    windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>File\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>New</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>Folder</span></li>\n                                <li data-action="new-txt"><span>Text Document</span></li>\n                                <li data-action="new-bmp"><span>Bitmap Image</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>Upload from Computer...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>Create Shortcut</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>Delete</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>Rename</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>Properties</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>Close</span></li>\n                    </ul>\n                </li>\n                <li>Edit\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>Undo</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>Cut</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>Copy</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>Paste</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>Paste Shortcut</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>Select All</span></li>\n                    </ul>\n                </li>\n                <li>View\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>Toolbars</span> <ul class="submenu"><li class="disabled"><span>Standard Buttons</span></li><li class="disabled"><span>Address Bar</span></li><li class="disabled"><span>Links</span></li></ul></li>\n                        <li class="disabled"><span>Status Bar</span></li>\n                        <li class="submenuholder disabled"><span>Explorer Bar</span> <ul class="submenu"><li class="disabled"><span>Search</span></li><li class="disabled"><span>Favorites</span></li><li class="disabled"><span>History</span></li><li class="disabled"><span>Folders</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>Thumbnails</span></li>\n                        <li data-view-action="tileview"><span>Tiles</span></li>\n                        <li data-view-action="iconview"><span>Icons</span></li>\n                        <li data-view-action="listview"><span>List</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>Arrange Icons by</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>Refresh</span></li>\n                    </ul>\n                </li>\n                <li>Favorites <ul class="submenu"><li class="disabled"><span>Add to Favorites...</span></li><li class="disabled"><span>Organize Favorites...</span></li></ul></li>\n                <li>Tools <ul class="submenu"><li class="disabled"><span>Map Network Drive...</span></li><li class="disabled"><span>Disconnect Network Drive...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>Folder Options...</span></li></ul></li>\n                <li>Help <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>Help and About Center</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>About Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">Back <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">Search</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">Folders</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>Thumbnails</li>\n                        <li id="tileview" class="activeView"><span>•</span>Tiles</li>\n                        <li id="iconview"><span>•</span>Icons</li>\n                        <li id="listview"><span>•</span>List</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>Address</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">Go</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>File and Folder Tasks</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">Make a new folder</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">Rename this selection</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">Delete this selection</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>Other Places</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">Desktop</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">My Documents</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">My Computer</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>Parent Folder</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>Details</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">Loading...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
+    iconContent = '<fsicon draggable="false"><icon><img src="res/icons/text.png"></icon><icontitle>Untitled Document</icontitle></fsicon>';
+    template;
+    itemTemplate;
+    clipboard = null;
+    _isSettingUpDesktop = !1;
+    _desktopSetupQueued = !1;
+    _recycleBinIconElement = null;
+    handlers = {};
+    icons = {
+        avi: "mediafile.png",
+        bat: "batch.png",
+        bmp: "bmp.png",
+        cpl: "default.png",
+        dat: "default.png",
+        dll: "dll.png",
+        exe: "defaultapp.png",
+        fon: "font.png",
+        gif: "gif.png",
+        html: "webpage.png",
+        htm: "webpage.png",
+        ini: "config.png",
+        jpg: "jpg.png",
+        jpeg: "jpg.png",
+        lnk: "shortcut.png",
+        log: "text.png",
+        mid: "mplay32.png",
+        mkv: "mediafile.png",
+        mp3: "mediafile.png",
+        mp4: "mediafile.png",
+        msi: "install.png",
+        msstyles: "theme.png",
+        otf: "opentype.png",
+        png: "gif.png",
+        sdb: "dll.png",
+        sys: "default.png",
+        theme: "theme.png",
+        ttf: "truetype.png",
+        txt: "text.png",
+        url: "webpage.png",
+        vbs: "script.png",
+        vmc: "virtualmachine.png",
+        wsz: "winamp_file.png",
+        xml: "xml.png",
+        wav: "mediafile.png",
+        webm: "mediafile.png",
+        wma: "mediafile.png",
+        wpl: "playlist.png",
+        wmz: "wmskin.png",
+        zip: "zip.png",
+        imgviewer: "imgviewer.png",
+        folder: "folder.png",
+        drive: "drive.png",
+        rtf: "wordpad1.png",
+        swf: "swf.png",
+        "folder_gear.png": "folder_gear.png",
+        "recycler empty.png": "recycler empty.png",
+        "recycler full.png": "recycler full.png",
+        "defaults.png": "defaults.png",
+        "catalog.png": "catalog.png",
+        "winupdate.png": "winupdate.png"
+    };
+    hiddenFiles = ["thumbs.db"];
+    openWithDialogTemplate = '<appcontentholder class="openwith-dialog" style="padding: 12px; font-size: 13px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;"><div style="flex-grow: 1; overflow-y: auto;"><div style="display: flex; align-items: center; margin-bottom: 10px;"><img src="res/icons/openwith_doc.png" alt="" style="width: 32px; height: 32px; margin-right: 10px; object-fit: contain;" class="ow-file-icon"><div style="line-height: 1.4;">Choose the program you want to use to open this file:<br>File: <span id="ow-filename" style="font-weight: bold;"></span></div></div><div style="margin-bottom: 10px;"><label style="display: block; margin-bottom: 3px; font-weight: normal;">Programs</label><div style="border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); padding: 5px; height: 180px; overflow-y: auto;" class="ow-program-list-box-inline"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Recommended Programs:</p><ul id="ow-recommended-programs" style="list-style: none; padding: 0; margin: 0;"></ul><hr style="border: none; border-top: 1px solid var(--border-light, #DFDFDF); margin: 5px 0;"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Other Programs:</p><ul id="ow-other-programs" style="list-style: none; padding: 0; margin: 0;"></ul></div></div><form style="margin: 10px 5px;"><li><label for="ow-always-use-checkbox">Always use the selected program to open this kind of file<input type="checkbox" id="ow-always-use-checkbox" checked><wincheckbox></wincheckbox></label></li></form><div style="line-height: 1.4;">If the program you want is not in the list or on your computer, you can <a href="#" id="ow-look-on-web" style="color: var(--link-color, #003399); text-decoration: underline; cursor: url(\'/res/ui/cursors/link.cur\'), pointer;">look for the appropriate program on the Web</a>.</div></div><btncontainer style="padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-light); flex-shrink: 0; text-align: right;"><winbutton id="ow-ok-btn" class="default" disabled><btnopt>OK</btnopt></winbutton><winbutton id="ow-cancel-btn"><btnopt>Cancel</btnopt></winbutton></btncontainer></appcontentholder>';
+    constructor() {
+        this.template = document.createElement("template"), this.template.innerHTML = this.windowContent, this.itemTemplate = document.createElement("template"), this.itemTemplate.innerHTML = this.iconContent, this.appDisplayInfo = {
+            notepad: {
+                name: "记事本",
+                icon: "notepad.png"
+            },
+            wordpad: {
+                name: "WordPad",
+                icon: "wordpad.png"
+            },
+            iexplore: {
+                name: "Internet Explorer",
+                icon: "iexplore.png"
+            },
+            imgviewer: {
+                name: "Windows 图片和传真查看器",
+                icon: "imgviewer.png"
+            },
+            mspaint: {
+                name: "画图",
+                icon: "mspaint.png"
+            },
+            wmp: {
+                name: "Windows Media Player",
+                icon: "wmplayer.png"
+            },
+            cmd: {
+                name: "命令提示符",
+                icon: "cmd.png"
+            },
+            regedit: {
+                name: "Registry Editor",
+                icon: "regedit.png"
+            },
+            fontview: {
+                name: "Font Viewer",
+                icon: "font.png"
+            },
+            sndrec32: {
+                name: "录音机",
+                icon: "sound.png"
+            }
+        }, this.openWithDefinitions = {
+            html: {
+                defaultApp: "iexplore",
+                recommended: ["iexplore", "notepad", "wordpad"],
+                other: []
+            },
+            htm: {
+                defaultApp: "iexplore",
+                recommended: ["iexplore", "notepad", "wordpad"],
+                other: []
+            },
+            txt: {
+                defaultApp: "notepad",
+                recommended: ["notepad", "wordpad"],
+                other: ["iexplore"]
+            },
+            log: {
+                defaultApp: "notepad",
+                recommended: ["notepad"],
+                other: []
+            },
+            ini: {
+                defaultApp: "notepad",
+                recommended: ["notepad"],
+                other: []
+            },
+            js: {
+                defaultApp: "notepad",
+                recommended: ["notepad"],
+                other: []
+            },
+            css: {
+                defaultApp: "notepad",
+                recommended: ["notepad"],
+                other: []
+            },
+            json: {
+                defaultApp: "notepad",
+                recommended: ["notepad"],
+                other: []
+            },
+            xml: {
+                defaultApp: "notepad",
+                recommended: ["notepad", "iexplore"],
+                other: []
+            },
+            bmp: {
+                defaultApp: "imgviewer",
+                recommended: ["imgviewer", "mspaint", "iexplore"],
+                other: []
+            },
+            jpg: {
+                defaultApp: "imgviewer",
+                recommended: ["imgviewer", "mspaint", "iexplore"],
+                other: []
+            },
+            jpeg: {
+                defaultApp: "imgviewer",
+                recommended: ["imgviewer", "mspaint", "iexplore"],
+                other: []
+            },
+            png: {
+                defaultApp: "imgviewer",
+                recommended: ["imgviewer", "mspaint", "iexplore"],
+                other: []
+            },
+            gif: {
+                defaultApp: "imgviewer",
+                recommended: ["imgviewer", "mspaint", "iexplore"],
+                other: []
+            },
+            rtf: {
+                defaultApp: "wordpad",
+                recommended: ["wordpad", "notepad"],
+                other: []
+            },
+            mp3: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            wav: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            wma: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            ogg: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            opus: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            flac: {
+                defaultApp: "wmp",
+                recommended: ["wmp", "sndrec32"],
+                other: []
+            },
+            mkv: {
+                defaultApp: "wmp",
+                recommended: ["wmp"],
+                other: []
+            },
+            mp4: {
+                defaultApp: "wmp",
+                recommended: ["wmp"],
+                other: []
+            },
+            wmv: {
+                defaultApp: "wmp",
+                recommended: ["wmp"],
+                other: []
+            },
+            avi: {
+                defaultApp: "wmp",
+                recommended: ["wmp"],
+                other: []
+            },
+            webm: {
+                defaultApp: "wmp",
+                recommended: ["wmp"],
+                other: []
+            },
+            url: {
+                defaultApp: "iexplore",
+                recommended: ["iexplore"],
+                other: []
+            },
+            theme: {
+                defaultApp: "themehandler",
+                recommended: [],
+                other: []
+            },
+            msstyles: {
+                defaultApp: "themehandler",
+                recommended: [],
+                other: []
+            },
+            fon: {
+                defaultApp: "fontview",
+                recommended: ["fontview"],
+                other: []
+            },
+            ttf: {
+                defaultApp: "fontview",
+                recommended: ["fontview"],
+                other: []
+            },
+            otf: {
+                defaultApp: "fontview",
+                recommended: ["fontview"],
+                other: []
+            },
+            zip: {
+                defaultApp: "explorer",
+                recommended: [],
+                other: []
+            },
+            _unknown_: {
+                recommended: [],
+                other: Object.keys(this.appDisplayInfo)
+            }
+        }, this._setupGlobalEventHandlers(), this._setupAppHandlers(), window.addEventListener("shellUserSwitched", () => {
+            shell._currentUser && this.setupDesktop()
+        }), window.addEventListener("usersUpdated", () => {
+            shell._currentUser && this.setupDesktop()
+        }), window.addEventListener("storage", e => {
+            shell._currentUser && e.key === `user_${shell._currentUser}.userWallpaper` && e.oldValue !== e.newValue && "none" === e.newValue && e.oldValue && e.oldValue.startsWith("C:/"), ("openFoldersInNewWindow" === e.key || shell._currentUser && e.key === `user_${shell._currentUser}.noExplorerSidebar` || shell._currentUser && e.key === `user_${shell._currentUser}.fullPathInTitle` || shell._currentUser && e.key === `user_${shell._currentUser}.showHiddenContents` || shell._currentUser && e.key === `user_${shell._currentUser}.showFileExtensions`) && (document.querySelectorAll("app.explorer").forEach(e => {
+                const t = e.explorerWindowInstance;
+                t && t.reload()
+            }), shell._currentUser && (e.key.includes("showHiddenContents") || e.key.includes("showFileExtensions")) && this.setupDesktop())
+        })
+    }
+    _setupGlobalEventHandlers() {
+        dm.addEventListener("fileChanged", e => {
+            if (document.querySelectorAll("app.explorer").forEach(t => {
+                    const i = t.explorerWindowInstance;
+                    if (i && i.hWnd && wm._windows[i.hWnd]) {
+                        let t = e.detail.path,
+                            n = null;
+                        "rename" === e.detail.type ? (t = e.detail.newPath, n = e.detail.oldPath) : ["delete", "recycle", "delete_permanent", "restore"].includes(e.detail.type) && (t = e.detail.path, "restore" === e.detail.type && e.detail.oldPath && (n = e.detail.oldPath)), !t && n && (t = n);
+                        const o = i.pwd;
+                        let s = !1;
+                        if (t) {
+                            const a = dm.dirname(t);
+                            (o || "" === o) && (o === a || n && o === dm.dirname(n) || o === DiskManager.RECYCLE_BIN_PATH && ["restore", "delete_permanent", "recycle"].includes(e.detail.type) || !["delete", "recycle", "rename", "delete_permanent", "restore"].includes(e.detail.type) && o === t || "rename" === e.detail.type && o === e.detail.oldPath || "" === o && (t.match(/^[A-Z]:\/?$/) || n && n.match(/^[A-Z]:\/?$/))) && ("rename" === e.detail.type && o === e.detail.oldPath ? i.navigate(e.detail.newPath, {
+                                modifyHistory: !1
+                            }) : s = !0)
+                        }
+                        s && i.reload()
+                    }
+                }), shell._currentUser) {
+                const t = `C:/Documents and Settings/${shell._currentUser}/Desktop`;
+                let i = e.detail.path;
+                "rename" === e.detail.type ? (e.detail.oldPath && e.detail.oldPath.startsWith(t) || e.detail.newPath && e.detail.newPath.startsWith(t)) && this.setupDesktop() : ["recycle", "restore"].includes(e.detail.type) ? (i && i.startsWith(t) || "restore" === e.detail.type && e.detail.path ?.startsWith(t) || "recycle" === e.detail.type && i ?.startsWith(t)) && this.setupDesktop() : (i ?.startsWith(t) && ("create" === e.detail.type || "write" === e.detail.type || "delete" === e.detail.type && dm.dirname(i) === t || "delete_permanent" === e.detail.type && dm.dirname(i) === t) || "populate" === e.detail.type && "C" === e.detail.drive) && this.setupDesktop()
+            }
+        }), dm.addEventListener("recycleBinChanged", () => {
+            this.updateRecycleBinIconState(), document.querySelectorAll("app.explorer").forEach(e => {
+                const t = e.explorerWindowInstance;
+                t && t.pwd === DiskManager.RECYCLE_BIN_PATH && t.reload()
+            })
+        }), dm.addEventListener("drivePopulated", e => {
+            "E" === e.detail.drive && "success" === e.detail.status && document.querySelectorAll("app.explorer").forEach(e => {
+                const t = e.explorerWindowInstance;
+                t && "" === t.pwd && t.reloadDrives()
+            })
+        }), document.addEventListener("clipboardUpdated", e => {
+            this.clipboard = e.detail, this._updateContextMenuPasteStates()
+        })
+    }
+    _gridSize = {
+        w: 75,
+        h: 75
+    };
+    _gridMargin = {
+        top: 10,
+        left: 10
+    };
+    _getDesktopSettings() {
+        if (!shell._currentUser) return {
+            sort: "name",
+            autoArrange: !1,
+            alignGrid: !0,
+            showIcons: !0
+        };
+        const e = `user_${shell._currentUser}.desktopSettings`;
+        try {
+            return {
+                sort: "name",
+                autoArrange: !1,
+                alignGrid: !0,
+                showIcons: !0,
+                ...JSON.parse(localStorage.getItem(e))
+            }
+        } catch (e) {
+            return {
+                sort: "name",
+                autoArrange: !1,
+                alignGrid: !0,
+                showIcons: !0
+            }
+        }
+    }
+    _saveDesktopSettings(e) {
+        shell._currentUser && (localStorage.setItem(`user_${shell._currentUser}.desktopSettings`, JSON.stringify(e)), this.setupDesktop())
+    }
+    _getSavedIconPositions() {
+        if (!shell._currentUser) return {};
+        const e = `user_${shell._currentUser}.desktopIconsLayout`;
+        try {
+            return JSON.parse(localStorage.getItem(e)) || {}
+        } catch (e) {
+            return {}
+        }
+    }
+    _saveIconPosition(e, t, i) {
+        if (!shell._currentUser) return;
+        const n = `user_${shell._currentUser}.desktopIconsLayout`,
+            o = this._getSavedIconPositions();
+        o[e] = {
+            x: t,
+            y: i
+        }, localStorage.setItem(n, JSON.stringify(o))
+    }
+    _sortNodes(e, t) {
+        return e.sort((e, i) => {
+            switch (t) {
+                case "size":
+                    return (e.content instanceof Blob ? e.content.size : e.content ? e.content.length : 0) - (i.content instanceof Blob ? i.content.size : i.content ? i.content.length : 0);
+                case "type":
+                    const t = "folder" === e.type ? "folder" : e.name.split(".").pop() || "",
+                        n = "folder" === i.type ? "folder" : i.name.split(".").pop() || "";
+                    return t.localeCompare(n);
+                case "modified":
+                    return i.modifiedAt - e.modifiedAt;
+                default:
+                    return e.name.toLowerCase().localeCompare(i.name.toLowerCase())
+            }
+        })
+    }
+    _calculateAutoPosition(e, t) {
+        const i = Math.floor((t - 10) / 75);
+        return {
+            x: 10 + 75 * Math.floor(e / i),
+            y: 10 + e % i * 75
+        }
+    }
+    _setupDesktopIconDrag(e, t) {
+        e.draggable = !1, e.ondragstart = () => !1;
+        let i, n, o, s, a = !1,
+            l = !1;
+        e.addEventListener("pointerdown", t => {
+            0 === t.button && ("true" !== t.target.getAttribute("contenteditable") ? this._getDesktopSettings().autoArrange || (t.stopPropagation(), t.ctrlKey || wm._desktop.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")), e.classList.add("selected"), a = !0, l = !1, i = t.clientX, n = t.clientY, o = parseFloat(e.style.left) || 0, s = parseFloat(e.style.top) || 0, e.setPointerCapture(t.pointerId), e.style.zIndex = "1000") : t.stopPropagation())
+        }), e.addEventListener("pointermove", t => {
+            if (!a) return;
+            const r = t.clientX - i,
+                d = t.clientY - n;
+            (Math.abs(r) > 2 || Math.abs(d) > 2) && (l = !0);
+            const c = parseFloat(document.body.style.zoom || 100) / 100;
+            e.style.left = `${o+r/c}px`, e.style.top = `${s+d/c}px`
+        }), e.addEventListener("pointerup", i => {
+            if (!a) return;
+            a = !1, e.releasePointerCapture(i.pointerId), e.style.zIndex = "";
+            const n = this._getDesktopSettings();
+            if (l) {
+                let i = parseFloat(e.style.left),
+                    o = parseFloat(e.style.top);
+                if (i < 0 && (i = 0), o < 0 && (o = 0), n.alignGrid) {
+                    let e = Math.round((i - this._gridMargin.left) / this._gridSize.w),
+                        t = Math.round((o - this._gridMargin.top) / this._gridSize.h);
+                    e < 0 && (e = 0), t < 0 && (t = 0), i = this._gridMargin.left + e * this._gridSize.w, o = this._gridMargin.top + t * this._gridSize.h
+                }
+                e.style.left = `${i}px`, e.style.top = `${o}px`, this._saveIconPosition(t, i, o)
+            } else e.style.left = `${o}px`, e.style.top = `${s}px`
+        })
+    }
+    async setupDesktop() {
+        if (this._isSettingUpDesktop) return void(this._desktopSetupQueued = !0);
+        this._isSettingUpDesktop = !0;
+        const e = wm._desktop ?.querySelector("scene_iconspace");
+        if (!e) return void(this._isSettingUpDesktop = !1);
+        if (e.innerHTML = "", await dm.ready(), !shell._currentUser) return void(this._isSettingUpDesktop = !1);
+        const t = this._getDesktopSettings();
+        if (!t.showIcons) return void(this._isSettingUpDesktop = !1);
+        const i = "true" === localStorage.getItem(`user_${shell._currentUser}.showHiddenContents`),
+            n = `C:/Documents and Settings/${shell._currentUser}/Desktop`,
+            o = this._getSavedIconPositions(),
+            s = e.getBoundingClientRect(),
+            a = s.height || window.innerHeight,
+            l = s.width || window.innerWidth,
+            r = this._gridSize.w,
+            d = this._gridSize.h,
+            c = this._gridMargin.left,
+            p = this._gridMargin.top,
+            m = Math.floor((a - p) / d) || 1,
+            u = new Set,
+            h = (e, t) => {
+                const i = Math.round((e - c) / r),
+                    n = Math.round((t - p) / d);
+                u.add(`${i},${n}`)
+            },
+            w = () => {
+                let e = 0,
+                    t = 0;
+                for (; u.has(`${e},${t}`);) t++, t >= m && (t = 0, e++);
+                return {
+                    x: c + e * r,
+                    y: p + t * d
+                }
+            },
+            g = document.createDocumentFragment(),
+            f = (e, i, n, s, m, f, b = null) => {
+                const y = this.itemTemplate.content.firstElementChild.cloneNode(!0);
+                let x, v, k = i;
+                b && b.name.toLowerCase().endsWith(".lnk") && y.classList.add("shortcut"), y.querySelector("icontitle").textContent = e, y.querySelector("img").src = k, y.addEventListener("dblclick", m), y.dataset.filePath = n, y.dataset.isSystem = String(f), y.dataset.itemType = s, f ? ("回收站" === e && (this._recycleBinIconElement = y.querySelector("img")), y.addEventListener("contextmenu", t => {
+                    t.preventDefault(), t.stopPropagation(), "回收站" === e ? this._showRecycleBinContextMenu(t, DiskManager.RECYCLE_BIN_PATH, y, !0) : this._showItemContextMenu(t, n, y, !0)
+                })) : y.addEventListener("contextmenu", e => {
+                    e.preventDefault(), e.stopPropagation(), this._showItemContextMenu(e, n, y, !0)
+                });
+                let $ = o[n];
+                if (t.autoArrange) {
+                    const e = w();
+                    x = e.x, v = e.y, h(x, v)
+                } else {
+                    let e = !1;
+                    if ($ && $.x < l - 20 && $.y < a - 20)
+                        if (x = $.x, v = $.y, t.alignGrid) {
+                            let t = Math.round((x - c) / r),
+                                i = Math.round((v - p) / d);
+                            t < 0 && (t = 0), i < 0 && (i = 0), u.has(`${t},${i}`) || (x = c + t * r, v = p + i * d, e = !0)
+                        } else e = !0;
+                    if (!e) {
+                        const e = w();
+                        x = e.x, v = e.y
+                    }
+                    h(x, v)
+                }
+                return y.style.left = `${x}px`, y.style.top = `${v}px`, this._setupDesktopIconDrag(y, n), g.appendChild(y), y
+            };
+        f("我的电脑", "res/icons/mycomputer.png", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler empty.png", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
+        try {
+            let e = await dm.open(n);
+            if (!e || "folder" !== e.type) try {
+                await dm.mkdir(n), e = await dm.open(n)
+            } catch (e) {
+                return void(this._isSettingUpDesktop = !1)
+            }
+            let o = await dm.list(n);
+            o = o.filter(e => !(this.hiddenFiles.includes(e.name) && !i || e.metadata && e.metadata.hidden && !i)), o = this._sortNodes(o, t.sort);
+            for (const e of o) {
+                const t = await ExplorerWindow.determineIconName(e),
+                    i = "true" === localStorage.getItem(`user_${shell._currentUser}.showFileExtensions`);
+                let n = e.name;
+                const o = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";
+                if ("file" === e.type && !i && this.icons[o]) {
+                    const e = n.lastIndexOf(".");
+                    e > 0 && (n = n.substring(0, e))
+                }
+                f(n, t.src, e.id, e.type, async () => this._handleItemDoubleClick(e.id, e.type, o, null, null, e), !1, e)
+            }
+        } catch (e) {}
+        e.appendChild(g), this._isSettingUpDesktop = !1, this._desktopSetupQueued && (this._desktopSetupQueued = !1, setTimeout(() => this.setupDesktop(), 0))
+    }
+    async _reorganizeAndSave(e = null) {
+        if (!shell._currentUser) return;
+        const t = this._getDesktopSettings(),
+            i = e || t.sort,
+            n = `C:/Documents and Settings/${shell._currentUser}/Desktop`,
+            o = "true" === localStorage.getItem(`user_${shell._currentUser}.showHiddenContents`);
+        let s = await dm.list(n);
+        s = s.filter(e => !(this.hiddenFiles.includes(e.name) && !o || e.metadata ?.hidden && !o)), this._sortNodes(s, i);
+        const a = wm._desktop ?.querySelector("scene_iconspace"),
+            l = a ? a.getBoundingClientRect().height : window.innerHeight,
+            r = {};
+        let d = 0;
+        ["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].forEach(e => {
+            r[e] = this._calculateAutoPosition(d++, l)
+        }), s.forEach(e => {
+            r[e.id] = this._calculateAutoPosition(d++, l)
+        });
+        const c = `user_${shell._currentUser}.desktopIconsLayout`;
+        localStorage.setItem(c, JSON.stringify(r)), e ? (t.sort = e, this._saveDesktopSettings(t)) : this.setupDesktop()
+    }
+    _showDesktopContextMenu(e) {
+        wm._desktop.querySelectorAll("contextmenu.visible:not(.taskbar-menu)").forEach(e => e.remove());
+        const t = this._getDesktopSettings(),
+            i = (e, t, i = "normal", n = !1, o = "checkbox") => "divider" === i ? {
+                type: "divider"
+            } : {
+                label: e,
+                action: t,
+                checked: n,
+                checkType: o
+            },
+            n = e => {
+                this._reorganizeAndSave(e)
+            },
+            o = e => {
+                t[e] = !t[e], "autoArrange" === e && !0 === t[e] || "alignGrid" === e && !0 === t[e] ? (this._saveDesktopSettings(t), this._reorganizeAndSave(null)) : this._saveDesktopSettings(t)
+            },
+            s = [{
+                label: "排列图标",
+                submenu: [i("Name", () => n("name"), "normal", "name" === t.sort, "radio"), i("大小", () => n("size"), "normal", "size" === t.sort, "radio"), i("Type", () => n("type"), "normal", "type" === t.sort, "radio"), i("Modified", () => n("modified"), "normal", "modified" === t.sort, "radio"), i("", null, "divider"), i("Auto Arrange", () => o("autoArrange"), "normal", t.autoArrange, "checkbox"), i("Align to Grid", () => o("alignGrid"), "normal", t.alignGrid, "checkbox"), i("", null, "divider"), i("Show Desktop Icons", () => o("showIcons"), "normal", t.showIcons, "checkbox")],
+                isSubmenuHolder: !0
+            }, {
+                label: "刷新",
+                action: async () => {
+                    document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", await this.setupDesktop(), document.body.style.cursor = ""
+                }
+            }, {
+                type: "divider"
+            }, {
+                label: "粘贴",
+                action: () => this._handlePaste(`C:/Documents and Settings/${shell._currentUser}/Desktop`, null),
+                disabled: !this.clipboard
+            }, {
+                label: "Paste Shortcut",
+                action: () => {},
+                disabled: !0
+            }, {
+                type: "divider"
+            }, {
+                label: "新建",
+                submenu: [{
+                    label: "文件夹",
+                    action: () => this._handleNewItem("new-folder", `C:/Documents and Settings/${shell._currentUser}/Desktop`, null)
+                }, {
+                    label: "文本文档",
+                    action: () => this._handleNewItem("new-txt", `C:/Documents and Settings/${shell._currentUser}/Desktop`, null)
+                }, {
+                    label: "Bitmap Image",
+                    action: () => this._handleNewItem("new-bmp", `C:/Documents and Settings/${shell._currentUser}/Desktop`, null)
+                }, {
+                    type: "divider"
+                }, {
+                    label: "Upload from Computer...",
+                    action: () => this._handleNewItem("upload-computer", `C:/Documents and Settings/${shell._currentUser}/Desktop`, null)
+                }],
+                isSubmenuHolder: !0
+            }, {
+                type: "divider"
+            }, {
+                label: "属性",
+                action: () => apps.load("desk").then(e => {
+                    e && e.start()
+                })
+            }],
+            a = document.createElement("contextmenu");
+        a.classList.add("visible"), wm._contextParent = wm._desktop;
+        const l = document.createElement("ul");
+        s.forEach(e => this._addMenuItemToUl(l, e, a, null)), a.appendChild(l), wm._desktop.appendChild(a), this._positionContextMenu(e, a, wm._desktop)
+    }
+    async updateRecycleBinIconState() {
+        if (!this._recycleBinIconElement) {
+            const e = wm._desktop ?.querySelector("scene_iconspace");
+            if (e) {
+                const t = Array.from(e.querySelectorAll('fsicon[data-is-system="true"]')).find(e => "回收站" === e.querySelector("icontitle") ?.textContent);
+                t && (this._recycleBinIconElement = t.querySelector("img"))
+            }
+            if (!this._recycleBinIconElement) return
+        }
+        try {
+            const e = await dm.getRecycleBinStatus();
+            this._recycleBinIconElement.src = "res/icons/" + (e.isEmpty ? "recycler empty.png" : "recycler full.png")
+        } catch (e) {
+            this._recycleBinIconElement.src = "res/icons/recycler empty.png"
+        }
+    }
+    _updateContextMenuPasteStates() {
+        document.querySelectorAll("app.explorer").forEach(e => {
+            const t = e.explorerWindowInstance;
+            if (t ?.window) {
+                const e = t.window.querySelector("contextmenu.visible");
+                if (e) {
+                    const t = e.querySelector('li[data-action="paste-clipboard"]');
+                    t && t.classList.toggle("disabled", !this.clipboard)
+                }
+            }
+        });
+        const e = wm._desktop ?.querySelector("scene_desktop > contextmenu.visible");
+        if (e) {
+            const t = e.querySelector('li[data-action="paste-clipboard"]');
+            t && t.classList.toggle("disabled", !this.clipboard)
+        }
+    }
+    async _getEffectiveFileAssociation(e) {
+        const t = `fileAssoc_${e.toLowerCase()}`,
+            i = localStorage.getItem(t);
+        let n = null,
+            o = "Unknown Application",
+            s = "default.png";
+        if (i) try {
+            const e = JSON.parse(i);
+            if (e && e.exePath && e.appName) {
+                if (n = e.exePath, o = e.appName, n.startsWith("C:/")) try {
+                    const e = await dm.open(n);
+                    if (e && e.content) {
+                        let t = e.content instanceof Blob ? await e.content.text() : e.content;
+                        s = JSON.parse(t).icon || "defaultapp.png"
+                    }
+                } catch (e) {
+                    s = "defaultapp.png"
+                } else {
+                    const e = this.appDisplayInfo[n];
+                    e && (s = e.icon)
+                }
+                return {
+                    appId: n,
+                    appName: o,
+                    icon: s
+                }
+            }
+        } catch (e) {}
+        const a = this.openWithDefinitions[e.toLowerCase()];
+        if (!a || !a.defaultApp) {
+            const t = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const n = localStorage.key(i);
+                if (n.endsWith("_associations") && JSON.parse(localStorage.getItem(n) || "[]").includes(e.toLowerCase())) {
+                    const e = n.replace("installedApp_", "").replace("_associations", ""),
+                        i = localStorage.getItem(`installedApp_DisplayName_${e}`);
+                    if (i) {
+                        const e = `C:/Program Files/${i}/${i}.exe`;
+                        t.push({
+                            appId: e,
+                            appName: i
+                        })
+                    }
+                }
+            }
+            if (1 === t.length) {
+                const e = t[0];
+                try {
+                    const t = await dm.open(e.appId),
+                        i = JSON.parse(await t.content.text());
+                    e.icon = i.icon || "defaultapp.png"
+                } catch (t) {
+                    e.icon = "defaultapp.png"
+                }
+                return e
+            }
+        }
+        const l = this.openWithDefinitions[e.toLowerCase()];
+        if (l && l.defaultApp) {
+            const e = l.defaultApp,
+                t = this.appDisplayInfo[e];
+            if (t) return {
+                appId: e,
+                appName: t.name,
+                icon: t.icon
+            }
+        }
+        return {
+            appId: null,
+            appName: "Unknown Application",
+            icon: "default.png"
+        }
+    }
+    _setupAppHandlers() {
+        this.handlers = {};
+        const genericExeRunner = async (e, t, i) => {
+            await apps.load(e, {
+                filePath: e,
+                fileNode: i
+            })
+        };
+        this.handlers.exe = genericExeRunner, this.handlers.com = genericExeRunner, this.handlers.bat = genericExeRunner, this.handlers.zip = (e, t, i) => this._handleExtract(e, t ? t.pwd : null), this.handlers.lnk = async (filePath, windowReference, fileNode) => {
+            const node = fileNode || await dm.open(filePath);
+            if (node && "file" === node.type) try {
+                let contentStr = node.content;
+                if (contentStr instanceof Blob && (contentStr = await contentStr.text()), "string" != typeof contentStr || !contentStr.trim()) return;
+                let targetToOpen = null,
+                    parsedLinkData = null;
+                try {
+                    parsedLinkData = JSON.parse(contentStr)
+                } catch (e) {}
+                if (parsedLinkData ?.action) {
+                    try {
+                        eval(parsedLinkData.action)
+                    } catch (e) {
+                        TypeError
+                    }
+                    return
+                }
+                if (parsedLinkData ?.target ? targetToOpen = parsedLinkData.target : "string" == typeof contentStr && (contentStr.startsWith("C:/") || contentStr.startsWith("D:/") || contentStr.startsWith("E:/") || contentStr.startsWith("http:") || contentStr.startsWith("https:")) && (targetToOpen = contentStr.trim()), !targetToOpen) throw new Error("LNK content invalid or target not specified."); {
+                    const e = targetToOpen.split(".").pop().toLowerCase(),
+                        t = "true" === localStorage.getItem("openFoldersInNewWindow"),
+                        i = await dm.open(targetToOpen).catch(() => null);
+                    if (!i || "file" !== i.type || "exe" !== e && "com" !== e && "bat" !== e)
+                        if (i && "file" === i.type) this._handleItemDoubleClick(targetToOpen, i.type, e, null, windowReference, i);
+                        else if (i && "folder" === i.type) t || !windowReference ? this.open(targetToOpen) : windowReference ?.navigate ? windowReference.navigate(targetToOpen) : this.open(targetToOpen);
+                    else {
+                        if (!targetToOpen.startsWith("http:") && !targetToOpen.startsWith("https:")) throw new Error("LNK target is not a valid file, folder, or URL, or does not exist.");
+                        await apps.load("iexplore").then(e => {
+                            e ?.start && e.start({
+                                contents: targetToOpen
+                            })
+                        })
+                    } else await apps.load(targetToOpen, {
+                        filePath: targetToOpen,
+                        fileNode: i
+                    })
+                }
+            } catch (e) {
+                dialogHandler.spawnDialog({
+                    title: "Error Opening Shortcut",
+                    text: `Could not open shortcut: "${dm.basename(filePath)}". ${e.message}`,
+                    icon: "error",
+                    buttons: [
+                        ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                    ]
+                })
+            } else dialogHandler.spawnDialog({
+                title: "错误",
+                text: `Shortcut target "${dm.basename(filePath)}" not found or is not a file.`,
+                icon: "error",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        };
+        for (const e in this.openWithDefinitions) {
+            if ("_unknown_" === e || this.handlers[e]) continue;
+            const t = this.openWithDefinitions[e];
+            t.defaultApp && (this.handlers[e] = async (t, i, n) => {
+                const o = (await this._getEffectiveFileAssociation(e)).appId;
+                if (!o) return void this._showOpenWithDialog(t, e, n);
+                let s = {
+                    filePath: t,
+                    fileNode: n
+                };
+                const a = await apps.load(o, s);
+                a && "function" == typeof a.start && !a._handledNewDataInLoad && await a.start(s)
+            })
+        }
+    }
+    async _handleItemDoubleClick(itemPath, itemType, extension, itemElement, explorerWindowInstance = null, fileNode = null) {
+        if ("true" !== itemElement ?.dataset.isSystem)
+            if ("folder" === itemType) {
+                const e = "true" === localStorage.getItem("openFoldersInNewWindow");
+                e || !explorerWindowInstance ? this.open(itemPath) : explorerWindowInstance.navigate(itemPath)
+            } else if ("file" === itemType) {
+            const extLower = extension.toLowerCase(),
+                nodeToPass = fileNode || await dm.open(itemPath);
+            try {
+                let contentStr = nodeToPass.content;
+                if (contentStr instanceof Blob && (contentStr = await contentStr.text()), "string" == typeof contentStr && contentStr.trim().startsWith("{")) {
+                    const parsedContent = JSON.parse(contentStr);
+                    if (parsedContent && parsedContent.action) return void eval(parsedContent.action)
+                }
+            } catch (e) {}
+            if (this.handlers[extLower] && ["exe", "com", "bat", "lnk", "zip", "wsz"].includes(extLower)) return void this.handlers[extLower](itemPath, explorerWindowInstance, nodeToPass);
+            const association = await this._getEffectiveFileAssociation(extLower);
+            if (association && association.appId) {
+                const e = await apps.load(association.appId, {
+                    filePath: itemPath,
+                    fileNode: nodeToPass
+                });
+                e && "function" == typeof e.start && e.start({
+                    filePath: itemPath,
+                    fileNode: nodeToPass
+                })
+            } else this._showOpenWithDialog(itemPath, extLower, nodeToPass)
+        }
+    }
+    open(e = "") {
+        const t = this.template.content.firstElementChild.cloneNode(!0),
+            i = new ExplorerWindow(t, this.itemTemplate, this, e);
+        return wm._windows[i.hWnd] && (wm._windows[i.hWnd].explorerWindowInstance = i), i
+    }
+    _setClipboard(e, t = "copy") {
+        this.clipboard = {
+            path: e,
+            operation: t,
+            name: dm.basename(e)
+        }, document.dispatchEvent(new CustomEvent("clipboardUpdated", {
+            detail: this.clipboard
+        }))
+    }
+    async _handlePaste(e, t) {
+        if (!this.clipboard ?.path) return;
+        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        const i = this.clipboard.path,
+            n = this.clipboard.operation;
+        var o;
+        o = `Pasting "${this.clipboard.name}"...`, t ?.showLoadingOverlay ?.(o);
+        try {
+            "copy" === n ? await dm.copy(i, e) : "cut" === n && (await dm.move(i, e), this.clipboard = null, document.dispatchEvent(new CustomEvent("clipboardUpdated", {
+                detail: null
+            })))
+        } catch (e) {
+            dialogHandler.spawnDialog({
+                title: "Paste Error",
+                text: e.message,
+                icon: "error",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        } finally {
+            t ?.hideLoadingOverlay ?.(), document.body.style.cursor = ""
+        }
+    }
+    async _uploadFiles(e, t, i) {
+        if (!e || 0 === e.length) return;
+        const n = dm.basename(t) || "root",
+            o = document.createElement("div");
+        o.innerHTML = `<p>Uploading to ${n}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="upload-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        const s = dialogHandler.spawnDialog({
+                title: "Uploading...",
+                text: o.innerHTML,
+                icon: "info",
+                noClose: !0,
+                buttons: []
+            }),
+            a = wm._windows[s],
+            l = a ?.querySelector("progress"),
+            r = a ?.querySelector("#upload-status-text");
+        let d = 0;
+        const c = e.length;
+        try {
+            for (let i = 0; i < e.length; i++) {
+                const n = e[i];
+                r && (r.textContent = `Uploading: ${n.name}`);
+                let o = n.name,
+                    s = 1,
+                    a = dm.join(t, o);
+                for (; await dm.open(a);) {
+                    const e = o.includes(".") ? o.substring(o.lastIndexOf(".")) : "",
+                        i = o.includes(".") ? o.substring(0, o.lastIndexOf(".")) : o;
+                    o = `${i} (${s})${e}`, a = dm.join(t, o), s++
+                }
+                await dm.writeFile(a, n, {
+                    suppressEvents: !0
+                }), d++, l && (l.value = Math.round(d / c * 100))
+            }
+            i ? i.reload() : this.setupDesktop(), wm._windows[s] && wm.closeWindow(s), dialogHandler.spawnDialog({
+                icon: "info",
+                title: "Upload Complete",
+                text: `${d} file(s) successfully uploaded to ${n}.`,
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        } catch (e) {
+            wm._windows[s] && wm.closeWindow(s), dialogHandler.spawnDialog({
+                icon: "error",
+                text: `Could not upload files: ${e.message}`,
+                title: "Upload Error"
+            })
+        }
+    }
+    async _handleNewItem(e, t, i) {
+        const n = () => i ?.hideLoadingOverlay ?.();
+        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        try {
+            let s, a, l, r = !1;
+            switch (e) {
+                case "new-folder":
+                    s = "New Folder", a = "", l = null;
+                    break;
+                case "new-txt":
+                    s = "New Text Document", a = ".txt", l = "";
+                    break;
+                case "new-bmp":
+                    s = "New Bitmap Image", a = ".bmp", l = new Blob([], {
+                        type: "image/bmp"
+                    });
+                    break;
+                case "upload-computer":
+                    r = !0;
+                    break;
+                default:
+                    return
+            }
+            if (r) {
+                const e = document.createElement("input");
+                e.type = "file", e.multiple = !0, e.onchange = e => {
+                    this._uploadFiles(e.target.files, t, i)
+                }, e.click()
+            } else {
+                let r = s + a,
+                    d = 1,
+                    c = dm.join(t, r);
+                for (; await dm.open(c);) r = `${s} (${d})${a}`, c = dm.join(t, r), d++;
+                o = `Creating "${r}"...`, i ?.showLoadingOverlay ?.(o), "new-folder" === e ? await dm.mkdir(c) : await dm.writeFile(c, l), n();
+                const p = !i && t.startsWith(`C:/Documents and Settings/${shell._currentUser}/Desktop`);
+                setTimeout(() => {
+                    const e = p ? wm._desktop.querySelector("scene_iconspace") : i.window.querySelector("items"),
+                        t = Array.from(e.querySelectorAll("fsicon")).find(e => e.dataset.filePath === c);
+                    t && this._initiateRename(t, c, p)
+                }, 250)
+            }
+        } catch (e) {
+            n(), dialogHandler.spawnDialog({
+                icon: "error",
+                text: `Could not create item: ${e.message}`,
+                title: "错误"
+            })
+        } finally {
+            document.body.style.cursor = ""
+        }
+        var o
+    }
+    async _initiateRename(e, t, i = !1) {
+        const n = e.querySelector("icontitle"),
+            o = n.textContent,
+            s = dm.basename(t);
+        n.style.pointerEvents = "auto", n.contentEditable = !0, n.textContent = s, n.focus();
+        const a = window.getSelection(),
+            l = document.createRange();
+        let r = s.length;
+        if ("true" !== localStorage.getItem(shell._currentUser ? `user_${shell._currentUser}.showFileExtensions` : "showFileExtensions") && s.includes(".")) {
+            const e = s.lastIndexOf(".");
+            e > 0 && (r = e)
+        }
+        try {
+            l.setStart(n.firstChild || n, 0), l.setEnd(n.firstChild || n, r)
+        } catch (e) {
+            l.selectNodeContents(n)
+        }
+        a.removeAllRanges(), a.addRange(l);
+        const d = async () => {
+                n.removeEventListener("blur", d), n.removeEventListener("keydown", c), document.removeEventListener("pointerdown", p, !0), n.contentEditable = !1, n.style.pointerEvents = "";
+                const e = n.textContent.trim();
+                if (e && e !== s) try {
+                    await dm.rename(t, e)
+                } catch (e) {
+                    n.textContent = o, dialogHandler.spawnDialog({
+                        title: "Rename Error",
+                        text: e.message,
+                        icon: "error",
+                        buttons: [
+                            ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                        ]
+                    })
+                } else n.textContent = o
+            },
+            c = e => {
+                "Enter" === e.key ? (e.preventDefault(), d()) : "Escape" === e.key && (e.preventDefault(), n.removeEventListener("blur", d), n.removeEventListener("keydown", c), document.removeEventListener("pointerdown", p, !0), n.contentEditable = !1, n.style.pointerEvents = "", n.textContent = o)
+            },
+            p = e => {
+                e.target !== n && d()
+            };
+        n.addEventListener("blur", d), n.addEventListener("keydown", c), document.addEventListener("pointerdown", p, !0)
+    }
+    async _handleDelete(e, t) {
+        e.endsWith("_VIRTUAL") ? dialogHandler.spawnDialog({
+            title: "错误",
+            text: "System items cannot be moved to the Recycle Bin.",
+            icon: "error",
+            buttons: [
+                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+            ]
+        }) : dialogHandler.spawnDialog({
+            title: "Confirm File Delete",
+            text: `Are you sure you want to send "${dm.basename(e)}" to the Recycle Bin?`,
+            icon: "question",
+            buttons: [
+                ["是", async i => {
+                    var n;
+                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", n = `Sending "${dm.basename(e)}" to Recycle Bin...`, t ?.showLoadingOverlay ?.(n);
+                    try {
+                        await dm.delete(e)
+                    } catch (e) {
+                        dialogHandler.spawnDialog({
+                            title: "错误",
+                            text: e.message,
+                            icon: "error",
+                            buttons: [
+                                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                            ]
+                        })
+                    } finally {
+                        t ?.hideLoadingOverlay ?.(), document.body.style.cursor = ""
+                    }
+                }],
+                ["否", e => wm.closeWindow(e.target.closest("app").id)]
+            ]
+        })
+    }
+    async _showOpenWithDialog(e, t, i = null) {
+        const n = document.createElement("template");
+        n.innerHTML = this.openWithDialogTemplate;
+        const o = n.content.firstElementChild.cloneNode(!0),
+            s = o.querySelector("#ow-filename"),
+            a = o.querySelector(".ow-file-icon"),
+            l = o.querySelector("#ow-recommended-programs"),
+            r = o.querySelector("#ow-other-programs"),
+            d = o.querySelector("#ow-ok-btn"),
+            c = o.querySelector("#ow-cancel-btn"),
+            p = o.querySelector("#ow-look-on-web"),
+            m = i || await dm.open(e);
+        if (s.textContent = m ? m.name : dm.basename(e), m) {
+            const e = await ExplorerWindow.determineIconName(m);
+            a.src = e.src
+        } else a.src = "res/icons/default.png";
+        let u = null,
+            h = null;
+        const w = (t || "").toLowerCase(),
+            g = this.openWithDefinitions[w] || this.openWithDefinitions._unknown_;
+        if ("exe" === w || "lnk" === w) {
+            const e = o.querySelector("form");
+            e && (e.style.display = "none")
+        }
+        const f = new Map;
+        for (let e = 0; e < localStorage.length; e++) {
+            const t = localStorage.key(e);
+            if (t.startsWith("installedApp_DisplayName_")) {
+                t.substring(25);
+                const e = localStorage.getItem(t);
+                if (e) {
+                    const t = `C:/Program Files/${e}`;
+                    f.set(e, {
+                        name: e,
+                        exePath: `${t}/${e}.exe`,
+                        icon: `${t}/icon.png`
+                    })
+                }
+            }
+        }
+        const b = async (e, t) => {
+                const i = document.createElement("li");
+                i.style.cssText = "display: flex; align-items: center; padding: 3px 5px; cursor: default; user-select: none; border: 1px solid transparent;";
+                const n = document.createElement("img"),
+                    s = t.icon.startsWith("C:/") ? dm.getVfsUrl(t.icon) : `res/icons/${t.icon}`;
+                n.src = s, n.alt = "", n.style.cssText = "width: 16px; height: 16px; margin-right: 5px; object-fit: contain;";
+                const a = document.createElement("span");
+                return a.textContent = t.name, i.appendChild(n), i.appendChild(a), i.dataset.appId = e, i.onclick = () => {
+                    o.querySelectorAll(".ow-program-list-box-inline li.selected").forEach(e => {
+                        e.classList.remove("selected"), e.style.backgroundColor = "", e.style.color = "";
+                        const t = e.querySelector("img");
+                        t && (t.style.filter = "")
+                    }), i.classList.add("selected"), i.style.backgroundColor = "var(--selected-bg, #316AC5)", i.style.color = "var(--selected-text, white)", n.style.filter = "brightness(0) invert(1)", u = e, h = t, d.classList.remove("disabled")
+                }, i.ondblclick = () => {
+                    u = e, h = t, d.click()
+                }, i
+            },
+            y = { ...this.appDisplayInfo
+            };
+        f.forEach((e, t) => {
+            y[e.exePath] = e
+        });
+        const x = new Set(g.recommended || []);
+        for (const e in y) {
+            const t = y[e],
+                i = await b(e, t);
+            i && (x.has(e) || g === this.openWithDefinitions._unknown_ && this.appDisplayInfo[e] ? l.appendChild(i) : r.appendChild(i))
+        }
+        const v = wm.createNewWindow("openWithDialog", o, {
+            skipIteratedPosition: !0,
+            noTaskbarButton: !0
+        });
+        wm.setCaption(v, "Open With"), wm.setSize(v, 380, "auto"), wm.setDialog(v), wm.removeIcon(v), d.onclick = async () => {
+            if (u && h) {
+                const t = o.querySelector("#ow-always-use-checkbox");
+                if (t && t.checked && "exe" !== w && "lnk" !== w) {
+                    const e = `fileAssoc_${w}`,
+                        t = {
+                            appName: h.name,
+                            exePath: u
+                        },
+                        i = localStorage.getItem(e),
+                        n = JSON.stringify(t);
+                    localStorage.setItem(e, n), window.dispatchEvent(new StorageEvent("storage", {
+                        key: e,
+                        oldValue: i,
+                        newValue: n,
+                        storageArea: localStorage
+                    }))
+                }
+                const i = await apps.load(u, {
+                    filePath: e,
+                    fileNode: m
+                });
+                i && "function" == typeof i.start && i.start({
+                    filePath: e,
+                    fileNode: m
+                }), wm.closeWindow(v)
+            }
+        }, c.onclick = () => wm.closeWindow(v), p.onclick = e => {
+            e.preventDefault(), apps.load("iexplore").then(e => {
+                e ?.start && e.start({
+                    contents: `https://www.google.com/search?q=open+${t}+file+online`
+                })
+            })
+        }
+    }
+    async _showItemContextMenu(e, t, i, n = !1) {
+        wm._desktop.querySelectorAll("contextmenu.visible:not(.taskbar-menu)").forEach(e => e.remove());
+        const o = document.createElement("contextmenu");
+        o.classList.add("visible");
+        const s = document.createElement("ul"),
+            a = i.dataset.itemType,
+            l = "true" === i.dataset.isSystem,
+            r = n ? null : i.closest("app.explorer") ?.explorerWindowInstance,
+            d = !n && r && r.pwd === DiskManager.RECYCLE_BIN_PATH,
+            c = "file" === a ? dm.basename(t).split(".").pop().toLowerCase() : "",
+            p = ["jpg", "jpeg", "png", "gif", "bmp"].includes(c);
+        let m;
+        const u = "file" === a ? await dm.open(t) : null;
+        if (d) m = [{
+            label: "还原",
+            action: async () => {
+                r && r.showLoadingOverlay(`Restoring "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                try {
+                    await dm.restoreFromRecycleBin(t)
+                } catch (e) {
+                    dialogHandler.spawnDialog({
+                        title: "Restore Error",
+                        text: e.message,
+                        icon: "error"
+                    })
+                } finally {
+                    r && r.hideLoadingOverlay(), document.body.style.cursor = ""
+                }
+            },
+            default: !0
+        }, {
+            type: "divider"
+        }, {
+            label: "剪切",
+            disabled: !0
+        }, {
+            label: "复制",
+            disabled: !0
+        }, {
+            type: "divider"
+        }, {
+            label: "删除",
+            action: () => dialogHandler.spawnDialog({
+                title: "Confirm File Delete",
+                text: `Are you sure you want to permanently delete "${dm.basename(t)}"?`,
+                icon: "question",
+                buttons: [
+                    ["是", async e => {
+                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`Deleting "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                        try {
+                            await dm.permanentDelete(t)
+                        } catch (e) {
+                            dialogHandler.spawnDialog({
+                                title: "Delete Error",
+                                text: e.message,
+                                icon: "error"
+                            })
+                        } finally {
+                            r && r.hideLoadingOverlay(), document.body.style.cursor = ""
+                        }
+                    }],
+                    ["否", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        }, {
+            label: "重命名",
+            disabled: !0
+        }, {
+            type: "divider"
+        }, {
+            label: "属性",
+            action: async () => {
+                const e = await dm.open(t);
+                e ?.metadata ?.originalPath ? dialogHandler.spawnDialog({
+                    title: `${e.name} Properties`,
+                    text: `Original Location: ${e.metadata.originalPath}<br>Date Deleted: ${new Date(e.metadata.recycledAt||0).toLocaleString()}<br>Type: ${e.type}`,
+                    icon: "info"
+                }) : this._showProperties(t)
+            }
+        }];
+        else {
+            if (l && "RECYCLE_BIN_VIRTUAL" === t) return void this._showRecycleBinContextMenu(e, DiskManager.RECYCLE_BIN_PATH, i, n);
+            let o = [],
+                s = [];
+            if ("file" === a) {
+                const e = this.openWithDefinitions[c] || this.openWithDefinitions._unknown_,
+                    i = await this._getEffectiveFileAssociation(c),
+                    n = new Set(e.recommended || []);
+                for (let e = 0; e < localStorage.length; e++) {
+                    const t = localStorage.key(e);
+                    if (t.endsWith("_associations") && JSON.parse(localStorage.getItem(t) || "[]").includes(c)) {
+                        const e = t.replace("installedApp_", "").replace("_associations", ""),
+                            i = localStorage.getItem(`installedApp_DisplayName_${e}`);
+                        if (i) {
+                            const e = `C:/Program Files/${i}/${i}.exe`;
+                            n.add(e)
+                        }
+                    }
+                }
+                for (const e of n) {
+                    let n = this.appDisplayInfo[e];
+                    if (!n && e.startsWith("C:/") && e.toLowerCase().endsWith(".exe")) try {
+                        const t = await dm.open(e);
+                        let i = "string" == typeof t.content ? t.content : await t.content.text();
+                        const o = JSON.parse(i);
+                        n = {
+                            name: dm.basename(e).replace(/\.exe$/i, ""),
+                            icon: o.icon || "defaultapp.png"
+                        }
+                    } catch (e) {
+                        continue
+                    }
+                    if (n) {
+                        const s = async () => {
+                            const i = await apps.load(e, {
+                                filePath: t,
+                                fileNode: u
+                            });
+                            i && "function" == typeof i.start && i.start({
+                                filePath: t,
+                                fileNode: u
+                            })
+                        };
+                        o.push({
+                            label: n.name,
+                            action: s,
+                            default: i.appId === e
+                        })
+                    }
+                }
+                o.length > 0 && o.push({
+                    type: "divider"
+                }), o.push({
+                    label: "Choose Program...",
+                    action: () => this._showOpenWithDialog(t, c, u)
+                })
+            }
+            m = "zip" === c ? [{
+                label: "Extract All...",
+                action: () => this._handleExtract(t, n ? `C:/Documents and Settings/${shell._currentUser}/Desktop` : r.pwd),
+                default: !0
+            }, {
+                type: "divider"
+            }] : [{
+                label: "打开",
+                action: () => this._handleItemDoubleClick(t, a, c, i, r, u),
+                default: !0
+            }], "file" === a && o.length > 0 && m.push({
+                label: "Open With",
+                submenu: o,
+                isSubmenuHolder: !0
+            }), "folder" !== a || l || m.push({
+                label: "资源管理器",
+                action: () => this.open(t)
+            }), s.push({
+                label: "Compressed (zipped) Folder",
+                action: () => this._handleCompress(t, n ? `C:/Documents and Settings/${shell._currentUser}/Desktop` : r.pwd)
+            }), s.push({
+                label: "Local Computer (Download)",
+                action: () => this._handleDownload(t)
+            }), m.push({
+                label: "发送到",
+                submenu: s,
+                isSubmenuHolder: !0
+            }), p && !l && "file" === a && (m.push({
+                type: "divider"
+            }), m.push({
+                label: "Set as Desktop Background",
+                action: async () => {
+                    if (document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", !shell._currentUser) return;
+                    const e = `user_${shell._currentUser}`;
+                    localStorage.setItem(`${e}.customWallpaperPath`, t), localStorage.setItem(`${e}.userWallpaper`, t), localStorage.setItem(`${e}.userWallpaperMode`, "stretch");
+                    const i = localStorage.getItem(`${e}.desktopBgColor`) || getComputedStyle(document.documentElement).getPropertyValue("--desktop").trim();
+                    await themehandler.changeWallpaper(t, "stretch", i), document.body.style.cursor = ""
+                }
+            })), m.push({
+                type: "divider"
+            }), m.push({
+                label: "剪切",
+                action: () => this._setClipboard(t, "cut"),
+                disabled: l
+            }, {
+                label: "复制",
+                action: () => this._setClipboard(t, "copy"),
+                disabled: l
+            }, {
+                type: "divider"
+            }, {
+                label: "删除",
+                action: () => this._handleDelete(t, r),
+                disabled: l
+            }, {
+                label: "重命名",
+                action: () => this._initiateRename(i, t, n),
+                disabled: l
+            }, {
+                type: "divider"
+            }, {
+                label: "属性",
+                action: () => this._showProperties(t)
+            }), m = m.filter(Boolean)
+        }
+        m.forEach(e => this._addMenuItemToUl(s, e, o, r)), o.appendChild(s);
+        const h = n ? wm._desktop : r.window;
+        h.appendChild(o), this._positionContextMenu(e, o, h)
+    }
+    _showRecycleBinContextMenu(e, t, i, n = !1) {
+        wm._desktop.querySelectorAll("contextmenu.visible:not(.taskbar-menu)").forEach(e => e.remove());
+        const o = document.createElement("contextmenu");
+        o.classList.add("visible");
+        const s = document.createElement("ul");
+        [{
+            label: "打开",
+            action: () => this.open(t),
+            default: !0
+        }, {
+            label: "资源管理器",
+            action: () => this.open(t)
+        }, {
+            type: "divider"
+        }, {
+            label: "清空回收站",
+            action: async () => {
+                const e = await dm.getRecycleBinStatus();
+                e.isEmpty ? dialogHandler.spawnDialog({
+                    title: "回收站",
+                    text: "The Recycle Bin is already empty.",
+                    icon: "info",
+                    buttons: [
+                        ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                    ]
+                }) : dialogHandler.spawnDialog({
+                    title: "Confirm Action",
+                    text: `Are you sure you want to permanently delete all ${e.count} item(s) in the Recycle Bin?`,
+                    icon: "question",
+                    buttons: [
+                        ["是", async e => {
+                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                            try {
+                                const e = await dm.list(t);
+                                for (const t of e) await dm.permanentDelete(t.id);
+                                shell.playSystemSound("recycle")
+                            } catch (e) {
+                                dialogHandler.spawnDialog({
+                                    title: "错误",
+                                    text: `Could not empty Recycle Bin: ${e.message}`,
+                                    icon: "error",
+                                    buttons: [
+                                        ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                                    ]
+                                })
+                            } finally {
+                                document.body.style.cursor = ""
+                            }
+                        }],
+                        ["否", e => wm.closeWindow(e.target.closest("app").id)]
+                    ]
+                })
+            }
+        }, {
+            type: "divider"
+        }, {
+            label: "属性",
+            action: () => this._showProperties("RECYCLE_BIN_VIRTUAL")
+        }].forEach(e => this._addMenuItemToUl(s, e, o, null)), o.appendChild(s);
+        const a = wm._desktop;
+        a.appendChild(o), this._positionContextMenu(e, o, a)
+    }
+    async _showFolderBackgroundContextMenu(e, t, i) {
+        wm._desktop.querySelectorAll("contextmenu.visible:not(.taskbar-menu)").forEach(e => e.remove());
+        const n = document.createElement("contextmenu");
+        n.classList.add("visible");
+        const o = document.createElement("ul"),
+            s = i && i.pwd === DiskManager.RECYCLE_BIN_PATH;
+        let a;
+        if (s) a = [{
+            label: "清空回收站",
+            action: async () => {
+                const e = await dm.getRecycleBinStatus();
+                e.isEmpty ? dialogHandler.spawnDialog({
+                    title: "回收站",
+                    text: "The Recycle Bin is already empty.",
+                    icon: "info",
+                    buttons: [
+                        ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                    ]
+                }) : dialogHandler.spawnDialog({
+                    title: "Confirm Action",
+                    text: `Are you sure you want to permanently delete all ${e.count} item(s) in the Recycle Bin?`,
+                    icon: "question",
+                    buttons: [
+                        ["是", async e => {
+                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("Emptying Recycle Bin...");
+                            try {
+                                const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
+                                for (const t of e) await dm.permanentDelete(t.id);
+                                shell.playSystemSound("recycle")
+                            } catch (e) {
+                                dialogHandler.spawnDialog({
+                                    title: "错误",
+                                    text: `Could not empty Recycle Bin: ${e.message}`,
+                                    icon: "error",
+                                    buttons: [
+                                        ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                                    ]
+                                })
+                            } finally {
+                                document.body.style.cursor = "", i && i.hideLoadingOverlay()
+                            }
+                        }],
+                        ["否", e => wm.closeWindow(e.target.closest("app").id)]
+                    ]
+                })
+            }
+        }, {
+            type: "divider"
+        }, {
+            label: "刷新",
+            action: async () => {
+                document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
+            }
+        }, {
+            type: "divider"
+        }, {
+            label: "粘贴",
+            action: () => {},
+            disabled: !0
+        }, {
+            type: "divider"
+        }, {
+            label: "新建",
+            submenu: [],
+            isSubmenuHolder: !0,
+            disabled: !0
+        }, {
+            type: "divider"
+        }, {
+            label: "属性",
+            action: () => this._showProperties(DiskManager.RECYCLE_BIN_PATH)
+        }];
+        else {
+            const e = [{
+                    label: "Compressed (zipped) Folder",
+                    action: () => this._handleCompress(t, t)
+                }, {
+                    label: "Local Computer (Download)",
+                    action: () => this._handleDownload(t)
+                }],
+                n = [{
+                    label: "文件夹",
+                    action: () => this._handleNewItem("new-folder", t, i)
+                }, {
+                    label: "文本文档",
+                    action: () => this._handleNewItem("new-txt", t, i)
+                }, {
+                    label: "Bitmap Image",
+                    action: () => this._handleNewItem("new-bmp", t, i)
+                }, {
+                    type: "divider"
+                }, {
+                    label: "Upload from Computer...",
+                    action: () => this._handleNewItem("upload-computer", t, i)
+                }];
+            a = [{
+                label: "刷新",
+                action: async () => {
+                    document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
+                }
+            }, {
+                type: "divider"
+            }, {
+                label: "粘贴",
+                action: () => this._handlePaste(t, i),
+                disabled: !this.clipboard,
+                id: "contextmenu-paste-item"
+            }, {
+                type: "divider"
+            }, {
+                label: "新建",
+                submenu: n,
+                isSubmenuHolder: !0
+            }, {
+                label: "发送到",
+                submenu: e,
+                isSubmenuHolder: !0
+            }, {
+                type: "divider"
+            }, {
+                label: "属性",
+                action: () => this._showProperties(t)
+            }]
+        }
+        a.forEach(e => this._addMenuItemToUl(o, e, n, i)), n.appendChild(o);
+        const l = i ? i.window : wm._desktop;
+        l.appendChild(n), this._positionContextMenu(e, n, l), s || this._updateContextMenuPasteStates()
+    }
+    _addMenuItemToUl(e, t, i, n) {
+        if (!t) return;
+        const o = document.createElement("li");
+        if ("divider" === t.type) o.className = "divider";
+        else {
+            if (t.id && (o.id = t.id), t.disabled && o.classList.add("disabled"), t.default && (o.style.fontWeight = "bold"), t.checked) {
+                const e = document.createElement("div");
+                e.style.gridColumn = "1", e.style.gridRow = "1", e.style.display = "flex", e.style.alignItems = "center", e.style.justifyContent = "center", e.style.fontSize = "radio" === t.checkType ? "14px" : "12px", e.innerHTML = "radio" === t.checkType ? "&#x2022;" : "&#x2713;", o.appendChild(e)
+            } else if (t.icon) {
+                const e = document.createElement("img");
+                e.src = t.icon, o.appendChild(e)
+            }
+            const e = document.createElement("span");
+            if (e.textContent = t.label, o.appendChild(e), t.isSubmenuHolder) {
+                o.classList.add("submenuholder");
+                const e = document.createElement("ul");
+                e.className = "submenu", t.submenu.forEach(t => {
+                    this._addMenuItemToUl(e, t, i, n)
+                }), o.appendChild(e)
+            } else !t.disabled && t.action && (o.onclick = e => {
+                e.stopPropagation(), i.remove(), t.action()
+            })
+        }
+        e.appendChild(o)
+    }
+    _positionContextMenu(e, t, i) {
+        const n = parseFloat(document.body.style.zoom || 100) / 100,
+            o = i.closest("taskbar") || i.matches("taskbar") || i.matches("startbtn"),
+            s = "none" === t.style.display || !t.parentElement;
+        s && (document.body.appendChild(t), t.style.visibility = "hidden", t.style.display = "block");
+        const a = t.getBoundingClientRect(),
+            l = a.width / n,
+            r = a.height / n;
+        s && (t.remove(), t.style.display = "none", t.style.visibility = ""), i.appendChild(t), t.style.display = "block";
+        const d = i.getBoundingClientRect(),
+            c = window.innerWidth,
+            p = window.innerHeight;
+        let m = e.clientX - d.left,
+            u = e.clientY - d.top;
+        e.clientX + l > c && (m = e.clientX - d.left - l), d.left + m < 0 && (m = -d.left), o ? (u = e.clientY - d.top - r, d.top + u < 0 && (u = -d.top)) : (e.clientY + r > p && (u = e.clientY - d.top - r), d.top + u < 0 && (u = -d.top)), t.style.left = m / n + "px", t.style.top = u / n + "px";
+        const h = e => {
+            t.contains(e.target) || (t.remove(), document.removeEventListener("click", h, !0), document.removeEventListener("contextmenu", h, !0))
+        };
+        setTimeout(() => {
+            document.addEventListener("click", h, !0), document.addEventListener("contextmenu", h, !0)
+        }, 0)
+    }
+    async _showProperties(e) {
+        if ("MY_COMPUTER_VIRTUAL" === e) return void apps.load("systemprops").then(e => {
+            e && e.start()
+        });
+        if ("RECYCLE_BIN_VIRTUAL" === e || e === DiskManager.RECYCLE_BIN_PATH) {
+            const e = await dm.getRecycleBinStatus(),
+                t = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">General</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="text-align:center; margin-bottom:15px; margin-top:10px;"><img src="res/icons/${e.isEmpty?"recycler empty.png":"recycler full.png"}" style="width:32px; height:32px; margin-bottom:5px;"><p style="font-weight:bold; margin:0;">Recycle Bin</p></div><hr><p>Total items: ${e.count}</p><p>Recycles files and folders you delete.</p><div style="text-align:center; margin-top:20px;"><winbutton id="empty-recycle-bin"><btnopt>Empty Recycle Bin</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>OK</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>Cancel</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>Apply</btnopt></winbutton></btncontainer></appcontentholder>`,
+                i = document.createElement("template");
+            i.innerHTML = t;
+            const n = i.content.firstElementChild.cloneNode(!0),
+                o = wm.createNewWindow("properties", n);
+            wm.setCaption(o, "Recycle Bin Properties"), wm.setIcon(o, e.isEmpty ? "recycler empty.png" : "recycler full.png"), wm.setSize(o, 360, 300), wm.setDialog(o), wm.setupTabs(o);
+            const s = wm._windows[o];
+            return s.querySelector("#prop-ok").onclick = () => wm.closeWindow(o), s.querySelector("#prop-cancel").onclick = () => wm.closeWindow(o), void(s.querySelector("#empty-recycle-bin").onclick = () => {
+                this._showRecycleBinContextMenu({
+                    preventDefault: () => {},
+                    stopPropagation: () => {}
+                }, DiskManager.RECYCLE_BIN_PATH, null, !0);
+                const e = document.querySelector('contextmenu.visible li[onclick*="清空回收站"]');
+                e && e.click(), wm.closeWindow(o)
+            })
+        }
+        if (e ?.endsWith("_VIRTUAL")) {
+            const t = dm.basename(e).replace("_VIRTUAL", "").replace(/_/g, " ");
+            return void dialogHandler.spawnDialog({
+                title: t,
+                text: "Type: System Object\nLocation: System",
+                icon: "info"
+            })
+        }
+        const t = e => {
+                if (0 === e) return "0 bytes";
+                const t = Math.floor(Math.log(e) / Math.log(1024));
+                return parseFloat((e / Math.pow(1024, t)).toFixed(2)) + ` ${["Bytes","KB","MB","GB"][t]}`
+            },
+            i = await dm.open(e);
+        if (!i) return void dialogHandler.spawnDialog({
+            title: "错误",
+            text: "Item not found.",
+            icon: "error"
+        });
+        const n = i.name.split(".").pop().toLowerCase(),
+            o = await this._getEffectiveFileAssociation(n),
+            s = "folder" === i.type ? "File Folder" : (e => ({
+                txt: "文本文档",
+                log: "文本文档",
+                ini: "Configuration Settings",
+                rtf: "Rich Text Document",
+                doc: "Microsoft Word Document",
+                bmp: "Bitmap Image",
+                jpg: "JPG File",
+                jpeg: "JPEG File",
+                png: "PNG File",
+                gif: "GIF File",
+                mp3: "MP3 Audio File",
+                wav: "WAV Audio File",
+                wma: "Windows Media Audio file",
+                mp4: "MP4 Video File",
+                wmv: "Windows Media Video file",
+                avi: "AVI Video File",
+                exe: "Application",
+                com: "MS-DOS Application",
+                bat: "MS-DOS Batch File",
+                zip: "Compressed (zipped) Folder",
+                html: "HTML Document",
+                htm: "HTML Document",
+                url: "Internet Shortcut",
+                lnk: "快捷方式",
+                fon: "Font File",
+                ttf: "TrueType Font file",
+                otf: "OpenType Font file",
+                theme: "Windows Theme File",
+                msstyles: "Windows Visual Style File",
+                wsz: "Winamp Skin",
+                swf: "Shockwave Flash Object"
+            }[e.toLowerCase()] || `${e.toUpperCase()} File`))(n),
+            a = o.icon.startsWith("C:/") ? dm.getVfsUrl(o.icon) : `res/icons/${o.icon}`,
+            l = i.content instanceof Blob ? i.content.size : i.content ? (new TextEncoder).encode(i.content).length : 0,
+            r = l > 0 ? 4096 * Math.ceil(l / 4096) : 0,
+            d = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">General</li><li class="disabled">Security</li><li class="disabled">Summary</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="display:flex; align-items:center; margin-bottom:10px; margin-top:5px;"><img id="prop-icon" src="" style="width:32px; height:32px; margin-right:10px;"><div id="prop-filename" style="width:100%; padding: 3px; border: 1px inset #ccc; background-color: #fff; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${i.name}</div></div><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Type of file:</td><td id="prop-filetype">${s}</td></tr><tr><td>Opens with:</td><td style="display:flex; align-items:center;"><img src="${a}" style="width:16px; height:16px; margin-right:5px;">${o.appName} <winbutton id="prop-change-openwith" style="margin-left:8px;"><btnopt>Change...</btnopt></winbutton></td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Location:</td><td id="prop-location">${dm.dirname(i.id)}</td></tr><tr><td>Size:</td><td id="prop-size">${t(l)} (${l.toLocaleString()} bytes)</td></tr><tr><td>Size on disk:</td><td id="prop-size-disk">${t(r)} (${r.toLocaleString()} bytes)</td></tr></table><hr><table style="width:100%; border-spacing: 0 5px; border-collapse: separate;"><tr><td style="width:80px;">Created:</td><td id="prop-created">${new Date(i.createdAt).toLocaleString()}</td></tr><tr><td>Modified:</td><td id="prop-modified">${new Date(i.modifiedAt).toLocaleString()}</td></tr><tr><td>Accessed:</td><td id="prop-accessed">${new Date(i.modifiedAt).toLocaleString()}</td></tr></table><hr><div style="display:flex; align-items:center;"><span style="margin-right:10px;">Attributes:</span><input type="checkbox" id="prop-readonly" disabled><label for="prop-readonly" style="margin-right:15px;">Read-only</label><input type="checkbox" id="prop-hidden" disabled><label for="prop-hidden" style="margin-right:auto;">Hidden</label><winbutton class="disabled"><btnopt>Advanced...</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>OK</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>Cancel</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>Apply</btnopt></winbutton></btncontainer></appcontentholder>`,
+            c = document.createElement("template");
+        c.innerHTML = d;
+        const p = wm.createNewWindow("properties", c.content.firstElementChild.cloneNode(!0));
+        wm.setCaption(p, `${i.name} Properties`), wm.setSize(p, 365, 430), wm.setDialog(p), wm.setupTabs(p);
+        const m = await ExplorerWindow.determineIconName(i);
+        wm.setIcon(p, m.iconNameForWM);
+        const u = wm._windows[p].querySelector("#prop-icon");
+        u && (u.src = m.src);
+        const h = wm._windows[p];
+        h.querySelector("#prop-ok").onclick = () => wm.closeWindow(p), h.querySelector("#prop-cancel").onclick = () => wm.closeWindow(p), h.querySelector("#prop-change-openwith").onclick = () => {
+            this._showOpenWithDialog(e, n, i)
+        };
+        const w = async () => {
+            wm._windows[p] && (await this._showProperties(e), wm.closeWindow(p))
+        };
+        window.addEventListener("storage", e => {
+            e.key === `fileAssoc_${n}` && w()
+        }), h.addEventListener("wm:windowClosed", () => window.removeEventListener("storage", w), {
+            once: !0
+        })
+    }
+    async _handleDownload(e, t = null, i = null) {
+        let n, o;
+        const s = document.createElement("div");
+        s.innerHTML = '<p>Preparing download...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="download-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>';
+        const a = dialogHandler.spawnDialog({
+                title: "Downloading...",
+                text: s.innerHTML,
+                icon: "info",
+                noClose: !0,
+                buttons: []
+            }),
+            l = wm._windows[a],
+            r = l ?.querySelector("progress"),
+            d = l ?.querySelector("#download-status-text");
+        try {
+            if (t && i) n = t, o = i, d && (d.textContent = `Preparing ${o}...`), r && (r.value = 50);
+            else {
+                const t = await dm.open(e);
+                if (!t) throw new Error("File or folder not found.");
+                if ("file" === t.type) d && (d.textContent = `Reading ${t.name}...`), n = t.content instanceof Blob ? t.content : new Blob([t.content], {
+                    type: "text/plain"
+                }), o = t.name, r && (r.value = 100);
+                else if ("folder" === t.type) {
+                    d && (d.textContent = `Zipping ${t.name}...`);
+                    const e = new JSZip;
+                    await this._zipFolderRecursive(e, t.id, t.name), n = await e.generateAsync({
+                        type: "blob",
+                        compression: "DEFLATE",
+                        streamFiles: !0,
+                        onUpdate: e => {
+                            r && (r.value = e.percent), d && (d.textContent = e.currentFile ? `Compressing: ${e.currentFile}` : `Compressing... ${e.percent.toFixed(0)}%`)
+                        }
+                    }), o = `${t.name}.zip`
+                }
+            }
+            d && (d.textContent = "Saving to your device..."), r && (r.value = 100);
+            const s = URL.createObjectURL(n),
+                l = document.createElement("a");
+            l.href = s, l.download = o, document.body.appendChild(l), l.click(), document.body.removeChild(l), URL.revokeObjectURL(s), wm._windows[a] && wm.closeWindow(a), dialogHandler.spawnDialog({
+                icon: "info",
+                title: "Download Complete",
+                text: `"${o}" has been successfully downloaded to your device.`,
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        } catch (e) {
+            wm._windows[a] && wm.closeWindow(a), dialogHandler.spawnDialog({
+                title: "Download Error",
+                text: e.message || "Could not complete the download.",
+                icon: "error"
+            })
+        }
+    }
+    async _zipFolderRecursive(e, t, i) {
+        const n = await dm.list(t);
+        for (const t of n) {
+            const n = i ? `${i}/${t.name}` : t.name;
+            if ("folder" === t.type) await this._zipFolderRecursive(e, t.id, n);
+            else {
+                const i = await dm.readFile(t.id);
+                e.file(n, i)
+            }
+        }
+    }
+    async _handleCompress(e, t) {
+        const i = await dm.open(e);
+        if (!i) return void dialogHandler.spawnDialog({
+            title: "Compress Error",
+            text: "File or folder not found.",
+            icon: "error"
+        });
+        const n = document.createElement("div");
+        n.innerHTML = `<p>Compressing "${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="compress-status-text" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        const o = dialogHandler.spawnDialog({
+                title: "Compressing...",
+                text: n.innerHTML,
+                icon: "info",
+                noClose: !0
+            }),
+            s = wm._windows[o],
+            a = s ? s.querySelector("progress") : null,
+            l = s ? s.querySelector("#compress-status-text") : null,
+            r = new JSZip;
+        try {
+            l && (l.textContent = "Preparing files..."), "folder" === i.type ? await this._zipFolderRecursive(r.folder(i.name), i.id, "") : r.file(i.name, i.content);
+            const e = e => {
+                    a && (a.value = e.percent), l && e.currentFile ? l.textContent = `Adding: ${e.currentFile}` : l && (l.textContent = `Compressing... ${e.percent.toFixed(0)}%`)
+                },
+                n = await r.generateAsync({
+                    type: "blob",
+                    compression: "DEFLATE",
+                    streamFiles: !0,
+                    onUpdate: e
+                });
+            l && (l.textContent = "Saving compressed file...");
+            const o = i.name.split(".")[0];
+            let s = `${o}.zip`,
+                d = 1,
+                c = dm.join(t, s);
+            for (; await dm.open(c);) s = `${o} (${d++}).zip`, c = dm.join(t, s);
+            await dm.writeFile(c, n)
+        } catch (e) {
+            dialogHandler.spawnDialog({
+                title: "Compression Error",
+                text: `Failed to create zip file: ${e.message}`,
+                icon: "error"
+            })
+        } finally {
+            wm._windows[o] && wm.closeWindow(o)
+        }
+    }
+    async _handleExtract(e, t = null) {
+        const i = await dm.open(e);
+        if (!(i && i.content instanceof Blob)) return void dialogHandler.spawnDialog({
+            title: "Extract Error",
+            text: "Invalid or empty ZIP file.",
+            icon: "error"
+        });
+        const n = document.createElement("div");
+        n.innerHTML = `<p>Extracting "${i.name}"...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="extract-status" style="font-size: 11px; margin-top: 5px; min-height: 1.2em;"></p>`;
+        const o = dialogHandler.spawnDialog({
+                title: "Extracting...",
+                text: n.innerHTML,
+                icon: "info",
+                noClose: !0
+            }),
+            s = wm._windows[o],
+            a = s ? s.querySelector("progress") : null,
+            l = s ? s.querySelector("#extract-status") : null;
+        try {
+            t = t || dm.dirname(e);
+            const n = i.name.replace(/\.zip$/i, "");
+            let o = dm.join(t, n),
+                s = 1;
+            for (; await dm.open(o);) o = dm.join(t, `${n} (${s++})`);
+            await dm.mkdir(o);
+            const r = await JSZip.loadAsync(i.content),
+                d = Object.values(r.files).filter(e => !e.dir).length;
+            let c = 0;
+            for (const e in r.files) {
+                const t = r.files[e],
+                    i = dm.join(o, e);
+                if (t.dir) await dm.mkdir(i, {
+                    suppressEvents: !0
+                }).catch(e => {});
+                else {
+                    const e = dm.dirname(i);
+                    await dm.mkdir(e, {
+                        suppressEvents: !0
+                    }).catch(e => {});
+                    const n = await t.async("uint8array"),
+                        o = MimeTypeUtil.getMimeType(t.name),
+                        s = new Blob([n], {
+                            type: o
+                        });
+                    await dm.writeFile(i, s, {
+                        suppressEvents: !0
+                    }), c++;
+                    const r = d > 0 ? c / d * 100 : 100;
+                    a && (a.value = r), l && (l.textContent = `Extracting: ${t.name}`)
+                }
+            }
+            const p = wm._desktop ? null : Object.values(wm._windows).find(e => e.explorerWindowInstance && e.explorerWindowInstance.pwd === t) ?.explorerWindowInstance;
+            p ? p.reload() : this.setupDesktop()
+        } catch (e) {
+            dialogHandler.spawnDialog({
+                title: "Extraction Error",
+                text: `Failed to extract zip file: ${e.message}`,
+                icon: "error"
+            })
+        } finally {
+            wm._windows[o] && wm.closeWindow(o)
+        }
+    }
+    addDropHandlers(e, t) {}
+    async traverseFileTree(e, t) {}
+}
+class ExplorerWindow {
+    static _iconCache = new Map;
+    itemTemplate;
+    hWnd;
+    history = {
+        previous: [],
+        next: []
+    };
+    pwd = "";
+    explorer;
+    _isReloading = !1;
+    _reloadQueued = !1;
+    constructor(e, t, i, n) {
+        this.itemTemplate = t, this.explorer = i, this.hWnd = wm.createNewWindow("explorer", e), wm._windows[this.hWnd].explorerWindowInstance = this, this._setupEventListeners();
+        const o = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
+            s = "true" === localStorage.getItem(o);
+        this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", s), this.navigate(n || "");
+        const a = shell._currentUser ? `user_${shell._currentUser}.preferredView` : "preferredView";
+        this.changeFileView(localStorage.getItem(a) || "tileview"), wm.setSize(this.hWnd, 656, 480)
+    }
+    get window() {
+        return wm._windows[this.hWnd]
+    }
+    _setupEventListeners() {
+        this.window.querySelectorAll(".sidebargroup .collapser").forEach(e => e.onclick = e => e.target.closest(".sidebargroup").classList.toggle("collapsed")), this.window.querySelector("[name=go-previous]").onclick = () => this.goBack(), this.window.querySelector("[name=go-next]").onclick = () => this.goForward(), this.window.querySelector("[name=go-up]").onclick = () => this.goUp(), this.window.querySelector('[name="viewsmenu"]').addEventListener("click", e => {
+            e.preventDefault(), e.stopPropagation(), this.toggleViewPicker()
+        }), this.window.querySelector("xp-popup.viewpicker").querySelectorAll("li").forEach(e => e.addEventListener("click", t => {
+            t.preventDefault(), this.changeFileView(e.id), this.toggleViewPicker()
+        }));
+        const e = this.window.querySelector("#explorer-addressbar-combo"),
+            t = e.querySelector("#explorer-addressbar-text");
+        e.onclick = i => {
+            if ("IMG" === i.target.tagName || i.target === t.parentElement) {
+                if (e.querySelector("input")) return;
+                const i = document.createElement("input");
+                i.type = "text", i.value = this.pwd || "我的电脑", Object.assign(i.style, {
+                    width: "calc(100% - 20px)",
+                    border: "none",
+                    outline: "none",
+                    backgroundColor: "var(--input-bg, white)",
+                    color: "var(--input-text, black)",
+                    fontFamily: "inherit",
+                    fontSize: "inherit"
+                }), t.style.display = "none", e.appendChild(i), i.focus(), i.select();
+                const n = () => {
+                        e.contains(i) && e.removeChild(i), t.textContent = this.pwd || "我的电脑", t.style.display = "", i.removeEventListener("blur", o), i.removeEventListener("keypress", s)
+                    },
+                    o = () => setTimeout(n, 100),
+                    s = e => {
+                        "Enter" === e.key && (this.navigate(i.value), i.blur())
+                    };
+                i.addEventListener("blur", o), i.addEventListener("keypress", s)
+            }
+        }, this.window.querySelector("#explorer-go-btn").onclick = () => {
+            const i = e.querySelector("input"),
+                n = i ? i.value : t ? t.textContent : this.pwd;
+            this.navigate("我的电脑" === n ? "" : n)
+        }, this.window.querySelector("#sidebar-newfolder").onclick = () => this.explorer._handleNewItem("new-folder", this.pwd, this), this.window.querySelector("#sidebar-desktop").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/Desktop`), this.window.querySelector("#sidebar-mydocuments").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/My Documents`), this.window.querySelector("#sidebar-mycomputer").onclick = () => this.navigate(""), this.window.querySelector("#sidebar-parentfolder").onclick = () => this.goUp(), this.window.querySelector("#sidebar-renameitem").onclick = () => {
+            const e = this.window.querySelector("fsicon.selected");
+            e && this.explorer._initiateRename(e, e.dataset.filePath)
+        }, this.window.querySelector("#sidebar-deleteitem").onclick = () => {
+            const e = this.window.querySelector("fsicon.selected");
+            e && this.explorer._handleDelete(e.dataset.filePath, this)
+        }, this.window.querySelector("fscontents").addEventListener("contextmenu", e => {
+            e.preventDefault(), e.stopPropagation(), this.explorer._showFolderBackgroundContextMenu(e, this.pwd, this)
+        }), this.window.querySelector("fscontents > items").addEventListener("click", e => {
+            const t = e.target.closest("fsicon");
+            this.window.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")), t ? (t.classList.add("selected"), this.updateSidebarTasks(!0, t.dataset.filePath)) : this.updateSidebarTasks(!1)
+        }), this.updateSidebarTasks(!1)
+    }
+    updateSidebarTasks(e, t = null) {
+        const i = this.window.querySelector("#sidebar-renameitem"),
+            n = this.window.querySelector("#sidebar-deleteitem"),
+            o = this.window.querySelector("#sidebar-details-list .name"),
+            s = this.window.querySelector("#sidebar-details-list .type"),
+            a = this.window.querySelector("#sidebar-details-list .modified"),
+            l = this.window.querySelector(".sidebargroup.details"),
+            r = t ?.endsWith("_VIRTUAL");
+        e && t && !r ? (i.classList.remove("disabled"), n.classList.remove("disabled"), dm.open(t).then(e => {
+            e && (o && (o.textContent = e.name || "Unknown"), s && (s.textContent = e.type ? e.type.charAt(0).toUpperCase() + e.type.slice(1) : "Unknown"), a && (a.textContent = `Modified: ${new Date(e.modifiedAt).toLocaleDateString()}`), l && l.classList.remove("collapsed"))
+        })) : (i.classList.add("disabled"), n.classList.add("disabled"), o && (o.textContent = ""), s && (s.textContent = ""), a && (a.textContent = ""), l && l.classList.add("collapsed"))
+    }
+    showLoadingOverlay(e = "正在加载...") {
+        const t = this.window.querySelector(".loading-overlay-explorer");
+        t && (t.textContent = e, t.style.display = "flex")
+    }
+    hideLoadingOverlay() {
+        const e = this.window.querySelector(".loading-overlay-explorer");
+        e && (e.style.display = "none")
+    }
+    refreshHistoryButtons() {
+        this.window.querySelector("[name=go-previous]").classList.toggle("disabled", 0 === this.history.previous.length), this.window.querySelector("[name=go-next]").classList.toggle("disabled", 0 === this.history.next.length)
+    }
+    historyPush(e) {
+        this.history.previous.push(e), this.history.next = [], this.refreshHistoryButtons()
+    }
+    historyPopPrevious(e) {
+        if (0 === this.history.previous.length) return null;
+        this.history.next.unshift(e);
+        const t = this.history.previous.pop();
+        return this.refreshHistoryButtons(), t
+    }
+    historyPopNext(e) {
+        if (0 === this.history.next.length) return null;
+        this.history.previous.push(e);
+        const t = this.history.next.shift();
+        return this.refreshHistoryButtons(), t
+    }
+    async goBack() {
+        const e = this.historyPopPrevious(this.pwd);
+        null !== e && await this.navigate(e, {
+            modifyHistory: !1
+        })
+    }
+    async goForward() {
+        const e = this.historyPopNext(this.pwd);
+        null !== e && await this.navigate(e, {
+            modifyHistory: !1
+        })
+    }
+    async goUp() {
+        const e = this.pwd ?.substring(0, 2);
+        "" !== this.pwd && this.pwd !== `${e}/` ? await this.navigate(dm.dirname(this.pwd)) : "" !== this.pwd && await this.navigate("")
+    }
+    toggleViewPicker() {
+        const e = this.window.querySelector("xp-popup.viewpicker");
+        e.style.display = "block" === e.style.display ? "none" : "block"
+    }
+    changeFileView(e) {
+        const t = this.window.querySelector("fscontents");
+        t.className = "fscontents", t.classList.add(e);
+        const i = this.window.querySelector("xp-popup.viewpicker");
+        i.querySelectorAll("li.activeView").forEach(e => e.classList.remove("activeView"));
+        const n = i.querySelector(`li#${e}`);
+        n && n.classList.add("activeView");
+        const o = shell._currentUser ? `user_${shell._currentUser}.preferredView` : "preferredView";
+        localStorage.setItem(o, e), this.reload()
+    }
+    static async determineIconName(e) {
+        if (!e) return {
+            src: "res/icons/default.png",
+            isVfsObjectUrl: !1,
+            iconNameForWM: "default.png"
+        };
+        const t = this._iconCache.get(e.id);
+        if (t && t.modifiedAt === e.modifiedAt) return t.iconInfo;
+        let i = "default.png",
+            n = !1,
+            o = "",
+            s = "default.png";
+        if (e.metadata ?.icon && window.explorer.icons[e.metadata.icon]) i = e.metadata.icon, s = i;
+        else if (e.metadata ?.icon) {
+            const t = e.metadata.icon.toLowerCase();
+            t.startsWith("c:/") || t.startsWith("e:/") || t.startsWith("d:/") ? (i = e.metadata.icon, s = i, n = !0) : (i = e.metadata.icon, s = i)
+        } else if ("folder" === e.type) {
+            const t = e.name.toLowerCase();
+            i = "my documents" === t ? "mydocuments.png" : "my music" === t ? "mymusic.png" : "my pictures" === t ? "mypictures.png" : "my videos" === t ? "myvideos.png" : e.id && e.id.match(/^[A-Z]:\/$/) && "" === e.name ? "E:/" === e.id ? "cddrive.png" : "drive.png" : "folder.png", s = i
+        } else {
+            const t = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";
+            s = window.explorer.icons[t] || "default.png";
+            const o = 1048576,
+                a = e.content instanceof Blob,
+                l = a ? e.content.size : e.content ?.length || 0;
+            if (("lnk" === t || "exe" === t) && l < o) try {
+                let o = e.content;
+                if (a && (o = await o.text()), "string" == typeof o && o.trim().startsWith("{")) {
+                    const e = JSON.parse(o);
+                    if ("lnk" === t) e ?.vfsIconPath ? (i = e.vfsIconPath, s = e.vfsIconPath, n = !0) : e ?.icon && window.explorer.icons[e.icon] ? (i = e.icon, s = i) : i = window.explorer.icons.lnk || "shortcut.png";
+                    else if ("exe" === t)
+                        if (e ?.icon) {
+                            const t = e.icon.toLowerCase();
+                            t.startsWith("c:/") || t.startsWith("e:/") || t.startsWith("d:/") ? (i = e.icon, s = e.icon, n = !0) : window.explorer.icons[e.icon] ? (i = e.icon, s = i) : i = window.explorer.icons.exe || "defaultapp.png"
+                        } else i = window.explorer.icons.exe || "defaultapp.png"
+                } else i = window.explorer.icons[t] || "default.png"
+            } catch (e) {
+                i = window.explorer.icons[t] || "default.png"
+            } else i = window.explorer.icons[t] || "default.png", s = i
+        }
+        o = n ? dm.getVfsUrl(i) : `res/icons/${i}`;
+        const a = {
+            src: o,
+            isVfsObjectUrl: n,
+            iconNameForWM: s
+        };
+        return this._iconCache.set(e.id, {
+            modifiedAt: e.modifiedAt,
+            iconInfo: a
+        }), a
+    }
+    async navigateRoot({
+        modifyHistory: e = !0
+    } = {}) {
+        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", this.window.querySelector("[name=go-up]").classList.add("disabled"), e && void 0 !== this.pwd && "" !== this.pwd && this.historyPush(this.pwd), this.pwd = "", this.window.querySelector("#sidebar-parentfolder").style.display = "none";
+        const t = this.window.querySelector("#explorer-addressbar-combo img"),
+            i = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
+        t && (t.src = "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("Loading drives..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
+    }
+    async navigate(e, {
+        modifyHistory: t = !0
+    } = {}) {
+        if (document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", await dm.ready(), this.showLoadingOverlay("正在加载..."), this.window.querySelector("[name=go-up]").classList.remove("disabled"), "" === e || null == e || "my computer" === e.toLowerCase()) return this.hideLoadingOverlay(), this.navigateRoot({
+            modifyHistory: t
+        });
+        const {
+            fullPath: i
+        } = dm._normalizeAndSplitPath(e), n = await dm.open(i);
+        if (!n) {
+            dialogHandler.spawnDialog({
+                title: "错误",
+                text: `Windows cannot find '${e}'. Check spelling.`,
+                icon: "error",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            }), this.hideLoadingOverlay(), document.body.style.cursor = "";
+            const t = dm.dirname(i);
+            return void(t && t !== i && "C:/" !== t && "D:/" !== t && "E:/" !== t ? this.navigate(t, {
+                modifyHistory: !1
+            }) : this.navigateRoot({
+                modifyHistory: !1
+            }))
+        }
+        if ("file" === n.type) {
+            this.hideLoadingOverlay(), document.body.style.cursor = "";
+            const e = n.name.includes(".") ? n.name.substring(n.name.lastIndexOf(".") + 1).toLowerCase() : "";
+            return void this.explorer._handleItemDoubleClick(i, n.type, e, null, this, n)
+        }
+        t && void 0 !== this.pwd && this.pwd !== i && this.historyPush(this.pwd), this.pwd = i, this.pwd;
+        const o = await ExplorerWindow.determineIconName(n),
+            s = this.window.querySelector("#explorer-addressbar-combo img"),
+            a = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
+        s && (s.src = o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}`), a && (a.textContent = this.pwd);
+        const l = this.window.querySelector("#sidebar-parentfolder"),
+            r = this.pwd.substring(0, 1);
+        if (this.pwd === `${r}:/`) {
+            l && (l.style.display = "none");
+            const e = `${"A"===r?"3½ Floppy":"E"===r?"CD Drive":"本地磁盘"} (${r}:)`;
+            wm.setCaption(this.hWnd, e), wm.setIcon(this.hWnd, "A" === r ? "floppy.png" : "E" === r ? "cddrive.png" : "drive.png")
+        } else {
+            if (l) {
+                l.style.display = "block";
+                const e = dm.basename(dm.dirname(this.pwd));
+                l.querySelector("path").textContent = e || `${r}:\\`
+            }
+            "true" === localStorage.getItem(shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle") ? wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\")) : wm.setCaption(this.hWnd, n.name || `${r}:`), wm.setIcon(this.hWnd, o.iconNameForWM)
+        }
+        shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reload()
+    }
+    async reloadDrives() {
+        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", this.showLoadingOverlay("Loading drives...");
+        const e = this.window.querySelector("items");
+        if (!e) return this.hideLoadingOverlay(), void(document.body.style.cursor = "");
+        e.innerHTML = "", this.updateSidebarTasks(!1);
+        const t = Object.keys(window.dm.storages).sort();
+        for (const i of t) {
+            let t = `Local Disk (${i}:)`,
+                n = "drive.png";
+            "A" === i ? (t = `3½ Floppy (${i}:)`, n = "floppy.png") : "E" === i && (t = `CD Drive (${i}:)`, n = "cddrive.png");
+            const o = {
+                label: t,
+                icon: n,
+                pathId: `${i}:/`
+            };
+            let s = this.itemTemplate.content.firstElementChild.cloneNode(!0);
+            s.dataset.filePath = o.pathId, s.dataset.itemType = "folder";
+            const a = await ExplorerWindow.determineIconName({
+                    type: "folder",
+                    id: o.pathId,
+                    name: "",
+                    metadata: {
+                        icon: n
+                    }
+                }),
+                l = this.window.querySelector("fscontents").classList.contains("listview") ? a.isVfsObjectUrl ? a.src : `res/icons/tray/${a.iconNameForWM}` : a.src;
+            s.querySelector("img").src = l, s.querySelector("icontitle").textContent = `${o.label}`, s.addEventListener("dblclick", () => this.navigate(o.pathId)), s.addEventListener("contextmenu", e => {
+                e.preventDefault(), e.stopPropagation(), this.explorer._showItemContextMenu(e, o.pathId, s, !1)
+            }), e.appendChild(s)
+        }
+        const i = shell._currentUser ? `user_${shell._currentUser}.showHiddenContents` : "showHiddenContents";
+        if ("true" === localStorage.getItem(i)) {
+            const t = [{
+                path: DiskManager.RECYCLE_BIN_PATH,
+                defaultIcon: "recycler empty.png"
+            }];
+            for (const i of t) try {
+                const t = await dm.open(i.path);
+                if (t && t.metadata && t.metadata.hidden) {
+                    let i = this.itemTemplate.content.firstElementChild.cloneNode(!0);
+                    i.dataset.filePath = t.id, i.dataset.itemType = t.type;
+                    const n = await ExplorerWindow.determineIconName(t),
+                        o = this.window.querySelector("fscontents").classList.contains("listview") ? n.isVfsObjectUrl ? n.src : `res/icons/tray/${n.iconNameForWM}` : n.src;
+                    i.querySelector("img").src = o, i.querySelector("icontitle").textContent = t.name, i.style.opacity = "0.7", i.addEventListener("dblclick", () => this.explorer._handleItemDoubleClick(t.id, t.type, "", i, this, t)), i.addEventListener("contextmenu", e => {
+                        e.preventDefault(), e.stopPropagation(), this.explorer._showItemContextMenu(e, t.id, i)
+                    }), e && e.appendChild(i)
+                }
+            } catch (e) {}
+        }
+        this.hideLoadingOverlay(), document.body.style.cursor = ""
+    }
+    async reload() {
+        if (this._isReloading) return void(this._reloadQueued = !0);
+        this._isReloading = !0, document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        const e = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
+            t = "true" === localStorage.getItem(e);
+        this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", t);
+        const i = shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle",
+            n = localStorage.getItem(i);
+        if (this.pwd && "" !== this.pwd) {
+            const e = await dm.open(this.pwd);
+            if (e)
+                if ("true" === n) wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\"));
+                else {
+                    const t = this.pwd.substring(0, 1);
+                    wm.setCaption(this.hWnd, e.name || `${t}:`)
+                }
+        } else "" === this.pwd && wm.setCaption(this.hWnd, "我的电脑");
+        try {
+            if ("" === this.pwd) await this.reloadDrives();
+            else {
+                this.showLoadingOverlay(`Loading "${this.pwd}"...`);
+                const e = this.window.querySelector("items");
+                if (!e) return this.hideLoadingOverlay(), this._isReloading = !1, void(this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0)));
+                e.innerHTML = "", this.updateSidebarTasks(!1);
+                const t = await dm.list(this.pwd),
+                    i = shell._currentUser ? `user_${shell._currentUser}.showHiddenContents` : "showHiddenContents",
+                    n = "true" === localStorage.getItem(i),
+                    o = shell._currentUser ? `user_${shell._currentUser}.showFileExtensions` : "showFileExtensions",
+                    s = "true" === localStorage.getItem(o),
+                    a = t.filter(e => !(window.explorer.hiddenFiles.includes(e.name) && !n || e.metadata && e.metadata.hidden && !n)).sort((e, t) => "folder" === e.type && "folder" !== t.type ? -1 : "folder" !== e.type && "folder" === t.type ? 1 : e.name.toLowerCase().localeCompare(t.name.toLowerCase())),
+                    l = document.createDocumentFragment();
+                for (const e of a) {
+                    const t = e.id;
+                    let i = this.itemTemplate.content.firstElementChild.cloneNode(!0);
+                    i.dataset.filePath = t, i.dataset.itemType = e.type;
+                    const o = await ExplorerWindow.determineIconName(e),
+                        a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}` : o.src;
+                    i.querySelector("img").src = a, e.metadata && e.metadata.hidden && n && (i.style.opacity = "0.7");
+                    let r = e.name;
+                    const d = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";
+                    if ("file" === e.type && !s && this.explorer.icons[d]) {
+                        const e = r.lastIndexOf(".");
+                        e > 0 && (r = r.substring(0, e))
+                    }
+                    i.querySelector("icontitle").textContent = r, "lnk" === d && i.classList.add("shortcut"), i.addEventListener("dblclick", () => this.explorer._handleItemDoubleClick(t, e.type, d, i, this, e)), i.addEventListener("contextmenu", e => {
+                        e.preventDefault(), e.stopPropagation(), this.explorer._showItemContextMenu(e, t, i)
+                    }), l.appendChild(i)
+                }
+                e.appendChild(l), this.hideLoadingOverlay()
+            }
+        } catch (e) {
+            this.hideLoadingOverlay(), dialogHandler.spawnDialog({
+                title: "错误",
+                text: `Could not load folder contents: ${e.message}`,
+                icon: "error",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        } finally {
+            document.body.style.cursor = "", this._isReloading = !1, this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0))
+        }
+    }
+    static setupItemDragAndDrop(e, t, i) {}
+}
+window.ExplorerWindow = ExplorerWindow;

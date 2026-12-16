@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Help - Customizing Reborn XP</title>
+    <link rel="stylesheet" type="text/css" href="/css/help.css">
+</head>
+
+<body>
+    <helpheader>
+        <h2>Search</h2><input id="search-input" type="text" placeholder="Search..."><img id="go" src="/res/ui/nav/go.png" alt="Go">
+        <span id="titletext">Help and About Center</span><img class="icon" src="/res/icons/help.png"><br>
+        <span id="subtext">Reborn XP Professional</span>
+    </helpheader>
+    <helpcontents class="guide">
+        <!-- This div will span both columns of the parent grid -->
+        <div style="grid-column: 1 / -1;">
+            <ul class="suggestions">
+                <h1>See Also</h1>
+                <a href="../index.html">
+                    <li>Help and Support Home</li>
+                </a>
+                <a href="../bundledapps.html">
+                    <li>Apps in Reborn XP</li>
+                </a>
+                <a href="vfs_guide.html">
+                    <li>Using the Virtual File System</li>
+                </a>
+            </ul><br>
+
+            <h1>Customizing Reborn XP</h1>
+            <p>You can personalize many aspects of your Reborn XP experience, from the look of the desktop to the behavior of the operating system.</p>
+
+            <h2>Display Properties</h2>
+            <p>Right-click the Desktop and select <strong>Properties</strong> to open the Display Properties control panel. From here you can:</p>
+            <ul>
+                <li><strong>Themes & Appearance</strong><br>Change the entire look and feel by applying a theme or fine-tuning the visual style and color scheme.</li>
+                <li><strong>Desktop Background</strong><br>Choose a built-in wallpaper, browse your virtual drives for a custom image, or set a solid background color.</li>
+                <li><strong>Screen Saver & Settings</strong><br>Select a screen saver, adjust the color depth for a retro look, or enable an authentic CRT monitor effect.</li>
+            </ul>
+
+            <h1 style="margin-top: 20px;">Other Customizations</h1>
+
+            <h3>Taskbar and Start Menu</h3>
+            <ul>
+                <li>Right-click the Start button or Taskbar and select <strong>Properties</strong> to switch between the modern and classic Start Menu styles or to auto-hide the taskbar.</li>
+            </ul>
+
+            <h3>User Accounts</h3>
+            <ul>
+                <li>Go to `Start Menu > Control Panel > User Accounts` to change your username, select a new user picture, or create and delete accounts.</li>
+            </ul>
+
+            <h3>Folder Options</h3>
+            <ul>
+                <li>
+                    Open <strong>Control Panel &gt; Folder Options</strong> to customize how files and folders are displayed.
+                    <ul>
+                        <li><strong>Show Hidden Files and Folders</strong><br> Under the <em>View</em> tab, select "Show hidden files and folders" to display hidden items, or "Don't show hidden files and folders" to hide them.
+                        </li>
+                        <li><strong>Windows Classic Folders</strong><br> Choose "Use Windows classic folders" for a traditional folder appearance.
+                        </li>
+                        <li><strong>Open Each Folder in the Same or New Window</strong><br> Select "Open each folder in the same window" for single-window navigation, or "Open each folder in its own window" for multi-window browsing.
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </helpcontents>
+    <script src="../res/search.js"></script>
+    <script>
+        window.onload = setupSearch;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,890 @@
+body,
+html {
+    cursor: url('../res/ui/cursors/default.cur'), default
+}
+
+* {
+    cursor: inherit
+}
+
+a,
+a * {
+    cursor: url('../res/ui/cursors/link.cur'), pointer
+}
+
+#inputmezo,
+.cmd-main,
+[contenteditable=true],
+input[type=number],
+input[type=password],
+input[type=text],
+inputfield,
+textarea {
+    cursor: url('../res/ui/cursors/beam.cur'), text !important
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    background: #000;
+    overscroll-behavior: none;
+    overflow: hidden;
+    touch-action: manipulation
+}
+
+body.zoomed {
+    transform: scale(2);
+    transform-origin: 0 0;
+    width: 50vw;
+    height: 50vh;
+    overflow: hidden;
+    image-rendering: pixelated
+}
+
+body.zoomed scene_desktop {
+    width: 50vw;
+    height: 50vh
+}
+
+@font-face {
+    font-family: vga8x14;
+    src: url('../res/fonts/Web437_IBM_VGA_8x14.woff')
+}
+
+@font-face {
+    font-family: bsod_type;
+    src: url('../res/fonts/PIXEARG_.ttf')
+}
+
+@font-face {
+    font-family: 'Lucida Console';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Lucida Console'), url('../res/fonts/lucon.woff') format('woff')
+}
+
+scene_bootscreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    z-index: 1;
+    cursor: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1
+}
+
+scene_bootscreen>img,
+scene_bootscreen>video {
+    max-width: 100%;
+    max-height: 100%;
+    opacity: 1;
+    transition: opacity .5s ease-out;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none
+}
+
+@font-face {
+    font-family: msSansSerif;
+    src: url("../res/fonts/MSSansSerif 8pt.ttf");
+    font-weight: 400;
+    font-style: normal
+}
+
+scene_updatescreen_xp {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    grid-template-rows: 80px auto 96px;
+    grid-template-columns: auto;
+    position: absolute;
+    overflow: hidden;
+    background-color: #5a7edc;
+    z-index: 999999
+}
+
+scene_updatescreen_xp.active {
+    display: grid
+}
+
+scene_updatescreen_xp .updatetop {
+    grid-column: 1;
+    grid-row: 1;
+    border-width: 0 0 2px 0;
+    border-style: solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #5076d4 0%, #c7ddff 20%, #c7ddff 50%, #5076d4 100%);
+    background-color: #00309c
+}
+
+scene_updatescreen_xp .updatemid {
+    display: grid;
+    grid-column: 1;
+    grid-row: 2;
+    place-content: center;
+    text-align: center;
+    color: #fff;
+    font-family: Tahoma, sans-serif;
+    font-size: 18px;
+    background: radial-gradient(circle at 10% 10%, #94b4efff 0, #94b4ef00 25%, #94b4ef00 100%)
+}
+
+scene_updatescreen_xp .updatemid h1 {
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 20px
+}
+
+scene_updatescreen_xp .updatebtm {
+    grid-column: 1;
+    grid-row: 3;
+    border-style: solid;
+    border-width: 2px 0 0 0;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #003399 0%, #f49439 20%, #f49439 50%, #003399 100%);
+    background: linear-gradient(to right, #3934ad, #00309c)
+}
+
+scene_logon {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    grid-template-rows: 90px auto 96px;
+    grid-template-columns: auto;
+    position: absolute;
+    overflow: hidden;
+    background-color: #5a7edc
+}
+
+scene_logon logontop {
+    grid-column: 1;
+    grid-row: 1;
+    border-width: 0 0 2px 0;
+    border-style: solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #5076d4 0%, #c7ddff 20%, #c7ddff 50%, #5076d4 100%);
+    background-color: #00309c
+}
+
+scene_logon logonmid {
+    display: grid;
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-rows: auto;
+    grid-template-columns: 50% 50%;
+    background: radial-gradient(circle at 10% 10%, #94b4efff 0, #94b4ef00 25%, #94b4ef00 100%)
+}
+
+scene_logon logonmid left leftcontain {
+    padding-right: 20px;
+    margin: 0;
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    transform: translateY(-50%)
+}
+
+scene_logon logonmid left leftcontain img {
+    height: 81px;
+    width: 134px;
+    float: right;
+    display: block;
+    pointer-events: none
+}
+
+scene_logon logonmid left leftcontain #tip,
+scene_logon logonmid left leftcontain #welcome {
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: right;
+    display: block;
+    margin-top: 24px;
+    margin-right: 24px
+}
+
+scene_logon logonmid left leftcontain #welcome {
+    font-style: italic;
+    font-size: 48px;
+    text-shadow: 2px 3px #3451bb;
+    margin-top: -76px;
+    display: none;
+    letter-spacing: -.5px
+}
+
+scene_logon logonmid right {
+    padding-left: 17px;
+    border-left: 1px solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to bottom, #5a7edc 0%, #91aeee 50%, #5a7edc 100%)
+}
+
+scene_logon logonmid right rightcontain {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    gap: 0
+}
+
+scene_logon logonmid right user {
+    padding: 10px 9px 6px;
+    opacity: 1;
+    transition: all ease .5s;
+    width: 350px;
+    border-radius: 9px;
+    margin: 2px 0;
+    height: 55px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none
+}
+
+scene_logon logonmid right user.active {
+    opacity: 1 !important;
+    pointer-events: none !important
+}
+
+scene_logon logonmid right user span.apps {
+    width: 200px
+}
+
+scene_logon logonmid right user.running span.apps {
+    display: inline-block
+}
+
+scene_logon logonmid right user:active {
+    background: linear-gradient(to right, #1242a6ff 0, #1242a600 99%)
+}
+
+scene_logon logonmid right user:active:before {
+    transition: none;
+    z-index: -1;
+    width: 352px;
+    height: 73px;
+    content: ' ';
+    position: absolute;
+    left: 0;
+    border-radius: 9px;
+    margin-top: -11px;
+    margin-left: -1px;
+    background: linear-gradient(to right, #9cb2eaff 0, #9cb2ea00 100%)
+}
+
+scene_logon logonmid right usericon {
+    margin: 0;
+    display: inline-block;
+    height: 52px;
+    margin: 0;
+    position: relative
+}
+
+scene_logon logonmid right usericon img {
+    width: 48px;
+    height: 48px;
+    display: inline-block;
+    margin-left: 2px;
+    border: 1px solid #d5d3e8;
+    border-radius: 2px;
+    box-shadow: 1px 0 #d5d3e8, -1px 0 #d5d3e8, 0 1px #d5d3e8, 0 -1px #d5d3e8, 2px 2px 3px #0003
+}
+
+scene_logon logonmid right usericon span.name {
+    display: inline-block;
+    line-height: 17px;
+    font-family: Tahoma, sans-serif;
+    color: #fff;
+    margin: 0 0 0 12px;
+    font-weight: 500;
+    vertical-align: top;
+    font-size: 19px
+}
+
+scene_logon logonmid right usericon span.apps {
+    color: #00309c;
+    position: absolute;
+    left: 64px;
+    top: 20px;
+    font-family: LogonPixelTahoma, Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600
+}
+
+scene_logon logonmid right:hover user {
+    opacity: .3
+}
+
+scene_logon logonmid right:hover :hover {
+    opacity: 1;
+    cursor: url("../res/ui/cursors/link.cur"), pointer
+}
+
+usericon span.name {
+    display: inline-block;
+    line-height: 17px;
+    font-family: Tahoma, sans-serif;
+    color: #fff;
+    margin: 0 0 0 12px;
+    font-weight: 500;
+    vertical-align: top;
+    font-size: 19px
+}
+
+usericon span.apps {
+    color: #00309c;
+    position: absolute;
+    left: 64px;
+    top: 20px;
+    font-family: var(--contentFont);
+    font-size: var(--contentFontSize);
+    font-weight: 600
+}
+
+scene_logon logonmid right:hover user:hover usericon img {
+    border: 1px solid #fe0;
+    box-shadow: 1px 0 #ffb600, -1px 0 #ffb600, 0 1px #ffb600, 0 -1px #ffb600, 2px 2px 3px #0003
+}
+
+scene_logon logonbtm {
+    grid-column: 1;
+    grid-row: 3;
+    border-style: solid;
+    border-width: 2px 0 0 0;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #003399 0%, #f49439 20%, #f49439 50%, #003399 100%);
+    background: linear-gradient(to right, #3934ad, #00309c)
+}
+
+scene_logon logonbtm softbutton {
+    height: 22px;
+    width: 22px;
+    margin: 20px 0 0 25px;
+    border-radius: 3px;
+    display: inline-block;
+    box-shadow: 3px 3px 0 #0d2086;
+    padding-bottom: 1px
+}
+
+scene_logon logonbtm softbutton:before {
+    border-radius: 3px
+}
+
+scene_logon logonbtm softbutton:hover span {
+    text-decoration: underline;
+    cursor: url("../res/ui/cursors/link.cur"), pointer
+}
+
+scene_logon logonbtm span {
+    width: 300px;
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-block;
+    line-height: 24px;
+    transform: translate(32px, -24px)
+}
+
+scene_logon logonbtm p {
+    width: 300px;
+    color: #fff;
+    font-family: Tahoma, sans-serif;
+    font-size: 12px;
+    display: inline-block;
+    position: absolute;
+    right: 0;
+    padding: 8px 31px 0 0
+}
+
+scene_logon.isLoggingOn logonbtm btncontain,
+scene_logon.isLoggingOn logonbtm p,
+scene_logon.isLoggingOn logonbtm span,
+scene_logon.isLoggingOn logonmid leftcontain img,
+scene_logon.isLoggingOn logonmid leftcontain span#tip {
+    display: none
+}
+
+scene_logon.isLoggingOn logonmid leftcontain span#welcome {
+    display: block
+}
+
+scene_logon.isLoggingOn user:not(.active) {
+    height: 0;
+    opacity: 0 !important;
+    padding: 0;
+    margin: 0;
+    pointer-events: none !important;
+    transition: all ease .5s, opacity linear 0s !important
+}
+
+scene_logon logonmid right rightcontain.password-active user:not(.password-mode) {
+    opacity: .4;
+    transition: opacity .3s ease-in-out
+}
+
+.logon-password-entry {
+    display: none;
+    padding-left: 70px;
+    margin-top: -25px
+}
+
+scene_logon logonmid right user.password-mode {
+    height: 105px;
+    opacity: 1 !important
+}
+
+scene_logon logonmid right user.password-mode .logon-password-entry {
+    display: block
+}
+
+.logon-password-entry span {
+    font-family: msPixelTahoma, sans-serif;
+    color: #fff;
+    font-size: 13px;
+    display: block;
+    margin-bottom: 4px
+}
+
+.logon-password-entry .logon-password-input {
+    width: 170px;
+    height: 21px;
+    font-family: Tahoma, sans-serif;
+    font-size: x-large;
+    border: 1px solid #7f9db9;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+    border-radius: 3px;
+    padding: 1px 3px;
+    vertical-align: middle;
+    outline: 0 !important;
+    -webkit-text-security: disc
+}
+
+input::-ms-clear,
+input::-ms-reveal,
+input::-webkit-credentials-auto-fill-button,
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+    display: none !important;
+    appearance: none !important
+}
+
+.logon-password-entry .logon-password-go {
+    display: inline-block;
+    width: 23px;
+    height: 23px;
+    vertical-align: middle;
+    margin-left: 5px
+}
+
+.logon-password-entry .logon-password-error {
+    font-family: msPixelTahoma, sans-serif;
+    color: #ffc4c4;
+    font-size: 13px;
+    font-weight: 400;
+    height: 16px;
+    margin-top: 5px
+}
+
+scene_desktop {
+    background: var(--desktop);
+    background-image: url('../res/background/stock-wallpapers/Bliss.jpg');
+    background-position: center center;
+    background-size: 100% 100%;
+    background-position: 50% 100%;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    overflow: hidden;
+    z-index: 1;
+    touch-action: none
+}
+
+app,
+contextmenu {
+    display: none
+}
+
+scene_holder {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    background: #000;
+    overflow: hidden
+}
+
+body>svg {
+    position: absolute;
+    width: 0;
+    height: 0
+}
+
+#ditherpixels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10000000;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAAGElEQVR4AWNhaFjQwHKg4UADS0GDAYQFAE68CFHWssiIAAAAAElFTkSuQmCC")
+}
+
+#crteffect {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999999999;
+    pointer-events: none;
+    overflow: hidden;
+    background-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .3) 100%), linear-gradient(rgba(0, 0, 0, .1) 50%, transparent 50%);
+    background-size: 100% 100%, 100% 3px;
+    animation: flicker .15s infinite
+}
+
+#crteffect::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-image: linear-gradient(to top, transparent 50%, rgba(0, 0, 0, .3) 50%), linear-gradient(to right, rgba(255, 0, 0, .07), rgba(0, 255, 0, .06), rgba(0, 0, 255, .07));
+    background-size: 100% 2px, 3px 100%;
+    mix-blend-mode: overlay;
+    opacity: .2
+}
+
+.inner-scratch,
+.outer-scratch {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0
+}
+
+.grain::after {
+    content: '';
+    width: 120%;
+    height: 120%;
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    opacity: .05;
+    mix-blend-mode: screen;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><filter id="n" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="10" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23n)" opacity="0.4"/></svg>');
+    animation: grain .5s steps(1) infinite
+}
+
+@keyframes flicker {
+    0% {
+        opacity: 1
+    }
+    50% {
+        opacity: .98
+    }
+    100% {
+        opacity: 1
+    }
+}
+
+@keyframes grain {
+    0%,
+    100% {
+        transform: translate(0, 0)
+    }
+    10% {
+        transform: translate(-1%, -1%)
+    }
+    20% {
+        transform: translate(1%, 1%)
+    }
+    30% {
+        transform: translate(-2%, -2%)
+    }
+    40% {
+        transform: translate(3%, 3%)
+    }
+    50% {
+        transform: translate(-3%, -3%)
+    }
+    60% {
+        transform: translate(4%, 4%)
+    }
+    70% {
+        transform: translate(-4%, -4%)
+    }
+    80% {
+        transform: translate(2%, 2%)
+    }
+    90% {
+        transform: translate(-3%, -3%)
+    }
+}
+
+scene_holder.ega.grayscale,
+scene_holder.grayscale {
+    filter: brightness(1.17) saturate(0) contrast(2) brightness(.75) contrast(100000%)
+}
+
+scene_holder.ega {
+    filter: saturate(1) brightness(.8) contrast(100000%) brightness(1.6)
+}
+
+scene_holder.resized {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: -1px 0 #a7adbf, 0 -1px #64656b, 1px 0 1px #96989c, 0 1px 1px #d9dad8
+}
+
+scene_desktop.vga {
+    filter: none
+}
+
+@font-face {
+    font-family: msAliasedType;
+    src: url('../res/fonts/Windows Regular.ttf')
+}
+
+@font-face {
+    font-family: LogonPixelTahoma;
+    src: url("../res/fonts/Tahoma 8pt 11-2 Bold.ttf");
+    font-weight: 700;
+    font-style: normal
+}
+
+@font-face {
+    font-family: Tahoma;
+    src: url('../res/fonts/Tahoma.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal
+}
+
+scene_desktop.nofontsmoothing {
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: grayscale
+}
+
+scene_iconspace {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    height: calc(100% - 32px);
+    width: 78px
+}
+
+scene_windowspace {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none
+}
+
+scene_bsod {
+    background: #000082;
+    display: none;
+    color: #fff;
+    font-size: 2.5vh;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: calc(9e999);
+    overflow: hidden;
+    cursor: none
+}
+
+scene_bsod pre {
+    margin: 30px;
+    font-family: vga8x14;
+    cursor: none
+}
+
+scene_screensaver {
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    display: none;
+    position: absolute;
+    z-index: 9999999;
+    overflow: hidden;
+    cursor: none
+}
+
+scene_screensaver img {
+    position: absolute;
+    top: 50%;
+    left: 50%
+}
+
+scene_overlay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    position: absolute;
+    width: 100%;
+    height: 100%
+}
+
+scene_overlay.inactive {
+    display: none
+}
+
+scene_desktop.fadetogray,
+scene_logon.fadetogray {
+    animation: 5s linear 1s 1 normal forwards fadeToGray
+}
+
+@keyframes fadeToGray {
+    0% {
+        filter: saturate(1)
+    }
+    100% {
+        filter: saturate(.08)
+    }
+}
+
+actionbox {
+    width: 312px;
+    height: 198px;
+    background: radial-gradient(#99b4f7, #5c7ee0);
+    border: 1px solid #000;
+    display: block;
+    margin: 0 auto
+}
+
+actionbox.inactive {
+    display: none
+}
+
+actionbox #btncontain {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 30px);
+    height: calc(100% - 125px);
+    margin: 0 15px
+}
+
+actionbox #btncontain powerbtn {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: center
+}
+
+actionbox #btncontain powerbtn softbutton {
+    margin: 0 auto;
+    display: block
+}
+
+actionbox #btncontain powerbtn span {
+    display: inline-block;
+    color: #fff;
+    font-family: var(--contentFont);
+    text-align: center;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 10px
+}
+
+actionbox act_heading {
+    display: block;
+    height: 43px;
+    background-color: #039;
+    border-bottom: 2px solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #2f5eba, #cfe6ff, #2f5eba);
+    margin-bottom: 19px
+}
+
+actionbox act_heading span {
+    font-family: sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin: 13px 0 0 12px;
+    display: inline-block
+}
+
+actionbox footing {
+    height: 43px;
+    width: inherit;
+    background-color: #039;
+    display: inline-block;
+    bottom: 0;
+    margin-top: 18px
+}
+
+actionbox footing winbutton {
+    margin: 12px 10px 0 0;
+    display: inline-block;
+    right: 0;
+    float: right
+}
+
+#selection-rectangle {
+    position: absolute;
+    border: 1px dotted #000;
+    background-color: rgba(49, 105, 197, .3);
+    pointer-events: none;
+    z-index: 99999
+}
+
+fsicon.drop-target-active {
+    background-color: rgba(49, 105, 197, .5);
+    border-radius: 3px
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0
+}
+
+scene_standby {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    z-index: 9999990;
+    display: none;
+    opacity: 0;
+    transition: opacity .5s ease-in-out;
+    cursor: none
+}
+
+scene_standby.active {
+    opacity: 1
+}

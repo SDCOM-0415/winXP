@@ -1,0 +1,1095 @@
+import {
+    DiskManager
+} from "./DiskManager.js";
+import {
+    MimeTypeUtil
+} from "./MimeTypeUtil.js";
+export class Shell {
+    windowTemplate = '\n                <appheader ondblclick="window.wm.toggleMaximizeWindow(this.parentElement.id);" data-has-contextmenu="true">\n                        <img ondblclick="wm.closeWindow(event.target.closest(\'app\').id)" src="res/icons/tray/defaultapp.png"><span>Runtime Windows Application</span>\n                        <contextmenu class="hasicons">\n                                <ul>\n                                        <li class="disabled"><img class="windowcontrols" src="res/ui/classic/restore_classic.png"><span>Restore</span></li>\n                                        <li onclick="window.wm.setPosition(wm._contextParent.closest(\'app\').id,0,0);"><span>Move to origin</span></li>\n                                        <li class="disabled"><span>Size</span></li>\n                                        <li onclick="window.wm.minimizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/minimize_classic.png"><span>Minimize</span></li>\n                                        <li onclick="window.wm.toggleMaximizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/maximize_classic.png"><span>Maximize</span></li>\n                                        <li class="divider"></li>\n                                        <li onclick="window.wm.closeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/close_classic.png"><span>Close</span></li>\n                                </ul>\n                        </contextmenu>\n                </appheader>\n                <appanimator><img src="res/icons/tray/defaultapp.png"><span>Runtime Windows Application</span></appanimator>\n                <appcontrols>\n                        <captionbutton class="help"><div></div></captionbutton>\n                        <captionbutton class="min" onclick="window.wm.minimizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="max" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="res" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="closebtn" onclick="window.wm.closeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                </appcontrols>\n                <appcontents>\n         <div class="iframe-focus-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: none;"></div>\n                </appcontents>\n\n                <appresizers>\n                        <grabber id="n" class="resize n"></grabber>\n                        <grabber id="s" class="resize s"></grabber>\n                        <grabber id="w" class="resize w"></grabber>\n                        <grabber id="e" class="resize e"></grabber>\n                        <grabber id="nw" class="resize nw"></grabber>\n                        <grabber id="ne" class="resize ne"></grabber>\n                        <grabber id="sw" class="resize sw"></grabber>\n                        <grabber id="se" class="resize se"></grabber>\n                </appresizers>\n        ';
+    taskbarTemplate = '\n    <startbtn>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="default" onclick="window.explorer.open(DiskManager.USER_PROFILES_BASE_PATH + \'/All Users/Start Menu\'); wm.closeStartMenu();"><span>Open</span></li>\n          <li class="disabled"><span>Explore</span></li>\n          <li class="disabled"><span>Search...</span></li>\n          <li class="disabled submenuholder"><span>Share on</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>Properties</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>Open All Users</span></li>\n          <li class="disabled"><span>Explore All Users</span></li>\n        </ul>\n      </contextmenu>\n    </startbtn>\n    <quicklaunch><img onclick="wm.minimizeAllWindows()" src="res/icons/tray/desktop.png"><img onclick="window.explorer.open();" src="res/icons/tray/explorer.png"><img onclick="apps.load(\'wmp\').then(app => { if(app) app.start(); });" src="res/icons/tray/wmplayer.png"></quicklaunch>\n    <taskarea>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>Toolbars</span>\n            <ul>\n              <li><span>Links</span></li>\n              <li><span>Desktop</span></li>\n              <li><span>Quick Launch</span></li>\n              <li class="divider"></li>\n              <li><span>New Toolbar...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li onclick="wm.cascadeWindows();"><span>Cascade Windows</span></li>\n          <li class="disabled"><span>Tile Windows Horizontally</span></li>\n          <li class="disabled"><span>Tile Windows Vertically</span></li>\n          <li onclick="wm.minimizeAllWindows();"><span>Show the Desktop</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>Task Manager</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>Lock the Taskbar</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>Properties</span></li>\n        </ul>\n      </contextmenu>\n    </taskarea>\n    <trayarea>\n      <balloonpopup>\n        <balloontitle><img class="balloonicon" src="res/icons/tray/info.png">Take a tour of Windows XP</balloontitle>\n        <closeballoon onclick="this.parentNode.remove();"><img src="res/ui/luna/close.png"></closeballoon><span class="messagetext" onclick="apps.load(\'help\').then(app => { if(app) app.start(); }); this.parentNode.remove(); wm.closeStartMenu();">To learn about the fun features Windows XP has to offer, click here. To find this info later, click Help and About on the Start menu.</span>\n      </balloonpopup>\n      <traycontain><img src="res/icons/tray/xptour.png" onclick="apps.load(\'xptour\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/sound.png" ondblclick="apps.load(\'sndvol32\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/security.png" ondblclick="apps.load(\'tbd\').then(app => { if(app) app.start(); });"><span id="clock"></span></traycontain>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>Toolbars</span>\n            <ul>\n              <li><span>Links</span></li>\n              <li><span>Desktop</span></li>\n              <li><span>Quick Launch</span></li>\n              <li class="divider"></li>\n              <li><span>New Toolbar...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li><span>Adjust Date/Time</span></li>\n          <li><span>Customize Notifications...</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>Cascade Windows</span></li>\n          <li class="disabled"><span>Tile Windows Horizontally</span></li>\n          <li class="disabled"><span>Tile Windows Vertically</span></li>\n          <li><span>Show the Desktop</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>Task Manager</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>Lock the Taskbar</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>Properties</span></li>\n        </ul>\n      </contextmenu>\n    </trayarea>\n  ';
+    classicStartmenuTemplate = '\n    <div id="banner"></div>\n    <links>\n      <ul id="links">\n        <li class="submenuholder"><img src="res/icons/start/programgroup.png">Programs<ul class="submenu" id="start-programs"></ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/recentfiles.png">Documents<ul id="start-documents">\n            <li data-action="open-mydocs" class="new"><a><img src="res/icons/tray/mydocuments.png">My Documents</a></li>\n          </ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/control.png">Settings<ul id="start-settings">\n            <li data-action="open-control"><a><img src="res/icons/tray/control.png">Control Panel</a></li>\n            <li><a><img src="res/icons/tray/connections.png">Network Connections</a></li>\n            <li><a><img src="res/icons/tray/printfax.png">Printers and Faxes</a></li>\n            <li data-action="open-startprops"><a><img src="res/icons/tray/startmenu.png">Taskbar & Start Menu</a></li>\n          </ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/search.png">Search<ul id="start-find">\n            <li><a><img src="res/icons/tray/rundll.png">For Files or Folders...</a></li>\n            <li><a><img src="res/icons/tray/netsearch.png">On the Internet...</a></li>\n            <li><a><img src="res/icons/tray/users.png">For People...</a></li>\n          </ul>\n        </li>\n        <li data-action="open-help"><img src="res/icons/start/help.png">Help and Support</li>\n        <li data-action="open-run"><img src="res/icons/start/run.png">Run...</li>\n      </ul>\n      <ul id="poweropt">\n        <li onclick="window.wm.openOverlay(); window.wm.openLogoffOptions();"><img src="res/icons/start/logoff.png">Log Off User...</li>\n        <li onclick="window.wm.openOverlay(); window.wm.openPowerOptions();"><img src="res/icons/start/shutdown.png">Shut Down...</li>\n      </ul>\n    </links>\n  ';
+    startmenuTemplate = '\n    <userbar>\n      <usericon><img src="res/users/chess.bmp"><span>Administrator</span></usericon>\n    </userbar>\n    <links>\n      <applinks>\n        <ul id="pinnedapps">\n          <li data-app-id="iexplore"><img src="res/icons/iexplore.png"><span class="title">Internet</span><span class="name">Internet Explorer</span></li>\n          <li data-app-id="outlook"><img src="res/icons/outlook.png"><span class="title">E-mail</span><span class="name">Outlook Express</span></li>\n        </ul>\n        <ul id="userapps">\n          <li data-app-id="msnmsgr"><img src="res/icons/messenger.png">Windows Messenger</li>\n          <li data-app-id="xptour"><img src="res/icons/xptour.png">Tour Windows XP</li>\n          <li data-app-id="notepad"><img src="res/icons/notepad.png">Notepad</li>\n          <li data-app-id="pinball"><img src="res/icons/pinball.png">Pinball</li>\n          <li data-app-id="cmd"><img src="res/icons/cmd.png">Command Prompt</li>\n        </ul>\n        <ul id="allapps">\n          <li class="submenuHolder">All Programs<progarrow></progarrow>\n            <ul class="submenu" id="start-programs"></ul>\n          </li>\n        </ul>\n      </applinks>\n      <syslinks>\n        <ul id="syslocations">\n          <li data-id="userdocs"><img src="res/icons/mydocuments.png">My Documents</li>\n          <li data-id="userrecent" class="disabled"><img src="res/icons/recentfiles.png">My Recent Documents</li>\n          <li data-id="userpics"><img src="res/icons/mypictures.png">My Pictures</li>\n          <li data-id="usermusic"><img src="res/icons/mymusic.png">My Music</li>\n          <li data-action="open-mycomputer"><img src="res/icons/mycomputer.png">My Computer</li>\n        </ul>\n        <ul id="settings">\n          <li data-action="open-control"><img src="res/icons/control.png">Control Panel</li>\n          <li data-action="open-appwiz"><img src="res/icons/defaults.png">Set Program Defaults</li>\n        </ul>\n        <ul id="support">\n          <li data-action="open-help"><img src="res/icons/help.png">Help and Support</li>\n          <li data-action="open-tbd"><img src="res/icons/search.png">Search</li>\n          <li data-action="open-run"><img src="res/icons/run.png">Run...</li>\n        </ul>\n      </syslinks>\n    </links>\n    <poweropt>\n      <powercontain>\n        <btncontain onclick="window.wm.openOverlay(); window.wm.openLogoffOptions();">\n          <softbutton class="yellow logoff"></softbutton><span><u>L</u>og Off</span>\n        </btncontain>\n        <btncontain onclick="window.wm.openOverlay(); window.wm.openPowerOptions();">\n          <softbutton class="red shutdown"></softbutton><span>T<u>u</u>rn Off Computer</span>\n        </btncontain>\n      </powercontain>\n    </poweropt>\n  ';
+    desktopTemplate = '\n    <scene_iconspace></scene_iconspace>\n    <scene_windowspace></scene_windowspace>\n    <scene_shell></scene_shell>\n    <contextmenu>\n      <ul>\n        <li class="submenuholder disabled"><span>Arrange Icons By</span></li>\n        <li onclick="if (this.closest(\'contextmenu.visible\')) { this.closest(\'contextmenu.visible\').remove(); } window.explorer.setupDesktop();"><span>Refresh</span></li>\n        <li class="divider"></li>\n        <li data-action="paste-clipboard" class="disabled"><span>Paste</span></li>\n        <li data-action="paste-shortcut" class="disabled"><span>Paste Shortcut</span></li>\n        <li class="divider"></li>\n        <li class="submenuholder" data-action-group="new"><span>New</span>\n          <ul class="submenu">\n            <li data-action="new-folder"><span>Folder</span></li>\n            <li data-action="new-txt"><span>Text Document</span></li>\n            <li data-action="new-bmp"><span>Bitmap Image</span></li>\n            <li class="divider"></li>\n            <li data-action="upload-computer"><span>Upload from Computer...</span></li>\n          </ul>\n        </li>\n        <li class="divider"></li>\n        <li onclick="apps.load(\'desk\').then(app => { if(app) app.start(); }); if (this.closest(\'contextmenu.visible\')) { this.closest(\'contextmenu.visible\').remove(); }"><span>Properties</span></li>\n      </ul>\n    </contextmenu>\n  ';
+    menuEntryTemplate = '<a><img src="res/icons/tray/default.png"><span>Default Item</span></a>';
+    toggleStorage = {
+        taskbarAutoHide: ["if(wm._desktop && wm._desktop.querySelector('taskbar')) wm._desktop.querySelector('taskbar').classList.add('autohide');", "if(wm._desktop && wm._desktop.querySelector('taskbar')) wm._desktop.querySelector('taskbar').classList.remove('autohide');"],
+        quickLaunch: ["if(wm._desktop && wm._desktop.querySelector('taskbar quicklaunch')) wm._desktop.querySelector('taskbar quicklaunch').style.display='flex';", "if(wm._desktop && wm._desktop.querySelector('taskbar quicklaunch')) wm._desktop.querySelector('taskbar quicklaunch').style.display='none';"],
+        classicStart: ["this.setupStartMenu(this._currentUser);", "this.setupStartMenu(this._currentUser);"],
+        noClock: ["if(wm._desktop && wm._desktop.querySelector('taskbar #clock')) wm._desktop.querySelector('taskbar #clock').style.display='none';", "if(wm._desktop && wm._desktop.querySelector('taskbar #clock')) wm._desktop.querySelector('taskbar #clock').style.display='unset';"],
+        taskbarOnTop: ["if(wm._desktop && wm._desktop.querySelector('taskbar')) wm._desktop.querySelector('taskbar').style.zIndex='999999';", "if(wm._desktop && wm._desktop.querySelector('taskbar')) wm._desktop.querySelector('taskbar').style.zIndex='0';"],
+        noExplorerSidebar: ["this.refreshAllExplorersAndDesktop();", "this.refreshAllExplorersAndDesktop();"],
+        showHiddenContents: ["this.refreshAllExplorersAndDesktop();", "this.refreshAllExplorersAndDesktop();"],
+        showFileExtensions: ["this.refreshAllExplorersAndDesktop();", "this.refreshAllExplorersAndDesktop();"],
+        fullPathInTitle: ["this.refreshAllExplorersAndDesktop();", "this.refreshAllExplorersAndDesktop();"]
+    };
+    _origin = document.querySelector("scene_holder");
+    _dither = document.querySelector("#ditherpixels");
+    _logon = document.querySelector("scene_logon");
+    _boot = document.querySelector("scene_bootscreen");
+    _bootPreviewDismissHandler = null;
+    _userDesktop;
+    _userShell;
+    _desktopInsert;
+    _taskbarInsert;
+    _startmenuInsert;
+    _classicStartmenuInsert;
+    _currentUser;
+    _loggedOnUsers = [];
+    _systemDesktop;
+    _programInsert;
+    _submenuInsert;
+    _fastlogon = !1;
+    _availablePfpsForUserAccounts = ["airplane.bmp", "astronaut.bmp", "ball.bmp", "beach.bmp", "butterfly.bmp", "car.bmp", "cat.bmp", "chess.bmp", "dirt_bike.bmp", "dog.bmp", "drip.bmp", "duck.bmp", "fish.bmp", "frog.bmp", "guest.bmp", "guitar.bmp", "horses.bmp", "kick.bmp", "lift-off.bmp", "palm_tree.bmp", "pink_flower.bmp", "red_flower.bmp", "skater.bmp", "snowflake.bmp"];
+    _isDraggingSelectionBox = !1;
+    _selectionBox = null;
+    _selectionStartX = 0;
+    _selectionStartY = 0;
+    constructor() {
+        this.startmenuContents = ""
+    }
+    _systemEventMap = {
+        Asterisk: {
+            internalName: "alert",
+            defaultFile: "Windows XP Error.wav"
+        },
+        "Close program": {
+            internalName: "ding",
+            defaultFile: ""
+        },
+        "Critical Battery Alarm": {
+            internalName: "battcritical",
+            defaultFile: "Windows XP Battery Critical.wav"
+        },
+        "Critical Stop": {
+            internalName: "error",
+            defaultFile: "Windows XP Critical Stop.wav"
+        },
+        "Default Beep": {
+            internalName: "xpding",
+            defaultFile: "Windows XP Ding.wav"
+        },
+        Exclamation: {
+            internalName: "exclamation",
+            defaultFile: "Windows XP Exclamation.wav"
+        },
+        "Exit Windows": {
+            internalName: "shutdown",
+            defaultFile: "Windows XP Shutdown.wav"
+        },
+        "Hardware Fail": {
+            internalName: "hdw_fail",
+            defaultFile: "Windows XP Hardware Fail.wav"
+        },
+        "Hardware Insert": {
+            internalName: "hdw_insert",
+            defaultFile: "Windows XP Hardware Insert.wav"
+        },
+        "Hardware Remove": {
+            internalName: "hdw_remove",
+            defaultFile: "Windows XP Hardware Remove.wav"
+        },
+        Logoff: {
+            internalName: "logoff",
+            defaultFile: "Windows XP Logoff Sound.wav"
+        },
+        Logon: {
+            internalName: "logon",
+            defaultFile: "Windows XP Logon Sound.wav"
+        },
+        "Menu command": {
+            internalName: "start",
+            defaultFile: "Windows XP Start.wav"
+        },
+        "Recycle Empty": {
+            internalName: "recycle",
+            defaultFile: "recycle.wav"
+        },
+        "Start Windows": {
+            internalName: "startup",
+            defaultFile: "Windows XP Startup.wav"
+        },
+        "Windows Balloon": {
+            internalName: "balloon",
+            defaultFile: "Windows XP Balloon.wav"
+        }
+    };
+    generateCoreJsForWebview_flatfile(e, n, s, t, a, i) {
+        const {
+            windowWidth: o,
+            windowHeight: l,
+            startMaximized: r,
+            resizable: c,
+            immersive: p
+        } = a, d = e.replace(/[^a-zA-Z0-9_-]/g, ""), u = n.replace(/'/g, "\\'").replace(/"/g, '\\"'), m = s.replace(/'/g, "\\'").replace(/"/g, '\\"');
+        let w = "";
+        return p && (w = '\n            const enterImmersiveSVG = `<svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M21.7092 2.29502C21.8041 2.3904 21.8757 2.50014 21.9241 2.61722C21.9727 2.73425 21.9996 2.8625 22 2.997L22 3V9C22 9.55228 21.5523 10 21 10C20.4477 10 20 9.55228 20 9V5.41421L14.7071 10.7071C14.3166 11.0976 13.6834 11.0976 13.2929 10.7071C12.9024 10.3166 12.9024 9.68342 13.2929 9.29289L18.5858 4H15C14.4477 4 14 3.55228 14 3C14 2.44772 14.4477 2 15 2H20.9998C21.2749 2 21.5242 2.11106 21.705 2.29078L21.7092 2.29502Z" fill="#ffffff"></path> <path d="M10.7071 14.7071L5.41421 20H9C9.55228 20 10 20.4477 10 21C10 21.5523 9.55228 22 9 22H3.00069L2.997 22C2.74301 21.9992 2.48924 21.9023 2.29502 21.7092L2.29078 21.705C2.19595 21.6096 2.12432 21.4999 2.07588 21.3828C2.02699 21.2649 2 21.1356 2 21V15C2 14.4477 2.44772 14 3 14C3.55228 14 4 14.4477 4 15V18.5858L9.29289 13.2929C9.68342 12.9024 10.3166 12.9024 10.7071 13.2929C11.0976 13.6834 11.0976 14.3166 10.7071 14.7071Z" fill="#ffffff"></path> </g></svg>`;\n            const exitImmersiveSVG = `<svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M21.7071 3.70711L16.4142 9H20C20.5523 9 21 9.44772 21 10C21 10.5523 20.5523 11 20 11H14.0007L13.997 11C13.743 10.9992 13.4892 10.9023 13.295 10.7092L13.2908 10.705C13.196 10.6096 13.1243 10.4999 13.0759 10.3828C13.0273 10.2657 13.0004 10.1375 13 10.003L13 10V4C13 3.44772 13.4477 3 14 3C14.5523 3 15 3.44772 15 4V7.58579L20.2929 2.29289C20.6834 1.90237 21.3166 1.90237 21.7071 2.29289C22.0976 2.68342 22.0976 3.31658 21.7071 3.70711Z" fill="#ffffff"></path> <path d="M9 20C9 20.5523 9.44772 21 10 21C10.5523 21 11 20.5523 11 20V14.0007C11 13.9997 11 13.998 11 13.997C10.9992 13.7231 10.8883 13.4752 10.7092 13.295C10.7078 13.2936 10.7064 13.2922 10.705 13.2908C10.6096 13.196 10.4999 13.1243 10.3828 13.0759C10.2657 13.0273 10.1375 13.0004 10.003 13C10.002 13 10.001 13 10 13H4C3.44772 13 3 13.4477 3 14C3 14.5523 3.44772 15 4 15H7.58579L2.29289 20.2929C1.90237 20.6834 1.90237 21.3166 2.29289 21.7071C2.68342 22.0976 3.31658 22.0976 3.70711 21.7071L9 16.4142V20Z" fill="#ffffff"></path> </g></svg>`;\n            let isInImmersive = false; let immersiveToggleBtn = null;\n            const refocusIframe = () => { const iframe = fullscreenContainer.querySelector(\'iframe\'); if (iframe && iframe.contentWindow) { setTimeout(() => iframe.contentWindow.focus(), 150); } };\n            const createButton = () => { immersiveToggleBtn = document.createElement(\'div\'); immersiveToggleBtn.style.cssText = \'position: absolute; top: 10px; right: 10px; z-index: 10; width: 32px; height: 32px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; user-select: none; display: flex; align-items: center; justify-content: center; cursor: url(\'/res/ui/cursors/link.cur\'), pointer;\'; fullscreenContainer.appendChild(immersiveToggleBtn); };\n            const updateButtonState = () => { if (!immersiveToggleBtn) createButton(); if (isInImmersive) { immersiveToggleBtn.innerHTML = exitImmersiveSVG; immersiveToggleBtn.onclick = (e) => { e.stopPropagation(); exitImmersive(); }; } else { immersiveToggleBtn.innerHTML = enterImmersiveSVG; immersiveToggleBtn.onclick = (e) => { e.stopPropagation(); enterImmersive(); }; } };\n            const enterImmersive = () => { if (isInImmersive || !fullscreenContainer) return; fullscreenContainer.requestFullscreen().catch(err => console.error(err)); };\n            const exitImmersive = () => { if (!isInImmersive) return; if (document.fullscreenElement) document.exitFullscreen().catch(err => console.error(err)); };\n            const handleFullscreenChange = () => { const isNowImmersive = document.fullscreenElement === fullscreenContainer; if (isInImmersive !== isNowImmersive) { isInImmersive = isNowImmersive; updateButtonState(); refocusIframe(); } };\n            setTimeout(() => { if(selfWindow && !selfWindow.classList.contains(\'maximized\')) { wm.toggleMaximizeWindow(hWnd); } setTimeout(enterImmersive, 250); }, 100);\n            document.addEventListener(\'fullscreenchange\', handleFullscreenChange);\n            updateButtonState();\n            selfWindow.addEventListener(\'wm:windowClosed\', () => { document.removeEventListener(\'fullscreenchange\', handleFullscreenChange); if (immersiveToggleBtn) immersiveToggleBtn.remove(); }, { once: true });\n        '), `(function() {\n    const webAppTemplate = \`<appcontentholder class="${d}-webapp" style="display: flex; flex-direction: column; height:100%; position: relative;"><iframe src="" style="width: 100%; height: 100%; border: none; flex-grow:1;" name="${d}Frame" allowfullscreen></iframe></appcontentholder>\`;\n    window.registerApp({\n        _template: null,\n        setup: async function() { this._template = document.createElement("template"); this._template.innerHTML = webAppTemplate; },\n        start: function(options = {}) {\n            var windowContents = this._template.content.firstElementChild.cloneNode(true);\n            var hWnd = wm.createNewWindow("${d}", windowContents);\n            var selfWindow = wm._windows[hWnd];\n            var fullscreenContainer = selfWindow.querySelector('.${d}-webapp');\n            ${i?`\n            const vfsPath = "${t.replace(/"/g,'\\"')}";\n            selfWindow.querySelector('iframe').src = '/vfs/' + vfsPath;\n    `:`\n            selfWindow.querySelector('iframe').src = "${t.replace(/"/g,'\\"')}";\n    `}\n            wm.setIcon(hWnd, "${m}");\n            wm.setCaption(hWnd, "${u}");\n            const winSettings = options.windowSettings || { windowWidth: "${String(o||"800")}", windowHeight: "${String(l||"600")}", startMaximized: ${r?"true":"false"}, resizable: ${c?"true":"false"}, immersive: ${p?"true":"false"} };\n\n            if (winSettings.immersive) {\n                wm.setSize(hWnd, String(winSettings.windowWidth), String(winSettings.windowHeight));\n                ${w}\n            } else {\n                wm.setSize(hWnd, winSettings.startMaximized ? 'auto' : String(winSettings.windowWidth), winSettings.startMaximized ? 'auto' : String(winSettings.windowHeight));\n                if (winSettings.startMaximized) { setTimeout(() => { if(selfWindow) wm.toggleMaximizeWindow(hWnd); }, 200); }\n            }\n            if (!winSettings.resizable) { wm.setNoResize(hWnd); }\n            return hWnd;\n        }\n    });\n})();`
+    }
+    async setup() {
+        if (this._desktopInsert = document.createElement("scene_desktop"), this._desktopInsert.innerHTML = this.desktopTemplate, this._taskbarInsert = document.createElement("taskbar"), this._taskbarInsert.innerHTML = this.taskbarTemplate, this._startmenuInsert = document.createElement("startmenu"), this._startmenuInsert.innerHTML = this.startmenuTemplate, this._startmenuInsert.classList.add("hidden"), this._classicStartmenuInsert = document.createElement("startmenu"), this._classicStartmenuInsert.innerHTML = this.classicStartmenuTemplate, this._classicStartmenuInsert.classList.add("classic"), this._classicStartmenuInsert.classList.add("hidden"), this._programInsert = document.createElement("li"), this._programInsert.innerHTML = this.menuEntryTemplate, this._submenuInsert = document.createElement("ul"), this._submenuInsert.classList.add("submenu"), this._systemDesktop = document.querySelector("scene_desktop[data-env='system']"), this._systemDesktop || (this._systemDesktop = document.createElement("scene_desktop"), this._systemDesktop.dataset.env = "system", this._systemDesktop.style.background = "none", this._systemDesktop.style.zIndex = "2", this._systemDesktop.style.pointerEvents = "none", this._origin.insertBefore(this._systemDesktop, this._origin.querySelector("scene_bootscreen"))), !this._systemDesktop.querySelector("scene_windowspace")) {
+            const e = document.createElement("scene_windowspace");
+            this._systemDesktop.appendChild(e)
+        }
+        if (!this._systemDesktop.querySelector("scene_shell")) {
+            const e = document.createElement("scene_shell");
+            e.style.display = "none", e.innerHTML = "<taskbar><taskarea></taskarea></taskbar>", this._systemDesktop.appendChild(e)
+        }
+        this._selectionBox = document.getElementById("selection-rectangle"), await this.populateLogonScreen(), null == localStorage.getItem("bootDelay") && localStorage.setItem("bootDelay", "4000"), "true" == localStorage.getItem("devMode") && (localStorage.setItem("bootDelay", "0"), this._fastlogon = !0), dm.addEventListener("fileChanged", e => {
+            const n = DiskManager.USER_PROFILES_BASE_PATH + "/All Users/Start Menu",
+                s = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu/Programs`,
+                t = this._currentUser ? `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Start Menu` : null;
+            let a = e.detail.path,
+                i = e.detail.path;
+            if ("rename" === e.detail.type && (e.detail.oldPath && (e.detail.oldPath.startsWith(n) || t && e.detail.oldPath.startsWith(t)) ? a = e.detail.oldPath : e.detail.newPath && (e.detail.newPath.startsWith(n) || t && e.detail.newPath.startsWith(t)) && (a = e.detail.newPath), this._currentUser)) {
+                const n = `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Desktop`;
+                e.detail.oldPath && e.detail.oldPath.startsWith(n) ? i = e.detail.oldPath : e.detail.newPath && e.detail.newPath.startsWith(n) && (i = e.detail.newPath)
+            }
+            a && (a.startsWith(s) || t && a.startsWith(t)) && this._currentUser && wm._desktop && wm._desktop.id === this._currentUser && this.setupStartMenu(this._currentUser), this._currentUser && i && i.startsWith(`${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Desktop`) && window.explorer && window.explorer.setupDesktop()
+        }), dm.addEventListener("drivePopulated", e => {
+            "C" === e.detail.drive && "system" === e.detail.type && "success" === e.detail.status && this._currentUser && wm._desktop && wm._desktop.id === this._currentUser && (this.setupStartMenu(this._currentUser), window.explorer && "function" == typeof window.explorer.setupDesktop && window.explorer.setupDesktop())
+        }), window.addEventListener("usersUpdated", () => {
+            this.populateLogonScreen()
+        }), window._appStoreGlobalMessageHandler || (window.addEventListener("message", handleGlobalAppStoreMessages), window._appStoreGlobalMessageHandler = !0), "function" == typeof handleFlatFileAppStoreInstallRequest && (this.handleAppStoreInstallRequest = handleFlatFileAppStoreInstallRequest), "function" == typeof handleFlatFileAppStoreUninstallRequest && (this.handleAppStoreUninstallRequest = handleFlatFileAppStoreUninstallRequest)
+    }
+    async populateLogonScreen() {
+        const e = this._logon.querySelector("rightcontain");
+        if (!e) return;
+        e.innerHTML = "";
+        const n = JSON.parse(localStorage.getItem("users") || "[]");
+        if (0 === n.length && localStorage.getItem("oobepassed")) return localStorage.removeItem("oobepassed"), localStorage.removeItem("cDriveSystemVersion"), localStorage.removeItem("eDriveVersion"), void await this.runOobe();
+        n.forEach(n => {
+            const s = document.createElement("user");
+            s.id = n.username, s.setAttribute("data-theme", n.theme || "luna"), s.setAttribute("data-style", n.style || "blue"), s.setAttribute("data-wallpaper", n.wallpaper || "stock-wallpapers/Bliss.jpg"), s.setAttribute("data-wpmode", n.wpMode || "stretch"), s.onclick = () => this.logonUser(s);
+            const t = n.pfp || "res/users/chess.bmp";
+            s.innerHTML = `\n    <a>\n        <usericon>\n            <img src="${t}">\n            <span class="name">${n.username}</span>\n            <span class="apps"></span>\n        </usericon>\n        <div class="logon-password-entry">\n            <span>Type your password</span>\n            <input type="password" class="logon-password-input">\n            <a class="logon-password-go"><img src="/res/ui/nav/go.png" width="23px" height="23px"></a>\n            <div class="logon-password-error"></div>\n        </div>\n    </a>\n`, e.appendChild(s)
+        })
+    }
+    async setupUserProfilesVFS(e) {
+        await dm.ready();
+        const n = `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`;
+        for (const s of e) {
+            const e = `${DiskManager.USER_PROFILES_BASE_PATH}/${s.username}`;
+            try {
+                await dm.mkdir(e).catch(() => {});
+                const s = dm.join(e, "我的文档");
+                await dm.mkdir(s).catch(() => {});
+                const t = dm.join(n, "我的文档"),
+                    a = await dm.list(t);
+                for (const e of a) await dm.copy(e.id, s);
+                const i = dm.join(e, "桌面");
+                await dm.mkdir(i).catch(() => {});
+                const o = dm.join(e, "「开始」菜单");
+                await dm.mkdir(o).catch(() => {}), await dm.mkdir(dm.join(o, "程序")).catch(() => {});
+                const l = dm.join(n, "桌面"),
+                    r = dm.join(n, "「开始」菜单"),
+                    c = await dm.list(l);
+                for (const e of c) await dm.copy(e.id, i);
+                const p = await dm.list(r);
+                for (const e of p) await dm.copy(e.id, o)
+            } catch (e) {}
+        }
+    }
+    createWindowManagerLinks(e, n, s) {
+        if (window.wm._desktop = e, window.wm._windowspace = e.querySelector("scene_windowspace"), window.wm._taskholder = n.querySelector("taskarea"), window.wm._startButton = n.querySelector("startbtn"), window.wm._startMenu = s, window.wm._taskholder.addEventListener("click", e => {
+                e.target === window.wm._taskholder && wm.defocusAllWindows()
+            }), e.addEventListener("click", n => {
+                (n.target === e || n.target.matches("scene_iconspace")) && (window.wm.defocusAllWindows(), e.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")))
+            }), window.explorer.addDropHandlers(e, `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Desktop`), e.addEventListener("contextmenu", n => {
+                (n.target === e || n.target.matches("scene_iconspace")) && (n.preventDefault(), n.stopPropagation(), this._showDesktopContextMenu(n))
+            }), this._selectionBox) {
+            const n = n => {
+                    if (n.target !== e && n.target !== e.querySelector("scene_iconspace")) return;
+                    n.preventDefault(), e.appendChild(this._selectionBox), this._isDraggingSelectionBox = !0, this._selectionBox.style.display = "block";
+                    const a = e.getBoundingClientRect(),
+                        i = parseFloat(document.body.style.zoom || 100) / 100,
+                        o = n.clientX / i,
+                        l = n.clientY / i;
+                    this._selectionStartX = o - a.left, this._selectionStartY = l - a.top, this._selectionBox.style.left = `${this._selectionStartX}px`, this._selectionBox.style.top = `${this._selectionStartY}px`, this._selectionBox.style.width = "0px", this._selectionBox.style.height = "0px", document.addEventListener("pointermove", s), document.addEventListener("pointerup", t, {
+                        once: !0
+                    })
+                },
+                s = n => {
+                    if (!this._isDraggingSelectionBox) return;
+                    n.preventDefault();
+                    const s = e.getBoundingClientRect(),
+                        t = parseFloat(document.body.style.zoom || 100) / 100,
+                        a = n.clientX / t,
+                        i = n.clientY / t;
+                    let o = a - s.left,
+                        l = i - s.top,
+                        r = Math.min(o, this._selectionStartX),
+                        c = Math.min(l, this._selectionStartY),
+                        p = Math.abs(o - this._selectionStartX),
+                        d = Math.abs(l - this._selectionStartY);
+                    this._selectionBox.style.left = `${r}px`, this._selectionBox.style.top = `${c}px`, this._selectionBox.style.width = `${p}px`, this._selectionBox.style.height = `${d}px`
+                },
+                t = e => {
+                    this._isDraggingSelectionBox = !1, this._selectionBox.style.display = "none", document.removeEventListener("pointermove", s)
+                };
+            e.addEventListener("pointerdown", n)
+        }
+    }
+    _showDesktopContextMenu(e) {
+        window.explorer && "function" == typeof window.explorer._showDesktopContextMenu && window.explorer._showDesktopContextMenu(e)
+    }
+    async _addMenuItemFromNode(e, n) {
+        if (e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`)) return null;
+        const s = e.name.includes(".") && e.name.toLowerCase().endsWith(".lnk") ? e.name.substring(0, e.name.lastIndexOf(".")) : e.name;
+        let t = this._programInsert.cloneNode(!0);
+        t.querySelector("span").innerText = s, t.onclick = null;
+        let a = "res/icons/tray/default.png";
+        const i = await window.ExplorerWindow.determineIconName(e);
+        if (a = i.isVfsObjectUrl ? i.src : i.src.replace("res/icons/", "res/icons/tray/"), t.querySelector("img").src = a, "folder" === e.type) {
+            t.classList.add("submenuHolder");
+            let n = this._submenuInsert.cloneNode(!0);
+            t.appendChild(n);
+            const s = (await dm.list(e.id)).filter(e => !(e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
+            if (0 === s.length) {
+                let e = document.createElement("li");
+                e.classList.add("empty"), e.innerHTML = '<a><img src="res/icons/tray/empty.png">(Empty)</a>', n.appendChild(e)
+            } else
+                for (const e of s) await this._addMenuItemFromNode(e, n)
+        } else if ("file" === e.type) {
+            const n = e.name.split(".").pop().toLowerCase();
+            let s = e.id;
+            if ("lnk" === n) try {
+                let n = e.content instanceof Blob ? await e.content.text() : e.content,
+                    t = null;
+                if ("string" == typeof n && n.trim()) {
+                    let e = null;
+                    try {
+                        e = JSON.parse(n)
+                    } catch (e) {}
+                    e && e.target ? t = e.target : (n.trim().startsWith("C:/") || n.trim().startsWith("D:/") || n.trim().startsWith("E:/")) && (t = n.trim())
+                }
+                t && (s = t)
+            } catch (e) {}
+            localStorage.getItem(`user_${this._currentUser}_launchedApp_${s}`) || t.classList.add("new"), t.addEventListener("click", async a => {
+                a.preventDefault(), a.stopPropagation(), localStorage.setItem(`user_${this._currentUser}_launchedApp_${s}`, "true"), t.classList.contains("new") && t.classList.remove("new"), await window.explorer._handleItemDoubleClick(e.id, e.type, n, null, null, e), wm.closeStartMenu()
+            })
+        }
+        return n.appendChild(t), t
+    }
+    async setupStartMenuItems(e) {
+        if (await dm.ready(), !e) return;
+        e.innerHTML = "";
+        const n = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu`,
+            s = `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Start Menu`;
+        let t = 0;
+        const a = async (e, n = null, s) => {
+                try {
+                    const a = (await dm.list(e)).filter(e => !(n && e.name.toLowerCase() === n.toLowerCase() && "folder" === e.type || e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
+                    for (const e of a) await this._addMenuItemFromNode(e, s), t++;
+                    return a.length > 0
+                } catch (e) {
+                    return !1
+                }
+            },
+            i = document.createDocumentFragment();
+        await a(n, "程序", i), await a(s, "程序", i);
+        let o = !1;
+        if (t > 0 && i.children.length > 0) {
+            let e = document.createElement("li");
+            e.classList.add("divider"), i.appendChild(e), o = !0
+        }
+        if (await a(`${n}/Programs`, null, i), await a(`${s}/Programs`, null, i), 0 === i.children.length || 1 === i.children.length && i.firstElementChild.classList.contains("empty")) e.innerHTML = '<li class="empty"><a><img src="res/icons/tray/empty.png">(Empty)</a></li>';
+        else {
+            const n = i.lastElementChild;
+            n && n.classList.contains("divider") && i.children.length === t + (o ? 1 : 0) && n.remove(), 1 === i.children.length && i.firstElementChild.classList.contains("divider") && i.firstElementChild.remove(), e.appendChild(i)
+        }
+    }
+    async setupStartMenu(e) {
+        const n = this._origin.querySelector(`scene_desktop#${CSS.escape(e)}`);
+        if (!n) return null;
+        const s = n.querySelector("startmenu");
+        let t;
+        s && s.remove();
+        const a = `user_${e}`,
+            i = localStorage.getItem(`${a}.userTheme`);
+        let o = "true" === localStorage.getItem(`${a}.classicStart`);
+        "watercolor" === i && (o = !1);
+        const l = "start-programs";
+        if (o) {
+            t = this._classicStartmenuInsert.cloneNode(!0);
+            const n = t.querySelector("ul#poweropt li:first-child");
+            n && (n.innerHTML = `<img src="res/icons/start/logoff.png">Log off ${e}...`), t.querySelector("[data-action='open-mydocs']").onclick = () => {
+                window.explorer.open(DiskManager.USER_PROFILES_BASE_PATH + "/" + this._currentUser + "/My Documents"), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-control']").onclick = () => {
+                apps.load("control").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-startprops']").onclick = () => {
+                apps.load("startprops").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-help']").onclick = () => {
+                apps.load("help").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-run']").onclick = () => {
+                apps.load("run").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, await this.setupStartMenuItems(t.querySelector(`#${l}`))
+        } else {
+            t = this._startmenuInsert.cloneNode(!0);
+            const n = t.querySelector("userbar");
+            if (n) {
+                n.querySelector("span").innerText = e;
+                const s = localStorage.getItem(`${a}.userIcon`);
+                n.querySelector("img").src = s || "res/users/chess.bmp"
+            }
+            t.querySelectorAll("#pinnedapps li[data-app-id], #userapps li[data-app-id]").forEach(e => {
+                e.addEventListener("click", n => {
+                    n.stopPropagation();
+                    const s = e.dataset.appId;
+                    s && apps.load(s).then(e => {
+                        e && "function" == typeof e.start && e.start()
+                    }), wm.closeStartMenu()
+                })
+            }), t.querySelector("[data-id='userdocs']").onclick = () => {
+                window.explorer.open(`${DiskManager.USER_PROFILES_BASE_PATH}/${e}/My Documents`), wm.closeStartMenu()
+            }, t.querySelector("[data-id='userpics']").onclick = () => {
+                window.explorer.open(`${DiskManager.USER_PROFILES_BASE_PATH}/${e}/My Documents/My Pictures`), wm.closeStartMenu()
+            }, t.querySelector("[data-id='usermusic']").onclick = () => {
+                window.explorer.open(`${DiskManager.USER_PROFILES_BASE_PATH}/${e}/My Documents/My Music`), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-mycomputer']").onclick = () => {
+                window.explorer.open(""), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-control']").onclick = () => {
+                apps.load("control").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-appwiz']").onclick = () => {
+                apps.load("appwiz").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-help']").onclick = () => {
+                apps.load("help").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-run']").onclick = () => {
+                apps.load("run").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, t.querySelector("[data-action='open-tbd']").onclick = () => {
+                apps.load("tbd").then(e => {
+                    e && e.start()
+                }), wm.closeStartMenu()
+            }, await this.setupStartMenuItems(t.querySelector(`#${l}`))
+        }
+        const r = n.querySelector("scene_shell");
+        return r && r.appendChild(t), window.wm._desktop && window.wm._desktop.id === e && (window.wm._startMenu = t), t
+    }
+    async setupUser(e, n, s, t, a = !1) {
+        a || (this._currentUser = e, this._loggedOnUsers.includes(e) || this._loggedOnUsers.push(e));
+        let i = this._desktopInsert.cloneNode(!0);
+        i.style.display = "none", this._origin.appendChild(i), this._userShell = i.querySelector("scene_shell");
+        let o = this._taskbarInsert.cloneNode(!0);
+        this._userShell.appendChild(o), i.id = e;
+        const l = this._loggedOnUsers.indexOf(e);
+        i.setAttribute("userId", String(-1 === l ? this._loggedOnUsers.length : l));
+        let r = await this.setupStartMenu(e);
+        this.createWindowManagerLinks(i, o, r);
+        const c = `user_${e}`,
+            p = localStorage.getItem(`${c}.userTheme`) || "luna",
+            d = localStorage.getItem(`${c}.userStyle`) || "blue";
+        await themehandler.changeTheme(p, d);
+        const u = this._userShell.querySelector("#clock");
+        u && (this._updateClock(u), setInterval(() => this._updateClock(u), 15e3), u.addEventListener("dblclick", () => {
+            apps.load("timedate").then(e => {
+                e && e.start()
+            })
+        })), await window.explorer.setupDesktop(), this._logon.style.display = "none", this._logon.classList.remove("isLoggingOn"), this._logon.style.cursor = "";
+        const m = this._logon.querySelector(`user#${CSS.escape(e)}`);
+        m && (m.classList.remove("active"), m.querySelector(".apps").innerText = ""), i.style.display = "block", a || this.playSystemSound("startup");
+        const w = `${c}.tourSeen`,
+            g = o.querySelector("balloonpopup");
+        "true" === localStorage.getItem(w) ? g && g.remove() : (localStorage.setItem(w, "true"), setTimeout(() => {
+            this.playSystemSound("balloon")
+        }, 8e3)), "true" === localStorage.getItem("showUpdateChangelog") && setTimeout(() => {
+            apps.load("help").then(e => e ?.start({
+                page: "updates"
+            })), localStorage.removeItem("showUpdateChangelog")
+        }, 1500)
+    }
+    _updateClock(e) {
+        if (e) {
+            var n = new Date,
+                s = n.getHours(),
+                t = s > 11,
+                a = (t ? s - 12 : s) || 12,
+                i = "" + n.getMinutes();
+            i.length < 2 && (i = "0" + i);
+            var o = a + ":" + i + (t ? " PM" : " AM");
+            e.innerText = o
+        }
+    }
+    switchLogon(e = !1) {
+        let n = 0;
+        const s = this._currentUser;
+        if (s && window.wm._desktop && window.wm._desktop.id === s && window.wm._windowspace && (n = window.wm._windowspace.querySelectorAll("app").length), s) {
+            let t = this._logon.querySelector(`#${CSS.escape(s)}`);
+            if (t)
+                if (e) t.classList.remove("running");
+                else {
+                    const e = t.querySelector("span.apps");
+                    e && (e.innerText = 0 === n ? "Logged on" : 1 === n ? `${n} program running.` : `${n} programs running.`), t.classList.add("running")
+                }
+        }
+        if (e || this.playSystemSound("logoff"), wm.closeOverlay(), this._logon.style.display = "grid", s) {
+            const e = this._origin.querySelector(`scene_desktop#${CSS.escape(s)}`);
+            e && (e.style.display = "none")
+        }
+        if (this._currentUser = "", this._systemDesktop && (this._systemDesktop.style.display = "none"), wm._desktop = this._systemDesktop, wm._desktop) {
+            if (wm._windowspace = wm._desktop.querySelector("scene_windowspace"), !wm._windowspace) {
+                let e = document.createElement("scene_windowspace");
+                wm._desktop.appendChild(e), wm._windowspace = e
+            }
+            wm._taskholder = null, wm._startButton = null, wm._startMenu = null
+        } else wm._windowspace = null, wm._taskholder = null, wm._startButton = null, wm._startMenu = null;
+        themehandler.changeTheme("classic", "lunaFallback"), window.dispatchEvent(new CustomEvent("shellUserSwitched", {
+            detail: {
+                username: null
+            }
+        }))
+    }
+    async logonUser(e) {
+        const n = e.id,
+            s = JSON.parse(localStorage.getItem("users") || "[]").find(e => e.username === n);
+        if (!s) return;
+        if (this._currentUser && this._currentUser !== n) {
+            const e = wm._desktop;
+            e && e.querySelectorAll("audio").forEach(e => {
+                e.pause(), e.currentTime = 0
+            })
+        }
+        const t = this._logon.querySelector("rightcontain");
+        t.querySelectorAll("user.password-mode").forEach(n => {
+            n !== e && n.classList.remove("password-mode")
+        });
+        const a = () => {
+            this._currentUser = n;
+            const e = `user_${n}`;
+            localStorage.getItem(`${e}.isSetUp`) || (localStorage.setItem(`${e}.userWallpaper`, s.wallpaper), localStorage.setItem(`${e}.userWallpaperMode`, s.wpMode), localStorage.setItem(`${e}.userIcon`, s.pfp), localStorage.setItem(`${e}.userName`, s.username), localStorage.setItem(`${e}.userTheme`, s.theme), localStorage.setItem(`${e}.userStyle`, s.style), localStorage.setItem(`${e}.isSetUp`, "true"));
+            let t = localStorage.getItem(`${e}.userIcon`) || s.pfp,
+                a = (localStorage.getItem(`${e}.userTheme`) || s.theme, localStorage.getItem(`${e}.userStyle`) || s.style, localStorage.getItem(`${e}.userWallpaper`) || s.wallpaper),
+                i = localStorage.getItem(`${e}.userWallpaperMode`) || s.wpMode;
+            if (this._systemDesktop && (this._systemDesktop.style.display = "none"), this._loggedOnUsers.includes(n)) this.switchUser(n);
+            else {
+                this._logon.classList.add("isLoggingOn"), this._logon.style.cursor = "url('/res/ui/cursors/background.cur'), progress";
+                const e = this._logon.querySelector(`user#${CSS.escape(n)}`);
+                if (e) {
+                    e.classList.add("active");
+                    const n = e.querySelector(".apps");
+                    n && (n.innerText = "Loading your personal settings...")
+                }
+                const s = this._fastlogon ? 0 : 4e3;
+                setTimeout(() => {
+                    this.setupUser(n, t, a, i, !1)
+                }, s)
+            }
+        };
+        if (s.password) {
+            e.classList.add("password-mode"), t.classList.add("password-active");
+            const n = e.querySelector(".logon-password-input"),
+                i = e.querySelector(".logon-password-go"),
+                o = e.querySelector(".logon-password-error"),
+                l = c => {
+                    c && c.stopPropagation(), n.value === s.password ? (this.playSystemSound("logon"), i.removeEventListener("click", l), n.removeEventListener("keypress", r), e.classList.remove("password-mode"), t.classList.remove("password-active"), a()) : (this.playSystemSound("error"), o.textContent = "The password you typed is incorrect.", n.value = "", n.focus(), setTimeout(() => {
+                        o && (o.textContent = "")
+                    }, 3e3))
+                },
+                r = e => {
+                    "Enter" === e.key && (e.preventDefault(), l(e))
+                };
+            o.textContent = "", n.value = "", setTimeout(() => n.focus(), 100), i.removeEventListener("click", l), n.removeEventListener("keypress", r), i.addEventListener("click", e => l(e)), n.addEventListener("keypress", r)
+        } else t.classList.remove("password-active"), a()
+    }
+    async logoffUser(e) {
+        const n = wm._desktop;
+        n && n.id === e && n && n.id === e && wm._windowspace && 0 !== wm._windowspace.querySelectorAll("app").length ? dialogHandler.spawnDialog({
+            icon: "question",
+            text: "There are running programs. Quit anyway?",
+            title: "Log Off Windows",
+            buttons: [
+                ["确定", async n => {
+                    wm.closeWindow(n.target.closest("app").id), wm._windowspace && wm._windowspace.querySelectorAll("app").forEach(e => wm.closeWindow(e.id)), await this.performActualLogoff(e)
+                }],
+                ["取消", e => wm.closeWindow(e.target.closest("app").id)]
+            ]
+        }) : await this.performActualLogoff(e)
+    }
+    async performActualLogoff(e) {
+        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", await this.playSystemSound("shutdown"), this.switchLogon(!0);
+        const n = document.querySelector(`scene_desktop#${CSS.escape(e)}`);
+        n && (n._currentWallpaperObjectURL && (URL.revokeObjectURL(n._currentWallpaperObjectURL), delete n._currentWallpaperObjectURL), n.remove());
+        const s = this._logon.querySelector(`user#${CSS.escape(e)}`);
+        if (s) {
+            s.classList.remove("running");
+            const e = s.querySelector(".apps");
+            e && (e.innerText = "")
+        }
+        this._loggedOnUsers = this._loggedOnUsers.filter(n => n !== e), this._currentUser === e && (this._currentUser = ""), document.body.style.cursor = ""
+    }
+    switchUser(e) {
+        if (!this._loggedOnUsers.includes(e)) {
+            if (JSON.parse(localStorage.getItem("users") || "[]").find(n => n.username === e)) {
+                const n = this._logon.querySelector(`user#${CSS.escape(e)}`);
+                n && this.logonUser(n)
+            }
+            return
+        }
+        this.playSystemSound("logon"), this._logon.style.display = "none", this._systemDesktop && (this._systemDesktop.style.display = "none");
+        const n = this._currentUser;
+        if (n && n !== e) {
+            const e = document.querySelector(`scene_desktop#${CSS.escape(n)}`);
+            e && (e.style.display = "none")
+        }
+        this._currentUser = e;
+        const s = document.querySelector(`scene_desktop#${CSS.escape(e)}`);
+        if (s) {
+            const n = s.querySelector("taskbar"),
+                t = s.querySelector("startmenu");
+            this.createWindowManagerLinks(s, n, t);
+            const a = `user_${e}`;
+            themehandler.changeTheme(localStorage.getItem(`${a}.userTheme`), localStorage.getItem(`${a}.userStyle`)), document.querySelectorAll("scene_desktop:not([data-env='system'])").forEach(e => e.style.display = "none"), s.style.display = "block"
+        } else if (JSON.parse(localStorage.getItem("users") || "[]").find(n => n.username === e)) {
+            const n = `user_${e}`;
+            this.setupUser(e, localStorage.getItem(`${n}.userIcon`), localStorage.getItem(`${n}.userWallpaper`), localStorage.getItem(`${n}.userWallpaperMode`), !0)
+        } else this.switchLogon(!1)
+    }
+    playSystemSound(e) {
+        const n = document.getElementById("sound_system");
+        if (!n) return;
+        const s = Object.keys(this._systemEventMap).find(n => this._systemEventMap[n].internalName === e);
+        let t = "";
+        if (s) {
+            const e = this._systemEventMap[s];
+            let n = "";
+            if (e.defaultFile && (n = `C:/WINDOWS/Media/${e.defaultFile}`), this._currentUser) {
+                const e = {
+                        schemes: `user_${this._currentUser}.soundSchemes`,
+                        activeScheme: `user_${this._currentUser}.activeSoundScheme`
+                    },
+                    t = localStorage.getItem(e.activeScheme) || "Windows Default";
+                if ("Windows Default" !== t) {
+                    const a = JSON.parse(localStorage.getItem(e.schemes) || "{}")[t];
+                    a && a.sounds && void 0 !== a.sounds[s] && (n = a.sounds[s])
+                }
+            }
+            n && (t = dm.getVfsUrl(n))
+        } else t = `res/sounds/${e}.wav`;
+        t && (n.src = t, n.play().catch(e => {}))
+    }
+    handleToggle(toggleName, newStatusString) {
+        const actions = this.toggleStorage[toggleName],
+            isUserSpecific = ["noExplorerSidebar", "showHiddenContents", "showFileExtensions", "fullPathInTitle", "classicStart", "taskbarAutoHide", "taskbarOnTop", "quickLaunch", "noClock"].includes(toggleName);
+        let storageKey = toggleName;
+        if (isUserSpecific && this._currentUser) storageKey = `user_${this._currentUser}.${toggleName}`;
+        else if (isUserSpecific && !this._currentUser) return;
+        if (actions) try {
+            eval(actions["true" === newStatusString ? 0 : 1])
+        } catch (e) {
+            !wm._desktop && (toggleName.includes("taskbar") || toggleName.includes("quickLaunch") || toggleName.includes("noClock") || toggleName.includes("taskbarOnTop"))
+        }["showHiddenContents", "showFileExtensions", "noExplorerSidebar", "fullPathInTitle"].includes(toggleName) && this.refreshAllExplorersAndDesktop()
+    }
+    refreshAllExplorersAndDesktop() {
+        window.explorer && "function" == typeof window.explorer.setupDesktop && window.explorer.setupDesktop(), document.querySelectorAll("app.explorer").forEach(e => {
+            e.explorerWindowInstance && "function" == typeof e.explorerWindowInstance.reload && e.explorerWindowInstance.reload();
+            const n = localStorage.getItem(this._currentUser ? `user_${this._currentUser}.noExplorerSidebar` : "noExplorerSidebar"),
+                s = e.querySelector("appcontentholder");
+            s && ("true" === n ? s.classList.add("nosidebar") : s.classList.remove("nosidebar"))
+        })
+    }
+    async reboot() {
+        window.wm && "function" == typeof window.wm.closeOverlay && window.wm.closeOverlay(), this._origin.querySelectorAll("scene_desktop, scene_logon, scene_bootscreen, scene_overlay").forEach(e => {
+            e.style.display = "none"
+        });
+        const e = this._origin.querySelector("scene_updatescreen_xp");
+        if (e) {
+            const n = e.querySelector("#update-xp-text"),
+                s = e.querySelector("p");
+            n && (n.textContent = "Windows 正在关机..."), s && (s.style.display = "none"), e.classList.add("active")
+        }
+        this.playSystemSound("shutdown");
+        const n = [...this._loggedOnUsers];
+        for (const e of n) await this.performActualLogoff(e);
+        setTimeout(() => {
+            window.location.reload()
+        }, 3e3)
+    }
+    async _populateVFSForUpdate() {
+        await window.dm.ready(), localStorage.getItem("lastKnownAppVersion");
+        try {
+            await window.dm.populateCoreSystemDrive(!0), await window.dm.populateEDriveFromJSON(!0);
+            const e = window.APP_VERSION || "0.0.0";
+            localStorage.setItem("cDriveSystemVersion", e), "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", e), localStorage.setItem("lastKnownAppVersion", e), localStorage.setItem("showUpdateChangelog", "true")
+        } catch (e) {
+            throw alert("A problem occurred while updating system files. The virtual drives may be inconsistent. Please try re-installing if issues persist."), e
+        }
+    }
+    async runOobe() {
+        if (localStorage.getItem("oobepassed")) {
+            const e = JSON.parse(localStorage.getItem("users") || "[]");
+            if (1 !== e.length || e[0].password && "" !== e[0].password) await this.populateLogonScreen(), this._logon.style.display = "grid";
+            else {
+                const n = this._logon.querySelector(`user#${CSS.escape(e[0].username)}`);
+                n ? this.logonUser(n) : (await this.populateLogonScreen(), this._logon.style.display = "grid")
+            }
+        } else {
+            const e = await apps.load("msoobe");
+            e && e.start()
+        }
+    }
+    showBootScreen() {
+        const e = this._boot;
+        if (!e) return;
+        e.style.zIndex = "1";
+        const n = {
+            id: "default-xp-pro",
+            path: "res/anim/boot.gif",
+            style: "contain",
+            bgColor: "#000000",
+            type: "gif"
+        };
+        let s = n;
+        const t = localStorage.getItem("activeBootSkinConfig");
+        if (t) try {
+            const e = JSON.parse(t);
+            s = { ...n,
+                ...e
+            }
+        } catch (e) {}
+        let a;
+        e.innerHTML = "", e.style.backgroundImage = "none", e.style.backgroundColor = s.bgColor || "#000000", "video" === s.type ? (a = document.createElement("video"), a.autoplay = !0, a.loop = !0, a.muted = !0, a.playsInline = !0) : a = document.createElement("img"), a.draggable = !1, a.oncontextmenu = () => !1;
+        let i = "";
+        switch (i = s.path.startsWith("C:/") || s.path.startsWith("D:/") || s.path.startsWith("E:/") ? dm.getVfsUrl(s.path) : s.path, a.src = i, a.style.width = "auto", a.style.height = "auto", a.style.maxWidth = "none", a.style.maxHeight = "none", s.style) {
+            case "cover":
+                a.style.width = "100%", a.style.height = "100%", a.style.objectFit = "cover";
+                break;
+            case "stretch":
+            case "fill":
+                a.style.width = "100%", a.style.height = "100%", a.style.objectFit = "fill";
+                break;
+            case "center":
+                a.style.objectFit = "none";
+                break;
+            default:
+                a.style.maxWidth = "100%", a.style.maxHeight = "100%", a.style.objectFit = "contain"
+        }
+        a.style.opacity = "0", a.style.transition = "opacity 0.5s ease-in", e.appendChild(a), e.style.display = "flex", setTimeout(() => {
+            a.style.opacity = "1"
+        }, 50)
+    }
+    async dismissBoot() {
+        const e = parseInt(localStorage.getItem("bootDelay") || "4000");
+        setTimeout(async () => {
+            const e = this._boot.querySelector("img, video");
+            e && (e.style.opacity = "0", e.style.pointerEvents = "none"), setTimeout(async () => {
+                const e = document.createElement("div");
+                e.id = "boot-cursor-overlay", Object.assign(e.style, {
+                    position: "fixed",
+                    top: "0",
+                    left: "0",
+                    width: "100vw",
+                    height: "100vh",
+                    zIndex: "999999999",
+                    cursor: "url('/res/ui/cursors/background.cur'), progress"
+                }), document.body.appendChild(e), document.body.style.cursor = "none", requestAnimationFrame(() => {
+                    document.body.style.cursor = ""
+                }), setTimeout(async () => {
+                    const n = localStorage.getItem("lastKnownAppVersion") !== window.APP_VERSION,
+                        s = !localStorage.getItem("oobepassed");
+                    if (n && !s) {
+                        const e = this._origin.querySelector("scene_updatescreen_xp"),
+                            n = e.querySelector("#update-xp-text");
+                        this._boot.style.display = "none", e.classList.add("active");
+                        const s = e => {
+                            const {
+                                completed: s,
+                                total: t
+                            } = e.detail, a = t > 0 ? Math.round(s / t * 100) : 100;
+                            n && (n.textContent = `Installing Windows Updates... ${a}%`)
+                        };
+                        dm.addEventListener("vfs:progress", s), await this._populateVFSForUpdate(), dm.removeEventListener("vfs:progress", s), await new Promise(e => setTimeout(e, 1500)), e.classList.remove("active")
+                    }
+                    this._boot.style.display = "none", this._boot.style.cursor = "none", this.setColorDepth(localStorage.getItem("colorDepth")), await this.runOobe(), localStorage.getItem("oobepassed") && (this._logon.style.display = "grid"), e.remove(), document.body.style.cursor = ""
+                }, 1e3)
+            }, 500)
+        }, e)
+    }
+    setColorDepth(e) {
+        let n = null;
+        switch (e) {
+            case "1":
+                n = "2";
+                break;
+            case "3":
+            case "3+":
+                n = "8";
+                break;
+            case "4":
+            case "4+":
+                n = "16";
+                break;
+            case "8":
+                n = "256";
+                break;
+            case "8+":
+                n = "256+";
+                break;
+            case "16":
+                n = "15bit";
+                break;
+            default:
+                n = null
+        }
+        n ? (this._origin.style.filter = `url(#${n}col)`, this._dither.style.display = ["1", "3+", "4+", "8+"].includes(e) ? "block" : "none") : (this._origin.style.filter = "unset", this._dither.style.display = "none"), localStorage.setItem("colorDepth", e || "default")
+    }
+    showBSOD(e = {}) {
+        const n = this._origin.querySelector("scene_bsod");
+        if (!n) return;
+        this._origin.querySelectorAll("scene_desktop, scene_logon, scene_bootscreen, scene_overlay").forEach(e => {
+            e.style.display = "none"
+        });
+        const s = n.querySelector("pre");
+        if (s && e.file) {
+            const n = "\nA problem has been detected and Windows XP has been shut down to prevent damage\nto your computer.\n\nThe problem seems to be caused by the following file: FILE_PLACEHOLDER\n\nMESSAGE_PLACEHOLDER\n\nIf this is the first time you've seen this Stop error screen,\nrefresh your browser tab. If this screen appears again, follow\nthese steps:\n\nCheck to make sure any new hardware or software is properly installed.\nIf this is a new installation, ask Quenq or your browser vendor\nfor any Windows XP modifications you might need.\n\nIf problems continue, disable or remove any newly installed hardware\nor software. Disable BIOS memory options such as chaching or shadowing.\nIf you need to use Safe Mode to remove or disable components, refresh\nyour browser tab, press F8 to select Advanced Startup Options, and then\nselect Safe Mode.\n\nTechnical information:\n\n*** STOP: CODE_PLACEHOLDER (0xFD3094C2,0x00000001,0xFBFE7617,0x00000000)\n\n\n*** FILE_PLACEHOLDER - Address FDF23422 base at FDF24000, DateStamp 3d6dd67c\n        ",
+                t = e.code || "0x0000007B",
+                a = e.message || "INACCESSIBLE_BOOT_DEVICE",
+                i = n.replace(/FILE_PLACEHOLDER/g, e.file.toUpperCase()).replace(/MESSAGE_PLACEHOLDER/g, a).replace(/CODE_PLACEHOLDER/g, t);
+            s.textContent = i
+        }
+        n.style.display = "block", n.style.zIndex = "9999999", n.style.cursor = "none", n.setAttribute("tabindex", "0"), n.focus();
+        const t = () => {
+            this.reboot()
+        };
+        n.addEventListener("pointerdown", t, {
+            once: !0
+        }), n.addEventListener("keydown", t, {
+            once: !0
+        })
+    }
+    enterStandby() {
+        window.wm && "function" == typeof window.wm.closeOverlay && window.wm.closeOverlay();
+        const e = this._origin.querySelector("scene_standby");
+        if (!e) return;
+        e.style.display = "block", setTimeout(() => {
+            e.classList.add("active")
+        }, 10);
+        const n = () => {
+            this.exitStandby(), document.removeEventListener("pointermove", n, {
+                once: !0
+            }), document.removeEventListener("keydown", n, {
+                once: !0
+            }), document.removeEventListener("touchstart", n, {
+                once: !0
+            })
+        };
+        setTimeout(() => {
+            document.addEventListener("pointermove", n, {
+                once: !0
+            }), document.addEventListener("keydown", n, {
+                once: !0
+            }), document.addEventListener("touchstart", n, {
+                once: !0
+            })
+        }, 500)
+    }
+    exitStandby() {
+        const e = this._origin.querySelector("scene_standby");
+        e && (e.classList.remove("active"), e.addEventListener("transitionend", () => {
+            e.style.display = "none"
+        }, {
+            once: !0
+        })), this.switchLogon(!1)
+    }
+}
+async function handleGlobalAppStoreMessages(e) {
+    const n = e.data;
+    if (!n || !n.action) return;
+    const s = document.querySelector('iframe[name="appStoreFrame"]');
+    switch (n.action) {
+        case "appstore_iframe_ready_flatfile":
+            if (s && s.contentWindow) {
+                const e = {};
+                for (let n = 0; n < localStorage.length; n++) {
+                    const s = localStorage.key(n);
+                    if (s.startsWith("installedApp_") && 2 === s.split("_").length) {
+                        const n = s.substring(13),
+                            t = localStorage.getItem(`installedAppVersion_${n}`) || "1.0";
+                        e[n] = {
+                            version: t
+                        }
+                    }
+                }
+                s.contentWindow.postMessage({
+                    action: "rebornxp_user_info_flatfile",
+                    username: window.shell ? window.shell._currentUser : null,
+                    installedApps: e
+                }, "*")
+            }
+            break;
+        case "install_app_from_store_flatfile":
+            n.payload && n.payload.appData && n.payload.appNameInternal && await handleFlatFileAppStoreInstallRequest(n.payload);
+            break;
+        case "uninstall_app_from_store_flatfile":
+            n.payload && n.payload.appNameInternal && await handleFlatFileAppStoreUninstallRequest(n.payload)
+    }
+}
+async function handleFlatFileAppStoreInstallRequest(e) {
+    const {
+        appData: n,
+        appNameInternal: s,
+        isUpdate: t
+    } = e, {
+        displayName: a,
+        bundleUrl: i,
+        config: o,
+        fileAssociations: l,
+        version: r
+    } = n, c = document.querySelector('iframe[name="appStoreFrame"]');
+    let p = {
+        appId: n.id,
+        appNameInternal: s,
+        success: !1,
+        message: "",
+        type: t ? "update" : "install",
+        version: r
+    };
+    const d = document.createElement("div");
+    d.innerHTML = `<p>${t?"Updating":"Installing"} ${a}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="install-status-text" style="font-size:11px; margin-top:5px; min-height:1.2em;"></p>`;
+    const u = dialogHandler.spawnDialog({
+            icon: "info",
+            title: t ? "Updating Application" : "Installing Application",
+            text: d.innerHTML,
+            buttons: [],
+            noClose: !0
+        }),
+        m = wm._windows[u] ?.querySelector("progress"),
+        w = wm._windows[u] ?.querySelector("#install-status-text");
+    try {
+        const e = `C:/Program Files/${a}`,
+            c = `${e}/icon.png`;
+        let d;
+        if (!i) throw new Error("All App Market submissions must have a bundleUrl.");
+        w && (w.textContent = "Connecting...");
+        const u = await fetch(`${i}?v=${r}`);
+        if (!u.ok) throw new Error(`Download failed: ${u.statusText}`);
+        const g = +u.headers.get("Content-Length");
+        let h = 0;
+        const f = [],
+            b = u.body.getReader();
+        for (;;) {
+            const {
+                done: e,
+                value: n
+            } = await b.read();
+            if (e) break;
+            if (f.push(n), h += n.length, g > 0) {
+                const e = Math.round(h / g * 100);
+                m && (m.value = e), w && (w.textContent = `Downloading... ${e}%`)
+            } else w && (w.textContent = `Downloading... (${(h/1024).toFixed(1)} KB)`)
+        }
+        const S = new Blob(f);
+        m && (m.value = 100), w && (w.textContent = "Extracting files...");
+        const k = await JSZip.loadAsync(S);
+        await dm.mkdir(e, {
+            suppressEvents: !0
+        }).catch(() => {});
+        for (const n in k.files) {
+            const s = k.files[n],
+                t = dm.join(e, n);
+            if (s.dir) await dm.mkdir(t, {
+                suppressEvents: !0
+            }).catch(() => {});
+            else {
+                const e = dm.dirname(t);
+                await dm.mkdir(e, {
+                    suppressEvents: !0
+                }).catch(() => {});
+                const a = await s.async("uint8array");
+                if (n.toLowerCase().endsWith(".js")) {
+                    const e = (new TextDecoder).decode(a);
+                    await dm.writeFile(t, e, {
+                        suppressEvents: !0
+                    })
+                } else {
+                    const e = MimeTypeUtil.getMimeType(s.name),
+                        n = new Blob([a], {
+                            type: e
+                        });
+                    await dm.writeFile(t, n, {
+                        suppressEvents: !0
+                    })
+                }
+            }
+        }
+        if (w && (w.textContent = "Downloading icon..."), n.iconUrl) try {
+            const e = await fetch(n.iconUrl);
+            if (!e.ok) throw new Error("Icon fetch failed"); {
+                const n = await e.blob();
+                await dm.writeFile(c, new Blob([n], {
+                    type: n.type
+                }), {
+                    suppressEvents: !0
+                })
+            }
+        } catch (e) {
+            const n = await fetch("/res/icons/defaultapp.png");
+            n.ok && await dm.writeFile(c, await n.blob(), {
+                suppressEvents: !0
+            })
+        } else {
+            const e = await fetch("/res/icons/defaultapp.png");
+            e.ok && await dm.writeFile(c, await e.blob(), {
+                suppressEvents: !0
+            })
+        }
+        m && (m.value = 85), w && (w.textContent = "Configuring application..."), d = `\n            apps.load('${e}/${o.coreJsFilename}').then(app => {\n                if (app && app.start) {\n                    const runtimeOptions = window._tempAppOptions || {};\n                    const installTimeOptions = {\n                        installPath: '${e}',\n                        icon: '${c}'\n                    };\n                    const finalOptions = { ...installTimeOptions, ...runtimeOptions };\n                    app.start(finalOptions);\n                }\n            });\n        `.replace(/\s+/g, " ").trim(), w && (w.textContent = "Creating shortcuts...");
+        const y = `${e}/${a}.exe`,
+            v = JSON.stringify({
+                action: d,
+                icon: c
+            });
+        await dm.writeFile(y, v, {
+            suppressEvents: !0,
+            metadata: {
+                icon: c
+            }
+        });
+        const _ = JSON.stringify({
+                target: y,
+                vfsIconPath: c
+            }),
+            x = JSON.parse(localStorage.getItem("users") || "[]");
+        for (const e of x) {
+            const n = `C:/Documents and Settings/${e.username}/Desktop`,
+                s = `${n}/${a}.lnk`;
+            try {
+                await dm.mkdir(n, {
+                    suppressEvents: !0
+                }), await dm.writeFile(s, _, {
+                    suppressEvents: !0,
+                    metadata: {
+                        icon: c
+                    }
+                })
+            } catch (e) {
+                if (e.message.includes("already exists")) try {
+                    await dm.writeFile(s, _, {
+                        suppressEvents: !0,
+                        metadata: {
+                            icon: c
+                        }
+                    })
+                } catch (e) {}
+            }
+        }
+        const $ = "C:/Documents and Settings/All Users/Start Menu/Programs";
+        try {
+            await dm.mkdir($, {
+                suppressEvents: !0
+            })
+        } catch (e) {}
+        const C = `${$}/${a}.lnk`;
+        await dm.writeFile(C, _, {
+            suppressEvents: !0,
+            metadata: {
+                icon: c
+            }
+        }), l && Array.isArray(l) && (w && (w.textContent = "Registering file types..."), localStorage.setItem(`installedApp_${s}_associations`, JSON.stringify(l))), localStorage.setItem(`installedApp_${s}`, "true"), localStorage.setItem(`installedApp_DisplayName_${s}`, a), localStorage.setItem(`installedAppVersion_${s}`, r), p.success = !0, p.message = `${a} ${t?"updated":"installed"} successfully.`, window.explorer && window.explorer.setupDesktop(), window.shell && window.shell._currentUser && window.shell.setupStartMenu(window.shell._currentUser)
+    } catch (e) {
+        p.message = `${t?"Update":"Install"} failed: ${e.message}`
+    } finally {
+        m && (m.value = 100), w && (w.textContent = "Finished."), wm._windows[u] && wm.closeWindow(u), dialogHandler.spawnDialog({
+            icon: p.success ? "info" : "error",
+            text: p.message,
+            title: p.success ? t ? "Update Complete" : "Installation Complete" : "错误",
+            buttons: [
+                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+            ]
+        })
+    }
+    c && c.contentWindow && c.contentWindow.postMessage({
+        action: "app_install_status_update_flatfile",
+        payload: p
+    }, "*")
+}
+async function handleFlatFileAppStoreUninstallRequest(e) {
+    const n = e.appNameInternal,
+        s = document.querySelector('iframe[name="appStoreFrame"]');
+    let t = {
+        appId: e.appId,
+        appNameInternal: n,
+        success: !1,
+        message: "",
+        type: "uninstall"
+    };
+    const a = localStorage.getItem(`installedApp_DisplayName_${n}`) || n,
+        i = document.createElement("div");
+    i.innerHTML = `<p>Uninstalling ${a}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="uninstall-status-text" style="font-size:11px; margin-top:5px; min-height:1.2em;"></p>`;
+    const o = dialogHandler.spawnDialog({
+            icon: "info",
+            title: "Uninstalling Application",
+            text: i.innerHTML,
+            buttons: [],
+            noClose: !0
+        }),
+        l = wm._windows[o] ?.querySelector("progress"),
+        r = wm._windows[o] ?.querySelector("#uninstall-status-text");
+    try {
+        r && (r.textContent = "Removing file associations...");
+        const e = `installedApp_${n}_associations`,
+            s = localStorage.getItem(e);
+        if (s) try {
+            JSON.parse(s).forEach(e => {
+                localStorage.removeItem(`fileAssoc_${e.toLowerCase()}`)
+            }), localStorage.removeItem(e)
+        } catch (e) {}
+        l && (l.value = 10), r && (r.textContent = "Deleting application files...");
+        const i = `C:/Program Files/${a}`,
+            o = await dm.open(i);
+        o && "folder" === o.type && await dm.permanentDelete(i, {
+            suppressEvents: !0
+        }), l && (l.value = 40), r && (r.textContent = "Removing shortcuts...");
+        const c = JSON.parse(localStorage.getItem("users") || "[]");
+        let p = 0;
+        for (const e of c) {
+            const n = `C:/Documents and Settings/${e.username}/Desktop/${a}.lnk`;
+            try {
+                await dm.permanentDelete(n, {
+                    suppressEvents: !0
+                })
+            } catch (e) {}
+            const s = `C:/Documents and Settings/${e.username}/Start Menu/Programs/${a}.lnk`;
+            try {
+                await dm.permanentDelete(s, {
+                    suppressEvents: !0
+                })
+            } catch (e) {}
+            p++, l && (l.value = 40 + p / c.length * 40)
+        }
+        const d = `C:/Documents and Settings/All Users/Start Menu/Programs/${a}.lnk`;
+        try {
+            await dm.permanentDelete(d, {
+                suppressEvents: !0
+            })
+        } catch (e) {}
+        l && (l.value = 85), r && (r.textContent = "Finalizing..."), localStorage.removeItem(`installedApp_${n}`), localStorage.removeItem(`installedApp_DisplayName_${n}`), localStorage.removeItem(`installedAppVersion_${n}`), l && (l.value = 95), t.success = !0, t.message = `${a} was successfully uninstalled.`, window.explorer && window.explorer.setupDesktop(), window.shell && window.shell._currentUser && window.shell.setupStartMenu(window.shell._currentUser)
+    } catch (e) {
+        t.message = `Uninstall failed: ${e.message}`
+    } finally {
+        l && (l.value = 100), wm._windows[o] && wm.closeWindow(o), dialogHandler.spawnDialog({
+            icon: t.success ? "info" : "error",
+            text: t.message,
+            title: t.success ? "Uninstall Complete" : "Uninstall Error",
+            buttons: [
+                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+            ]
+        })
+    }
+    s && s.contentWindow && s.contentWindow.postMessage({
+        action: "app_install_status_update_flatfile",
+        payload: t
+    }, "*")
+}

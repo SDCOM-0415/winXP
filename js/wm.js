@@ -1,0 +1,739 @@
+(function() {
+    var pos1 = 0,
+        pos2 = 0,
+        pos3 = 0,
+        pos4 = 0,
+        getPos = function(t) {
+            return t.touches && t.touches.length > 0 ? {
+                x: t.touches[0].clientX,
+                y: t.touches[0].clientY
+            } : {
+                x: t.clientX,
+                y: t.clientY
+            }
+        },
+        getZoom = function() {
+            var t = parseFloat(document.body.style.zoom);
+            return isNaN(t) ? 1 : t / 100
+        },
+        elementDrag = function(t, e, n) {
+            window.wm._desktop.getBoundingClientRect(), window.innerWidth, window.innerHeight;
+            let i = e,
+                s = n;
+            return function(e) {
+                "touchmove" === e.type && e.preventDefault(), e = e || window.event;
+                let n = getPos(e),
+                    o = n.x,
+                    a = n.y,
+                    l = getZoom(),
+                    c = (o - i) / l,
+                    r = (a - s) / l;
+                t.style.left = t.offsetLeft + c + "px", t.style.top = t.offsetTop + r + "px", i = o, s = a
+            }
+        },
+        windowResize = function(t) {
+            "touchmove" === t.type || t.type;
+            var e = t.target;
+            if (e.classList.contains("maximized") || e.classList.contains("fullscreen")) return;
+            const n = t.target.parentElement.parentElement;
+            var i = n.querySelector("appcontents");
+            let s = getPos(t),
+                o = s.x,
+                a = s.y;
+
+            function l(t) {
+                "touchmove" === t.type && t.preventDefault(), i.classList.add("resizing");
+                let s = getPos(t);
+                const l = getZoom(),
+                    c = (s.x - o) / l,
+                    r = (s.y - a) / l;
+                let d = parseFloat(i.style.width) || i.offsetWidth,
+                    p = parseFloat(i.style.height) || i.offsetHeight,
+                    u = parseFloat(n.style.left) || n.offsetLeft,
+                    h = parseFloat(n.style.top) || n.offsetTop;
+                switch (e.classList[1]) {
+                    case "n":
+                        i.style.height = p - r + "px", n.style.top = h + r + "px";
+                        break;
+                    case "s":
+                        i.style.height = p + r + "px";
+                        break;
+                    case "w":
+                        i.style.width = d - c + "px", n.style.left = u + c + "px";
+                        break;
+                    case "e":
+                        i.style.width = d + c + "px";
+                        break;
+                    case "nw":
+                        i.style.width = d - c + "px", n.style.left = u + c + "px", i.style.height = p - r + "px", n.style.top = h + r + "px";
+                        break;
+                    case "ne":
+                        i.style.width = d + c + "px", i.style.height = p - r + "px", n.style.top = h + r + "px";
+                        break;
+                    case "sw":
+                        i.style.width = d - c + "px", n.style.left = u + c + "px", i.style.height = p + r + "px";
+                        break;
+                    case "se":
+                        i.style.width = d + c + "px", i.style.height = p + r + "px"
+                }
+                const m = n.querySelector("appheader span");
+                m && (m.style.maxWidth = i.offsetWidth - 100 + "px"), o = s.x, a = s.y
+            }
+
+            function c() {
+                i.classList.remove("resizing"), window.removeEventListener("pointermove", l), window.removeEventListener("pointerup", c), window.removeEventListener("touchmove", l), window.removeEventListener("touchend", c), n.dispatchEvent(new Event("wm:windowResized"))
+            }
+            window.addEventListener("pointermove", l), window.addEventListener("pointerup", c), window.addEventListener("touchmove", l, {
+                passive: !1
+            }), window.addEventListener("touchend", c)
+        },
+        onMouseDown = function(t) {
+            return function(e) {
+                var n = wm._windows[this.dataset.windowId];
+                if (n && !n.classList.contains("maximized") && !n.classList.contains("fullscreen") && (wm.focusWindow(n.id), t)) {
+                    e = e || window.event;
+                    let t = getPos(e),
+                        i = t.x,
+                        s = t.y,
+                        o = elementDrag(n, i, s);
+                    document.onpointerup = closeDragElement, document.onpointermove = o, document.ontouchend = closeDragElement, document.ontouchmove = o
+                }
+            }
+        },
+        closeDragElement = function() {
+            document.onpointerup = null, document.onpointermove = null, document.ontouchend = null, document.ontouchmove = null
+        },
+        setupApp = function(t) {
+            t.dataset.windowId = t.id, wm._windows[t.id] = t, wm.pushWindow(t.id);
+            const e = t.querySelector(".iframe-focus-overlay");
+            (e || t).onpointerdown = function(n) {
+                e && n.stopPropagation(), wm.focusWindow(t.id)
+            };
+            var n = t.querySelector("appheader");
+            n && (n.onpointerdown = function(e) {
+                if (e.stopPropagation(), wm.focusWindow(t.id), !t.classList.contains("maximized") && !t.classList.contains("fullscreen")) {
+                    e.preventDefault();
+                    let n = e.clientX,
+                        i = e.clientY;
+                    document.onpointerup = closeDragElement, document.onpointermove = elementDrag(t, n, i)
+                }
+            }), t.querySelectorAll("grabber").forEach(t => {
+                t.addEventListener("pointerdown", function(t) {
+                    t.stopPropagation(), windowResize(t)
+                })
+            })
+        },
+        setupStartButtonAndGlobalClicks = function() {
+            let prevSelect, newSelect, prevMenu, newMenu, contextTarget, contextSpawn;
+            document.addEventListener("keydown", function(t) {
+                t.metaKey && "e" === t.key.toLowerCase() ? (t.preventDefault(), window.explorer && window.explorer.open("")) : t.metaKey && "r" === t.key.toLowerCase() ? (t.preventDefault(), window.apps && apps.load("run").then(t => t.start())) : t.metaKey && (t.preventDefault(), wm.toggleStartMenu())
+            }), document.addEventListener("mouseover", function(t) {
+                const e = t.target.closest("startmenu");
+                if (!e) return;
+                const n = t.target.closest("li");
+                if (!n) return;
+                const i = n.parentElement;
+                if (i && ["pinnedapps", "userapps", "syslocations", "settings", "support", "poweropt"].includes(i.id)) {
+                    const t = e.querySelector("ul#allapps");
+                    t && t.classList.contains("expanded") && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
+                }
+                i && "allapps" === i.id && (i.classList.add("expanded"), n.classList.add("expanded")), i && (i.classList.contains("submenu") || "links" === i.id) && (Array.from(i.children).forEach(t => {
+                    t !== n && t.classList.contains("expanded") && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
+                }), (n.classList.contains("submenuholder") || n.classList.contains("submenuHolder")) && n.classList.add("expanded"))
+            }), document.addEventListener("click", function(event) {
+                const activeDesktop = wm._desktop,
+                    startBtn = activeDesktop ? activeDesktop.querySelector("startbtn") : wm._startButton,
+                    startMenu = activeDesktop ? activeDesktop.querySelector("startmenu") : wm._startMenu;
+                if (startMenu && startBtn)
+                    if (startBtn.contains(event.target)) wm.defocusAllWindows(), wm.toggleStartMenu();
+                    else if (startMenu.contains(event.target)) {
+                    const listEntry = event.target.closest("li:not(.submenuHolder):not(.submenuholder)");
+                    if (listEntry) {
+                        listEntry.hasAttribute("action") && eval(listEntry.getAttribute("action")), listEntry.classList.contains("new") && listEntry.classList.remove("new");
+                        const appName = listEntry.id,
+                            appData = listEntry.getAttribute("data");
+                        appName && window.apps && apps.load(appName).then(t => {
+                            t && t.start(appData)
+                        }), wm.closeStartMenu()
+                    }
+                    const allAppsEl = startMenu.querySelector("ul#allapps");
+                    if (allAppsEl) {
+                        const t = allAppsEl.contains(event.target),
+                            e = event.target.closest("ul#allapps > .submenuHolder");
+                        e && !event.target.closest("ul#start-programs") ? (allAppsEl.classList.toggle("expanded"), e.classList.toggle("expanded"), allAppsEl.classList.contains("expanded") || allAppsEl.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded"))) : t || (allAppsEl.classList.remove("expanded"), allAppsEl.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
+                    }
+                } else startMenu.classList.contains("hidden") || wm.closeStartMenu();
+                const fsIcon = event.target.closest("fsicon"),
+                    entryItem = event.target.closest("entry");
+                fsIcon || entryItem ? (newSelect && newSelect.classList.remove("selected"), newSelect = fsIcon || entryItem, newSelect.classList.add("selected"), fsIcon && newSelect.querySelector("img") && document.documentElement.style.setProperty("--icon-mask", `url('${newSelect.querySelector("img").src}')`)) : newSelect && event.target.contains(newSelect) && (newSelect.classList.remove("selected"), newSelect = null);
+                const appMenuItem = event.target.closest("ul.appmenus > li");
+                if (appMenuItem) {
+                    const t = appMenuItem.querySelector("ul.submenu");
+                    prevMenu && prevMenu !== t && prevMenu.classList.remove("visible"), t ? (t.classList.toggle("visible"), t.style.left = `${appMenuItem.offsetLeft}px`, prevMenu = t.classList.contains("visible") ? t : null) : (prevMenu && prevMenu.classList.remove("visible"), prevMenu = null)
+                } else prevMenu && !event.target.closest("ul.submenu") && (prevMenu.classList.remove("visible"), prevMenu = null);
+                !contextSpawn || contextSpawn.contains(event.target) || event.target.closest("contextmenu.visible") || (contextSpawn.remove(), contextSpawn = null)
+            }, !1), document.addEventListener("contextmenu", function(t) {
+                let e = document.querySelector("contextmenu.visible");
+                e && e.remove();
+                let n = null,
+                    i = null,
+                    s = null;
+                const o = t.target.closest("appheader"),
+                    a = t.target.closest("task[data-window-id]"),
+                    l = t.target.closest("taskarea"),
+                    c = t.target.matches("scene_desktop") || t.target.matches("scene_iconspace");
+                if (o) {
+                    const t = o.closest("app");
+                    t && (s = t.id, i = t.querySelector("appheader > contextmenu"))
+                } else if (a) {
+                    s = a.dataset.windowId;
+                    const t = wm._windows[s];
+                    t && (i = t.querySelector("appheader > contextmenu"))
+                } else if (l) i = l.querySelector("contextmenu");
+                else {
+                    if (c) return;
+                    i = (wm._desktop && t.target.closest("trayarea") ? wm._desktop.querySelector("trayarea > contextmenu") : null) || (wm._startButton && t.target.closest("startbtn") ? wm._startButton.querySelector("contextmenu") : null)
+                }
+                if (i) {
+                    t.preventDefault(), t.stopPropagation(), n = i.cloneNode(!0), n.classList.add("visible"), s ? n.querySelectorAll("li[onclick]").forEach(t => {
+                        const e = t.getAttribute("onclick");
+                        if (e) {
+                            const n = e.replace(/window\.wm\.(.*?)\(wm\._contextParent\.closest\('app'\)\.id(.*?)\)/g, `this.closest('contextmenu').remove(); window.wm.$1('${s}'$2)`);
+                            t.setAttribute("onclick", n)
+                        }
+                    }) : n.querySelectorAll("li[onclick]").forEach(t => {
+                        const e = t.getAttribute("onclick");
+                        e && t.setAttribute("onclick", `this.closest('contextmenu').remove(); ${e}`)
+                    }), window.explorer && "function" == typeof window.explorer._positionContextMenu ? window.explorer._positionContextMenu(t, n, wm._desktop) : (n.style.left = `${t.clientX}px`, n.style.top = `${t.clientY}px`, document.body.appendChild(n));
+                    const e = t => {
+                        let n = document.querySelector("contextmenu.visible");
+                        n && !n.contains(t.target) && (n.remove(), document.removeEventListener("click", e, !0), document.removeEventListener("contextmenu", e, !0))
+                    };
+                    setTimeout(() => {
+                        document.addEventListener("click", e, !0), document.removeEventListener("contextmenu", e, !0), document.addEventListener("contextmenu", e, !0)
+                    }, 0)
+                }
+            }, !1)
+        },
+        setupTaskButton = function(t) {
+            t.dataset.windowId && (wm._taskButtons[t.dataset.windowId] = t, t.onclick = function(e) {
+                if (t.classList.contains("active")) {
+                    wm.minimizeWindow(this.dataset.windowId);
+                    const t = wm._windowStack.filter(t => wm._windows[t] && !wm._windows[t].classList.contains("minimized"));
+                    t.length > 0 && wm.focusWindow(t[t.length - 1])
+                } else wm.focusWindow(this.dataset.windowId)
+            })
+        },
+        setupTaskbarButtons = function() {
+            wm._taskholder && wm._taskholder.querySelectorAll("task").forEach(setupTaskButton)
+        };
+    const getFileDialogHTMLTemplate = () => {
+        const t = window.shell ?._currentUser || "Administrator";
+        return `\n        <div style="display: flex; flex-direction: column; height: 100%; font-family: Tahoma, Arial, sans-serif; font-size: 11px; background-color: var(--dialog-bg, #ECE9D8); color: var(--text-color, black);">\n            <div style="padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <span style="margin-right: 5px;">Look in:</span>\n                <div class="file-dialog-path-combobox" style="flex-grow: 1; display: flex; align-items: center; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white; padding: 1px 2px; height: 21px;">\n                    <img class="file-dialog-path-icon" src="res/icons/tray/mycomputer.png" style="width: 16px; height: 16px; margin-right: 4px;">\n                    <span class="file-dialog-path-text" style="flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">My Computer</span>\n                </div>\n                <button class="file-dialog-up" title="Up One Level" style="margin-left: 6px; width: 23px; height: 21px; border: 1px solid var(--button-border, #003C74); background-color: var(--button-bg, #ECE9D8); padding: 0;"><img src="res/ui/nav/up.png" style="width:16px; height:16px;"></button>\n            </div>\n            <div style="display: flex; flex-grow: 1; overflow: hidden; border-top: 1px solid var(--border-dark, #808080);">\n                <div class="file-dialog-places-bar" style="width: 120px; background-color: var(--places-bar-bg, #EBF3FD); border-right: 1px solid var(--border-dark, #808080); padding-top: 10px; overflow-y: auto;">\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/Desktop" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/desktop.png" style="width:32px; height:32px; margin-right:8px;"><span>Desktop</span></div>\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/My Documents" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mydocuments.png" style="width:32px; height:32px; margin-right:8px;"><span>My Documents</span></div>\n                    <div class="place-item" data-path-target="" style="padding: 5px 8px; display:flex; align-items:center; cursor:default;"><img src="res/icons/tray/mycomputer.png" style="width:32px; height:32px; margin-right:8px;"><span>My Computer</span></div>\n                </div>\n                <div class="file-dialog-item-view" style="flex-grow: 1; background-color: white; overflow-y: auto; padding: 5px; border: 1px inset var(--input-inset-border, #808080);">\n                </div>\n            </div>\n            <div style="padding: 8px 12px; border-top: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <div style="display: flex; align-items: center; margin-bottom: 5px;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">File name:</span>\n                    <input type="text" class="file-dialog-filename-input" style="flex-grow: 1; height: 21px; border: 1px solid var(--input-border-color, #7F9DB9); padding: 1px 2px;">\n                </div>\n                <div style="display: flex; align-items: center;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">Files of type:</span>\n                    <select class="file-dialog-type-filter" style="flex-grow: 1; height: 21px; width: 100px; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white;">\n                        <option value="*.*">All Files (*.*)</option>\n                    </select>\n                </div>\n            </div>\n            <div style="padding: 8px 12px; text-align: right; border-top: 1px solid var(--border-dark, #808080); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <winbutton class="file-dialog-action-btn default" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>Open</btnopt></winbutton>\n                <winbutton class="file-dialog-cancel-btn" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>Cancel</btnopt></winbutton>\n            </div>\n        </div>\n    `
+    };
+    window.wm = {
+        _windows: {},
+        _windowStack: [],
+        _windowspace: null,
+        _windowTemplate: null,
+        _windowOffsetX: 25,
+        _windowOffsetY: 25,
+        _windowOffsetIndex: 25,
+        _startButton: null,
+        _startMenu: null,
+        _contextParent: null,
+        _taskButtons: {},
+        _taskholder: null,
+        _usedPIDs: ["0"],
+        _logon: null,
+        _overlay: null,
+        _desktopHolder: null,
+        _desktop: null,
+        _fakePointer: null,
+        setup: function() {
+            if (!document.getElementById("wm-dialog-fix-style")) {
+                const t = document.createElement("style");
+                t.id = "wm-dialog-fix-style", t.textContent = "\n            app.dialogbox appcontents {\n                overflow-y: auto;\n            }\n        ", document.head.appendChild(t)
+            }
+            this._windowTemplate = shell.windowTemplate, this._logon = document.querySelector("scene_logon"), this._overlay = document.querySelector("scene_overlay"), this._desktopHolder = document.querySelector("scene_holder"), this._desktop = document.querySelector("scene_desktop[data-env='system']"), this._desktop && (this._windowspace = this._desktop.querySelector("scene_windowspace"), this._taskholder = this._desktop.querySelector("taskarea"), this._startButton = this._desktop.querySelector("startbtn"), this._startMenu = this._desktop.querySelector("startmenu")), this._fakePointer = document.querySelector("fakepointer"), document.querySelectorAll("app").forEach(setupApp), setupStartButtonAndGlobalClicks(), setupTaskbarButtons(), window.addEventListener("resize", () => this.recoverWindowPositions())
+        },
+        createNewWindow: function(t, e, n = {}) {
+            let i = document.createElement("app");
+            i.innerHTML = this._windowTemplate;
+            let s = String(Math.floor(9e4 * Math.random()) + 1e4);
+            for (; this._usedPIDs.includes(s);) s = String(Math.floor(9e4 * Math.random()) + 1e4);
+            this._usedPIDs.push(s), i.id = `${t}-${s}`, t.split(" ").forEach(t => {
+                t && i.classList.add(t)
+            }), n.parent && i.setAttribute("parent", n.parent);
+            const o = i.querySelector("appcontents");
+            e instanceof Node ? o.appendChild(e) : o.innerHTML = e;
+            const a = this._windowspace || this._desktop ?.querySelector("scene_windowspace");
+            if (a && a.appendChild(i), setupApp(i), !n.noTaskbarButton) {
+                var l = document.createElement("task");
+                l.dataset.windowId = i.id;
+                const t = i.querySelector("appheader");
+                t && (l.innerHTML = t.innerHTML);
+                const e = this._taskholder || this._desktop ?.querySelector("taskarea");
+                e && e.appendChild(l), setupTaskButton(l)
+            }
+            return e.querySelector && e.querySelector("tab_ui") && this.setupTabs(i.id), e.querySelectorAll && e.querySelectorAll("wincheckbox").forEach(t => {
+                let e = t.parentElement.querySelector("input");
+                t.parentElement.addEventListener("click", t => {
+                    e && !e.disabled && (e.checked = !e.checked)
+                })
+            }), this.focusWindow(i.id), i.id
+        },
+        _currentFileDialogState: {
+            promiseResolve: null,
+            promiseReject: null,
+            currentPath: "",
+            dialogHWnd: null,
+            mode: "open",
+            selectedFileNode: null,
+            itemClickHandler: null,
+            itemDblClickHandler: null,
+            currentFilterExtensions: ["*"]
+        },
+        async _renderFileDialogItems(t, e) {
+            const n = t.querySelector(".file-dialog-item-view"),
+                i = t.querySelector(".file-dialog-path-text"),
+                s = t.querySelector(".file-dialog-path-icon");
+            if (n.innerHTML = "", this._currentFileDialogState.selectedFileNode = null, t.querySelector(".file-dialog-filename-input").value = "", "" === e || "my computer" === e.toLowerCase()) {
+                i.textContent = "我的电脑", s.src = "res/icons/tray/mycomputer.png";
+                let e = ["C", "D"];
+                "true" === localStorage.getItem("addCdGoodies") && e.push("E");
+                for (const i of e) {
+                    let e = `Local Disk (${i}:)`,
+                        s = "drive.png";
+                    "E" === i && (e = `CD Drive (${i}:)`, s = "cddrive.png");
+                    const o = {
+                        id: `${i}:/`,
+                        name: e,
+                        type: "folder",
+                        metadata: {
+                            icon: s
+                        }
+                    };
+                    await this._addNodeToFileDialogView(t, o, n)
+                }
+                return
+            }
+            i.textContent = e, s.src = "res/icons/tray/folder.png";
+            try {
+                const i = await dm.list(e),
+                    s = this._currentFileDialogState.currentFilterExtensions,
+                    o = i.filter(t => {
+                        if (t.name.toLowerCase().endsWith(".lnk")) return !1;
+                        if ("folder" === t.type) return !0;
+                        if (s.includes("*") || s.includes("*.*")) return !0;
+                        const e = t.name.includes(".") ? t.name.split(".").pop().toLowerCase() : "";
+                        return s.includes(e)
+                    }).sort((t, e) => "folder" === t.type && "folder" !== e.type ? -1 : "folder" !== t.type && "folder" === e.type ? 1 : t.name.toLowerCase().localeCompare(e.name.toLowerCase()));
+                for (const e of o) await this._addNodeToFileDialogView(t, e, n)
+            } catch (t) {
+                n.textContent = `Error loading: ${t.message}`
+            }
+        },
+        async _addNodeToFileDialogView(t, e, n) {
+            const i = document.createElement("div");
+            i.style.cssText = "padding: 3px 5px; display: flex; align-items: center; cursor: default; margin-bottom: 1px; user-select:none;", i.dataset.nodeId = e.id, i.dataset.nodeType = e.type, i.dataset.nodeName = e.name;
+            const s = await window.ExplorerWindow.determineIconName(e),
+                o = s.isVfsObjectUrl ? s.src : s.src.replace("res/icons/", "res/icons/tray/");
+            i.innerHTML = `<img src="${o}" style="width:16px; height:16px; margin-right:5px; pointer-events:none;"><span>${e.name}</span>`, i.addEventListener("click", () => {
+                n.querySelectorAll(".selected-file-dialog-item").forEach(t => {
+                    t.classList.remove("selected-file-dialog-item"), t.style.backgroundColor = "", t.style.color = ""
+                }), i.classList.add("selected-file-dialog-item"), i.style.backgroundColor = "var(--selected-bg, #316AC5)", i.style.color = "var(--selected-text, white)", this._currentFileDialogState.selectedFileNode = e, "file" === e.type ? t.querySelector(".file-dialog-filename-input").value = e.name : t.querySelector(".file-dialog-filename-input").value = ""
+            }), i.addEventListener("dblclick", () => {
+                "folder" === e.type ? (this._currentFileDialogState.currentPath = e.id, this._renderFileDialogItems(t, e.id)) : "open" === this._currentFileDialogState.mode && (this._currentFileDialogState.selectedFileNode = e, t.querySelector(".file-dialog-action-btn").click())
+            }), n.appendChild(i)
+        },
+        _setupFileDialogEventListeners(t, e, n) {
+            const i = this._currentFileDialogState;
+            t.querySelector(".file-dialog-cancel-btn").onclick = () => {
+                i.promiseResolve(null), wm.closeWindow(e)
+            }, t.querySelector(".file-dialog-up").onclick = () => {
+                i.currentPath && "C:/" !== i.currentPath && "D:/" !== i.currentPath && "E:/" !== i.currentPath && "" !== i.currentPath && "my computer" !== i.currentPath.toLowerCase() ? (i.currentPath = dm.dirname(i.currentPath), this._renderFileDialogItems(t, i.currentPath)) : "" !== i.currentPath && "my computer" !== i.currentPath.toLowerCase() && (i.currentPath = "", this._renderFileDialogItems(t, ""))
+            }, t.querySelectorAll(".place-item").forEach(e => {
+                e.onclick = () => {
+                    const n = e.dataset.pathTarget,
+                        s = window.shell ?._currentUser || "Administrator",
+                        o = n.replace("${shell._currentUser}", s);
+                    i.currentPath = o, this._renderFileDialogItems(t, i.currentPath)
+                }
+            });
+            const s = t.querySelector(".file-dialog-filename-input"),
+                o = t.querySelector(".file-dialog-action-btn"),
+                a = t.querySelector(".file-dialog-type-filter");
+            o.onclick = async () => {
+                if ("open" === i.mode)
+                    if (i.selectedFileNode && "file" === i.selectedFileNode.type) i.promiseResolve(i.selectedFileNode.id), wm.closeWindow(e);
+                    else if (i.selectedFileNode && "folder" === i.selectedFileNode.type) i.currentPath = i.selectedFileNode.id, this._renderFileDialogItems(t, i.currentPath);
+                else if (s.value.trim()) {
+                    const o = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
+                        a = dm.join(i.currentPath || `${o}:/`, s.value.trim()),
+                        l = await dm.open(a);
+                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : alert(`File not found: ${s.value.trim()}`)
+                } else alert("Please select a file.");
+                else if ("save" === i.mode) {
+                    let t = s.value.trim();
+                    if (!t) return void alert("Please enter a file name.");
+                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void alert("File name contains invalid characters.");
+                    const o = a.value.split(",")[0].trim();
+                    if ("*" !== o && "*.*" !== o && !t.toLowerCase().endsWith(`.${o}`)) {
+                        const e = t.match(/\.([a-zA-Z0-9]+)$/);
+                        e && n.filters.some(t => t.extensions.includes(e[1].toLowerCase())) || (t += `.${o}`)
+                    }
+                    const l = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
+                        c = dm.join(i.currentPath || `${l}:/`, t);
+                    await dm.open(c) ? dialogHandler.spawnDialog({
+                        title: "Confirm Save As",
+                        text: `"${t}" already exists.\nDo you want to replace it?`,
+                        icon: "question",
+                        buttons: [
+                            ["是", t => {
+                                wm.closeWindow(t.target.closest("app").id), i.promiseResolve(c), wm.closeWindow(e)
+                            }],
+                            ["否", t => wm.closeWindow(t.target.closest("app").id)]
+                        ]
+                    }) : (i.promiseResolve(c), wm.closeWindow(e))
+                }
+            }, s.addEventListener("keypress", t => {
+                "Enter" === t.key && o.click()
+            }), a.innerHTML = "", (n.filters || [{
+                name: "All Files",
+                extensions: ["*.*"]
+            }]).forEach(t => {
+                const e = document.createElement("option");
+                e.value = t.extensions.join(","), e.textContent = `${t.name} (${t.extensions.map(t=>"*"===t||"*.*"===t?t:`*.${t}`).join("; ")})`, a.appendChild(e)
+            }), i.currentFilterExtensions = (a.value || "*.*").split(",").map(t => t.trim().toLowerCase()), a.onchange = () => {
+                i.currentFilterExtensions = (a.value || "*.*").split(",").map(t => t.trim().toLowerCase()), this._renderFileDialogItems(t, i.currentPath)
+            }
+        },
+        openFileDialog: function(t = {}) {
+            return new Promise(async (e, n) => {
+                await dm.ready();
+                const i = document.createElement("div");
+                i.innerHTML = getFileDialogHTMLTemplate(), i.style.height = "100%", i.style.width = "100%";
+                const s = t.title || "打开",
+                    o = this.createNewWindow("fileDialog", i, {
+                        skipIteratedPosition: !0,
+                        noTaskbarButton: !0
+                    });
+                this.setCaption(o, s), this.setSize(o, 520, 360), this.setDialog(o), this.setIcon(o, "folder.png");
+                const a = this._windows[o];
+                a.style.left = "calc(50% - 260px)", a.style.top = "calc(50% - 180px)";
+                const l = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/My Documents`;
+                this._currentFileDialogState = {
+                    promiseResolve: e,
+                    promiseReject: n,
+                    currentPath: t.initialPath || l,
+                    dialogHWnd: o,
+                    mode: "open",
+                    selectedFileNode: null,
+                    currentFilterExtensions: t.filters && t.filters[0] ? t.filters[0].extensions : ["*.*"]
+                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "打开", t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
+            })
+        },
+        saveFileDialog: function(t = {}) {
+            return new Promise(async (e, n) => {
+                await dm.ready();
+                const i = document.createElement("div");
+                i.innerHTML = getFileDialogHTMLTemplate(), i.style.height = "100%", i.style.width = "100%";
+                const s = t.title || "另存为",
+                    o = this.createNewWindow("fileDialog", i, {
+                        skipIteratedPosition: !0,
+                        noTaskbarButton: !0
+                    });
+                this.setCaption(o, s), this.setSize(o, 520, 360), this.setDialog(o), this.setIcon(o, "floppy.png");
+                const a = this._windows[o];
+                a.style.left = "calc(50% - 260px)", a.style.top = "calc(50% - 180px)";
+                const l = `C:/Documents and Settings/${window.shell?._currentUser||"Administrator"}/My Documents`;
+                this._currentFileDialogState = {
+                    promiseResolve: e,
+                    promiseReject: n,
+                    currentPath: t.initialPath || l,
+                    dialogHWnd: o,
+                    mode: "save",
+                    selectedFileNode: null,
+                    currentFilterExtensions: t.filters && t.filters[0] ? t.filters[0].extensions : ["*.*"]
+                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "保存", t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
+            })
+        },
+        setupTabs: function(t) {
+            this._windows[t] ?.querySelector("tab_ui") && this._windows[t].querySelector("tabholder").querySelectorAll("li").forEach(e => {
+                e.addEventListener("click", n => {
+                    this.changeTab(t, e.id)
+                })
+            })
+        },
+        changeTab: function(t, e) {
+            if (!this._windows[t] ?.querySelector("tab_ui") ?.querySelector(`#tab_${e}`)) return;
+            let n = this._windows[t].querySelector("tabholder").querySelectorAll("li"),
+                i = this._windows[t].querySelector("tab_ui").querySelectorAll("tabcontent");
+            n.forEach(t => {
+                t.classList.remove("selected")
+            }), i.forEach(t => {
+                t.classList.remove("selected")
+            }), this._windows[t].querySelector("tab_ui").querySelector(`li#${e}`).classList.add("selected"), this._windows[t].querySelector("tab_ui").querySelector(`#tab_${e}`).classList.add("selected")
+        },
+        setupInputs: function(t) {
+            if (!this._windows[t]) return;
+            let e = this._windows[t].querySelectorAll("[data-storage]");
+            e.forEach(t => {
+                t.addEventListener("click", e => {
+                    const n = t.querySelector("input[type='checkbox']");
+                    n && !n.disabled && (n.checked = !n.checked), t.setAttribute("checked", n.checked ? "checked" : "")
+                });
+                const e = t.getAttribute("data-storage"),
+                    n = `${shell._currentUser}.${e}`,
+                    i = t.querySelector("input[type='checkbox']");
+                if (i) {
+                    const s = localStorage.getItem(e),
+                        o = localStorage.getItem(n);
+                    "true" === s || "true" === o ? (i.checked = !0, t.setAttribute("data-enabled", "true")) : (i.checked = !1, t.setAttribute("data-enabled", "false"))
+                }
+            });
+            const n = this._windows[t].querySelector("[data-storage-apply]");
+            n && n.addEventListener("click", t => {
+                e.forEach(t => {
+                    let e = t.querySelector("input[type='checkbox']").checked ? "true" : "false";
+                    const n = t.getAttribute("data-storage");
+                    t.getAttribute("systemwide") ? (localStorage.setItem(n, e), shell.handleToggle(n, e)) : (localStorage.setItem(`${shell._currentUser}.${n}`, e), shell.handleToggle(n, e))
+                })
+            })
+        },
+        minimizeWindow: function(t) {
+            if (!this._windows[t] || !this._taskButtons[t] || !this._desktop) return;
+            let e = this._desktop.getBoundingClientRect(),
+                n = this._windows[t].querySelector("appanimator"),
+                i = document.querySelector(":root"),
+                s = this._windows[t].getBoundingClientRect();
+            i.style.setProperty("--srcWidth", s.width - 2 * parseInt(getComputedStyle(this._windows[t]).paddingLeft) + "px"), i.style.setProperty("--srcTop", s.top - e.top + "px"), i.style.setProperty("--srcLeft", s.left - e.left + "px");
+            let o = this._taskButtons[t].getBoundingClientRect();
+            i.style.setProperty("--destWidth", `${o.width}px`), i.style.setProperty("--destTop", o.top - e.top + "px"), i.style.setProperty("--destLeft", o.left - e.left + "px"), n && n.classList.add("animating"), setTimeout(() => {
+                this._windows[t].classList.add("minimized"), n && n.classList.remove("animating")
+            }, 250), this._taskButtons[t].classList.remove("active"), this._taskButtons[t].classList.add("inactive"), this._taskButtons[t].classList.add("minimized")
+        },
+        minimizeAllWindows: function() {
+            this._windowspace && this._windowspace.querySelectorAll("app").forEach(t => {
+                this.minimizeWindow(t.id)
+            })
+        },
+        toggleMaximizeWindow: function(t) {
+            const e = this._windows[t];
+            if (!e || e.classList.contains("noresize") || e.classList.contains("dialogbox")) return;
+            const n = e.querySelector("appanimator"),
+                i = document.querySelector(":root"),
+                s = this._desktop.getBoundingClientRect();
+            if (e.classList.contains("maximized")) i.style.setProperty("--srcWidth", "100%"), i.style.setProperty("--srcTop", "0px"), i.style.setProperty("--srcLeft", "0px"), i.style.setProperty("--destWidth", `${e.getAttribute("oldWidth")}px`), i.style.setProperty("--destTop", parseFloat(e.getAttribute("oldTop")) - s.top + "px"), i.style.setProperty("--destLeft", parseFloat(e.getAttribute("oldLeft")) - s.left + "px"), n && n.classList.add("animating"), setTimeout(() => {
+                e.classList.remove("maximized"), n && n.classList.remove("animating")
+            }, 250);
+            else {
+                const t = e.getBoundingClientRect();
+                e.setAttribute("oldWidth", "" + (t.width - 2 * parseInt(getComputedStyle(e).paddingLeft))), e.setAttribute("oldTop", `${t.top}`), e.setAttribute("oldLeft", `${t.left}`), i.style.setProperty("--srcWidth", t.width - 2 * parseInt(getComputedStyle(e).paddingLeft) + "px"), i.style.setProperty("--srcTop", t.top - s.top + "px"), i.style.setProperty("--srcLeft", t.left - s.left + "px"), i.style.setProperty("--destWidth", "100%"), i.style.setProperty("--destTop", "0px"), i.style.setProperty("--destLeft", "0px"), n && n.classList.add("animating"), setTimeout(() => {
+                    e.classList.add("maximized"), n && n.classList.remove("animating")
+                }, 250)
+            }
+        },
+        closeWindow: function(t) {
+            shell.playSystemSound("ding");
+            const e = this._windows[t];
+            if (!e) return;
+            e.dispatchEvent(new CustomEvent("wm:windowClosed", {
+                bubbles: !1,
+                cancelable: !1
+            })), this._desktop && this._desktop.querySelectorAll(`[parent='${t}']`).forEach(t => this.closeWindow(t.id)), e.remove(), delete this._windows[t], this._windowStack = this._windowStack.filter(e => e !== t), this._taskButtons[t] && (this._taskButtons[t].remove(), delete this._taskButtons[t]);
+            const n = this._windowStack.filter(t => this._windows[t] && !this._windows[t].classList.contains("minimized"));
+            n.length > 0 && this.focusWindow(n[n.length - 1])
+        },
+        setDialog: function(t) {
+            this._windows[t] && (this._windows[t].classList.add("dialogbox"), this._taskButtons[t] && this._taskButtons[t].classList.add("dialogbox"))
+        },
+        setIFrameApp: function(t) {
+            this._windows[t] && this._windows[t].classList.add("iframeapp")
+        },
+        setSize: function(t, e, n) {
+            const i = this._windows[t];
+            if (!i) return;
+            const s = i.querySelector("appcontents");
+            if (!s) return;
+            let o = n;
+            const a = !i.hasAttribute("sized");
+            if (a && window.innerHeight < 650 && this._desktop && this._taskholder && this._taskholder.parentElement) {
+                const t = this._desktop.clientHeight - this._taskholder.parentElement.offsetHeight - 30;
+                "auto" !== String(o).toLowerCase() && parseFloat(o) > t && (o = t)
+            }
+            if ("auto" === String(e).toLowerCase()) s.style.width = "auto";
+            else {
+                if ("fullscreen" === String(e).toLowerCase()) return void i.classList.add("fullscreen");
+                s.style.width = `${parseFloat(e)}px`
+            }
+            "auto" === String(o).toLowerCase() ? s.style.height = "auto" : s.style.height = `${parseFloat(o)}px`, a && (i.classList.contains("fullscreen") || this.setIteratedPosition(t), i.setAttribute("sized", "true"));
+            const l = s.getBoundingClientRect(),
+                c = i.querySelector("appheader span");
+            c && (c.style.maxWidth = l.width - 100 + "px"), i.dispatchEvent(new Event("wm:windowResized"))
+        },
+        setPosition: function(t, e, n) {
+            const i = this._windows[t];
+            i && (i.style.left = e + "px", i.style.top = n + "px")
+        },
+        setIteratedPosition: function(t) {
+            const e = this._windows[t];
+            if (!e || !this._desktop || !this._taskholder) return;
+            const n = this._desktop.getBoundingClientRect(),
+                i = e.getBoundingClientRect(),
+                s = this._taskholder.getBoundingClientRect();
+            (i.height + s.height + this._windowOffsetY > n.height || this._windowOffsetY >= n.height / 2) && (this._windowOffsetY = this._windowOffsetIndex), (i.width + this._windowOffsetX > n.width || this._windowOffsetX >= n.width / 2) && (this._windowOffsetX = this._windowOffsetIndex), this.setPosition(t, this._windowOffsetX, this._windowOffsetY), this._windowOffsetX += this._windowOffsetIndex, this._windowOffsetY += this._windowOffsetIndex
+        },
+        cascadeWindows: function() {
+            if (!this._windowspace) return;
+            let t = this._windowspace.querySelectorAll("app:not(.dialogbox)");
+            this._windowOffsetX = this._windowOffsetIndex, this._windowOffsetY = this._windowOffsetIndex, t.forEach(t => {
+                t.classList.contains("minimized") || this.setIteratedPosition(t.id)
+            })
+        },
+        recoverWindowPositions: function() {
+            if (!this._desktop || !this._taskholder) return;
+            const t = this._desktop.getBoundingClientRect(),
+                e = this._taskholder.getBoundingClientRect();
+            this._windowStack.forEach(n => {
+                const i = this._windows[n];
+                if (!i) return;
+                const s = i.getBoundingClientRect();
+                let o = parseFloat(i.style.top),
+                    a = parseFloat(i.style.left);
+                s.top + s.height > t.height - e.height && (o = s.height > t.height - e.height ? 0 : t.height - e.height - s.height), s.top < 0 && (o = 0), s.left + s.width > t.width && (a = s.width > t.width ? 0 : t.width - s.width), s.left < 0 && (a = 0), i.style.top = `${o}px`, i.style.left = `${a}px`
+            })
+        },
+        setNoResize: function(t) {
+            this._windows[t] && this._windows[t].classList.add("noresize")
+        },
+        setNoClose: function(t) {
+            this._windows[t] && this._windows[t].classList.add("noclose")
+        },
+        setIcon: async function(t, e) {
+            const n = this._windows[t];
+            if (!n) return;
+            const i = n.querySelector("appheader"),
+                s = n.querySelector("appanimator");
+            let o = "";
+            if (o = "string" == typeof e && /^[A-Z]:\//i.test(e) ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e : "res/icons/tray/defaultapp.png", i && i.querySelector("img") && (i.querySelector("img").src = o), s && s.querySelector("img") && (s.querySelector("img").src = o), this._taskButtons[t] && i) {
+                const e = this._taskButtons[t].querySelector("img");
+                e && (e.src = o);
+                const n = this._taskButtons[t].querySelector("span"),
+                    s = i.querySelector("span");
+                n && s && (n.textContent = s.textContent)
+            }
+        },
+        removeIcon: function(t) {
+            const e = this._windows[t];
+            if (!e) return;
+            const n = e.querySelector("appheader"),
+                i = e.querySelector("appanimator");
+            n && n.querySelector("img") && n.querySelector("img").remove(), i && i.querySelector("img") && i.querySelector("img").remove(), this._taskButtons[t] && n && (this._taskButtons[t].innerHTML = n.innerHTML)
+        },
+        setCaption: function(t, e) {
+            const n = this._windows[t];
+            if (!n) return;
+            const i = n.querySelector("appheader"),
+                s = n.querySelector("appanimator");
+            if (i && i.querySelector("span") && (i.querySelector("span").textContent = e), s && s.querySelector("span") && (s.querySelector("span").textContent = e), this._taskButtons[t] && i) {
+                const n = this._taskButtons[t].querySelector("span");
+                n && (n.textContent = e)
+            }
+        },
+        pushWindow: function(t) {
+            this._windows[t] && (this._windows[t].style.zIndex = String(this._windowStack.push(t)))
+        },
+        focusWindow: function(t) {
+            const e = this._windows[t];
+            if (!e || !this._windowStack.includes(t)) return;
+            let n = this._windowStack.indexOf(t);
+            this._windowStack.splice(n, 1), this._windowStack.push(t), this._windowStack.forEach((t, e) => {
+                if (this._windows[t]) {
+                    this._windows[t].style.zIndex = String(e + 1);
+                    const n = this._windows[t].querySelector(".iframe-focus-overlay");
+                    n && (n.style.display = "block"), this._windows[t].classList.add("inactive"), this._taskButtons[t] && this._taskButtons[t].classList.remove("active")
+                }
+            }), e.classList.remove("inactive");
+            const i = e.querySelector(".iframe-focus-overlay");
+            i && (i.style.display = "none");
+            const s = this._taskButtons[t];
+            if (s && (s.classList.add("active"), e.classList.contains("minimized"))) {
+                e.classList.remove("minimized"), s.classList.remove("minimized"), s.classList.remove("inactive");
+                const t = e.querySelector("appanimator"),
+                    n = document.querySelector(":root"),
+                    i = s.getBoundingClientRect(),
+                    o = this._desktop.getBoundingClientRect();
+                n.style.setProperty("--srcWidth", `${i.width}px`), n.style.setProperty("--srcTop", i.top - o.top + "px"), n.style.setProperty("--srcLeft", i.left - o.left + "px");
+                const a = e.getAttribute("oldWidth") || e.style.width || e.getBoundingClientRect().width,
+                    l = e.getAttribute("oldTop") || e.style.top || e.getBoundingClientRect().top - o.top,
+                    c = e.getAttribute("oldLeft") || e.style.left || e.getBoundingClientRect().left - o.left;
+                n.style.setProperty("--destWidth", `${a.includes("px")?a:a+"px"}`), n.style.setProperty("--destTop", `${l.includes("px")?l:l+"px"}`), n.style.setProperty("--destLeft", `${c.includes("px")?c:c+"px"}`), t && (t.classList.add("animating"), setTimeout(() => t.classList.remove("animating"), 250))
+            }
+            const o = e.querySelector("iframe");
+            o && o.contentWindow && setTimeout(() => {
+                o.contentWindow.focus()
+            }, 0)
+        },
+        defocusAllWindows: function() {
+            const t = this._windowStack[this._windowStack.length - 1];
+            if (t && this._windows[t]) {
+                const e = this._windows[t];
+                e.classList.add("inactive");
+                const n = e.querySelector(".iframe-focus-overlay");
+                n && (n.style.display = "block"), this._taskButtons[t] && this._taskButtons[t].classList.remove("active")
+            }
+        },
+        toggleStartMenu: function() {
+            const t = this._desktop;
+            if (!t) return;
+            const e = t.querySelector("startbtn"),
+                n = t.querySelector("startmenu");
+            e && n && (n.classList.contains("hidden") ? (e.classList.add("active"), n.classList.remove("hidden"), window.shell && shell.playSystemSound("start")) : this.closeStartMenu())
+        },
+        closeStartMenu: function() {
+            const t = this._desktop;
+            if (!t) return;
+            const e = t.querySelector("startbtn"),
+                n = t.querySelector("startmenu");
+            if (e && e.classList.remove("active"), n) {
+                n.classList.add("hidden");
+                const t = n.querySelector("ul#allapps");
+                t && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => {
+                    t.classList.remove("expanded")
+                })), n.classList.contains("classic") && n.querySelectorAll("li.expanded").forEach(t => {
+                    t.classList.remove("expanded")
+                })
+            }
+        },
+        isStartMenuHidden: function() {
+            return !this._startMenu || this._startMenu.classList.contains("hidden")
+        },
+        openOverlay: function() {
+            this._overlay && this._desktop && this._logon && (this._overlay.classList.remove("inactive"), this._desktop.classList.add("fadetogray"), this._logon.classList.add("fadetogray"))
+        },
+        closeOverlay: function() {
+            this._overlay && this._desktop && this._logon && (this._overlay.classList.add("inactive"), this._desktop.classList.remove("fadetogray"), this._logon.classList.remove("fadetogray"))
+        },
+        openPowerOptions: function(t) {
+            t || this.closeStartMenu();
+            const e = this._overlay ?.querySelector("#shutdown"),
+                n = this._overlay ?.querySelector("#logoff");
+            e && e.classList.remove("inactive"), n && n.classList.add("inactive")
+        },
+        openLogoffOptions: function(t) {
+            t || this.closeStartMenu();
+            const e = this._overlay ?.querySelector("#shutdown"),
+                n = this._overlay ?.querySelector("#logoff");
+            e && e.classList.add("inactive"), n && n.classList.remove("inactive")
+        },
+        fullscreenViewport: function() {
+            if (document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.msFullscreenElement) document.exitFullscreen ? document.exitFullscreen() : document.mozCancelFullScreen ? document.mozCancelFullScreen() : document.webkitExitFullscreen ? document.webkitExitFullscreen() : document.msExitFullscreen && document.msExitFullscreen();
+            else {
+                const t = document.documentElement;
+                t.requestFullscreen ? t.requestFullscreen() : t.mozRequestFullScreen ? t.mozRequestFullScreen() : t.webkitRequestFullscreen ? t.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT) : t.msRequestFullscreen && t.msRequestFullscreen()
+            }
+        }
+    }
+})();
