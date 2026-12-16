@@ -15,7 +15,7 @@
         ((n.id = "gonnacryVirusCSS"),
           (n.rel = "stylesheet"),
           (n.type = "text/css"),
-          (n.href = "css/gonnacry.css?v=3.2.29"),
+          (n.href = "css/gonnacry.css?v=3.2.30"),
           document.head.appendChild(n));
       }
     },
@@ -69,9 +69,7 @@
                         const n = o.cloneNode(!0);
                         (o.parentNode.replaceChild(n, o),
                           n.addEventListener("click", function () {
-                            (alert(
-                              "时间到了！仍尝试恢复系统...",
-                            ),
+                            (xpAlert("时间到了！仍尝试恢复系统...", "Windows XP", "warning"),
                               (n.textContent = "恢复失败..."),
                               (n.disabled = !0),
                               setTimeout(function () {

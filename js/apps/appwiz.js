@@ -48,7 +48,7 @@
                                 wm.closeWindow(n.target.closest("app").id), window.shell && "function" == typeof window.shell.handleAppStoreUninstallRequest ? (await window.shell.handleAppStoreUninstallRequest({
                                     appNameInternal: e,
                                     appId: null
-                                }), t()) : alert("卸载功能目前不可用。")
+                                }), t()) : xpAlert("卸载功能目前不可用。", "添加或删除程序", "warning")
                             }],
                             ["否", e => wm.closeWindow(e.target.closest("app").id)]
                         ]

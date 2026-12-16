@@ -57,7 +57,6 @@ var menus = {
 		// 			show_help = parent.show_help;
 		// 		} catch(e) {}
 		// 		if (show_help === undefined) {
-		// 			return alert("Help Topics only works when inside of the 98.js.org desktop.");
 		// 		}
 		// 		show_help({
 		// 			title: "Solitaire Help",
@@ -90,7 +89,7 @@ var menus = {
 		{
 			label: "关于纸牌(&A)...",
 			action: ()=> {
-				alert("纸牌\n\n本地移植自 98.js.org 的 js-solitaire（MIT 许可），界面已汉化。");
+				xpAlert("纸牌\n\n本地移植自 98.js.org 的 js-solitaire（MIT 许可），界面已汉化。", "纸牌", "info");
 			},
 			description: "关于纸牌"
 		},

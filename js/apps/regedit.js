@@ -504,16 +504,14 @@
                 else {
                   if ("0" !== t && "false" !== t.toLowerCase())
                     return (
-                      alert(
-                        "布尔值无效。请使用 0 或 1（或 true/false）。",
-                      ),
+                      xpAlert("布尔值无效。请使用 0 或 1（或 true/false）。", "注册表编辑器", "error"),
                       void (e.innerHTML = i)
                     );
                   s = "REG_BOOL_LS_INVERTED" === n._type ? "true" : "false";
                 }
               else if ("REG_SZ_NUMBER" === n._type) {
                 if (isNaN(parseInt(t)))
-                  return (alert("数字无效。"), void (e.innerHTML = i));
+                  return (xpAlert("数字无效。", "注册表编辑器", "error"), void (e.innerHTML = i));
                 s = parseInt(t).toString();
               } else if (
                 "REG_SZ" === n._type &&
@@ -532,9 +530,7 @@
                 ];
                 if (!n.includes(t))
                   return (
-                    alert(
-                      `颜色深度无效。必须是以下值之一：${n.join(", ")}`,
-                    ),
+                    xpAlert(`颜色深度无效。必须是以下值之一：${n.join(", ")}`, "注册表编辑器", "error"),
                     void (e.innerHTML = i)
                   );
               }

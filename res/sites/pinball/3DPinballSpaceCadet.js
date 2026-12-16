@@ -1131,14 +1131,14 @@ var tempI64;
 var ASM_CONSTS = {
     3402188: function($0) {
         var str = UTF8ToString($0) + "\n\n" + "Abort/Retry/Ignore/AlwaysIgnore? [ariA] :";
-        var reply = window.prompt(str, "i");
+        var reply = "i"; // 原生 prompt 已移除：断言对话框默认忽略
         if (reply === null) {
             reply = "i"
         }
         return allocate(intArrayFromString(reply), "i8", ALLOC_NORMAL)
     },
     3402413: function($0, $1) {
-        alert(UTF8ToString($0) + "\n\n" + UTF8ToString($1))
+        xpAlert(UTF8ToString($0) + "\n\n" + UTF8ToString($1), "三维弹球", "warning")
     },
     3402470: function($0, $1, $2) {
         var w = $0;
@@ -1809,7 +1809,7 @@ var TTY = {
                         result = null
                     }
                 } else if (typeof window != "undefined" && typeof window.prompt == "function") {
-                    result = window.prompt("Input: ");
+                    result = null; // 原生 prompt 已移除：标准输入按 EOF 处理
                     if (result !== null) {
                         result += "\n"
                     }

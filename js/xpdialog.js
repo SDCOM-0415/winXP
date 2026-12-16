@@ -1,0 +1,142 @@
+// XP 风格消息框：替代浏览器原生 alert/confirm/prompt。
+// 优先复用桌面窗口系统的 dialogHandler；窗口系统未就绪（开机早期）或
+// iframe 应用内则用自带 XP 风格遮罩对话框兜底。
+(function () {
+  "use strict";
+  var esc = function (s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+  };
+  var iconPath = function (icon) {
+    // 主页面在根目录，iframe 应用在 res/sites/<app>/ 下
+    var inIframeApp = /\/res\/sites\//.test(location.pathname);
+    return (inIframeApp ? "../../../" : "") + "res/icons/" + (icon || "info") + ".png";
+  };
+
+  function ensureStyle() {
+    if (document.getElementById("xp-dialog-style")) return;
+    var st = document.createElement("style");
+    st.id = "xp-dialog-style";
+    st.textContent =
+      ".xp-dialog-mask{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:2147483000;display:flex;align-items:center;justify-content:center}" +
+      ".xp-dialog{width:340px;max-width:92vw;background:#ECE9D8;border:1px solid #0831D9;border-radius:8px 8px 0 0;box-shadow:2px 2px 12px rgba(0,0,0,.45);font-family:Tahoma,SimSun,sans-serif;font-size:12px;color:#000;overflow:hidden}" +
+      ".xp-dialog-title{background:linear-gradient(180deg,#0058E6,#3A93FF 8%,#288EFF 40%,#127DFF 88%,#036FFC);color:#fff;font-weight:bold;padding:6px 10px;font-size:13px;text-shadow:1px 1px 1px rgba(0,0,0,.6)}" +
+      ".xp-dialog-body{display:flex;gap:12px;padding:16px 14px 6px;align-items:flex-start}" +
+      ".xp-dialog-body img{width:32px;height:32px;flex:none}" +
+      ".xp-dialog-text{line-height:1.5;word-break:break-word;white-space:pre-wrap}" +
+      ".xp-dialog-input{width:100%;box-sizing:border-box;margin-top:10px;padding:3px 5px;border:1px solid #7F9DB9;font-family:inherit;font-size:12px}" +
+      ".xp-dialog-btns{display:flex;justify-content:center;gap:8px;padding:12px}" +
+      ".xp-dialog-btns button{min-width:78px;padding:4px 12px;background:#ECE9D8;border:1px solid #003C74;border-radius:3px;box-shadow:inset 0 0 0 1px #fff;font-family:inherit;font-size:12px;cursor:pointer}" +
+      ".xp-dialog-btns button.default{box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #003C74;font-weight:bold}" +
+      ".xp-dialog-btns button:hover{background:#F5F4EC}" +
+      ".xp-dialog-btns button:active{background:#E3E0D2}";
+    document.head.appendChild(st);
+  }
+
+  // 自带遮罩对话框：buttons=[{label,value,default}], input=默认值或 null
+  function overlayDialog(opts) {
+    return new Promise(function (resolve) {
+      ensureStyle();
+      var mask = document.createElement("div");
+      mask.className = "xp-dialog-mask";
+      var btnHtml = opts.buttons.map(function (b, i) {
+        return '<button type="button" data-i="' + i + '"' + (b.default ? ' class="default"' : "") + ">" + esc(b.label) + "</button>";
+      }).join("");
+      mask.innerHTML =
+        '<div class="xp-dialog" role="alertdialog" aria-label="' + esc(opts.title) + '">' +
+        '<div class="xp-dialog-title">' + esc(opts.title) + "</div>" +
+        '<div class="xp-dialog-body"><img alt="" src="' + iconPath(opts.icon) + '">' +
+        '<div style="flex:1"><div class="xp-dialog-text">' + esc(opts.text) + "</div>" +
+        (opts.input != null ? '<input class="xp-dialog-input" type="text">' : "") +
+        "</div></div>" +
+        '<div class="xp-dialog-btns">' + btnHtml + "</div></div>";
+      document.body.appendChild(mask);
+      var input = mask.querySelector(".xp-dialog-input");
+      if (input) { input.value = opts.input; input.focus(); input.select(); }
+      var done = false;
+      function finish(v) {
+        if (done) return; done = true;
+        document.removeEventListener("keydown", onKey, true);
+        mask.remove();
+        resolve(v);
+      }
+      function pick(i) {
+        var b = opts.buttons[i];
+        finish(opts.input != null ? (b.value ? input.value : null) : b.value);
+      }
+      mask.querySelectorAll("button").forEach(function (btn) {
+        btn.addEventListener("click", function () { pick(+btn.dataset.i); });
+      });
+      function onKey(e) {
+        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); pick(opts.buttons.findIndex(function (b) { return b.default; })); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); pick(opts.buttons.length - 1); }
+      }
+      document.addEventListener("keydown", onKey, true);
+      var def = mask.querySelector("button.default");
+      if (!input && def) def.focus();
+    });
+  }
+
+  // 桌面窗口系统对话框（dialogHandler），返回 Promise
+  function wmDialog(opts) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; document.removeEventListener("keydown", onKey, true); resolve(v); } }
+      var id = dialogHandler.spawnDialog({
+        icon: opts.icon || "info",
+        title: opts.title,
+        text: esc(opts.text),
+        buttons: opts.buttons.map(function (b) {
+          return [b.label, function (e) {
+            var app = e.target.closest("app");
+            if (app) wm.closeWindow(app.id);
+            finish(b.value);
+          }];
+        })
+      });
+      var win = wm._windows && wm._windows[id];
+      if (win) {
+        win.addEventListener("wm:windowClosed", function () { finish(opts.buttons[opts.buttons.length - 1].value); });
+        var def = win.querySelector(".dialogbuttons winbutton");
+        if (def) { def.setAttribute("tabindex", "-1"); def.focus(); }
+      }
+      function onKey(e) {
+        if (!win || !document.body.contains(win)) return;
+        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons.find(function (b) { return b.default; }).value); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons[opts.buttons.length - 1].value); }
+      }
+      document.addEventListener("keydown", onKey, true);
+    });
+  }
+
+  function canUseWm() {
+    return typeof dialogHandler !== "undefined" && typeof wm !== "undefined" &&
+      wm._windows && document.querySelector("app, #windowspace, scene_desktop, #desktop");
+  }
+  function show(opts) {
+    opts.title = opts.title || "Windows XP";
+    opts.icon = opts.icon || "info";
+    try { if (opts.input == null && canUseWm()) return wmDialog(opts); } catch (e) { /* 落到遮罩兜底 */ }
+    return overlayDialog(opts);
+  }
+
+  window.xpAlert = function (text, title, icon) {
+    return show({ text: text, title: title, icon: icon || "info", buttons: [{ label: "确定", value: true, default: true }] });
+  };
+  window.xpConfirm = function (text, title) {
+    return show({
+      text: text, title: title, icon: "question",
+      buttons: [{ label: "是", value: true, default: true }, { label: "否", value: false }]
+    });
+  };
+  window.xpPrompt = function (text, defaultValue, title) {
+    return show({
+      text: text, title: title, icon: "info", input: defaultValue == null ? "" : String(defaultValue),
+      buttons: [{ label: "确定", value: true, default: true }, { label: "取消", value: false }]
+    });
+  };
+  // 兜底：任何漏改的原生 alert 也走 XP 消息框，不再弹浏览器提示。
+  // confirm/prompt 是同步 API 无法异步化，不在此覆盖，调用点已逐个替换为 xpConfirm/xpPrompt。
+  window.alert = function (msg) { window.xpAlert(msg); };
+})();

@@ -23,7 +23,7 @@
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="mspaint-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: var(--app-workspace, #808080);">\n            <iframe src="res/sites/paint/index.html?v=3.2.29" style="width: 100%; height: 100%; border: none;" name="jspaintFrame"></iframe>\n        </appcontentholder>\n    '),
+          '\n        <appcontentholder class="mspaint-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: var(--app-workspace, #808080);">\n            <iframe src="res/sites/paint/index.html?v=3.2.30" style="width: 100%; height: 100%; border: none;" name="jspaintFrame"></iframe>\n        </appcontentholder>\n    '),
         (this._boundHandleJSPaintMessage =
           this.handleJSPaintMessage.bind(this)));
     },

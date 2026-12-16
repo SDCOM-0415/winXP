@@ -1,6 +1,6 @@
 import {
     IDBStorage as t
-} from "./VFS/IDBStorage.js?v=3.2.29";
+} from "./VFS/IDBStorage.js?v=3.2.30";
 export class DiskManager extends EventTarget {
     storages = {};
     _isReady = !1;
@@ -10,7 +10,7 @@ export class DiskManager extends EventTarget {
     static DEFAULT_USER_PROFILE_TEMPLATE_NAME_IN_JSON = "Default User";
     constructor() {
         super(), this.storages.C = new t("C"), this.storages.D = new t("D"), this.storages.E = new t("E"), this._readyPromise = this._initializeStorages(), this._readyPromise.catch(t => {
-            alert("严重启动错误：DiskManager 初始化失败。请查看控制台。详细信息：" + t.message)
+            xpAlert("严重启动错误：DiskManager 初始化失败。请查看控制台。详细信息：" + t.message, "Windows XP", "error")
         })
     }
     async _initializeStorages() {
@@ -52,7 +52,7 @@ export class DiskManager extends EventTarget {
             }
             this.dispatchEvent(new Event("disksReady"))
         } catch (t) {
-            throw alert("致命错误：无法初始化虚拟驱动器。请查看控制台。详细信息：" + t.message), t
+            throw xpAlert("致命错误：无法初始化虚拟驱动器。请查看控制台。详细信息：" + t.message, "Windows XP", "error"), t
         }
     }
     async ready() {

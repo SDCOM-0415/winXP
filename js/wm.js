@@ -372,12 +372,12 @@
                     const o = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
                         a = dm.join(i.currentPath || `${o}:/`, s.value.trim()),
                         l = await dm.open(a);
-                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : alert(`找不到文件：${s.value.trim()}`)
-                } else alert("请选择一个文件。");
+                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : xpAlert(`找不到文件：${s.value.trim()}`, "打开", "warning")
+                } else xpAlert("请选择一个文件。", "打开", "warning");
                 else if ("save" === i.mode) {
                     let t = s.value.trim();
-                    if (!t) return void alert("请输入文件名。");
-                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void alert("文件名包含无效字符。");
+                    if (!t) return void xpAlert("请输入文件名。", "另存为", "warning");
+                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void xpAlert("文件名包含无效字符。", "另存为", "warning");
                     const o = a.value.split(",")[0].trim();
                     if ("*" !== o && "*.*" !== o && !t.toLowerCase().endsWith(`.${o}`)) {
                         const e = t.match(/\.([a-zA-Z0-9]+)$/);
@@ -618,12 +618,12 @@
                 s = n.querySelector("appanimator");
             let o = "";
             const isVfs = "string" == typeof e && /^[A-Z]:\//i.test(e);
-            o = isVfs ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e + "?v=3.2.29" : "res/icons/tray/defaultapp.png?v=3.2.29";
+            o = isVfs ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e + "?v=3.2.30" : "res/icons/tray/defaultapp.png?v=3.2.30";
             const applyIcon = img => {
                 if (!img) return;
                 img.onerror = isVfs ? null : function() {
                     if (this.src.includes("/tray/")) this.src = this.src.replace("/tray/", "/");
-                    else { this.onerror = null; this.src = "res/icons/tray/defaultapp.png?v=3.2.29"; }
+                    else { this.onerror = null; this.src = "res/icons/tray/defaultapp.png?v=3.2.30"; }
                 };
                 img.src = o;
             };

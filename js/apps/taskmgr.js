@@ -378,7 +378,7 @@ registerApp({
         if (!n) return;
         const e = n.getAttribute("data-id");
         if (e && e.startsWith("system-"))
-          return void alert("无法结束系统进程。");
+          return void xpAlert("无法结束系统进程。", "Windows 任务管理器", "warning");
         e &&
           (e === t && (clearInterval(c), perfStop()),
           window.wm.closeWindow(e),
@@ -387,7 +387,7 @@ registerApp({
       }),
       e.querySelector("#logoffUserBtn").addEventListener("click", function () {
         const n = d.querySelector("entry.selected");
-        if (!n) return void alert("请选择要注销的用户。");
+        if (!n) return void xpAlert("请选择要注销的用户。", "Windows 任务管理器", "warning");
         const t = n.dataset.username;
         t
           ? dialogHandler.spawnDialog({
@@ -402,13 +402,13 @@ registerApp({
                       window.shell &&
                       "function" == typeof window.shell.logoffUser
                         ? (await window.shell.logoffUser(t), w())
-                        : alert("注销功能不可用。"));
+                        : xpAlert("注销功能不可用。", "Windows 任务管理器", "warning"));
                   },
                 ],
                 ["否", (n) => wm.closeWindow(n.target.closest("app").id)],
               ],
             })
-          : alert("无法确定要注销的用户。");
+          : xpAlert("无法确定要注销的用户。", "Windows 任务管理器", "warning");
       }),
       m.addEventListener("click", w),
       (e.querySelector("appcontents").style.backgroundColor =
