@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.27";
+window.CURRENT_APP_VERSION = "3.2.28";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -7,8 +7,39 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             sessionStorage.removeItem("rebornxp_reboot_to_bios")
         } catch (e) {}
         async function n() {
-            while (!window.dm || !window.shell || !window.wm || !window.apps) await new Promise(e => setTimeout(e, 16));
-            document.getElementById("post-screen").style.display = "none", document.getElementById("bootloader").style.display = "none", document.getElementById("reinstall-confirm").style.display = "none", document.getElementById("seo-content").style.display = "none", await window.dm.ready(), window.shell.showBootScreen(), window.APP_VERSION = window.CURRENT_APP_VERSION, window.shell.setup().then(() => {
+            // Bootloader 选择后立即切到启动画面: 依赖模块在慢网络/新档案下可能要等很久,
+            // 若仍停留在 bootloader 且事件已注销, 看起来就是无倒计时、按键点击无响应卡死。
+            const bootEl = document.getElementById("main-boot-screen");
+            for (const id of ["post-screen", "bootloader", "reinstall-confirm", "seo-content"]) {
+                const el = document.getElementById(id);
+                el && (el.style.display = "none")
+            }
+            if (bootEl && !bootEl.querySelector("img, video")) {
+                bootEl.style.display = "flex", bootEl.style.backgroundColor = "#000";
+                const img = document.createElement("img");
+                img.src = "res/anim/boot.gif", img.alt = "", img.style.maxWidth = "100%", img.style.maxHeight = "100%", img.style.objectFit = "contain", bootEl.appendChild(img)
+            }
+            const depsReady = () => window.dm && window.shell && window.wm && window.apps;
+            const deadline = Date.now() + 6e4;
+            while (!depsReady() && Date.now() < deadline) await new Promise(e => setTimeout(e, 50));
+            if (!depsReady()) {
+                let retried = !1;
+                try {
+                    retried = !!sessionStorage.getItem("rebornxp_boot_retry"), retried || sessionStorage.setItem("rebornxp_boot_retry", "1")
+                } catch (e) {}
+                if (!retried) return void location.reload();
+                const msg = document.createElement("div");
+                return msg.className = "boot-message", msg.style.cssText = "font-family:vga8x14;font-size:22px;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999999999;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:24px;box-sizing:border-box;", msg.textContent = "Windows XP 加载超时。点击此处重新启动。", msg.addEventListener("click", () => {
+                    try {
+                        sessionStorage.removeItem("rebornxp_boot_retry")
+                    } catch (e) {}
+                    location.reload()
+                }), void document.body.appendChild(msg)
+            }
+            try {
+                sessionStorage.removeItem("rebornxp_boot_retry")
+            } catch (e) {}
+            await Promise.race([window.dm.ready(), new Promise(e => setTimeout(e, 6e4))]), window.shell.showBootScreen(), window.APP_VERSION = window.CURRENT_APP_VERSION, window.shell.setup().then(() => {
                 window.wm.setup(), window.apps.setup()
             }).then(() => {
                 "function" == typeof window.initializeScreensaver && window.initializeScreensaver(), shell.dismissBoot()
@@ -57,6 +88,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                             let e = !1,
                                 t = "main",
                                 o = null,
+                                fallback = null,
                                 i = 3,
                                 r = 0;
                             const c = document.getElementById("bootloader"),
@@ -73,13 +105,13 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                             }
 
                             function f() {
-                                o && clearInterval(o), l && (l.style.display = "none")
+                                o && clearInterval(o), o = null, fallback && clearTimeout(fallback), fallback = null, l && (l.style.display = "none")
                             }
                             async function g() {
                                 if (e) return;
                                 e = !0, f(), window.removeEventListener("keydown", p);
                                 const o = "main" === t ? a[r].dataset.action : d[r].dataset.action;
-                                "install-xp" === o ? m("confirm") : "confirm-wipe" === o ? async function() {
+                                "install-xp" === o ? m("confirm") : "start-xp" === o ? (c.style.display = "none", s.style.display = "none", n()) : "confirm-wipe" === o ? async function() {
                                     c.style.display = "none", s.style.display = "none";
                                     const n = document.createElement("div");
                                     n.className = "boot-message", n.style.cssText = "font-family: vga8x14; font-size:22px; position:fixed; top:0; left:0; width:100%; height:100%; z-index:999999999; background-color:#000; color:#fff; display:flex; align-items:center; justify-content:center;", document.body.appendChild(n), n.textContent = "正在格式化虚拟磁盘...", localStorage.clear(), await Promise.all([new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_C").onsuccess = n), new Promise(n => window.indexedDB.deleteDatabase("rebornxp_fs_E").onsuccess = n)]), await new Promise(n => setTimeout(n, 2e3)), n.textContent = "正在重新启动计算机...", await new Promise(n => setTimeout(n, 1500)), window.location.reload()
@@ -87,14 +119,24 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                             }
 
                             function m(n) {
-                                t = n, e = !1, r = 0, "main" === n ? (c.style.display = "block", s.style.display = "none", w(a), l && (l.style.display = "block"), i = 3, o && clearInterval(o), u.textContent = i, o = setInterval(() => {
-                                    i--, u.textContent = i, i <= 0 && g()
-                                }, 1e3)) : "confirm" === n && (c.style.display = "none", s.style.display = "block", w(d), document.body.focus())
+                                t = n, e = !1, r = 0;
+                                try {
+                                    window.focus(), document.body.focus()
+                                } catch (err) {}
+                                if ("main" === n) {
+                                    c.style.display = "block", s.style.display = "none", w(a), l && (l.style.display = "block"), i = 3, u && (u.textContent = i), o && clearInterval(o), fallback && clearTimeout(fallback);
+                                    const end = Date.now() + 3e3;
+                                    o = setInterval(() => {
+                                        i = Math.max(0, Math.ceil((end - Date.now()) / 1e3)), u && (u.textContent = i), Date.now() >= end && g()
+                                    }, 200), fallback = setTimeout(() => {
+                                        "main" === t && !e && g()
+                                    }, 4500)
+                                } else "confirm" === n && (f(), c.style.display = "none", s.style.display = "block", w(d))
                             }
 
                             function p(n) {
                                 if (e) return;
-                                "main" === t && f();
+                                "main" === t && ("ArrowUp" === n.key || "ArrowDown" === n.key) && f();
                                 const o = "main" === t ? a : d;
                                 switch (n.key) {
                                     case "ArrowUp":
