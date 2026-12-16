@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="lib/layout.css" rel="stylesheet" type="text/css">
+    <link href="lib/windows-98.css" rel="stylesheet" type="text/css">
+    <link href="solitaire.css" rel="stylesheet" type="text/css">
+    <title>纸牌</title>
+    <style>
+        body, button, .menu-button, .menu-item { font-family: Tahoma, SimSun, "宋体", sans-serif; }
+        * { cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), auto; }
+        button, .menu-button, .menu-item { cursor: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer; }
+    </style>
+</head>
+<body>
+    <div class="solitaire inset-deep" id="js-solitaire">
+        <div class="size-limit">
+            <div class="upper" id="js-upper">
+                <div id="js-deck-pile" class="deck__pile upper__spacer"></div>
+                <div id="js-deck-deal" class="deck__deal upper__spacer"></div>
+                <div class="upper__spacer"></div>
+            </div>
+            <div id="js-board" class="board-deck"></div>
+        </div>
+    </div>
+    <script src="lib/jquery.min.js"></script>
+    <script src="lib/MenuBar.js"></script>
+    <script src="lib/$Window.js"></script>
+    <script src="lib/msgbox.js"></script>
+    <script>defaultMessageBoxTitle = "纸牌";</script>
+    <script src="menus.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>

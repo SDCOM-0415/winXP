@@ -1,11 +1,11 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.10";
+} from "./DiskManager.js?v=3.2.11";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.10";
+} from "./MimeTypeUtil.js?v=3.2.11";
 export class Explorer {
-    windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>文件\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>新建</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>文件夹</span></li>\n                                <li data-action="new-txt"><span>文本文档</span></li>\n                                <li data-action="new-bmp"><span>位图图像</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>从计算机上传...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>创建快捷方式</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>删除</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>重命名</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>属性</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>关闭</span></li>\n                    </ul>\n                </li>\n                <li>编辑\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>撤销</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>剪切</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>复制</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>全选</span></li>\n                    </ul>\n                </li>\n                <li>查看\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>工具栏</span> <ul class="submenu"><li class="disabled"><span>标准按钮</span></li><li class="disabled"><span>地址栏</span></li><li class="disabled"><span>链接</span></li></ul></li>\n                        <li class="disabled"><span>状态栏</span></li>\n                        <li class="submenuholder disabled"><span>浏览器栏</span> <ul class="submenu"><li class="disabled"><span>搜索</span></li><li class="disabled"><span>收藏夹</span></li><li class="disabled"><span>历史记录</span></li><li class="disabled"><span>文件夹</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>缩略图</span></li>\n                        <li data-view-action="tileview"><span>平铺</span></li>\n                        <li data-view-action="iconview"><span>图标</span></li>\n                        <li data-view-action="listview"><span>列表</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>排列图标</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>刷新</span></li>\n                    </ul>\n                </li>\n                <li>收藏夹 <ul class="submenu"><li class="disabled"><span>添加到收藏夹...</span></li><li class="disabled"><span>整理收藏夹...</span></li></ul></li>\n                <li>工具 <ul class="submenu"><li class="disabled"><span>映射网络驱动器...</span></li><li class="disabled"><span>断开网络驱动器...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>文件夹选项...</span></li></ul></li>\n                <li>帮助 <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>帮助和支持中心</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>关于 Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">搜索</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">文件夹</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>缩略图</li>\n                        <li id="tileview" class="activeView"><span>•</span>平铺</li>\n                        <li id="iconview"><span>•</span>图标</li>\n                        <li id="listview"><span>•</span>列表</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>地址</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">转到</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>文件和文件夹任务</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">创建一个新文件夹</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">重命名这个文件</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">删除这个文件</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>其它位置</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">桌面</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">我的文档</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">我的电脑</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>上一级文件夹</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>详细信息</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">正在加载...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
+    windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>文件\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>新建</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>文件夹</span></li>\n                                <li data-action="new-txt"><span>文本文档</span></li>\n                                <li data-action="new-bmp"><span>位图图像</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>从计算机上传...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>创建快捷方式</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>删除</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>重命名</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>属性</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>关闭</span></li>\n                    </ul>\n                </li>\n                <li>编辑\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>撤销</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>剪切</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>复制</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>全选</span></li>\n                    </ul>\n                </li>\n                <li>查看\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>工具栏</span> <ul class="submenu"><li class="disabled"><span>标准按钮</span></li><li class="disabled"><span>地址栏</span></li><li class="disabled"><span>链接</span></li></ul></li>\n                        <li class="disabled"><span>状态栏</span></li>\n                        <li class="submenuholder disabled"><span>浏览器栏</span> <ul class="submenu"><li class="disabled"><span>搜索</span></li><li class="disabled"><span>收藏夹</span></li><li class="disabled"><span>历史记录</span></li><li class="disabled"><span>文件夹</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>缩略图</span></li>\n                        <li data-view-action="tileview"><span>平铺</span></li>\n                        <li data-view-action="iconview"><span>图标</span></li>\n                        <li data-view-action="listview"><span>列表</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>排列图标</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>刷新</span></li>\n                    </ul>\n                </li>\n                <li>收藏夹 <ul class="submenu"><li class="disabled"><span>添加到收藏夹...</span></li><li class="disabled"><span>整理收藏夹...</span></li></ul></li>\n                <li>工具 <ul class="submenu"><li class="disabled"><span>映射网络驱动器...</span></li><li class="disabled"><span>断开网络驱动器...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>文件夹选项...</span></li></ul></li>\n                <li>帮助 <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>帮助和支持中心</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>关于 Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">搜索</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">文件夹</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>缩略图</li>\n                        <li id="tileview" class="activeView"><span>•</span>平铺</li>\n                        <li id="iconview"><span>•</span>图标</li>\n                        <li id="listview"><span>•</span>列表</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>地址</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">转到</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span id="sidebar-tasks-header">文件和文件夹任务</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">创建一个新文件夹</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">重命名这个文件</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">删除这个文件</li><li id="sidebar-restoreitem" class="disabled" style="display:none;"><img src="res/icons/tray/rename.png">还原此项目</li><li id="sidebar-restoreall" style="display:none;"><img src="res/icons/tray/rename.png">还原所有项目</li><li id="sidebar-emptyrecycle" style="display:none;"><img src="res/icons/tray/delete.png">清空回收站</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>其它位置</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">桌面</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">我的文档</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">我的电脑</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>上一级文件夹</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>详细信息</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">正在加载...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
     iconContent = '<fsicon draggable="false"><icon><img src="res/icons/text.png"></icon><icontitle>无标题文档</icontitle></fsicon>';
     template;
     itemTemplate;
@@ -1914,7 +1914,7 @@ class ExplorerWindow {
                     fontSize: "inherit"
                 }), t.style.display = "none", e.appendChild(i), i.focus(), i.select();
                 const n = () => {
-                        e.contains(i) && e.removeChild(i), t.textContent = this.pwd || "我的电脑", t.style.display = "", i.removeEventListener("blur", o), i.removeEventListener("keypress", s)
+                        e.contains(i) && e.removeChild(i), t.textContent = this._displayPath() || "我的电脑", t.style.display = "", i.removeEventListener("blur", o), i.removeEventListener("keypress", s)
                     },
                     o = () => setTimeout(n, 100),
                     s = e => {
@@ -1925,19 +1925,102 @@ class ExplorerWindow {
         }, this.window.querySelector("#explorer-go-btn").onclick = () => {
             const i = e.querySelector("input"),
                 n = i ? i.value : t ? t.textContent : this.pwd;
-            this.navigate("我的电脑" === n ? "" : n)
+            this.navigate("我的电脑" === n ? "" : "回收站" === n ? DiskManager.RECYCLE_BIN_PATH : n)
         }, this.window.querySelector("#sidebar-newfolder").onclick = () => this.explorer._handleNewItem("new-folder", this.pwd, this), this.window.querySelector("#sidebar-desktop").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/Desktop`), this.window.querySelector("#sidebar-mydocuments").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/我的文档`), this.window.querySelector("#sidebar-mycomputer").onclick = () => this.navigate(""), this.window.querySelector("#sidebar-parentfolder").onclick = () => this.goUp(), this.window.querySelector("#sidebar-renameitem").onclick = () => {
             const e = this.window.querySelector("fsicon.selected");
             e && this.explorer._initiateRename(e, e.dataset.filePath)
         }, this.window.querySelector("#sidebar-deleteitem").onclick = () => {
             const e = this.window.querySelector("fsicon.selected");
             e && this.explorer._handleDelete(e.dataset.filePath, this)
+        }, this.window.querySelector("#sidebar-restoreitem").onclick = async () => {
+            const e = this.window.querySelector("fsicon.selected");
+            e && await this._restoreRecycleItems([e.dataset.filePath])
+        }, this.window.querySelector("#sidebar-restoreall").onclick = async () => {
+            const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
+            e.length ? await this._restoreRecycleItems(e.map(e => e.id)) : dialogHandler.spawnDialog({
+                title: "回收站",
+                text: "回收站已经是空的。",
+                icon: "info",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        }, this.window.querySelector("#sidebar-emptyrecycle").onclick = async () => {
+            const e = await dm.getRecycleBinStatus();
+            e.isEmpty ? dialogHandler.spawnDialog({
+                title: "回收站",
+                text: "回收站已经是空的。",
+                icon: "info",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            }) : dialogHandler.spawnDialog({
+                title: "确认操作",
+                text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
+                icon: "question",
+                buttons: [
+                    ["是", async e => {
+                        wm.closeWindow(e.target.closest("app").id), this.showLoadingOverlay("正在清空回收站...");
+                        try {
+                            const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
+                            for (const t of e) await dm.permanentDelete(t.id);
+                            shell.playSystemSound("recycle")
+                        } catch (e) {
+                            dialogHandler.spawnDialog({
+                                title: "错误",
+                                text: `无法清空回收站：${e.message}`,
+                                icon: "error",
+                                buttons: [
+                                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                                ]
+                            })
+                        } finally {
+                            this.hideLoadingOverlay(), this.reload()
+                        }
+                    }],
+                    ["否", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
         }, this.window.querySelector("fscontents").addEventListener("contextmenu", e => {
             e.preventDefault(), e.stopPropagation(), this.explorer._showFolderBackgroundContextMenu(e, this.pwd, this)
         }), this.window.querySelector("fscontents > items").addEventListener("click", e => {
             const t = e.target.closest("fsicon");
             this.window.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")), t ? (t.classList.add("selected"), this.updateSidebarTasks(!0, t.dataset.filePath)) : this.updateSidebarTasks(!1)
         }), this.updateSidebarTasks(!1)
+    }
+    _isRecycleBin() {
+        return this.pwd === DiskManager.RECYCLE_BIN_PATH
+    }
+    _displayPath() {
+        return this._isRecycleBin() ? "回收站" : this.pwd
+    }
+    async _restoreRecycleItems(e) {
+        this.showLoadingOverlay("正在还原项目...");
+        try {
+            for (const t of e) await dm.restoreFromRecycleBin(t)
+        } catch (e) {
+            dialogHandler.spawnDialog({
+                title: "还原错误",
+                text: `无法还原项目：${e.message}`,
+                icon: "error",
+                buttons: [
+                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
+                ]
+            })
+        } finally {
+            this.hideLoadingOverlay(), this.reload()
+        }
+    }
+    _updateRecycleSidebar() {
+        const e = this._isRecycleBin(),
+            t = this.window.querySelector("#sidebar-tasks-header"),
+            i = this.window.querySelector("#sidebar-newfolder"),
+            n = this.window.querySelector("#sidebar-renameitem"),
+            o = this.window.querySelector("#sidebar-deleteitem"),
+            s = this.window.querySelector("#sidebar-restoreitem"),
+            a = this.window.querySelector("#sidebar-restoreall"),
+            l = this.window.querySelector("#sidebar-emptyrecycle");
+        t && (t.textContent = e ? "回收站任务" : "文件和文件夹任务"), i && (i.style.display = e ? "none" : ""), n && (n.style.display = e ? "none" : ""), o && (o.style.display = e ? "none" : ""), s && (s.style.display = e ? "" : "none"), a && (a.style.display = e ? "" : "none"), l && (l.style.display = e ? "" : "none")
     }
     updateSidebarTasks(e, t = null) {
         const i = this.window.querySelector("#sidebar-renameitem"),
@@ -1947,7 +2030,8 @@ class ExplorerWindow {
             a = this.window.querySelector("#sidebar-details-list .modified"),
             l = this.window.querySelector(".sidebargroup.details"),
             r = t ?.endsWith("_VIRTUAL");
-        e && t && !r ? (i.classList.remove("disabled"), n.classList.remove("disabled"), dm.open(t).then(e => {
+        const c = this.window.querySelector("#sidebar-restoreitem");
+        c && c.classList.toggle("disabled", !(e && t && !r && this._isRecycleBin())), e && t && !r ? (i.classList.remove("disabled"), n.classList.remove("disabled"), dm.open(t).then(e => {
             e && (o && (o.textContent = e.name || "未知"), s && (s.textContent = e.type ? ("folder" === e.type ? "文件夹" : "文件") : "未知"), a && (a.textContent = `修改时间：${new Date(e.modifiedAt).toLocaleDateString()}`), l && l.classList.remove("collapsed"))
         })) : (i.classList.add("disabled"), n.classList.add("disabled"), o && (o.textContent = ""), s && (s.textContent = ""), a && (a.textContent = ""), l && l.classList.add("collapsed"))
     }
@@ -2100,7 +2184,7 @@ class ExplorerWindow {
         const o = await ExplorerWindow.determineIconName(n),
             s = this.window.querySelector("#explorer-addressbar-combo img"),
             a = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        s && (s.src = o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}`), a && (a.textContent = this.pwd);
+        s && (s.src = o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
         const l = this.window.querySelector("#sidebar-parentfolder"),
             r = this.pwd.substring(0, 1);
         if (this.pwd === `${r}:/`) {
@@ -2113,7 +2197,7 @@ class ExplorerWindow {
                 const e = dm.basename(dm.dirname(this.pwd));
                 l.querySelector("path").textContent = e || `${r}:\\`
             }
-            "true" === localStorage.getItem(shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle") ? wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\")) : wm.setCaption(this.hWnd, n.name || `${r}:`), wm.setIcon(this.hWnd, o.iconNameForWM)
+            this._isRecycleBin() ? wm.setCaption(this.hWnd, "回收站") : "true" === localStorage.getItem(shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle") ? wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\")) : wm.setCaption(this.hWnd, n.name || `${r}:`), wm.setIcon(this.hWnd, o.iconNameForWM)
         }
         shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reload()
     }
@@ -2179,12 +2263,14 @@ class ExplorerWindow {
         if (this.pwd && "" !== this.pwd) {
             const e = await dm.open(this.pwd);
             if (e)
-                if ("true" === n) wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\"));
+                if (this._isRecycleBin()) wm.setCaption(this.hWnd, "回收站");
+                else if ("true" === n) wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\"));
                 else {
                     const t = this.pwd.substring(0, 1);
                     wm.setCaption(this.hWnd, e.name || `${t}:`)
                 }
         } else "" === this.pwd && wm.setCaption(this.hWnd, "我的电脑");
+        this._updateRecycleSidebar();
         try {
             if ("" === this.pwd) await this.reloadDrives();
             else {

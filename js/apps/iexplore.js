@@ -89,10 +89,23 @@
                         displayUrl: n
                     }), z++, F(n)
                 },
-                B = t => {
+                B = async t => {
                     let o, i = String(t || "").trim(),
                         r = i;
                     var a;
+                    if (/^[A-Za-z]:\//i.test(i)) {
+                        r = i;
+                        try {
+                            const t = await dm.open(i),
+                                n = t && t.content;
+                            "string" == typeof n && n.startsWith("res/") ? o = n : n instanceof Blob ? o = URL.createObjectURL(n) : "string" == typeof n && n ? o = URL.createObjectURL(new Blob([n], {
+                                type: "text/html"
+                            })) : o = dm.getVfsUrl(i)
+                        } catch (t) {
+                            o = dm.getVfsUrl(i)
+                        }
+                        return void P(o, r)
+                    }
                     /^(https?:\/\/)?(www\.)?qooqle\.com\/?$/i.test(i) || "about:home" === i ? (o = d, r = "https://www.qooqle.com") : (/^(https?:\/\/)?(www\.)?qooqle\.com\/search/i.test(i) && (i = function(e) {
                         if (!e) return "";
                         const n = /^(https?:\/\/)?(www\.)?qooqle\.com\/search/i;

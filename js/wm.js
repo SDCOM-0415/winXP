@@ -339,7 +339,7 @@
             i.style.cssText = "padding: 3px 5px; display: flex; align-items: center; cursor: default; margin-bottom: 1px; user-select:none;", i.dataset.nodeId = e.id, i.dataset.nodeType = e.type, i.dataset.nodeName = e.name;
             const s = await window.ExplorerWindow.determineIconName(e),
                 o = s.isVfsObjectUrl ? s.src : s.src.replace("res/icons/", "res/icons/tray/");
-            i.innerHTML = `<img src="${o}" style="width:16px; height:16px; margin-right:5px; pointer-events:none;"><span>${e.name}</span>`, i.addEventListener("click", () => {
+            i.innerHTML = `<img src="${o}" onerror="this.onerror=null;this.src='${s.src}';this.onerror=function(){this.onerror=null;this.src='res/icons/tray/default.png'}" style="width:16px; height:16px; margin-right:5px; pointer-events:none;"><span>${e.name}</span>`, i.addEventListener("click", () => {
                 n.querySelectorAll(".selected-file-dialog-item").forEach(t => {
                     t.classList.remove("selected-file-dialog-item"), t.style.backgroundColor = "", t.style.color = ""
                 }), i.classList.add("selected-file-dialog-item"), i.style.backgroundColor = "var(--selected-bg, #316AC5)", i.style.color = "var(--selected-text, white)", this._currentFileDialogState.selectedFileNode = e, "file" === e.type ? t.querySelector(".file-dialog-filename-input").value = e.name : t.querySelector(".file-dialog-filename-input").value = ""
