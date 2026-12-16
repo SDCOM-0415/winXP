@@ -94,6 +94,26 @@
             .replace(/\s+/g, " ")
             .trim();
         if (!r || /^(unknown|generic|swiftshader|llvmpipe)/i.test(r)) return null;
+        // Generic-only names ("WebGL (ANGLE)", "ANGLE", "WebGL Renderer")
+        // carry no device info; treat as undetermined so callers fall back.
+        var generic = {
+            webgl: 1, angle: 1, generic: 1, renderer: 1, opengl: 1,
+            es: 1, version: 1, unspecified: 1, mesa: 1, swiftshader: 1,
+            llvmpipe: 1, google: 1, inc: 1, unknown: 1, basic: 1,
+            render: 1, driver: 1, software: 1, hardware: 1,
+        };
+        var tokens = r
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ")
+            .split(" ")
+            .filter(Boolean);
+        if (
+            tokens.length &&
+            tokens.every(function (t) {
+                return generic[t] || /^\d+$/.test(t);
+            })
+        )
+            return null;
         return r;
     }
 
@@ -166,11 +186,35 @@
     }
 
     // Map measured main-thread lag / frame interval to a 0-100 CPU figure.
-    function cpuUsageFromLag(lagMs, frameMs) {
-        var lagPct = Math.max(0, lagMs) / 100 * 100;
+    // activity (0-1) reflects recent pointer/keyboard/window activity and
+    // lifts the idle baseline to 1.5-5% so the graph is never a dead line;
+    // lag uses a saturating curve so small jank is visible (5ms lag ~12%,
+    // 30ms ~50%, 200ms stall ~83%) instead of rounding to 0.
+    function cpuUsageFromLag(lagMs, frameMs, activity) {
+        var act = Math.max(0, Math.min(1, activity || 0));
+        var baseline = 1.5 + act * 3.5;
+        var lag = Math.max(0, lagMs || 0);
+        var lagPow = Math.pow(lag, 1.2);
+        var lagPct = (90 * lagPow) / (lagPow + Math.pow(25, 1.2));
         var framePct =
-            frameMs > 16.7 ? ((frameMs - 16.7) / frameMs) * 100 : 0;
-        return Math.max(0, Math.min(100, Math.max(lagPct, framePct)));
+            frameMs > 18 ? Math.min(70, (frameMs - 16.7) * 2.2) : 0;
+        return Math.max(
+            0,
+            Math.min(100, baseline + Math.max(lagPct, framePct)),
+        );
+    }
+
+    // Scale a raw JS heap figure (often >1 GB in a long-lived tab) down to
+    // an XP-plausible page-file usage: a few hundred MB, growing slowly
+    // with heap size and process count, capped relative to physical RAM.
+    function pfUsageMB(heapUsedMB, totalMB, procCount) {
+        var procs = Math.max(0, procCount || 0);
+        var scaled =
+            heapUsedMB && heapUsedMB > 0
+                ? 140 + procs * 8 + Math.sqrt(heapUsedMB) * 6
+                : 180 + procs * 12;
+        var cap = totalMB && totalMB > 0 ? Math.max(256, totalMB * 0.35) : 512;
+        return Math.min(scaled, cap, 640);
     }
 
     // cb(battery) now and on level/charging changes; resolves false when
@@ -228,6 +272,7 @@
         batteryText: batteryText,
         connectionLabel: connectionLabel,
         cpuUsageFromLag: cpuUsageFromLag,
+        pfUsageMB: pfUsageMB,
         watchBattery: watchBattery,
         storageQuotaGB: storageQuotaGB,
     };
