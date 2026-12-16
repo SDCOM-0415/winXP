@@ -617,9 +617,19 @@
             const i = n.querySelector("appheader"),
                 s = n.querySelector("appanimator");
             let o = "";
-            if (o = "string" == typeof e && /^[A-Z]:\//i.test(e) ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e : "res/icons/tray/defaultapp.png", i && i.querySelector("img") && (i.querySelector("img").src = o), s && s.querySelector("img") && (s.querySelector("img").src = o), this._taskButtons[t] && i) {
+            const isVfs = "string" == typeof e && /^[A-Z]:\//i.test(e);
+            o = isVfs ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e + "?v=3.2.29" : "res/icons/tray/defaultapp.png?v=3.2.29";
+            const applyIcon = img => {
+                if (!img) return;
+                img.onerror = isVfs ? null : function() {
+                    if (this.src.includes("/tray/")) this.src = this.src.replace("/tray/", "/");
+                    else { this.onerror = null; this.src = "res/icons/tray/defaultapp.png?v=3.2.29"; }
+                };
+                img.src = o;
+            };
+            if (applyIcon(i && i.querySelector("img")), applyIcon(s && s.querySelector("img")), this._taskButtons[t] && i) {
                 const e = this._taskButtons[t].querySelector("img");
-                e && (e.src = o);
+                applyIcon(e);
                 const n = this._taskButtons[t].querySelector("span"),
                     s = i.querySelector("span");
                 n && s && (n.textContent = s.textContent)
