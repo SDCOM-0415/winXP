@@ -311,6 +311,20 @@
              "contents": {
               "action": "apps.load('spider').then(app => app.start())"
              }
+            },
+            "红心大战.lnk": {
+             "type": "file",
+             "icon": "hearts.png",
+             "contents": {
+              "action": "apps.load('hearts').then(app => app.start())"
+             }
+            },
+            "空当接龙.lnk": {
+             "type": "file",
+             "icon": "freecell.png",
+             "contents": {
+              "action": "apps.load('freecell').then(app => app.start())"
+             }
             }
            }
           },
@@ -2752,6 +2766,7 @@
       "freecell.exe": {
        "type": "file",
        "contents": {
+        "action": "apps.load('freecell').then(app => app.start())",
         "icon": "freecell.png"
        }
       },
@@ -2772,6 +2787,7 @@
       "mshearts.exe": {
        "type": "file",
        "contents": {
+        "action": "apps.load('hearts').then(app => app.start())",
         "icon": "hearts.png"
        }
       },
