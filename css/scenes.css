@@ -218,6 +218,7 @@ scene_logon logonmid left leftcontain {
 scene_logon logonmid left leftcontain img {
     height: 81px;
     width: 134px;
+    object-fit: contain;
     float: right;
     display: block;
     pointer-events: none
