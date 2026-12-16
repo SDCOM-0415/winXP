@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.19";
+window.CURRENT_APP_VERSION = "3.2.20";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -150,7 +150,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             let n;
             navigator.serviceWorker.addEventListener("controllerchange", () => {
                 n || (window.location.reload(), n = !0)
-            }), navigator.serviceWorker.register("/sw.js").catch(() => {})
+            }), navigator.serviceWorker.register("/sw.js?v=" + window.CURRENT_APP_VERSION).catch(() => {})
         }
         e();
         const t = localStorage.getItem("userPreferredZoom");
