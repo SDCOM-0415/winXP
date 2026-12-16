@@ -14,6 +14,11 @@ const e = {
         type: "iframe",
         path: "res/screensavers/3dtext/index.html"
     },
+    starfield: {
+        name: "星空",
+        type: "iframe",
+        path: "res/screensavers/starfield/index.html"
+    },
     blank: {
         name: "空白",
         type: "blank",

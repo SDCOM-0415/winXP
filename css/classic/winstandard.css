@@ -1,0 +1,26 @@
+/* Windows 标准色彩方案：经典形状配 Luna 蓝色标题栏（changeTheme 未指定方案时的经典默认）。 */
+:root {
+    --mainColor: #ece9d8;
+    --mainText: #000;
+    --internalBackdrop: #808080;
+    --desktop: #3a6ea5;
+    --3dHighlight: #fff;
+    --3dLightShade: #aca899;
+    --3dDarkShade: #716f64;
+    --activePrimary: #0054e3;
+    --activeSecondary: #3d95ff;
+    --activeFrame: #ece9d8;
+    --activeTitleText: #fff;
+    --inactivePrimary: #7a96df;
+    --inactiveSecondary: #9db9eb;
+    --inactiveFrame: #ece9d8;
+    --inactiveTitleText: #d8e4f8;
+    --bodyText: #000;
+    --inactiveBodyText: #808080;
+    --highlightColor: #316ac5;
+    --highlightText: #fff;
+    --menuColor: #ece9d8;
+    --menuText: #000;
+    --contentColor: #fff;
+    --contentText: #000
+}

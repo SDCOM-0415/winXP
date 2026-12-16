@@ -1,0 +1,26 @@
+/* Windows 经典色彩方案：与 classic/modules.css 内置默认值一致，显式声明以便主题加载时读取桌面色且不产生 404。开始按钮由 classic/modules.css 以现有 win.png 图标加文字“开始”拼成，不重绘图片。 */
+:root {
+    --mainColor: #d4d0c8;
+    --mainText: #000;
+    --internalBackdrop: #808080;
+    --desktop: #3a6ea5;
+    --3dHighlight: #fff;
+    --3dLightShade: #808080;
+    --3dDarkShade: #404040;
+    --activePrimary: #0a246a;
+    --activeSecondary: #a6caf0;
+    --activeFrame: #d4d0c8;
+    --activeTitleText: #fff;
+    --inactivePrimary: #808080;
+    --inactiveSecondary: #c0c0c0;
+    --inactiveFrame: #d4d0c8;
+    --inactiveTitleText: #d4d0c8;
+    --bodyText: #000;
+    --inactiveBodyText: #808080;
+    --highlightColor: #0a246a;
+    --highlightText: #fff;
+    --menuColor: #d4d0c8;
+    --menuText: #000;
+    --contentColor: #fff;
+    --contentText: #000
+}

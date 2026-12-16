@@ -1,0 +1,876 @@
+/* Luna 橄榄绿（Homestead）：由蓝色 Luna 配色色相映射并降低饱和度生成；开始按钮沿用蓝色主题素材并以 CSS 滤镜调色，不重绘图片。 */
+:root {
+    --mainColor: #ece9d8;
+    --mainText: #000;
+    --internalBackdrop: #808080;
+    --desktop: #6b7a4a;
+    --iconFilter: brightness(.3) sepia(90%) hue-rotate(160deg) saturate(7);
+    --3dHighlight: #fff;
+    --3dLightShade: #aca899;
+    --3dDarkShade: #716f64;
+    --activePrimary: #7d9838;
+    --activeSecondary: #aac45f;
+    --activeFrame: transparent;
+    --activeTitleText: #fff;
+    --inactivePrimary: #a9bb82;
+    --inactiveSecondary: #becc9d;
+    --inactiveFrame: transparent;
+    --inactiveTitleText: #dbe3c8;
+    --bodyText: #000;
+    --inactiveBodyText: #808080;
+    --highlightColor: #809250;
+    --highlightText: #fff;
+    --menuColor: #fff;
+    --menuText: #000;
+    --contentColor: #fff;
+    --contentText: #000
+}
+
+usericon span {
+    color: #fff
+}
+
+usericon img {
+    border: 1px solid #ccd5c3;
+    box-shadow: 1px 0 #ccd5c3, -1px 0 #ccd5c3, 0 1px #ccd5c3, 0 -1px #ccd5c3, 2px 2px 3px #0003
+}
+
+winbutton {
+    border: 1px solid #434e1d;
+    background: linear-gradient(to bottom, #fcfcfb, #ecebe6 85%, #d6d0c5 100%);
+    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77
+}
+
+winbutton btnopt {
+    color: #000;
+    background: linear-gradient(to bottom, #fcfcfb, #ecebe6);
+    box-shadow: inset 0 -1px #ecebe6
+}
+
+winbutton.default {
+    background: linear-gradient(to bottom, #dfe8c0 0, #d1dcb4 10%, #b4c28d 95%, #a8c279 100%);
+    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77
+}
+
+winbutton.default btnopt {
+    box-shadow: inset 0 -1px #ecebe6
+}
+
+winbutton:hover {
+    background: linear-gradient(to bottom, #fff0cf 0, #fcd279 10%, #f8b230 95%, #e59700 100%)
+}
+
+winbutton:hover btnopt {
+    background: linear-gradient(to bottom, #fcfcfb, #ecebe6)
+}
+
+winbutton:active {
+    background: linear-gradient(to bottom, #e6e6e0, #e0e0d7);
+    box-shadow: inset 1px 1px 2px #d1ccc0, inset 0 -1px 2px #f2f1ee
+}
+
+winbutton:active btnopt {
+    background: linear-gradient(to bottom, #e6e6e0, #e0e0d7);
+    box-shadow: none
+}
+
+winbutton.disabled {
+    background: #f8f6ea;
+    border: 1px solid #c6c6ba;
+    box-shadow: none
+}
+
+winbutton.disabled btnopt {
+    color: #8c8a7e;
+    background: 0 0;
+    box-shadow: none
+}
+
+combobox {
+    background-color: #fff;
+    border: 1px solid #99a27d
+}
+
+app input[type=range] {
+    background: 0 0
+}
+
+app input[type=range]::-moz-range-track {
+    border: 1px solid;
+    border-color: #acaead #fff #fff #acaead;
+    box-shadow: inset 0 1px #0001
+}
+
+app input[type=range]::-moz-range-thumb {
+    background: linear-gradient(to bottom, #f7f7f4 0, #f5f5f2 11%, #f3f3ef 22%, #dcdcd9 77%, #c3c3c0 88%, #c3c3c0 100%);
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 0 2px 0 #48cb46, inset 0 -2px 0 #1fae1d;
+    border-color: #b8bba8 #778892 #778892 #b8bba8
+}
+
+app input[type=range]::-moz-range-thumb:hover {
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #fac158, inset 0 -2px 0 #e2a330
+}
+
+app input[type=range]::-moz-range-thumb:active {
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #48a73b, inset 0 -2px 0 #1f8710
+}
+
+app input[type=range][disabled=""]::-moz-range-thumb {
+    background: linear-gradient(to right, #f7f6ee 0, #f6f5ec 11%, #f5f4ea 22%, #f5f4ea 33%, #f5f4ea 44%, #f5f4ea 66%, #ecebe2 88%, #e3e2d9 100%);
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #ceccc0, inset 0 -2px 0 #c2c0b3;
+    border-color: #d6d4c6 #bfbcad #bfbcad #d6d4c6
+}
+
+app input[type=range]::-webkit-slider-runnable-track {
+    border-color: #acaead #fff #fff #acaead;
+    box-shadow: inset 0 1px #0001
+}
+
+app input[type=range]::-webkit-slider-thumb {
+    background: linear-gradient(to bottom, #f7f7f4 0, #f5f5f2 11%, #f3f3ef 22%, #dcdcd9 77%, #c3c3c0 88%, #c3c3c0 100%);
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 0 2px 0 #48cb46, inset 0 -2px 0 #1fae1d;
+    border-color: #b8bba8 #778892 #778892 #b8bba8
+}
+
+app input[type=range]::-webkit-slider-thumb:hover {
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #fac158, inset 0 -2px 0 #e2a330
+}
+
+app input[type=range]::-webkit-slider-thumb:active {
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #48a73b, inset 0 -2px 0 #1f8710
+}
+
+app input[type=range][disabled=""]::-webkit-slider-thumb {
+    background: linear-gradient(to right, #f7f6ee 0, #f6f5ec 11%, #f5f4ea 22%, #f5f4ea 33%, #f5f4ea 44%, #f5f4ea 66%, #ecebe2 88%, #e3e2d9 100%);
+    box-shadow: inset -1px -1px 0 0 #0002, inset 1px 1px 0 0 #fff7, inset 0 2px 0 #ceccc0, inset 0 -2px 0 #c2c0b3;
+    border-color: #d6d4c6 #bfbcad #bfbcad #d6d4c6
+}
+
+app input[type=range].vertical.segmented {
+    background: repeating-linear-gradient(to right, transparent 0, transparent 3px, var(--mainColor) 4px, var(--mainColor) 26px, transparent 27px, transparent 30px), repeating-linear-gradient(#a1a192 0, transparent 1px, transparent 11px)
+}
+
+app input[type=range].vertical::-moz-range-thumb {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #48cb46, inset -2px 0 0 #1fae1d
+}
+
+app input[type=range].vertical::-moz-range-thumb:hover {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #fac158, inset -2px 0 0 #e2a330
+}
+
+app input[type=range].vertical::-moz-range-thumb:active {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #48a73b, inset -2px 0 0 #1f8710
+}
+
+app input[type=range].vertical::-webkit-slider-thumb {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #48cb46, inset -2px 0 0 #1fae1d
+}
+
+app input[type=range].vertical::-webkit-slider-thumb:hover {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #fac158, inset -2px 0 0 #e2a330
+}
+
+app input[type=range].vertical::-webkit-slider-thumb:active {
+    box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #0004, inset 2px 0 0 #48a73b, inset -2px 0 0 #1f8710
+}
+
+app progress::-moz-progress-bar {
+    background: repeating-linear-gradient(to right, transparent 0 6px, #fff 6px 8px), linear-gradient(to bottom, #abedac, #29d22c, #8ee790)
+}
+
+app progress::-webkit-progress-value {
+    background: repeating-linear-gradient(to right, transparent 0 6px, #fff 6px 8px), linear-gradient(to bottom, #abedac, #29d22c, #8ee790)
+}
+
+grouper {
+    border: 1px solid #d0d0bf
+}
+
+app:not(.dialogbox) grouper grouperHeading {
+    color: #77903c
+}
+
+appcontents ::-webkit-scrollbar-track:vertical {
+    background: linear-gradient(to right, #f3f1ec, #fefefb);
+    box-shadow: inset 1px 0 #eeede5, inset -1px 0 #eeede5
+}
+
+appcontents ::-webkit-scrollbar-track:vertical:active {
+    background: linear-gradient(to right, #e3ded3, #fdfdf6);
+    box-shadow: inset 1px 0 #d7d5c2, inset -1px 0 #d7d5c2
+}
+
+appcontents ::-webkit-scrollbar-track:horizontal {
+    background: linear-gradient(to bottom, #f3f1ec, #fefefb);
+    box-shadow: inset 0 1px #eeede5, inset 0 -1px #eeede5
+}
+
+appcontents ::-webkit-scrollbar-track:horizontal:active {
+    background: linear-gradient(to bottom, #e3ded3, #fdfdf6);
+    box-shadow: inset 0 1px #d7d5c2, inset 0 -1px #d7d5c2
+}
+
+appcontents ::-webkit-scrollbar-thumb {
+    border: 1px solid #fff
+}
+
+appcontents ::-webkit-scrollbar-thumb:horizontal {
+    background: url("../../res/ui/luna/blue/scrollgrip_horizontal.png") no-repeat center, linear-gradient(to bottom, #d8e4bd 0, #d5e2b8 69%, #d3e0b3 70%, #d1dfb2 100%);
+    box-shadow: inset 1px 0 #cedbb1, inset -1px 0 #ccd8b1, inset 0 1px #ccdaae, inset 0 -1px #fff, inset 0 -2px #cddab2, inset 2px 0 #e2ebcdaa, 1px 0 #a6b381;
+    border-bottom: 1px solid #b2ba99
+}
+
+appcontents ::-webkit-scrollbar-thumb:horizontal:hover {
+    background: url("../../res/ui/luna/blue/scrollgrip_horizontal_hover.png") no-repeat center, linear-gradient(to bottom, #e1eac7 0, #e0eac6 69%, #dee8c2 70%, #dce7be 100%);
+    box-shadow: inset 1px 0 #d3e1ae, inset -1px 0 #d1dfa9, inset 0 1px #d1dfa9, inset 0 -1px #fff, inset 0 -2px #d1dfa9, inset 2px 0 #e8efd3aa, 1px 0 #a6b381
+}
+
+appcontents ::-webkit-scrollbar-thumb:horizontal:active {
+    background: url("../../res/ui/luna/blue/scrollgrip_horizontal_active.png") no-repeat center, linear-gradient(to bottom, #c7d7a7 0, #c8d9a2 69%, #c5d79c 70%, #c0d297 100%);
+    box-shadow: inset 1px 0 1px #a0ae81, inset -1px 0 1px #bacb98, inset 0 1px 1px #a7b586, inset 0 -1px #fff, inset 0 -2px 1px #b9ca94, 1px 0 #a6b381
+}
+
+appcontents ::-webkit-scrollbar-thumb:vertical {
+    background: url("../../res/ui/luna/blue/scrollgrip_vertical_active.png") no-repeat center, linear-gradient(to right, #d8e4bd 0, #d5e2b8 69%, #d3e0b3 70%, #d1dfb2 100%);
+    box-shadow: inset 1px 0 #cedbb1, inset 0 -1px #ccd8b1, inset 0 1px #ccdaae, inset -1px 0 #fff, inset -2px 0 #cddab2, inset 0 2px #e2ebcdaa, 0 1px #a6b381;
+    border-right: 1px solid #b2ba99
+}
+
+appcontents ::-webkit-scrollbar-thumb:vertical:hover {
+    background: url("../../res/ui/luna/blue/scrollgrip_vertical_hover.png") no-repeat center, linear-gradient(to right, #e1eac7 0, #e0eac6 69%, #dee8c2 70%, #dce7be 100%);
+    box-shadow: inset 1px 0 #d1dfa9, inset 0 -1px #d1dfa9, inset 0 1px #d1dfa9, inset -1px 0 #fff, inset -2px 0 #d1dfa9, inset 0 2px #e8efd3aa, 0 1px #a6b381
+}
+
+appcontents ::-webkit-scrollbar-thumb:vertical:active {
+    background: url("../../res/ui/luna/blue/scrollgrip_vertical_active.png") no-repeat center, linear-gradient(to right, #c7d7a7 0, #c8d9a2 69%, #c5d79c 70%, #c0d297 100%);
+    box-shadow: inset 1px 0 1px #a7b586, inset 0 -1px 1px #bacb98, inset 0 1px 1px #a0ae81, inset -1px 0 #fff, inset -2px 0 1px #bacb98, 0 1px #a6b381
+}
+
+appcontents ::-webkit-scrollbar-button {
+    border: 1px solid #fff
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal {
+    border-bottom: 1px solid #a5b382;
+    border-right: 1px solid #b2ba99;
+    box-shadow: inset 0 -1px #fff, inset 0 -2px #cbd7b0, inset -1px 0 #fff, inset -2px 0 #ccd8b1, inset 1px 0 #cddab0, inset 0 1px #cedbb3
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:hover {
+    box-shadow: inset 0 -1px #fff, inset 0 -2px #b4c296, inset -1px 0 #fff, inset -2px 0 #b6c597, inset 1px 0 #b6c597, inset 0 1px #b8c698
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:active {
+    box-shadow: inset 0 -1px #fff, inset 0 -2px #cbd7b0, inset -1px 0 #fff, inset -2px 0 #cbd8ae, inset 1px 0 #a4b983, inset 0 1px #a7ba87
+}
+
+appcontents ::-webkit-scrollbar-button:vertical {
+    border-right: 1px solid #a5b382;
+    border-bottom: 1px solid #b2ba99;
+    box-shadow: inset -1px 0 #fff, inset -2px 0 #cbd7b0, inset 1px 0 #cddab0, inset 0 -1px #fff, inset 0 -2px #ccd8b1, inset 0 1px #cedbb3
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:hover {
+    box-shadow: inset -1px 0 #fff, inset -2px 0 #b5c396, inset 1px 0 #b7c696, inset 0 -1px #fff, inset 0 -2px #b6c597, inset 0 1px #b4c292
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:active {
+    box-shadow: inset -1px 0 #fff, inset -2px 0 #cddab2, inset 1px 0 #a4b983, inset 0 -1px #fff, inset 0 -2px #cbd9ad, inset 0 1px #a6b986
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:decrement {
+    background: url("../../res/ui/luna/blue/scroll_up.png") no-repeat center, radial-gradient(circle at 0 0, #e2ebcd 0, #e2ebcd00 20%, #e2ebcd00 100%), linear-gradient(to right, #d8e4bd 0, #d4e1b7 69%, #d1deb0 70%, #d0deb0 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:decrement:hover {
+    background: url("../../res/ui/luna/blue/scroll_up.png") no-repeat center, radial-gradient(circle at 0 0, #f3f3e0 0, #f3f3e000 20%, #f3f3e000 100%), linear-gradient(to right, #e4eacb 0, #dfe6c0 69%, #dae3ba 70%, #d9e2b8 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:decrement:active {
+    background: url("../../res/ui/luna/blue/scroll_up.png") no-repeat center, radial-gradient(circle at 0 0, #adc67d 0, #adc67d00 20%, #adc67d00 100%), linear-gradient(to right, #b4c988 0, #bdcf97 69%, #bfd29e 70%, #c0cfa2 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:increment {
+    background: url("../../res/ui/luna/blue/scroll_down.png") no-repeat center, radial-gradient(circle at 0 0, #e2ebcd 0, #e2ebcd00 20%, #e2ebcd00 100%), linear-gradient(to right, #d8e4bd 0, #d4e1b7 69%, #d1deb0 70%, #d0deb0 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:increment:hover {
+    background: url("../../res/ui/luna/blue/scroll_down.png") no-repeat center, radial-gradient(circle at 0 0, #f3f3e0 0, #f3f3e000 20%, #f3f3e000 100%), linear-gradient(to right, #e4eacb 0, #dfe6c0 69%, #dae3ba 70%, #d9e2b8 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:vertical:increment:active {
+    background: url("../../res/ui/luna/blue/scroll_down.png") no-repeat center, radial-gradient(circle at 0 0, #adc67d 0, #adc67d00 20%, #adc67d00 100%), linear-gradient(to right, #b4c988 0, #bdcf97 69%, #bfd29e 70%, #c0cfa2 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:decrement {
+    background: url("../../res/ui/luna/blue/scroll_left.png") no-repeat center, radial-gradient(circle at 0 0, #e2ebcd 0, #e2ebcd00 20%, #e2ebcd00 100%), linear-gradient(to right, #d8e4bd 0, #d4e1b7 69%, #d1deb0 70%, #d0deb0 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:decrement:hover {
+    background: url("../../res/ui/luna/blue/scroll_left.png") no-repeat center, radial-gradient(circle at 0 0, #f3f3e0 0, #f3f3e000 20%, #f3f3e000 100%), linear-gradient(to right, #e4eacb 0, #dfe6c0 69%, #dae3ba 70%, #d9e2b8 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:decrement:active {
+    background: url("../../res/ui/luna/blue/scroll_left.png") no-repeat center, radial-gradient(circle at 0 0, #adc67d 0, #adc67d00 20%, #adc67d00 100%), linear-gradient(to right, #b4c988 0, #bdcf97 69%, #bfd29e 70%, #c0cfa2 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:increment {
+    background: url("../../res/ui/luna/blue/scroll_right.png") no-repeat center, radial-gradient(circle at 0 0, #e2ebcd 0, #e2ebcd00 20%, #e2ebcd00 100%), linear-gradient(to right, #d8e4bd 0, #d4e1b7 69%, #d1deb0 70%, #d0deb0 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:increment:hover {
+    background: url("../../res/ui/luna/blue/scroll_right.png") no-repeat center, radial-gradient(circle at 0 0, #f3f3e0 0, #f3f3e000 20%, #f3f3e000 100%), linear-gradient(to right, #e4eacb 0, #dfe6c0 69%, #dae3ba 70%, #d9e2b8 100%)
+}
+
+appcontents ::-webkit-scrollbar-button:horizontal:increment:active {
+    background: url("../../res/ui/luna/blue/scroll_right.png") no-repeat center, radial-gradient(circle at 0 0, #adc67d 0, #adc67d00 20%, #adc67d00 100%), linear-gradient(to right, #b4c988 0, #bdcf97 69%, #bfd29e 70%, #c0cfa2 100%)
+}
+
+appcontents ::-webkit-scrollbar-corner {
+    background: #efece0
+}
+
+appcontents {
+    scrollbar-color: #d5e2b4 #fefcf8
+}
+
+desktopicon icontitle {
+    color: #fff
+}
+
+desktopicon:active icontitle {
+    background-color: #576626;
+    text-shadow: none
+}
+
+app appcontentholder.explorer sidebarcontents {
+    color: #fff;
+    background: linear-gradient(to bottom, #b0c184, #98b070)
+}
+
+app appcontentholder.explorer sidebarcontents .sidebargroup {
+    background: linear-gradient(to right, #fff, #d3dfbb);
+    color: #7a8e46
+}
+
+app appcontentholder.explorer sidebarcontents .sidebargroup.collapsed .collapser {
+    box-shadow: -2px -2px 2px #c2cdad
+}
+
+app appcontentholder.explorer sidebarcontents .sidebargroup .collapser {
+    background-color: #f3f3df;
+    border: 1px solid #b4bca7;
+    box-shadow: 2px 2px 2px #c2cdad;
+    text-shadow: 0 0 2px #ecedce
+}
+
+app appcontentholder.explorer sidebarcontents .sidebargroup ul {
+    background-color: #d9e2c6;
+    border-color: #fff
+}
+
+appcontentholder fscontents fsicon.spoof-folder icontitle {
+    background-color: #576626;
+    color: #fff
+}
+
+appcontentholder fscontents.thumbview fsicon icon {
+    border: 1px solid #e0dfe3
+}
+
+appcontents tab_ui tabholder ul.tabs li {
+    border: 1px solid;
+    border-color: #9ea289 #9ea289 #a5aaad #9ea289;
+    background: linear-gradient(to bottom, #fff 0, #fafaf9 10%, #f0f0ea 100%);
+    box-shadow: inset 0 -1px #ecebe6, inset -1px 0 1px #e6e3dc
+}
+
+appcontents tab_ui tabholder ul.tabs li:hover {
+    box-shadow: inset 0 2px 0 #ffc73c, inset 0 -1px #ecebe6, inset -1px 0 1px #e6e3dc;
+    background: linear-gradient(to bottom, #fff 0, #fafaf9 10%, #f0f0ea 100%);
+    border-color: #e68b2c #a5a993 #a5aaad #a5a993
+}
+
+appcontents tab_ui tabholder ul.tabs li.selected {
+    box-shadow: inset 0 2px 0 #ffc73c;
+    background: #eaeee3;
+    border-color: #cf7225 #919b9c #fff #919b9c
+}
+
+appcontents tab_ui tabcontent {
+    background: linear-gradient(to bottom, #fff, #f9f6f3);
+    border: 1px solid #a5aaad
+}
+
+appcontents select,
+input[type=number],
+input[type=text] {
+    border: 1px solid #99a27d;
+    background: #fff
+}
+
+appcontents scrollbox {
+    outline: 1px solid #a9b28c;
+    background: var(--contentColor)
+}
+
+scene_desktop {
+    background-color: var(--desktop)
+}
+
+taskbar {
+    background: linear-gradient(to bottom, #889f52 2%, #a1b562 8%, #839b4c 17%, #80994a 30%, #89a34e 89%, #627639 98%)
+}
+
+taskbar startbtn {
+    width: 97px;
+    background: url('../../res/ui/luna/blue/start.png');
+    filter: drop-shadow(1px 1px 1px #97b051)
+}
+
+taskbar startbtn:hover {
+    background: url('../../res/ui/luna/blue/start_hover.png')
+}
+
+taskbar startbtn.active,
+taskbar startbtn:active {
+    background: url('../../res/ui/luna/blue/start_press.png')
+}
+
+taskbar taskarea task {
+    color: #fff;
+    background: linear-gradient(to bottom, #9fba5a, #a0bb5a);
+    box-shadow: inset 1px 1px 2px #b4c97a, inset 0 -2px 2px #94b052, inset 1px 0 0 #b4c97e;
+    border: 1px solid;
+    border-color: #8da452 #728646 #728646 #8da452
+}
+
+taskbar taskarea task:hover {
+    background: linear-gradient(to bottom, #b4cb72, #b2ca6f);
+    box-shadow: inset 1px 1px 3px #c6d793, inset 1px 0 0 #cedca1, inset -1px -1px 3px #a2bf52;
+    border: 1px solid;
+    border-color: #74854a #586736 #586736 #74854a
+}
+
+taskbar taskarea task.active,
+taskbar taskarea task:active {
+    height: 22px;
+    margin-top: 4px;
+    background: linear-gradient(to bottom, #6f833e, #6f833e);
+    box-shadow: inset 1px 1px 0 #647638, inset 0 -2px 2px #718442, 0 -1px 0 #83994a;
+    border: 1px solid #586930;
+    border-left: 1px solid #404e21;
+    color: #fff
+}
+
+taskbar taskarea task.active:hover {
+    background: linear-gradient(to bottom, #96b253, #95b153);
+    box-shadow: inset 1px 1px 1px #7e9546, inset 2px 2px 2px #9ab45c, 0 -1px 0 #83994a;
+    border: 1px solid;
+    border-color: #748a42 #627833 #627833 #748a42
+}
+
+taskbar trayarea {
+    background: linear-gradient(to bottom, #748a38 2%, #a0af48 8%, #8fa145 17%, #8fa245 30%, #94a545 89%, #748a38 98%), linear-gradient(to left, #889b41ff 0, #889b4100 15%);
+    box-shadow: inset 2px 0 0 #9eab3f88, -1px 0 0 #333a1b
+}
+
+taskbar trayarea span {
+    color: #fff
+}
+
+startmenu {
+    border: 1px solid #778c44;
+    background-color: #84994f;
+    filter: drop-shadow(2px 2px 2px #00000088)
+}
+
+startmenu userbar {
+    background: radial-gradient(circle at 100% 0, #61742f77 0, #61742f00 6%, #61742f00 100%), linear-gradient(to bottom, #abbc76 0, #b1c080 1.5%, #778c3a 5%, #788e3d 10%, #a3b962 100%);
+    box-shadow: inset -2px 0 3px #6d813a, inset 2px 0 3px #a3b57b;
+    border-bottom: 1px solid #809445
+}
+
+startmenu links {
+    border-top: 2px solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #aebd91 0%, #aebd91 0.4%, #ffffff 0.5%, #ff8e24, #dce4c4 99.5%, #84994f 99.6%, #84994f 100%)
+}
+
+startmenu links applinks {
+    background-color: #fff;
+    border-left: 1px solid #aebd91;
+    color: #373738;
+    padding-top: 2px
+}
+
+startmenu links applinks ul#pinnedapps {
+    border-bottom: 1px solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #fff 0%, #fff 8.5%, #fefefe 8.6%, #d3d3c8 24.05%, #d3d3c8 51.05%, #d3d3c8 76.05%, #fefefe 93.6%, #fff 93.7%, #fff 100%)
+}
+
+startmenu links applinks ul#pinnedapps span.name {
+    color: grey
+}
+
+startmenu links applinks ul#allapps {
+    border-top: 1px solid;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(to right, #fff 0%, #fff 8.5%, #fefefe 8.6%, #d3d3c8 24.05%, #d3d3c8 51.05%, #d3d3c8 76.05%, #fefefe 93.6%, #fff 93.7%, #fff 100%)
+}
+
+startmenu links applinks ul#allapps ul#start-programs {
+    border: 1px solid #9ab05a;
+    border-left: 1px solid #99af57;
+    box-shadow: inset 1px 0 #b8c88b, inset 2px 0 #90a750, inset 3px 0 #92a950, inset 4px 0 #96ae51, inset 5px 0 #99b153
+}
+
+startmenu links applinks ul#allapps ul {
+    border: 1px solid #9ab05a;
+    border-left: 1px solid #99af57;
+    box-shadow: inset 1px 0 #b8c88b, inset 2px 0 #90a750, inset 3px 0 #92a950, inset 4px 0 #96ae51, inset 5px 0 #99b153
+}
+
+startmenu links applinks ul#allapps.expanded ul#start-programs li.expanded:not(.divider),
+startmenu links applinks ul#allapps.expanded ul#start-programs li:not(.divider):hover {
+    background-color: #7a8f40;
+    color: #fff
+}
+
+startmenu links applinks li.expanded,
+startmenu links applinks li:hover {
+    background-color: #809250;
+    color: #fff
+}
+
+startmenu links applinks li.expanded span.name,
+startmenu links applinks li:hover span.name {
+    color: #fff !important
+}
+
+startmenu links syslinks {
+    background-color: #dce4c4;
+    box-shadow: inset -1px 0 2px #c0caa2;
+    border-left: 1px solid #bfcc98;
+    border-right: 1px solid #84994f;
+    color: #3d4a21
+}
+
+startmenu links syslinks ul#syslocations:after {
+    background: linear-gradient(to right, #d4e0b2 0, #c2d58d 50%, #d4e0b2 100%)
+}
+
+startmenu links syslinks ul#settings:before {
+    background: linear-gradient(to right, #dce2ca 0, #ededed 50%, #dce2ca 100%)
+}
+
+startmenu links syslinks ul#settings:after {
+    background: linear-gradient(to right, #d4e0b2 0, #c2d58d 50%, #d4e0b2 100%)
+}
+
+startmenu links syslinks ul#support:before {
+    background: linear-gradient(to right, #dce2ca 0, #ededed 50%, #dce2ca 100%)
+}
+
+startmenu links syslinks li:hover {
+    background-color: #809250;
+    color: #fff
+}
+
+startmenu poweropt {
+    background: radial-gradient(circle at 0 100%, #687e33aa 0, #687e3300 13%, #687e3300 100%), radial-gradient(circle at 100% 100%, #677a3488 0, #677a3400 13%, #677a3400 100%), linear-gradient(to bottom, #9cb15d 0, #7c913f 95%, #708437 100%);
+    box-shadow: inset 3px 0 2px #8aa155;
+    border: none;
+    border-top: 1px solid #91a852
+}
+
+startmenu poweropt span {
+    color: #fff
+}
+
+app {
+    border: 1px solid;
+    border-color: #809c3a #485e23 #485e23 #698b33;
+    background-color: #58722a
+}
+
+appheader {
+    color: #fff;
+    text-shadow: 1px 1px #475b27;
+    background: radial-gradient(circle at 0 20%, #678230 0, #67823088 1%, #67823000 2%, #67823000 100%), radial-gradient(circle at 100% 20%, #678230 0, #67823088 1%, #67823000 2%, #67823000 100%), linear-gradient(to bottom, #aac45f 0, #a5bf53 7%, #91ad40 9%, #7d9838 18%, #7d9838 19%, #83a03b 50%, #8fac40 80%, #8fac40 90%, #8daa3f 93%, #bbd182 96%, #d8e5ba 100%);
+    box-shadow: inset -1px -1px 1px #5a742baa, inset -2px -1px 1px #678632aa, inset -3px -1px 1px #779638aa, inset 1px -1px 1px #678632aa, inset 2px -1px 1px #739136aa, inset 3px -1px 1px #7b9939aa, inset 0 -1px red
+}
+
+appanimator {
+    color: #fff;
+    text-shadow: none
+}
+
+app.inactive {
+    border-color: #a3b876 #89a267 #7f975f #8fa869;
+    background-color: #96ac75
+}
+
+app.inactive appheader {
+    background: radial-gradient(circle at 0 25%, #99b07a 0, #99b07aaa 1%, #99b07a00 2%, #99b07a00 100%), radial-gradient(circle at 100% 25%, #99b07a 0, #99b07aaa 1%, #99b07a00 2%, #99b07a00 100%), linear-gradient(to bottom, #bbca9a 0, #becc9d 7%, #b7c690 9%, #acbd83 18%, #a8ba81 19%, #a9bc82 50%, #b0c287 80%, #b1c288 90%, #b0c187 91%, #abbd83 94%, #a4b87f 100%);
+    box-shadow: inset 2px 0 0 #9db37c66, inset 1px 0 0 #9db37c, inset -2px 0 0 #90a67366, inset -1px 0 0 #90a673;
+    color: #dbe3c8;
+    text-shadow: none
+}
+
+app.inactive appcontrols captionbutton:hover,
+appcontrols captionbutton {
+    background: radial-gradient(at 10% 10%, #c5d79dff 0, #c5d79d44 30%, #c5d79d00 60%), radial-gradient(at 85% 40%, #97b74eff 0, #97b74e55 40%, #97b74e00 50%), #a2c064;
+    box-shadow: inset 2px 2px 3px #b4cb80, inset -1px -1px 2px #93b048
+}
+
+app.inactive appcontrols captionbutton:hover div,
+appcontrols captionbutton div {
+    filter: none
+}
+
+app.inactive appcontrols captionbutton:hover:after,
+appcontrols captionbutton:after {
+    box-shadow: inset 1px 1px 1px #9fbd5e, inset -1px -1px 1px #6e8539;
+    border: 1px solid #fff
+}
+
+appcontrols captionbutton:hover {
+    background: radial-gradient(at 10% 10%, #ccdda4ff 0, #ccdda444 30%, #ccdda400 60%), radial-gradient(at 70% 70%, #b1c460ff 0, #b1c46055 40%, #b1c46000 50%), #a2c157;
+    box-shadow: inset 2px 2px 3px #bfd58d, inset -1px -1px 2px #a2c25a
+}
+
+appcontrols captionbutton:hover:after {
+    box-shadow: inset 1px 0 1px #93b446aa, inset -1px 0 1px #748a41aa, inset 0 1px 1px #a3c25a, inset 0 -1px 1px #738940;
+    background: 0 0;
+    border: 1px solid #fff
+}
+
+app.inactive appcontrols captionbutton:active,
+appcontrols captionbutton:active {
+    background: linear-gradient(45deg, #495720 0, #5e722a 25%, #697d2e 75%, #708431 100%);
+    box-shadow: none
+}
+
+app.inactive appcontrols captionbutton:active div,
+appcontrols captionbutton:active div {
+    opacity: .6;
+    filter: none
+}
+
+app.inactive appcontrols captionbutton:active:after,
+appcontrols captionbutton:active:after {
+    box-shadow: inset 1px 1px 1px #2e3714aa, inset -1px -1px 1px #677b2daa;
+    border: 1px solid #fff
+}
+
+app.inactive appcontrols captionbutton.closebtn:hover,
+appcontrols captionbutton.closebtn {
+    background: radial-gradient(at 10% 10%, #f1ac9aff 0, #f1ac9a44 30%, #f1ac9a00 60%), radial-gradient(at 85% 40%, #e34d22ff 0, #e34d2222 40%, #e34d2200 50%), #e66a4d;
+    box-shadow: inset 2px 2px 3px #ec937c, inset 1px 1px 2px #e34d22
+}
+
+app.inactive appcontrols captionbutton.closebtn:hover div,
+appcontrols captionbutton.closebtn div {
+    filter: none
+}
+
+app.inactive appcontrols captionbutton.closebtn:hover:after,
+appcontrols captionbutton.closebtn:after {
+    box-shadow: inset 1px 1px 1px #e45f3eaa, inset -1px -1px 1px #ae2400aa;
+    border: 1px solid #fff
+}
+
+appcontrols captionbutton.closebtn:hover {
+    background: radial-gradient(at 10% 10%, #ffb8b0ff 0, #ffb8b044 30%, #ffb8b000 60%), radial-gradient(at 70% 70%, #ffa27dff 0, #ffa27d22 40%, #ffa27d00 50%), #ff6452;
+    box-shadow: inset 2px 2px 3px #ffa59b, inset 1px 1px 2px #ff6857
+}
+
+appcontrol captionbutton.closebtn:hover div {
+    filter: none
+}
+
+appcontrols captionbutton.closebtn:hover:after {
+    border: 1px solid #fff;
+    box-shadow: inset 0 1px 1px #ff6b5aaa, inset 0 -1px 1px #c93c2baa, inset 1px 0 1px #ff5744aa, inset -1px 0 1px #cf4c3baa
+}
+
+app.inactive appcontrols captionbutton.closebtn:active,
+appcontrols captionbutton.closebtn:active {
+    background: linear-gradient(45deg, #8d2c14 0, #ba391a 25%, #c5431f 75%, #cf4c23 100%);
+    box-shadow: none
+}
+
+app.inactive appcontrols captionbutton.closebtn:active div,
+appcontrols captionbutton.closebtn:active div {
+    filter: none;
+    opacity: .6
+}
+
+app.inactive appcontrols captionbutton.closebtn:active:after,
+appcontrols captionbutton.closebtn:active:after {
+    border: 1px solid #fff;
+    box-shadow: inset 1px 1px 1px #5a1d0daa, inset -1px -1px 1px #c3411eaa
+}
+
+app.inactive appcontrols captionbutton {
+    background: radial-gradient(at 10% 10%, #b4c78eff 0, #b4c78e44 30%, #b4c78e00 60%), radial-gradient(at 85% 40%, #9db866ff 0, #9db86655 40%, #9db86600 50%), #a3bc72;
+    box-shadow: inset 2px 2px 3px #aec384, inset -1px -1px 2px #9cb760
+}
+
+app.inactive appcontrols captionbutton div {
+    filter: none
+}
+
+app.inactive appcontrols captionbutton:after {
+    box-shadow: inset 1px 1px 1px #a1ba6e, inset -1px -1px 1px #8aa35a;
+    border: 1px solid #cad5b4
+}
+
+app.inactive appcontrols captionbutton.closebtn {
+    background: radial-gradient(at 10% 10%, #b49cbaff 0, #b49cba66 30%, #b49cba00 60%), radial-gradient(at 85% 40%, #ad687eff 0, #ad687e22 40%, #ad687e00 50%), #ae7891;
+    box-shadow: inset 2px 2px 3px #b396b3, inset -1px -1px 2px #b16775
+}
+
+app.inactive appcontrols captionbutton.closebtn div {
+    filter: none
+}
+
+app.inactive appcontrols captionbutton.closebtn:after {
+    box-shadow: inset 1px 1px 1px #ae768c, inset -1px -1px 1px #955b76;
+    border: 1px solid #cad5b4
+}
+
+app.maximized appheader {
+    background: linear-gradient(to bottom, #abc460 0, #a4c054 3%, #91ad40 7%, #7d9838 14%, #7c9738 19%, #8eab40 85%, #88a73e 93%, #708b33 100%)
+}
+
+app.maximized.inactive appheader {
+    background: linear-gradient(to bottom, #bbca99 0, #becc9d 3%, #b8c790 7%, #a9bb81 14%, #a7b980 19%, #b6c68e 85%, #aec186 93%, #a3b87f 100%)
+}
+
+appcontents {
+    border: 1px solid;
+    border-color: #718c34 #769437 #82a23c #7d973c;
+    box-shadow: -1px 0 2px 0 #a7bf71, 1px 0 2px 1px #769437, 0 1px 2px 1px #769437
+}
+
+app.inactive appcontents {
+    border-color: #a4b87f #a3b87e #a3b87e #a4b87e;
+    box-shadow: -1px 0 0 #a5b97e, 1px 0 0 #a4b97e, 0 1px 0 #96ac75
+}
+
+app.dialogbox appcontents {
+    box-shadow: -1px 0 0 #a1bd4d, 1px 0 0 #8eab3f, 0 1px 0 #8eab3f;
+    background-color: #eeead6
+}
+
+appcontentholder appnavigation.rich {
+    background: linear-gradient(to right, #f2f4f2, #eeead6)
+}
+
+appcontentholder appnavigation ul {
+    color: #000;
+    border-bottom: 1px solid #d8d2bd
+}
+
+appcontentholder appnavigation ul:nth-of-type(n+2) {
+    border-top: 1px solid #fff
+}
+
+appcontentholder appnavigation ul.appmenus li:hover {
+    background-color: #809250;
+    color: #fff
+}
+
+appcontentholder appnavigation navflag {
+    border-color: #d8d2bd;
+    border-style: solid;
+    border-width: 0 0 1px 1px
+}
+
+appcontentholder appnavigation ul.navbuttons {
+    border-top: 1px solid #fff
+}
+
+appcontentholder appnavigation ul.navbuttons li.divider {
+    border-right: 1px solid #cac6af
+}
+
+appcontentholder appnavigation ul.navbuttons li:hover {
+    border: 1px solid #d8d2bd;
+    background: linear-gradient(to bottom, #f9f9f5, #f1f1ea);
+    box-shadow: inset 0 1px 2px #fefefd, inset 0 -1px 2px #d7d2c6, inset -1px 0 1px #e8e5dc
+}
+
+appcontentholder appnavigation ul.navbuttons li:hover pointer {
+    border-left: 1px solid #d8d2bd;
+    box-shadow: inset 1px 0 0 #f6f6f3
+}
+
+appcontentholder appnavigation ul.navbuttons li:active {
+    border: 1px solid #9d9d92;
+    background: linear-gradient(to bottom, #e7e5e0, #e0dfd7);
+    box-shadow: inset 1px 1px 1px #dcdad1, inset 0 -1px 1px #ebeae5
+}
+
+appcontentholder appnavigation xp-popup.viewpicker {
+    border: 1px solid #9d9da1;
+    background: #fff;
+    box-shadow: 4px 4px 4px #909090
+}
+
+appcontentholder contentpane {
+    border: 1px solid;
+    border-color: #9da581;
+    box-shadow: none;
+    background-color: #fff;
+    color: #000
+}
+
+appcontentholder contentpane items entry.details-header {
+    background: #efece0;
+    box-shadow: inset 0 -1px 2px #cec9bf;
+    color: #000
+}
+
+appcontentholder contentpane items entry.details-header * {
+    border-left: 1px solid #c8c8b7;
+    box-shadow: inset 1px 0 #fff
+}
+
+appcontentholder contentpane items entry:not(.details-header):active icon {
+    filter: sepia(.9) saturate(4) brightness(.5) contrast(2) hue-rotate(140deg)
+}
+
+appcontentholder resizer {
+    background-color: #efece0
+}
+
+appcontentholder statusbar {
+    background: linear-gradient(to bottom, #efece0, #e7e4d0);
+    border-top: 1px solid #959386;
+    box-shadow: inset 0 1px 1px #d7d8c8, inset 0 -1px 4px #ded8c8
+}
+
+appcontentholder systemfilesprompt {
+    background-color: #98b070;
+    background: url("../../res/ui/luna/metallic/systemfiles.bmp"), #98b070
+}
+
+appcontentholder systemfilesprompt h1 {
+    color: #d8e0c6
+}
+
+appcontentholder systemfilesprompt h2 {
+    color: #fff
+}
+
+appcontentholder systemfilesprompt span {
+    color: #fff
+}
+/* 橄榄绿主题开始按钮：沿用现有 start.png 素材，滤镜压暗去饱和贴合橄榄色任务栏 */
+taskbar startbtn { filter: saturate(.72) brightness(.94) hue-rotate(-12deg) drop-shadow(1px 1px 1px #5a6b2f); }
+taskbar startbtn:hover { filter: saturate(.85) brightness(1.02) hue-rotate(-12deg) drop-shadow(1px 1px 1px #5a6b2f); }
+taskbar startbtn.active, taskbar startbtn:active { filter: saturate(.65) brightness(.88) hue-rotate(-12deg); }

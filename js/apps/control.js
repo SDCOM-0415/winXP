@@ -5,6 +5,7 @@
       '\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>控制面板</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="classicview"><img src="res/icons/tray/control.png">切换到经典视图</li>\n                <li id="catview"><img src="res/icons/tray/control.png">切换到分类视图</li>\n            </ul>\n        </div>\n        <div class="sidebargroup">\n            <div class="groupheader">\n                <span>请参阅</span>\n                <div class="collapser"><span>>></span></div>\n            </div>\n            <ul>\n                <li id="winupdate"><img src="res/icons/tray/winupdate.png">Windows Update</li>\n                <li id="help"><img src="res/icons/tray/help.png">帮助和支持</li>\n                <li id="othercpl"><img src="res/icons/tray/othersettings.png">其他控制面板选项</li>\n            </ul>\n        </div>\n    ',
     cplItems = [
       ["desk", "displayprops", "显示"],
+      ["mouseprops", "config", "鼠标"],
       ["folderopt", "folderprops", "文件夹选项"],
       ["fonts", "fonts", "字体", "explorer.open('C:/WINDOWS/Fonts')"],
       [
@@ -54,7 +55,7 @@
           ((itemData = document.createElement("fsicon")),
             (itemData.innerHTML = this._itemTemplate.innerHTML),
             (itemData.querySelector("icon").innerHTML =
-              `<img src="res/icons/${item[1]}.png?v=3.2.21" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.21'">`),
+              `<img src="res/icons/${item[1]}.png?v=3.2.22" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.22'">`),
             (itemData.querySelector("icontitle").innerHTML = item[2]),
             contentFrame.appendChild(itemData),
             item[3]

@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.21`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.22`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",
@@ -185,6 +185,7 @@
             cmd: "apps.load('cmd').then(app => { if(app && app.start) app.start() })",
             console: null,
             control: null,
+            "mouse.cpl": "apps.load('mouseprops').then(app => { if(app && app.start) app.start() })",
             "desk.cpl": "apps.load('desk').then(app => { if(app && app.start) app.start() })",
             soundprops: "apps.load('soundprops').then(app => { if(app && app.start) app.start() })",
             "nusrmgr.cpl": "apps.load('userprops').then(app => { if(app && app.start) app.start() })",
@@ -214,6 +215,6 @@
             ntbackup: "apps.load('ntbackup').then(app => { if(app) app.start(); })",
             migwiz: "apps.load('migwiz').then(app => { if(app) app.start(); })"
         },
-        singleInstance: ["accessprops", "desk", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller-disabled"]
+        singleInstance: ["accessprops", "desk", "mouseprops", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller-disabled"]
     }
 })();
