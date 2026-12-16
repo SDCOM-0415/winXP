@@ -1,12 +1,12 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.20";
+} from "./DiskManager.js?v=3.2.21";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.20";
+} from "./MimeTypeUtil.js?v=3.2.21";
 export class Shell {
     windowTemplate = '\n                <appheader ondblclick="window.wm.toggleMaximizeWindow(this.parentElement.id);" data-has-contextmenu="true">\n                        <img ondblclick="wm.closeWindow(event.target.closest(\'app\').id)" src="res/icons/tray/defaultapp.png"><span>Windows 运行时应用程序</span>\n                        <contextmenu class="hasicons">\n                                <ul>\n                                        <li class="disabled"><img class="windowcontrols" src="res/ui/classic/restore_classic.png"><span>还原</span></li>\n                                        <li onclick="window.wm.setPosition(wm._contextParent.closest(\'app\').id,0,0);"><span>移到原点</span></li>\n                                        <li class="disabled"><span>大小</span></li>\n                                        <li onclick="window.wm.minimizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/minimize_classic.png"><span>最小化</span></li>\n                                        <li onclick="window.wm.toggleMaximizeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/maximize_classic.png"><span>最大化</span></li>\n                                        <li class="divider"></li>\n                                        <li onclick="window.wm.closeWindow(wm._contextParent.closest(\'app\').id);"><img class="windowcontrols" src="res/ui/classic/close_classic.png"><span>关闭</span></li>\n                                </ul>\n                        </contextmenu>\n                </appheader>\n                <appanimator><img src="res/icons/tray/defaultapp.png"><span>Windows 运行时应用程序</span></appanimator>\n                <appcontrols>\n                        <captionbutton class="help"><div></div></captionbutton>\n                        <captionbutton class="min" onclick="window.wm.minimizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="max" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="res" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                        <captionbutton class="closebtn" onclick="window.wm.closeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>\n                </appcontrols>\n                <appcontents>\n         <div class="iframe-focus-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: none;"></div>\n                </appcontents>\n\n                <appresizers>\n                        <grabber id="n" class="resize n"></grabber>\n                        <grabber id="s" class="resize s"></grabber>\n                        <grabber id="w" class="resize w"></grabber>\n                        <grabber id="e" class="resize e"></grabber>\n                        <grabber id="nw" class="resize nw"></grabber>\n                        <grabber id="ne" class="resize ne"></grabber>\n                        <grabber id="sw" class="resize sw"></grabber>\n                        <grabber id="se" class="resize se"></grabber>\n                </appresizers>\n        ';
-    taskbarTemplate = '\n    <startbtn>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="default" onclick="window.explorer.open(DiskManager.USER_PROFILES_BASE_PATH + \'/All Users/Start Menu\'); wm.closeStartMenu();"><span>打开</span></li>\n          <li class="disabled"><span>资源管理器</span></li>\n          <li class="disabled"><span>搜索...</span></li>\n          <li class="disabled submenuholder"><span>共享到</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>打开所有用户</span></li>\n          <li class="disabled"><span>浏览所有用户</span></li>\n        </ul>\n      </contextmenu>\n    </startbtn>\n    <quicklaunch><img onclick="wm.minimizeAllWindows()" src="res/icons/tray/desktop.png"><img onclick="window.explorer.open();" src="res/icons/tray/explorer.png"><img onclick="apps.load(\'wmp\').then(app => { if(app) app.start(); });" src="res/icons/tray/wmplayer.png"></quicklaunch>\n    <taskarea>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li onclick="wm.cascadeWindows();"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li onclick="wm.minimizeAllWindows();"><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </taskarea>\n    <trayarea>\n      <balloonpopup>\n        <balloontitle><img class="balloonicon" src="res/icons/tray/info.png">Windows XP 之旅</balloontitle>\n        <closeballoon onclick="this.parentNode.remove();"><img src="res/ui/luna/close.png"></closeballoon><span class="messagetext" onclick="apps.load(\'help\').then(app => { if(app) app.start(); }); this.parentNode.remove(); wm.closeStartMenu();">要了解 Windows XP 的有趣功能，请单击此处。以后要查找这些信息，请单击「开始」菜单上的“帮助和支持”。</span>\n      </balloonpopup>\n      <traycontain><img src="res/icons/tray/xptour.png" onclick="apps.load(\'xptour\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/sound.png" ondblclick="apps.load(\'sndvol32\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/security.png" ondblclick="apps.load(\'tbd\').then(app => { if(app) app.start(); });"><span id="clock"></span></traycontain>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li><span>调整日期/时间</span></li>\n          <li><span>自定义通知...</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </trayarea>\n  ';
+    taskbarTemplate = '\n    <startbtn>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="default" onclick="window.explorer.open(DiskManager.USER_PROFILES_BASE_PATH + \'/All Users/Start Menu\'); wm.closeStartMenu();"><span>打开</span></li>\n          <li class="disabled"><span>资源管理器</span></li>\n          <li class="disabled"><span>搜索...</span></li>\n          <li class="disabled submenuholder"><span>共享到</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>打开所有用户</span></li>\n          <li class="disabled"><span>浏览所有用户</span></li>\n        </ul>\n      </contextmenu>\n    </startbtn>\n    <quicklaunch><img onclick="wm.minimizeAllWindows()" src="res/icons/tray/desktop.png"><img onclick="window.explorer.open();" src="res/icons/tray/explorer.png"><img onclick="apps.load(\'wmp\').then(app => { if(app) app.start(); });" src="res/icons/tray/wmplayer.png"></quicklaunch>\n    <taskarea>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li onclick="wm.cascadeWindows();"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li onclick="wm.minimizeAllWindows();"><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </taskarea>\n    <trayarea>\n      <balloonpopup>\n        <balloontitle><img class="balloonicon" src="res/icons/tray/info.png">Windows XP 之旅</balloontitle>\n        <closeballoon onclick="this.parentNode.remove();"><img src="res/ui/luna/close.png"></closeballoon><span class="messagetext" onclick="apps.load(\'help\').then(app => { if(app) app.start(); }); this.parentNode.remove(); wm.closeStartMenu();">要了解 Windows XP 的有趣功能，请单击此处。以后要查找这些信息，请单击「开始」菜单上的“帮助和支持”。</span>\n      </balloonpopup>\n      <traycontain><img src="res/icons/tray/xptour.png" onclick="apps.load(\'xptour\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/sound.png" title="音量" onclick="shell.toggleTrayVolume(this, event)" ondblclick="apps.load(\'sndvol32\').then(app => { if(app) app.start(); });"><img src="res/icons/tray/security.png" ondblclick="apps.load(\'tbd\').then(app => { if(app) app.start(); });"><span id="clock"></span></traycontain>\n      <contextmenu class="taskbar-menu">\n        <ul>\n          <li class="submenuholder"><span>工具栏</span>\n            <ul>\n              <li><span>链接</span></li>\n              <li><span>桌面</span></li>\n              <li><span>快速启动</span></li>\n              <li class="divider"></li>\n              <li><span>新建工具栏...</span></li>\n            </ul>\n          </li>\n          <li class="divider"></li>\n          <li><span>调整日期/时间</span></li>\n          <li><span>自定义通知...</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>层叠窗口</span></li>\n          <li class="disabled"><span>横向平铺窗口</span></li>\n          <li class="disabled"><span>纵向平铺窗口</span></li>\n          <li><span>显示桌面</span></li>\n          <li class="divider"></li>\n          <li onclick="apps.load(\'taskmgr\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>任务管理器</span></li>\n          <li class="divider"></li>\n          <li class="disabled"><span>锁定任务栏</span></li>\n          <li onclick="apps.load(\'startprops\').then(app => { if(app) app.start(); }); wm.closeStartMenu();"><span>属性</span></li>\n        </ul>\n      </contextmenu>\n    </trayarea>\n  ';
     classicStartmenuTemplate = '\n    <div id="banner"></div>\n    <links>\n      <ul id="links">\n        <li class="submenuholder"><img src="res/icons/start/programgroup.png">程序<ul class="submenu" id="start-programs"></ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/recentfiles.png">文档<ul id="start-documents">\n            <li data-action="open-mydocs" class="new"><a><img src="res/icons/tray/mydocuments.png">我的文档</a></li>\n          </ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/control.png">设置<ul id="start-settings">\n            <li data-action="open-control"><a><img src="res/icons/tray/control.png">控制面板</a></li>\n            <li data-action="open-netprops"><a><img src="res/icons/tray/connections.png">网络连接</a></li>\n            <li><a><img src="res/icons/tray/printfax.png">打印机和传真</a></li>\n            <li data-action="open-startprops"><a><img src="res/icons/tray/startmenu.png">任务栏和开始菜单</a></li>\n          </ul>\n        </li>\n        <li class="submenuholder"><img src="res/icons/start/search.png">搜索<ul id="start-find">\n            <li><a><img src="res/icons/tray/rundll.png">文件或文件夹...</a></li>\n            <li><a><img src="res/icons/tray/netsearch.png">在 Internet 上...</a></li>\n            <li><a><img src="res/icons/tray/users.png">用户...</a></li>\n          </ul>\n        </li>\n        <li data-action="open-help"><img src="res/icons/start/help.png">帮助和支持</li>\n        <li data-action="open-run"><img src="res/icons/start/run.png">运行...</li>\n      </ul>\n      <ul id="poweropt">\n        <li onclick="window.wm.openOverlay(); window.wm.openLogoffOptions();"><img src="res/icons/start/logoff.png">注销用户...</li>\n        <li onclick="window.wm.openOverlay(); window.wm.openPowerOptions();"><img src="res/icons/start/shutdown.png">关闭计算机...</li>\n      </ul>\n    </links>\n  ';
     startmenuTemplate = '\n    <userbar>\n      <usericon><img src="res/users/chess.bmp"><span>Administrator</span></usericon>\n    </userbar>\n    <links>\n      <applinks>\n        <ul id="pinnedapps">\n          <li data-app-id="iexplore"><img src="res/icons/iexplore.png"><span class="title">Internet</span><span class="name">Internet Explorer</span></li>\n          <li data-app-id="outlook"><img src="res/icons/outlook.png"><span class="title">电子邮件</span><span class="name">Outlook Express</span></li>\n        </ul>\n        <ul id="userapps">\n          <li data-app-id="msnmsgr"><img src="res/icons/messenger.png">Windows Messenger</li>\n          <li data-app-id="xptour"><img src="res/icons/xptour.png">漫游 Windows XP</li>\n          <li data-app-id="notepad"><img src="res/icons/notepad.png">记事本</li>\n          <li data-app-id="pinball"><img src="res/icons/pinball.png">三维弹球</li>\n          <li data-app-id="cmd"><img src="res/icons/cmd.png">命令提示符</li>\n        </ul>\n        <ul id="allapps">\n          <li class="submenuHolder">所有程序<progarrow></progarrow>\n            <ul class="submenu" id="start-programs"></ul>\n          </li>\n        </ul>\n      </applinks>\n      <syslinks>\n        <ul id="syslocations">\n          <li data-id="userdocs"><img src="res/icons/mydocuments.png">我的文档</li>\n          <li data-id="userrecent" class="disabled"><img src="res/icons/recentfiles.png">我最近的文档</li>\n          <li data-id="userpics"><img src="res/icons/mypictures.png">图片收藏</li>\n          <li data-id="usermusic"><img src="res/icons/mymusic.png">我的音乐</li>\n          <li data-action="open-mycomputer"><img src="res/icons/mycomputer.png">我的电脑</li>\n        </ul>\n        <ul id="settings">\n          <li data-action="open-control"><img src="res/icons/control.png">控制面板</li>\n          <li data-action="open-appwiz"><img src="res/icons/defaults.png">设定程序访问和默认值</li>\n        </ul>\n        <ul id="support">\n          <li data-action="open-help"><img src="res/icons/help.png">帮助和支持</li>\n          <li data-action="open-tbd"><img src="res/icons/search.png">搜索</li>\n          <li data-action="open-run"><img src="res/icons/run.png">运行...</li>\n        </ul>\n      </syslinks>\n    </links>\n    <poweropt>\n      <powercontain>\n        <btncontain onclick="window.wm.openOverlay(); window.wm.openLogoffOptions();">\n          <softbutton class="yellow logoff"></softbutton><span>注销(<u>L</u>)</span>\n        </btncontain>\n        <btncontain onclick="window.wm.openOverlay(); window.wm.openPowerOptions();">\n          <softbutton class="red shutdown"></softbutton><span>关闭计算机(<u>U</u>)</span>\n        </btncontain>\n      </powercontain>\n    </poweropt>\n  ';
     desktopTemplate = '\n    <scene_iconspace></scene_iconspace>\n    <scene_windowspace></scene_windowspace>\n    <scene_shell></scene_shell>\n    <contextmenu>\n      <ul>\n        <li class="submenuholder disabled"><span>排列图标</span></li>\n        <li onclick="if (this.closest(\'contextmenu.visible\')) { this.closest(\'contextmenu.visible\').remove(); } window.explorer.setupDesktop();"><span>刷新</span></li>\n        <li class="divider"></li>\n        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n        <li class="divider"></li>\n        <li class="submenuholder" data-action-group="new"><span>新建</span>\n          <ul class="submenu">\n            <li data-action="new-folder"><span>文件夹</span></li>\n            <li data-action="new-txt"><span>文本文档</span></li>\n            <li data-action="new-bmp"><span>位图图像</span></li>\n            <li class="divider"></li>\n            <li data-action="upload-computer"><span>从计算机上传...</span></li>\n          </ul>\n        </li>\n        <li class="divider"></li>\n        <li onclick="apps.load(\'desk\').then(app => { if(app) app.start(); }); if (this.closest(\'contextmenu.visible\')) { this.closest(\'contextmenu.visible\').remove(); }"><span>属性</span></li>\n      </ul>\n    </contextmenu>\n  ';
@@ -133,7 +133,7 @@ export class Shell {
             const e = document.createElement("scene_shell");
             e.style.display = "none", e.innerHTML = "<taskbar><taskarea></taskarea></taskbar>", this._systemDesktop.appendChild(e)
         }
-        this._selectionBox = document.getElementById("selection-rectangle"), await this.populateLogonScreen(), null == localStorage.getItem("bootDelay") && localStorage.setItem("bootDelay", "4000"), "true" == localStorage.getItem("devMode") && (localStorage.setItem("bootDelay", "0"), this._fastlogon = !0), dm.addEventListener("fileChanged", e => {
+        this._selectionBox = document.getElementById("selection-rectangle"), await this.populateLogonScreen(), (null == localStorage.getItem("bootDelay") || "4000" === localStorage.getItem("bootDelay")) && localStorage.setItem("bootDelay", "1000"), "true" == localStorage.getItem("devMode") && (localStorage.setItem("bootDelay", "0"), this._fastlogon = !0), dm.addEventListener("fileChanged", e => {
             const n = DiskManager.USER_PROFILES_BASE_PATH + "/All Users/Start Menu",
                 s = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu/Programs`,
                 t = this._currentUser ? `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Start Menu` : null;
@@ -156,10 +156,10 @@ export class Shell {
         e.innerHTML = "";
         const n = JSON.parse(localStorage.getItem("users") || "[]");
         if (0 === n.length && localStorage.getItem("oobepassed")) return localStorage.removeItem("oobepassed"), localStorage.removeItem("cDriveSystemVersion"), localStorage.removeItem("eDriveVersion"), void await this.runOobe();
-        for (const u of n) {
+        await Promise.all(n.map(async u => {
             const profilePath = `${DiskManager.USER_PROFILES_BASE_PATH}/${u.username}`;
             if (!(await dm.open(profilePath).catch(() => null))) await this.setupUserProfilesVFS([u]);
-        }
+        }));
         n.forEach(n => {
             const s = document.createElement("user");
             s.id = n.username, s.setAttribute("data-theme", n.theme || "luna"), s.setAttribute("data-style", n.style || "blue"), s.setAttribute("data-wallpaper", n.wallpaper || "stock-wallpapers/Bliss.jpg"), s.setAttribute("data-wpmode", n.wpMode || "stretch"), s.onclick = () => this.logonUser(s);
@@ -171,6 +171,7 @@ export class Shell {
         await dm.ready();
         const n = `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`;
         for (const s of e) {
+            const username = s.username;
             const e = `${DiskManager.USER_PROFILES_BASE_PATH}/${s.username}`;
             try {
                 await dm.mkdir(e).catch(() => {});
@@ -188,7 +189,9 @@ export class Shell {
                     c = await dm.list(l);
                 for (const e of c) await dm.copy(e.id, i);
                 const p = await dm.list(r);
-                for (const e of p) await dm.copy(e.id, o)
+                for (const e of p) await dm.copy(e.id, o);
+                // 首次建档已种默认快捷方式, 之后删掉不再补回。
+                localStorage.setItem(`user_${username}.defaultShortcutsSeeded`, "true")
             } catch (e) {}
         }
     }
@@ -197,31 +200,40 @@ export class Shell {
         const base = DiskManager.USER_PROFILES_BASE_PATH;
         const profile = `${base}/${username}`;
         const template = `${base}/Default User`;
-        for (const dir of ["", "我的文档", "我的文档/图片收藏", "我的文档/我的音乐", "我的文档/我的视频", "Desktop", "Start Menu", "Start Menu/Programs"]) {
-            await dm.mkdir(dir ? `${profile}/${dir}` : profile).catch(() => {});
-        }
+        // 默认快捷方式只在首次建档时种: 档案已存在 (旧档案/已登录过) 或已种过标志时,
+        // 不再从 Default User 模板补 Desktop/Start Menu, 用户删掉的快捷方式不会复活。
+        const profileExisted = !!(await dm.open(profile).catch(() => null));
+        const seededKey = `user_${username}.defaultShortcutsSeeded`;
+        const alreadySeeded = "true" === localStorage.getItem(seededKey);
+        await dm.mkdir(profile).catch(() => {});
+        await Promise.all(["我的文档", "Desktop", "Start Menu"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
+        await Promise.all(["我的文档/图片收藏", "我的文档/我的音乐", "我的文档/我的视频", "Start Menu/Programs"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
         // 旧 VFS 兼容: 英文文档目录内容合并到中文目录
         const mergeDir = async (from, to) => {
             const existing = new Set((await dm.list(to).catch(() => [])).map(x => x.name));
-            for (const item of await dm.list(from).catch(() => [])) {
-                if (!existing.has(item.name)) await dm.copy(item.id, to).catch(() => {});
-            }
+            await Promise.all((await dm.list(from).catch(() => [])).filter(item => !existing.has(item.name)).map(item => dm.copy(item.id, to).catch(() => {})));
         };
-        await mergeDir(`${profile}/My Documents`, `${profile}/我的文档`);
-        await mergeDir(`${profile}/My Documents/My Pictures`, `${profile}/我的文档/图片收藏`);
-        await mergeDir(`${profile}/My Documents/My Music`, `${profile}/我的文档/我的音乐`);
-        await mergeDir(`${profile}/My Documents/My Videos`, `${profile}/我的文档/我的视频`);
+        // 子目录合并与根合并并行; 模板合并排在用户目录之后, 避免同名时模板覆盖/生成 "(1)" 副本。
+        await Promise.all([
+            mergeDir(`${profile}/My Documents`, `${profile}/我的文档`),
+            mergeDir(`${profile}/My Documents/My Pictures`, `${profile}/我的文档/图片收藏`),
+            mergeDir(`${profile}/My Documents/My Music`, `${profile}/我的文档/我的音乐`),
+            mergeDir(`${profile}/My Documents/My Videos`, `${profile}/我的文档/我的视频`)
+        ]);
         await mergeDir(`${template}/My Documents`, `${profile}/我的文档`);
         // 旧 VFS 兼容: 合并后删除旧英文文档目录 (含 我的文档 内的英文子目录)
-        await mergeDir(`${profile}/我的文档/My Pictures`, `${profile}/我的文档/图片收藏`);
-        await mergeDir(`${profile}/我的文档/My Music`, `${profile}/我的文档/我的音乐`);
-        await mergeDir(`${profile}/我的文档/My Videos`, `${profile}/我的文档/我的视频`);
-        for (const dir of [`${profile}/My Documents`, `${profile}/我的文档/My Pictures`, `${profile}/我的文档/My Music`, `${profile}/我的文档/My Videos`]) {
-            await dm.permanentDelete(dir).catch(() => {});
+        await Promise.all([
+            mergeDir(`${profile}/我的文档/My Pictures`, `${profile}/我的文档/图片收藏`),
+            mergeDir(`${profile}/我的文档/My Music`, `${profile}/我的文档/我的音乐`),
+            mergeDir(`${profile}/我的文档/My Videos`, `${profile}/我的文档/我的视频`)
+        ]);
+        await Promise.all([`${profile}/My Documents`, `${profile}/我的文档/My Pictures`, `${profile}/我的文档/My Music`, `${profile}/我的文档/My Videos`].map(dir => dm.permanentDelete(dir).catch(() => {})));
+        // 模板"我的文档"照常合并 (旧档案迁移); Desktop/Start Menu 默认快捷方式仅首次建档种。
+        await mergeDir(`${template}/我的文档`, `${profile}/我的文档`);
+        if (!alreadySeeded && !profileExisted) {
+            await Promise.all([mergeDir(`${template}/Desktop`, `${profile}/Desktop`), mergeDir(`${template}/Start Menu`, `${profile}/Start Menu`)]);
         }
-        for (const dir of ["我的文档", "Desktop", "Start Menu"]) {
-            await mergeDir(`${template}/${dir}`, `${profile}/${dir}`);
-        }
+        alreadySeeded || localStorage.setItem(seededKey, "true");
         // 旧 VFS 兼容: 删除应用商店残留快捷方式, 英文开始菜单/桌面条目改中文名
         const renames = {
             "Accessories": "附件", "Games": "游戏", "Startup": "启动",
@@ -260,13 +272,15 @@ export class Shell {
                 }
             }
         };
-        await cleanup(`${profile}/Desktop`, 0);
-        await cleanup(`${profile}/Start Menu/Programs`, 3);
-        await cleanup(`${base}/All Users/Start Menu/Programs`, 3);
-        await cleanup(`${base}/All Users/Desktop`, 0);
-        await cleanup(`${profile}/Start Menu`, 0);
-        await cleanup(`${base}/All Users/Start Menu`, 0);
-        await cleanup(`${template}/Desktop`, 0);
+        await Promise.all([
+            cleanup(`${profile}/Desktop`, 0),
+            cleanup(`${profile}/Start Menu/Programs`, 3),
+            cleanup(`${base}/All Users/Start Menu/Programs`, 3),
+            cleanup(`${base}/All Users/Desktop`, 0),
+            cleanup(`${profile}/Start Menu`, 0),
+            cleanup(`${base}/All Users/Start Menu`, 0),
+            cleanup(`${template}/Desktop`, 0)
+        ]);
         // 旧 VFS 兼容: 示例图片/欢迎音乐条目缺失时补种子
         const reseed = async (vfsPath, resPath) => {
             const node = await dm.open(vfsPath).catch(() => null);
@@ -532,11 +546,39 @@ export class Shell {
             g = o.querySelector("balloonpopup");
         "true" === localStorage.getItem(w) ? g && g.remove() : (localStorage.setItem(w, "true"), setTimeout(() => {
             this.playSystemSound("balloon")
-        }, 8e3)), "true" === localStorage.getItem("showUpdateChangelog") && setTimeout(() => {
-            apps.load("help").then(e => e ?.start({
-                page: "updates"
-            })), localStorage.removeItem("showUpdateChangelog")
-        }, 1500)
+        }, 8e3));
+        // 帮助中心不再随更新自启; 清掉旧标志, 入口保留在开始菜单/气泡/资源管理器帮助菜单手动打开。
+        localStorage.removeItem("showUpdateChangelog")
+    }
+    toggleTrayVolume(icon, event) {
+        event && event.stopPropagation();
+        const existing = document.getElementById("tray-volume-popup");
+        if (existing) return void existing.remove();
+        const audio = document.getElementById("sound_system");
+        if (!audio) return;
+        const popup = document.createElement("div");
+        popup.id = "tray-volume-popup";
+        popup.style.cssText = "position:fixed;z-index:99999999;width:64px;padding:8px 4px 6px;background:var(--dialog-bg,#ECE9D8);color:var(--text-color,#000);border:1px solid var(--border-dark,#716F64);box-shadow:2px 2px 4px rgba(0,0,0,.35);font-size:11px;text-align:center;user-select:none";
+        popup.innerHTML = '<div style="margin-bottom:4px">音量</div><input type="range" min="0" max="100" step="1" style="writing-mode:vertical-lr;direction:rtl;width:24px;height:110px;margin:0 auto;display:block"><label style="display:block;margin-top:6px;cursor:pointer"><input type="checkbox" style="vertical-align:-2px"> 静音</label>';
+        const slider = popup.querySelector("input[type=range]"),
+            mute = popup.querySelector("input[type=checkbox]");
+        slider.value = Math.round(audio.volume * 100), mute.checked = audio.muted;
+        slider.addEventListener("input", () => {
+            audio.volume = slider.value / 100, slider.value > 0 && (audio.muted = !1, mute.checked = !1)
+        });
+        slider.addEventListener("change", () => this.playSystemSound("ding"));
+        mute.addEventListener("change", () => {
+            audio.muted = mute.checked
+        });
+        const rect = icon.getBoundingClientRect(),
+            zoom = parseFloat(document.body.style.zoom || 100) / 100 || 1;
+        document.body.appendChild(popup);
+        popup.style.left = Math.max(4, rect.left / zoom + rect.width / zoom / 2 - 36) + "px";
+        popup.style.top = Math.max(4, rect.top / zoom - popup.offsetHeight - 4) + "px";
+        const close = e => {
+            popup.contains(e.target) || e.target === icon || (popup.remove(), document.removeEventListener("pointerdown", close, !0))
+        };
+        document.addEventListener("pointerdown", close, !0)
     }
     _updateClock(e) {
         if (e) {
@@ -609,7 +651,7 @@ export class Shell {
                     const n = e.querySelector(".apps");
                     n && (n.innerText = "正在加载您的个人设置...")
                 }
-                const s = this._fastlogon ? 0 : 4e3;
+                const s = this._fastlogon ? 0 : 800;
                 setTimeout(() => {
                     this.setupUser(n, t, a, i, !1)
                 }, s)
@@ -777,9 +819,9 @@ export class Shell {
     async _populateVFSForUpdate() {
         await window.dm.ready(), localStorage.getItem("lastKnownAppVersion");
         try {
-            await window.dm.populateCoreSystemDrive(!0), await window.dm.populateEDriveFromJSON(!0);
+            await Promise.all([window.dm.populateCoreSystemDrive(!0), window.dm.populateEDriveFromJSON(!0)]);
             const e = window.APP_VERSION || "0.0.0";
-            localStorage.setItem("cDriveSystemVersion", e), "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", e), localStorage.setItem("lastKnownAppVersion", e), localStorage.setItem("showUpdateChangelog", "true")
+            localStorage.setItem("cDriveSystemVersion", e), "true" === localStorage.getItem("addCdGoodies") && localStorage.setItem("eDriveVersion", e), localStorage.setItem("lastKnownAppVersion", e)
         } catch (e) {
             throw alert("更新系统文件时出现问题。虚拟驱动器可能不一致。如果问题仍然存在，请尝试重新安装。"), e
         }
@@ -838,7 +880,7 @@ export class Shell {
         }, 50)
     }
     async dismissBoot() {
-        const e = parseInt(localStorage.getItem("bootDelay") || "1500");
+        const e = parseInt(localStorage.getItem("bootDelay") || "1000");
         setTimeout(async () => {
             const e = this._boot.querySelector("img, video");
             e && (e.style.opacity = "0", e.style.pointerEvents = "none"), setTimeout(async () => {
@@ -867,11 +909,11 @@ export class Shell {
                             } = e.detail, a = t > 0 ? Math.round(s / t * 100) : 100;
                             n && (n.textContent = `正在安装 Windows 更新... ${a}%`)
                         };
-                        dm.addEventListener("vfs:progress", s), await this._populateVFSForUpdate(), dm.removeEventListener("vfs:progress", s), await new Promise(e => setTimeout(e, 300)), e.classList.remove("active")
+                        dm.addEventListener("vfs:progress", s), await this._populateVFSForUpdate(), dm.removeEventListener("vfs:progress", s), await new Promise(e => setTimeout(e, 150)), e.classList.remove("active")
                     }
                     this._boot.style.display = "none", this._boot.style.cursor = "none", this.setColorDepth(localStorage.getItem("colorDepth")), await this.runOobe(), localStorage.getItem("oobepassed") && (this._logon.style.display = "grid"), e.remove(), document.body.style.cursor = ""
-                }, 1e3)
-            }, 500)
+                }, 300)
+            }, 250)
         }, e)
     }
     setColorDepth(e) {

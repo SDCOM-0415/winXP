@@ -1,6 +1,6 @@
 import {
     IDBStorage as t
-} from "./VFS/IDBStorage.js?v=3.2.20";
+} from "./VFS/IDBStorage.js?v=3.2.21";
 export class DiskManager extends EventTarget {
     storages = {};
     _isReady = !1;
@@ -15,7 +15,7 @@ export class DiskManager extends EventTarget {
     }
     async _initializeStorages() {
         try {
-            await this.storages.C._getDB(), await this.storages.D._getDB(), await this.storages.E._getDB(), this._isReady = !0;
+            await Promise.all([this.storages.C._getDB(), this.storages.D._getDB(), this.storages.E._getDB()]), this._isReady = !0;
             const t = this._getStorage("C"),
                 e = [{
                     path: DiskManager.USER_PROFILES_BASE_PATH,
@@ -99,10 +99,10 @@ export class DiskManager extends EventTarget {
         return i
     }
     async _processNodeList(t, e, a) {
-        for (const a of e) {
+        await Promise.all(e.map(async a => {
             const e = a.content;
             a.content = null, await t.putNode(a), a.content = e
-        }
+        }));
         const i = [],
             r = [];
         for (const t of e) {
@@ -116,7 +116,7 @@ export class DiskManager extends EventTarget {
                 fileContentFromJSON: e
             })
         }
-        for (const e of r) {
+        await Promise.all(r.map(async e => {
             const {
                 node: a,
                 fileContentFromJSON: i
@@ -125,9 +125,9 @@ export class DiskManager extends EventTarget {
                 let e;
                 e = Array.isArray(i) ? i.join(",") : "object" == typeof i && null !== i ? i.action ? JSON.stringify(i) : "" : String(i || ""), r.content = e, await t.putNode(r)
             }
-        }
-        for (let e = 0; e < i.length; e += 20) {
-            const r = i.slice(e, e + 20).map(e => (async () => {
+        }));
+        for (let e = 0; e < i.length; e += 32) {
+            const r = i.slice(e, e + 32).map(e => (async () => {
                 const {
                     node: i,
                     assetPath: r

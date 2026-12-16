@@ -7,7 +7,7 @@ registerApp({
         var n = this._template.content.firstElementChild.cloneNode(!0),
             t = wm.createNewWindow("sndvol32_app", n),
             e = wm._windows[t];
-        e.classList.add("noresize"), wm.setIcon(t, "sndvol.png"), wm.setCaption(t, "音量控制"), wm.setSize(t, 460, 269);
+        e.classList.add("noresize"), wm.setIcon(t, "sndvol.png"), wm.setCaption(t, "音量控制");
         const o = e.querySelector("volcontents"),
             l = function(n) {
                 let t = n.target.id.substr(7),
@@ -33,6 +33,8 @@ registerApp({
             c = document.getElementById("sound_system");
         let i = [...(wm._desktop || document).querySelectorAll("audio")];
         i.includes(c) || i.unshift(c);
+        // 窗口宽度随音量列数走 (每列约 118px), 只有系统音量时不再留大片空白; 列多时上限内横向滚动。
+        wm.setSize(t, Math.min(640, Math.max(215, i.length * 118 + 12)), 269);
         for (const n of i) {
             const t = document.createElement("volentry");
             t.innerHTML = '\n        <form>\n            <span class="name">音量</span>\n            <span>音量：</span>\n            <input type="range" class="vertical segmented" orient="vertical"></input>\n            <li><label for="mute">静音<input id="mute" type="checkbox"><wincheckbox></wincheckbox></label></li>\n        </form>\n    ', t.querySelector(".name").textContent = ({System: "系统"})[n.getAttribute("friendlyname")] || n.getAttribute("friendlyname");

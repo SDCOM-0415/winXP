@@ -96,12 +96,12 @@
                 if (a) return document.body.style.cursor = "", null
             }
             if (!(isVFSJsPath || "string" != typeof appNameKey || appNameKey.toLowerCase().endsWith(".exe") || appNameKey.toLowerCase().endsWith(".js") || isStoreAppLaunch) && appNameKey in apps._loadedApps) {
-                await new Promise(a => setTimeout(a, 100 * Math.random() + 50));
+                await new Promise(a => setTimeout(a, 0));
                 const a = apps._loadedApps[appNameKey],
                     e = wm._desktop ? wm._desktop.querySelector(`app.${appNameKey}, app[data-app-name="${appNameKey}"]`) : null;
                 return "true" != localStorage.getItem("noSingleInstanceLimit") && apps.singleInstance.includes(appNameKey) && e ? (wm.focusWindow(e.id), appOptions && "function" == typeof a.handleNewData && await a.handleNewData(appOptions), document.body.style.cursor = "", null) : (appOptions && "function" == typeof a.handleNewData && (await a.handleNewData(appOptions), e && wm.focusWindow(e.id)), document.body.style.cursor = "", a)
             }
-            await new Promise(a => setTimeout(a, 250 * Math.random() + 250));
+            await new Promise(a => setTimeout(a, 80 * Math.random() + 80));
             let promise = new Promise(resolveOuter => {
                 const originalRegisterApp = window.registerApp;
                 if (window.registerApp = function(a) {
@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.20`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.21`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",

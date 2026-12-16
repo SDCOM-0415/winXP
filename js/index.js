@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.20";
+window.CURRENT_APP_VERSION = "3.2.21";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -7,7 +7,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             sessionStorage.removeItem("rebornxp_reboot_to_bios")
         } catch (e) {}
         async function n() {
-            while (!window.dm || !window.shell || !window.wm || !window.apps) await new Promise(e => setTimeout(e, 50));
+            while (!window.dm || !window.shell || !window.wm || !window.apps) await new Promise(e => setTimeout(e, 16));
             document.getElementById("post-screen").style.display = "none", document.getElementById("bootloader").style.display = "none", document.getElementById("reinstall-confirm").style.display = "none", document.getElementById("seo-content").style.display = "none", await window.dm.ready(), window.shell.showBootScreen(), window.APP_VERSION = window.CURRENT_APP_VERSION, window.shell.setup().then(() => {
                 window.wm.setup(), window.apps.setup()
             }).then(() => {
@@ -51,13 +51,13 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             let r = 0;
             t && (t.innerHTML = ""), e.style.display = "flex";
             const c = () => {
-                r < i.length ? (t.innerHTML += i[r] + "\n", r++, setTimeout(c, 100)) : setTimeout(() => {
+                r < i.length ? (t.innerHTML += i[r] + "\n", r++, setTimeout(c, 45)) : setTimeout(() => {
                     e.style.display = "none",
                         function() {
                             let e = !1,
                                 t = "main",
                                 o = null,
-                                i = 10,
+                                i = 3,
                                 r = 0;
                             const c = document.getElementById("bootloader"),
                                 s = document.getElementById("reinstall-confirm"),
@@ -87,7 +87,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                             }
 
                             function m(n) {
-                                t = n, e = !1, r = 0, "main" === n ? (c.style.display = "block", s.style.display = "none", w(a), l && (l.style.display = "block"), i = 10, o && clearInterval(o), u.textContent = i, o = setInterval(() => {
+                                t = n, e = !1, r = 0, "main" === n ? (c.style.display = "block", s.style.display = "none", w(a), l && (l.style.display = "block"), i = 3, o && clearInterval(o), u.textContent = i, o = setInterval(() => {
                                     i--, u.textContent = i, i <= 0 && g()
                                 }, 1e3)) : "confirm" === n && (c.style.display = "none", s.style.display = "block", w(d), document.body.focus())
                             }
@@ -118,7 +118,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                                 capture: !0
                             }), m("main")
                         }()
-                }, 1500)
+                }, 600)
             };
             c()
         }
@@ -147,11 +147,16 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                 window.shell && shell.playSystemSound(n)
             });
         if ("serviceWorker" in navigator) {
-            let n;
-            navigator.serviceWorker.addEventListener("controllerchange", () => {
-                n || (window.location.reload(), n = !0)
-            }), navigator.serviceWorker.register("/sw.js?v=" + window.CURRENT_APP_VERSION).catch(() => {})
+            // 不再因 controllerchange 整页重载: 资源 URL 带版本号, 新 SW 接管后后续请求走新缓存即可,
+            // 旧逻辑会在每次发版后首访中途重载一遍, 等于开机两次。
+            navigator.serviceWorker.register("/sw.js?v=" + window.CURRENT_APP_VERSION).catch(() => {})
         }
+        // Ruffle (约 500KB) 主文档无直接消费者 (巡游页 iframe 自行加载), 空闲时再懒加载, 不挡开机。
+        const loadRuffle = () => {
+            const s = document.createElement("script");
+            s.src = "res/js/ruffle/ruffle.js?v=" + window.CURRENT_APP_VERSION, s.defer = !0, document.head.appendChild(s)
+        };
+        "requestIdleCallback" in window ? requestIdleCallback(loadRuffle, { timeout: 4000 }) : setTimeout(loadRuffle, 2500);
         e();
         const t = localStorage.getItem("userPreferredZoom");
         if (t) document.body.style.zoom = `${t}%`;

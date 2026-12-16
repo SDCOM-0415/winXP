@@ -13,31 +13,37 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" href="favicon.png?v=3.2.20" type="image/x-icon">
-        <link rel="stylesheet" href="css/index.css?v=3.2.20">
-    <link rel="stylesheet" href="css/colors.css?v=3.2.20">
-    <link class="scenes" rel="stylesheet" href="css/scenes.css?v=3.2.20">
-    <link rel="stylesheet" href="css/applayouts.css?v=3.2.20">
-    <link rel="stylesheet" href="css/icons.css?v=3.2.20">
-    <link class="theme" rel="stylesheet" href="css/classic/controls.css?v=3.2.20">
-    <link class="theme" rel="stylesheet" href="css/classic/modules.css?v=3.2.20">
-    <link class="theme" rel="stylesheet" href="css/classic/lunaFallback.css?v=3.2.20">
-    <link class="theme truetype" rel="stylesheet" href="css/pixeltype.css?v=3.2.20">
+    <link rel="icon" href="favicon.png?v=3.2.21" type="image/x-icon">
+    <link rel="modulepreload" href="js/DiskManager.js?v=3.2.21">
+    <link rel="modulepreload" href="js/VFS/IDBStorage.js?v=3.2.21">
+    <link rel="modulepreload" href="js/MimeTypeUtil.js?v=3.2.21">
+    <link rel="modulepreload" href="js/shell.js?v=3.2.21">
+    <link rel="modulepreload" href="js/explorer.js?v=3.2.21">
+    <link rel="preload" as="image" href="res/anim/boot.gif">
+    <link rel="preload" as="image" href="res/ui/logonlogo-hd.png?v=3.2.21">
+        <link rel="stylesheet" href="css/index.css?v=3.2.21">
+    <link rel="stylesheet" href="css/colors.css?v=3.2.21">
+    <link class="scenes" rel="stylesheet" href="css/scenes.css?v=3.2.21">
+    <link rel="stylesheet" href="css/applayouts.css?v=3.2.21">
+    <link rel="stylesheet" href="css/icons.css?v=3.2.21">
+    <link class="theme" rel="stylesheet" href="css/classic/controls.css?v=3.2.21">
+    <link class="theme" rel="stylesheet" href="css/classic/modules.css?v=3.2.21">
+    <link class="theme" rel="stylesheet" href="css/classic/lunaFallback.css?v=3.2.21">
+    <link class="theme truetype" rel="stylesheet" href="css/pixeltype.css?v=3.2.21">
     
     
     
-    <script src="js/cpuinfo.js?v=3.2.20"></script>
-    <script type="module">import { DiskManager } from "./js/DiskManager.js?v=3.2.20"; window.dm = new DiskManager();</script>
-    <script type="module">import { Shell } from "./js/shell.js?v=3.2.20"; window.shell = new Shell();</script>
-    <script id="gdi" src="js/wm.js?v=3.2.20" defer="defer"></script>
-    <script id="uxtheme" src="js/themehandler.js?v=3.2.20" defer="defer"></script>
-    <script id="dialogsrv" src="js/dialoghandler.js?v=3.2.20" defer="defer"></script>
-    <script type="module">import { Explorer } from "./js/explorer.js?v=3.2.20"; window.explorer = new Explorer();</script>
-    <script id="rundll32" src="js/apps.js?v=3.2.20" type="module" defer="defer"></script>
-    <script id="scrsave" src="js/screensave.js?v=3.2.20" type="module" defer="defer"></script>
-    <script src="res/js/jsmediatags.min.js?v=3.2.20"></script>
-    <script src="res/js/jszip.min.js?v=3.2.20"></script>
-    <script src="res/js/ruffle/ruffle.js?v=3.2.20" defer="defer"></script>
+    <script src="js/cpuinfo.js?v=3.2.21"></script>
+    <script type="module">import { DiskManager } from "./js/DiskManager.js?v=3.2.21"; window.dm = new DiskManager();</script>
+    <script type="module">import { Shell } from "./js/shell.js?v=3.2.21"; window.shell = new Shell();</script>
+    <script id="gdi" src="js/wm.js?v=3.2.21" defer="defer"></script>
+    <script id="uxtheme" src="js/themehandler.js?v=3.2.21" defer="defer"></script>
+    <script id="dialogsrv" src="js/dialoghandler.js?v=3.2.21" defer="defer"></script>
+    <script type="module">import { Explorer } from "./js/explorer.js?v=3.2.21"; window.explorer = new Explorer();</script>
+    <script id="rundll32" src="js/apps.js?v=3.2.21" type="module" defer="defer"></script>
+    <script id="scrsave" src="js/screensave.js?v=3.2.21" type="module" defer="defer"></script>
+    <script src="res/js/jsmediatags.min.js?v=3.2.21" defer="defer"></script>
+    <script src="res/js/jszip.min.js?v=3.2.21" defer="defer"></script>
     <style>
         body {
             background-color: #000;
@@ -95,7 +101,7 @@ Quenq Sys BIOS v.<span id="current-app-version"></span>
             <li data-action="start-xp">启动 Windows XP</li>
             <li data-action="install-xp">重新安装 Windows XP</li>
         </ul>
-        <p id="countdown-text" class="title">将在 <span id="timer-seconds">10</span> 秒后启动...</p>
+        <p id="countdown-text" class="title">将在 <span id="timer-seconds">3</span> 秒后启动...</p>
     </div>
     <div id="reinstall-confirm" class="boot-screen" style="display:none">
         <p>安装程序即将清除您的虚拟硬盘（C: 和 E:）的全部内容以及所有已保存的用户设置。此操作无法撤销。</p>
@@ -123,7 +129,7 @@ Quenq Sys BIOS v.<span id="current-app-version"></span>
                 <logontop></logontop>
                 <logonmid>
                     <left>
-                        <leftcontain><img src="res/ui/logonlogo-hd.png?v=3.2.20"><br><br><br><br><span id="tip">要开始，请单击您的用户名</span> <span id="welcome">欢迎</span></leftcontain>
+                        <leftcontain><img src="res/ui/logonlogo-hd.png?v=3.2.21"><br><br><br><br><span id="tip">要开始，请单击您的用户名</span> <span id="welcome">欢迎</span></leftcontain>
                     </left>
                     <right>
                         <rightcontain></rightcontain>
@@ -195,7 +201,7 @@ Technical information:
             <scene_updatescreen_xp>
                 <div class="updatetop"></div>
                 <div class="updatemid">
-                    <div class="update-content" style="display:flex;flex-direction:column;align-items:end"><img src="res/ui/logonlogo-hd.png?v=3.2.20" alt="Windows XP 徽标" style="width:137px;height:86px;object-fit:contain;margin-bottom:25px">
+                    <div class="update-content" style="display:flex;flex-direction:column;align-items:end"><img src="res/ui/logonlogo-hd.png?v=3.2.21" alt="Windows XP 徽标" style="width:137px;height:86px;object-fit:contain;margin-bottom:25px">
                         <h1 id="update-xp-text" style="margin-bottom:10px">正在安装 Windows 更新... 0%</h1>
                         <p>请勿关闭计算机电源或拔下插头。</p>
                     </div>
@@ -204,7 +210,7 @@ Technical information:
             </scene_updatescreen_xp>
             <div id="selection-rectangle" style="display:none"></div>
         </scene_holder>
-        <script src="js/index.js?v=3.2.20" type="module" defer="defer"></script>
+        <script src="js/index.js?v=3.2.21" type="module" defer="defer"></script>
 </body>
 
 </html>

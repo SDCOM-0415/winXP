@@ -54,7 +54,7 @@
           ((itemData = document.createElement("fsicon")),
             (itemData.innerHTML = this._itemTemplate.innerHTML),
             (itemData.querySelector("icon").innerHTML =
-              `<img src="res/icons/${item[1]}.png?v=3.2.20" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.20'">`),
+              `<img src="res/icons/${item[1]}.png?v=3.2.21" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.21'">`),
             (itemData.querySelector("icontitle").innerHTML = item[2]),
             contentFrame.appendChild(itemData),
             item[3]

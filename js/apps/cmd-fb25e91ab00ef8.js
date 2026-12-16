@@ -1,6 +1,6 @@
 (function() {
     const cmdTemplate = '\n        <appcontentholder>\n            <div class="cmd-main cmd-bg-0 cmd-fg-7">\n                <div class="cmd-backlog">\n                </div>\n            </div>\n        </appcontentholder>\n    ',
-        cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, SimSun, Monaco, monospace;\n            font-size: 14px;\n            line-height: 14px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            min-height: 14px;\n            white-space: pre-wrap;\n            word-break: break-all;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
+        cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, SimSun, Monaco, monospace;\n            font-size: 14px;\n            line-height: 14px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            min-height: 14px;\n            white-space: pre-wrap;\n            word-break: normal;\n            overflow-wrap: break-word;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
         VERSION_STR = "Microsoft Windows XP [版本 5.1.2600]",
         COPYRIGHT_STR = "(C) 版权所有 1985-2001 Microsoft Corp.",
         initializeCmdState = (t, e) => {
@@ -116,7 +116,9 @@
             },
             chdir: async (t, e) => builtins.cd(t, e),
             cls: async t => {
-                utils.clear(t), (!t.isExecutingBat || t.batScriptLines.length <= t.batLinePointer) && utils.printPrompt(t)
+                // 只清屏, 不在此打印提示符: 交互路径 finally 与批处理结束处都会统一打印,
+                // 这里再打一次会拼出 "C:\...>C:\...>" 双提示符。
+                utils.clear(t)
             },
             color: async (t, e) => {
                 const i = e.trim();
@@ -156,7 +158,7 @@
                     s = await dm.open(n)
                 } catch {}
                 if (!s) return void utils.println(t, "找不到文件");
-                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(16)} 个文件 ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(14)} 字节`), void utils.println(t, `${String(0).padStart(16)} 个目录  ${String("2,147,483,648").padStart(14)} 可用字节`);
+                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(14)} 个文件 ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(14)} 字节`), void utils.println(t, `${String(0).padStart(14)} 个目录 ${String("2,147,483,648").padStart(14)} 可用字节`);
                 utils.println(t, ` 驱动器 ${n.charAt(0)} 中的卷没有标签。`), utils.println(t, " 卷的序列号是 FAKE-BEEF"), utils.println(t, `\n ${n.replace(/\//g,"\\")} 的目录\n`);
                 const o = await dm.list(n);
                 let a = 0,
@@ -168,12 +170,12 @@
                             hour: "2-digit",
                             minute: "2-digit"
                         });
-                    if ("folder" === e.type) utils.println(t, ` ${i}  ${n}    <DIR>          ${""===e.name?".":e.name}`), c++;
+                    if ("folder" === e.type) utils.println(t, ` ${i}  ${n}    <DIR>        ${""===e.name?".":e.name}`), c++;
                     else {
                         const s = e.content instanceof Blob ? e.content.size : e.content ? (new TextEncoder).encode(e.content).length : 0;
-                        utils.println(t, ` ${i}  ${n} ${String(s).padStart(16)} ${e.name}`), a++, r += s
+                        utils.println(t, ` ${i}  ${n} ${String(s).padStart(14)} ${e.name}`), a++, r += s
                     }
-                }), utils.println(t, `\n${String(a).padStart(16)} 个文件 ${String(r).padStart(14)} 字节`), utils.println(t, `${String(c).padStart(16)} 个目录  ${String("2,147,483,648").padStart(14)} 可用字节`)
+                }), utils.println(t, `\n${String(a).padStart(14)} 个文件 ${String(r).padStart(14)} 字节`), utils.println(t, `${String(c).padStart(14)} 个目录 ${String("2,147,483,648").padStart(14)} 可用字节`)
             },
             echo: async (t, e) => {
                 const i = utils.expandEnvVars(t, e);
@@ -542,7 +544,7 @@
                 e = wm.createNewWindow("cmd", t),
                 i = wm._windows[e],
                 n = initializeCmdState(i, e);
-            wm.setIcon(e, "cmd.png"), wm.setCaption(e, "C:\\WINDOWS\\System32\\cmd.exe"), wm.setSize(e, 657, 350);
+            wm.setIcon(e, "cmd.png"), wm.setCaption(e, "C:\\WINDOWS\\System32\\cmd.exe"), wm.setSize(e, 680, 350);
             const s = document.createElement("span");
             return s.classList.add("cmd-editor"), s.contentEditable = !0, n.editorElement = s, utils.println(n, VERSION_STR), utils.println(n, COPYRIGHT_STR), utils.newLine(n), utils.printPrompt(n), n.editorElement && n.editorElement.focus(), n._eventListenersAttached || (n.mainElement.addEventListener("click", t => {
                 const i = getCmdState(e);
