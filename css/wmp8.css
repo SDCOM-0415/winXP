@@ -632,7 +632,7 @@ app.wmp wmpmainframe #cornermetal #wmpresizer {
     background: url("../res/ui/luna/grabber.png");
     background-repeat: no-repeat;
     filter: invert(56%) drop-shadow(1px 1px 0 #e0e0e2);
-    cursor: url('../res/ui/cursors/resize_nwse.cur'), nwse-resize
+    cursor: url('../res/ui/cursors/resize_nwse.png') 7 7, url('../res/ui/cursors/resize_nwse.cur'), nwse-resize
 }
 
 app.wmp wmpmainframe .metaledge {

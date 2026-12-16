@@ -84,7 +84,7 @@
             }
             class c {
                 constructor(i, s) {
-                    this.minesweeper = i, this.state = "", this.element = document.createElement("div"), this.element.style.cssText = `width: 26px; height: 26px; margin: auto; background-image: url('${t}'); background-repeat: no-repeat; cursor: url('/res/ui/cursors/link.cur'), pointer;`, this.element.addEventListener("mousedown", t => {
+                    this.minesweeper = i, this.state = "", this.element = document.createElement("div"), this.element.style.cssText = `width: 26px; height: 26px; margin: auto; background-image: url('${t}'); background-repeat: no-repeat; cursor: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer;`, this.element.addEventListener("mousedown", t => {
                         t.stopPropagation(), this.setState("depressed_smile")
                     }), this.element.addEventListener("mouseup", () => {
                         "depressed_smile" === this.state && (this.setState("smile"), this.minesweeper.restart())

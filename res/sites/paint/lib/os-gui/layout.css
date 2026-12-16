@@ -3,7 +3,7 @@
 .os-window,
 .os-window .window-titlebar,
 .os-window .window-title {
-	cursor: default;
+	cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
 	-webkit-user-select: none;
 	   -moz-user-select: none;
 	    -ms-user-select: none;

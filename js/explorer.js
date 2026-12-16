@@ -1,9 +1,9 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.4";
+} from "./DiskManager.js?v=3.2.5";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.4";
+} from "./MimeTypeUtil.js?v=3.2.5";
 export class Explorer {
     windowContent = '\n    <appcontentholder class="explorer">\n        <appnavigation class="rich">\n            <ul class="appmenus">\n                <li>文件\n                    <ul class="submenu">\n                        <li class="submenuholder" data-action-group="new"><span>新建</span>\n                            <ul class="submenu">\n                                <li data-action="new-folder"><span>文件夹</span></li>\n                                <li data-action="new-txt"><span>文本文档</span></li>\n                                <li data-action="new-bmp"><span>位图图像</span></li>\n                                <li class="divider"></li>\n                                <li data-action="upload-computer"><span>从计算机上传...</span></li>\n                            </ul>\n                        </li>\n                        <li data-action="create-shortcut" class="disabled"><span>创建快捷方式</span></li>\n                        <li data-action="delete-selected" class="disabled"><span>删除</span></li>\n                        <li data-action="rename-selected" class="disabled"><span>重命名</span></li>\n                        <li data-action="properties-selected" class="disabled"><span>属性</span></li>\n                        <li class="divider"></li>\n                        <li onclick="const app = this.closest(\'app\'); if(app) window.wm.closeWindow(app.id);"><span>关闭</span></li>\n                    </ul>\n                </li>\n                <li>编辑\n                    <ul class="submenu">\n                        <li data-action="undo" class="disabled"><span>撤销</span></li>\n                        <li class="divider"></li>\n                        <li data-action="cut-selected" class="disabled"><span>剪切</span></li>\n                        <li data-action="copy-selected" class="disabled"><span>复制</span></li>\n                        <li data-action="paste-clipboard" class="disabled"><span>粘贴</span></li>\n                        <li data-action="paste-shortcut" class="disabled"><span>粘贴快捷方式</span></li>\n                        <li class="divider"></li>\n                        <li data-action="select-all"><span>全选</span></li>\n                    </ul>\n                </li>\n                <li>查看\n                    <ul class="submenu">\n                        <li class="submenuholder disabled"><span>工具栏</span> <ul class="submenu"><li class="disabled"><span>标准按钮</span></li><li class="disabled"><span>地址栏</span></li><li class="disabled"><span>链接</span></li></ul></li>\n                        <li class="disabled"><span>状态栏</span></li>\n                        <li class="submenuholder disabled"><span>浏览器栏</span> <ul class="submenu"><li class="disabled"><span>搜索</span></li><li class="disabled"><span>Favorites</span></li><li class="disabled"><span>History</span></li><li class="disabled"><span>Folders</span></li></ul></li>\n                        <li class="divider"></li>\n                        <li data-view-action="thumbview"><span>缩略图</span></li>\n                        <li data-view-action="tileview"><span>平铺</span></li>\n                        <li data-view-action="iconview"><span>图标</span></li>\n                        <li data-view-action="listview"><span>列表</span></li>\n                        <li class="divider"></li>\n                        <li class="submenuholder disabled"><span>排列图标</span></li>\n                        <li class="divider"></li>\n                        <li data-action="refresh-view"><span>刷新</span></li>\n                    </ul>\n                </li>\n                <li>收藏夹 <ul class="submenu"><li class="disabled"><span>添加到收藏夹...</span></li><li class="disabled"><span>整理收藏夹...</span></li></ul></li>\n                <li>工具 <ul class="submenu"><li class="disabled"><span>映射网络驱动器...</span></li><li class="disabled"><span>断开网络驱动器...</span></li><li class="divider"></li><li id="folderopt" onclick="if(window.apps && apps.load) apps.load(\'folderopt\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Folder Options app could not be started.\'); })"><span>文件夹选项...</span></li></ul></li>\n                <li>帮助 <ul class="submenu">\n                <li id="help" onclick="if(window.apps && apps.load) apps.load(\'help\').then(app => { if(app && typeof app.start === \'function\') app.start(); else console.error(\'Help app could not be started.\'); })">\n                <span>帮助和支持中心</span>\n                </li>\n                <li class="divider"></li>\n                <li data-action="about-explorer" onclick="if(window.apps && apps.load) apps.load(\'winver\').then(app => app.start());">\n                <span>关于 Windows</span>\n                </li>\n                </ul>\n                </li>\n            </ul>\n            <navflag></navflag>\n            <ul class="navbuttons">\n                <li name="go-previous" class="disabled"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                <li name="go-next" class="disabled"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                <li name="go-up"><img src="res/ui/nav/up.png"></li>\n                <li class="divider"></li>\n                <li name="search-button" class="disabled"><img src="res/ui/nav/search.png">搜索</li>\n                <li name="folders-button" class="disabled"><img src="res/ui/nav/folders.png">文件夹</li>\n                <li class="divider"></li>\n                <li name="viewsmenu"><img src="res/ui/nav/views.png"><pointer>▼</pointer>\n                    <xp-popup class="viewpicker"><ul>\n                        <li id="thumbview"><span>•</span>Thumbnails</li>\n                        <li id="tileview" class="activeView"><span>•</span>Tiles</li>\n                        <li id="iconview"><span>•</span>Icons</li>\n                        <li id="listview"><span>•</span>List</li>\n                    </ul></xp-popup>\n                </li>\n            </ul>\n            <ul class="addressbar">\n                <li>地址</li>\n                <li><combobox id="explorer-addressbar-combo"><img src="res/icons/tray/folder.png"> <span id="explorer-addressbar-text">C:/</span></combobox></li>\n                <li id="explorer-go-btn"><img src="res/ui/nav/go.png">转到</li>\n            </ul>\n        </appnavigation>\n        <sidebarcontents>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>文件和文件夹任务</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-newfolder"><img src="res/icons/tray/newfolder.png">创建一个新文件夹</li>\n                    <li id="sidebar-renameitem" class="disabled"><img src="res/icons/tray/rename.png">重命名这个文件</li>\n                    <li id="sidebar-deleteitem" class="disabled"><img src="res/icons/tray/delete.png">删除这个文件</li>\n                </ul>\n            </div>\n            <div class="sidebargroup">\n                <div class="groupheader"><span>其它位置</span><div class="collapser"><span>»</span></div></div>\n                <ul>\n                    <li id="sidebar-desktop"><img src="res/icons/tray/desktop.png">桌面</li>\n                    <li id="sidebar-mydocuments"><img src="res/icons/tray/mydocuments.png">我的文档</li>\n                    <li id="sidebar-mycomputer"><img src="res/icons/tray/mycomputer.png">我的电脑</li>\n                    <li id="sidebar-parentfolder" style="display:none;"><img src="res/icons/tray/folder.png"><path>上一级文件夹</path></li>\n                </ul>\n            </div>\n            <div class="sidebargroup details collapsed">\n                <div class="groupheader"><span>详细信息</span><div class="collapser"><span>»</span></div></div>\n                <ul id="sidebar-details-list">\n                    <li class="name"></li>\n                    <li class="type"></li>\n                    <li class="modified"></li>\n                </ul>\n            </div>\n        </sidebarcontents>\n        <fscontents class="tileview">\n            <div class="loading-overlay-explorer" style="display:none;">正在加载...</div>\n            <items></items>\n        </fscontents>\n    </appcontentholder>\n    ';
     iconContent = '<fsicon draggable="false"><icon><img src="res/icons/text.png"></icon><icontitle>Untitled Document</icontitle></fsicon>';
@@ -68,7 +68,7 @@ export class Explorer {
         "winupdate.png": "winupdate.png"
     };
     hiddenFiles = ["thumbs.db"];
-    openWithDialogTemplate = '<appcontentholder class="openwith-dialog" style="padding: 12px; font-size: 13px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;"><div style="flex-grow: 1; overflow-y: auto;"><div style="display: flex; align-items: center; margin-bottom: 10px;"><img src="res/icons/openwith_doc.png" alt="" style="width: 32px; height: 32px; margin-right: 10px; object-fit: contain;" class="ow-file-icon"><div style="line-height: 1.4;">Choose the program you want to use to open this file:<br>File: <span id="ow-filename" style="font-weight: bold;"></span></div></div><div style="margin-bottom: 10px;"><label style="display: block; margin-bottom: 3px; font-weight: normal;">程序</label><div style="border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); padding: 5px; height: 180px; overflow-y: auto;" class="ow-program-list-box-inline"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Recommended Programs:</p><ul id="ow-recommended-programs" style="list-style: none; padding: 0; margin: 0;"></ul><hr style="border: none; border-top: 1px solid var(--border-light, #DFDFDF); margin: 5px 0;"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Other Programs:</p><ul id="ow-other-programs" style="list-style: none; padding: 0; margin: 0;"></ul></div></div><form style="margin: 10px 5px;"><li><label for="ow-always-use-checkbox">Always use the selected program to open this kind of file<input type="checkbox" id="ow-always-use-checkbox" checked><wincheckbox></wincheckbox></label></li></form><div style="line-height: 1.4;">If the program you want is not in the list or on your computer, you can <a href="#" id="ow-look-on-web" style="color: var(--link-color, #003399); text-decoration: underline; cursor: url(\'/res/ui/cursors/link.cur\'), pointer;">look for the appropriate program on the Web</a>.</div></div><btncontainer style="padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-light); flex-shrink: 0; text-align: right;"><winbutton id="ow-ok-btn" class="default" disabled><btnopt>OK</btnopt></winbutton><winbutton id="ow-cancel-btn"><btnopt>Cancel</btnopt></winbutton></btncontainer></appcontentholder>';
+    openWithDialogTemplate = '<appcontentholder class="openwith-dialog" style="padding: 12px; font-size: 13px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;"><div style="flex-grow: 1; overflow-y: auto;"><div style="display: flex; align-items: center; margin-bottom: 10px;"><img src="res/icons/openwith_doc.png" alt="" style="width: 32px; height: 32px; margin-right: 10px; object-fit: contain;" class="ow-file-icon"><div style="line-height: 1.4;">Choose the program you want to use to open this file:<br>File: <span id="ow-filename" style="font-weight: bold;"></span></div></div><div style="margin-bottom: 10px;"><label style="display: block; margin-bottom: 3px; font-weight: normal;">程序</label><div style="border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); padding: 5px; height: 180px; overflow-y: auto;" class="ow-program-list-box-inline"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Recommended Programs:</p><ul id="ow-recommended-programs" style="list-style: none; padding: 0; margin: 0;"></ul><hr style="border: none; border-top: 1px solid var(--border-light, #DFDFDF); margin: 5px 0;"><p style="margin: 0 0 3px 0; font-weight: bold; color: var(--text-color, black);">Other Programs:</p><ul id="ow-other-programs" style="list-style: none; padding: 0; margin: 0;"></ul></div></div><form style="margin: 10px 5px;"><li><label for="ow-always-use-checkbox">Always use the selected program to open this kind of file<input type="checkbox" id="ow-always-use-checkbox" checked><wincheckbox></wincheckbox></label></li></form><div style="line-height: 1.4;">If the program you want is not in the list or on your computer, you can <a href="#" id="ow-look-on-web" style="color: var(--link-color, #003399); text-decoration: underline; cursor: url(\'/res/ui/cursors/link.png\') 4 0, url(\'/res/ui/cursors/link.cur\'), pointer;">look for the appropriate program on the Web</a>.</div></div><btncontainer style="padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-light); flex-shrink: 0; text-align: right;"><winbutton id="ow-ok-btn" class="default" disabled><btnopt>OK</btnopt></winbutton><winbutton id="ow-cancel-btn"><btnopt>Cancel</btnopt></winbutton></btncontainer></appcontentholder>';
     constructor() {
         this.template = document.createElement("template"), this.template.innerHTML = this.windowContent, this.itemTemplate = document.createElement("template"), this.itemTemplate.innerHTML = this.iconContent, this.appDisplayInfo = {
             notepad: {
@@ -566,7 +566,7 @@ export class Explorer {
             }, {
                 label: "刷新",
                 action: async () => {
-                    document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", await this.setupDesktop(), document.body.style.cursor = ""
+                    document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", await this.setupDesktop(), document.body.style.cursor = ""
                 }
             }, {
                 type: "divider"
@@ -840,7 +840,7 @@ export class Explorer {
     }
     async _handlePaste(e, t) {
         if (!this.clipboard ?.path) return;
-        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
         const i = this.clipboard.path,
             n = this.clipboard.operation;
         var o;
@@ -913,7 +913,7 @@ export class Explorer {
     }
     async _handleNewItem(e, t, i) {
         const n = () => i ?.hideLoadingOverlay ?.();
-        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
         try {
             let s, a, l, r = !1;
             switch (e) {
@@ -1020,7 +1020,7 @@ export class Explorer {
             buttons: [
                 ["是", async i => {
                     var n;
-                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", n = `Sending "${dm.basename(e)}" to Recycle Bin...`, t ?.showLoadingOverlay ?.(n);
+                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", n = `Sending "${dm.basename(e)}" to Recycle Bin...`, t ?.showLoadingOverlay ?.(n);
                     try {
                         await dm.delete(e)
                     } catch (e) {
@@ -1082,7 +1082,7 @@ export class Explorer {
         }
         const b = async (e, t) => {
                 const i = document.createElement("li");
-                i.style.cssText = "display: flex; align-items: center; padding: 3px 5px; cursor: default; user-select: none; border: 1px solid transparent;";
+                i.style.cssText = "display: flex; align-items: center; padding: 3px 5px; cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default; user-select: none; border: 1px solid transparent;";
                 const n = document.createElement("img"),
                     s = t.icon.startsWith("C:/") ? dm.getVfsUrl(t.icon) : `res/icons/${t.icon}`;
                 n.src = s, n.alt = "", n.style.cssText = "width: 16px; height: 16px; margin-right: 5px; object-fit: contain;";
@@ -1163,7 +1163,7 @@ export class Explorer {
         if (d) m = [{
             label: "还原",
             action: async () => {
-                r && r.showLoadingOverlay(`Restoring "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                r && r.showLoadingOverlay(`Restoring "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
                 try {
                     await dm.restoreFromRecycleBin(t)
                 } catch (e) {
@@ -1195,7 +1195,7 @@ export class Explorer {
                 icon: "question",
                 buttons: [
                     ["是", async e => {
-                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`Deleting "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`Deleting "${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
                         try {
                             await dm.permanentDelete(t)
                         } catch (e) {
@@ -1316,7 +1316,7 @@ export class Explorer {
             }), m.push({
                 label: "Set as Desktop Background",
                 action: async () => {
-                    if (document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", !shell._currentUser) return;
+                    if (document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", !shell._currentUser) return;
                     const e = `user_${shell._currentUser}`;
                     localStorage.setItem(`${e}.customWallpaperPath`, t), localStorage.setItem(`${e}.userWallpaper`, t), localStorage.setItem(`${e}.userWallpaperMode`, "stretch");
                     const i = localStorage.getItem(`${e}.desktopBgColor`) || getComputedStyle(document.documentElement).getPropertyValue("--desktop").trim();
@@ -1384,7 +1384,7 @@ export class Explorer {
                     icon: "question",
                     buttons: [
                         ["是", async e => {
-                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
                             try {
                                 const e = await dm.list(t);
                                 for (const t of e) await dm.permanentDelete(t.id);
@@ -1439,7 +1439,7 @@ export class Explorer {
                     icon: "question",
                     buttons: [
                         ["是", async e => {
-                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("Emptying Recycle Bin...");
+                            wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("Emptying Recycle Bin...");
                             try {
                                 const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
                                 for (const t of e) await dm.permanentDelete(t.id);
@@ -1466,7 +1466,7 @@ export class Explorer {
         }, {
             label: "刷新",
             action: async () => {
-                document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
+                document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
             }
         }, {
             type: "divider"
@@ -1513,7 +1513,7 @@ export class Explorer {
             a = [{
                 label: "刷新",
                 action: async () => {
-                    document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
+                    document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
                 }
             }, {
                 type: "divider"
@@ -2061,7 +2061,7 @@ class ExplorerWindow {
     async navigateRoot({
         modifyHistory: e = !0
     } = {}) {
-        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", this.window.querySelector("[name=go-up]").classList.add("disabled"), e && void 0 !== this.pwd && "" !== this.pwd && this.historyPush(this.pwd), this.pwd = "", this.window.querySelector("#sidebar-parentfolder").style.display = "none";
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.window.querySelector("[name=go-up]").classList.add("disabled"), e && void 0 !== this.pwd && "" !== this.pwd && this.historyPush(this.pwd), this.pwd = "", this.window.querySelector("#sidebar-parentfolder").style.display = "none";
         const t = this.window.querySelector("#explorer-addressbar-combo img"),
             i = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
         t && (t.src = "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("Loading drives..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
@@ -2069,7 +2069,7 @@ class ExplorerWindow {
     async navigate(e, {
         modifyHistory: t = !0
     } = {}) {
-        if (document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", await dm.ready(), this.showLoadingOverlay("正在加载..."), this.window.querySelector("[name=go-up]").classList.remove("disabled"), "" === e || null == e || "my computer" === e.toLowerCase()) return this.hideLoadingOverlay(), this.navigateRoot({
+        if (document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", await dm.ready(), this.showLoadingOverlay("正在加载..."), this.window.querySelector("[name=go-up]").classList.remove("disabled"), "" === e || null == e || "my computer" === e.toLowerCase()) return this.hideLoadingOverlay(), this.navigateRoot({
             modifyHistory: t
         });
         const {
@@ -2118,7 +2118,7 @@ class ExplorerWindow {
         shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reload()
     }
     async reloadDrives() {
-        document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress", this.showLoadingOverlay("Loading drives...");
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.showLoadingOverlay("Loading drives...");
         const e = this.window.querySelector("items");
         if (!e) return this.hideLoadingOverlay(), void(document.body.style.cursor = "");
         e.innerHTML = "", this.updateSidebarTasks(!1);
@@ -2170,7 +2170,7 @@ class ExplorerWindow {
     }
     async reload() {
         if (this._isReloading) return void(this._reloadQueued = !0);
-        this._isReloading = !0, document.body.style.cursor = "url('res/ui/cursors/background.cur'), progress";
+        this._isReloading = !0, document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
         const e = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
             t = "true" === localStorage.getItem(e);
         this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", t);

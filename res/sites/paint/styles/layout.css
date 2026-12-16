@@ -166,7 +166,7 @@ html, body, .jspaint {
 .status-area {
 	overflow: hidden;
 	white-space: nowrap;
-	cursor: default;
+	cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
 	height: 1.25em;
 }
 .status-text {
@@ -455,7 +455,7 @@ html, body, .jspaint {
 	display: inline-block !important;
 	margin: 0;
 	padding: 0;
-	cursor: default;
+	cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
 }
 .tool-window .window-close-button {
 	display: block !important;
@@ -623,7 +623,7 @@ html, body, .jspaint {
 	color: black;
 }
 .history-entry {
-	cursor: url('/res/ui/cursors/link.cur'), pointer;
+	cursor: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer;
 	padding: 5px;
 	display: flex;
 }

@@ -903,7 +903,7 @@ app appcontents .regedit contentpane.sidebar {
 app appcontents .regedit resizer {
     grid-row: 2;
     grid-column: 2;
-    cursor: url('../res/ui/cursors/resize_we.cur'), ew-resize
+    cursor: url('../res/ui/cursors/resize_we.png') 10 4, url('../res/ui/cursors/resize_we.cur'), ew-resize
 }
 
 app appcontents .regedit contentpane.data {
@@ -1193,7 +1193,7 @@ body.luna app.noresize appcontents appcontentholder.sndvol32 volentry input[type
     background: 0 0;
     border: 1px dotted #888;
     border-radius: 0;
-    cursor: url('../res/ui/cursors/link.cur'), pointer;
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer;
     position: relative
 }
 
@@ -1220,7 +1220,7 @@ body.luna app.noresize appcontents appcontentholder.sndvol32 volentry input[type
     border: 1px solid;
     border-color: #b0b0b0 grey grey #b0b0b0;
     background: linear-gradient(to right, #f0f0f0 0, #fff 50%, #f0f0f0 80%, #78dc63 95%, #58b848 100%);
-    cursor: url('../res/ui/cursors/link.cur'), pointer
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
 }
 
 body.royale app.noresize appcontents appcontentholder.sndvol32 volentry input[type=range].vertical::-moz-range-thumb,
@@ -1242,7 +1242,7 @@ body.classic app.noresize appcontents appcontentholder.sndvol32 volentry input[t
     background: repeating-linear-gradient(to bottom, transparent 0, var(--mainColor) 4px, var(--mainColor) 26px, transparent 30px), repeating-linear-gradient(to right, var(--3dDarkShade) 0, transparent 1px, transparent 11px);
     background-size: 12px 30px;
     border: 2px inset var(--button-face);
-    cursor: url('../res/ui/cursors/link.cur'), pointer
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
 }
 
 body.classic app.noresize appcontents appcontentholder.sndvol32 volentry input[type=range].vertical::-moz-range-thumb,
@@ -1255,7 +1255,7 @@ body.classic app.noresize appcontents appcontentholder.sndvol32 volentry input[t
     border: 1px solid;
     border-color: var(--3dHighlight) var(--3dDarkShade) var(--3dDarkShade) var(--3dHighlight);
     border-radius: 0;
-    cursor: url('../res/ui/cursors/link.cur'), pointer
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
 }
 
 app.noresize appcontents .calc calcbody {
@@ -1866,7 +1866,7 @@ app.msnmsgr appcontents {
 
 .userprops-cpl .cpl-sidebar-list li {
     padding: 6px 3px;
-    cursor: url('../res/ui/cursors/link.cur'), pointer;
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer;
     display: flex;
     align-items: center
 }
@@ -1927,7 +1927,7 @@ app.msnmsgr appcontents {
 
 .userprops-cpl .cpl-tasklist li {
     padding: 5px 0;
-    cursor: url('../res/ui/cursors/link.cur'), pointer;
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer;
     display: flex;
     align-items: center
 }
@@ -1938,7 +1938,7 @@ app.msnmsgr appcontents {
 
 .userprops-cpl .cpl-tasklist li.cpl-task-disabled {
     color: grey !important;
-    cursor: default;
+    cursor: url('../res/ui/cursors/default.png') 0 0, url('../res/ui/cursors/default.cur'), default;
     text-decoration: none !important;
     opacity: .7
 }

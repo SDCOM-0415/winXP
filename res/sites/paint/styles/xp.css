@@ -1357,7 +1357,7 @@ ul.xp-tree-view details[open] > summary:before {
 
 .xp-title-bar-text {
     padding-left: 3px;
-    cursor: default;
+    cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
 }
 
 .xp-title-bar-controls {

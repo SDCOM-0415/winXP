@@ -47,7 +47,7 @@ softbutton:after {
 }
 
 softbutton:hover {
-    cursor: url("../../res/ui/cursors/link.cur"), pointer
+    cursor: url("../../res/ui/cursors/link.png") 4 0, url("../../res/ui/cursors/link.cur"), pointer
 }
 
 softbutton:active img {
@@ -835,7 +835,7 @@ app appcontentholder.explorer sidebarcontents .sidebargroup.details ul li.name {
 
 app appcontentholder.explorer sidebarcontents .sidebargroup:not(.details) ul li:hover {
     text-decoration: underline;
-    cursor: url("../../res/ui/cursors/link.cur"), pointer
+    cursor: url("../../res/ui/cursors/link.png") 4 0, url("../../res/ui/cursors/link.cur"), pointer
 }
 
 app appcontentholder.explorer sidebarcontents .sidebargroup ul li img {

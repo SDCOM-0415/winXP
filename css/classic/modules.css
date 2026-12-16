@@ -1868,7 +1868,7 @@ app.noresize grabber.resize {
 
 appresizers grabber.resize {
     background-color: red;
-    cursor: move;
+    cursor: url('../../res/ui/cursors/default.png') 0 0, url('../../res/ui/cursors/default.cur'), default;
     min-height: 5px;
     min-width: 5px;
     position: absolute;
@@ -1882,28 +1882,28 @@ grabber.resize.n {
     top: -1px;
     right: 15px;
     left: 15px;
-    cursor: url('../../res/ui/cursors/resize_ns.cur'), ns-resize
+    cursor: url('../../res/ui/cursors/resize_ns.png') 4 10, url('../../res/ui/cursors/resize_ns.cur'), ns-resize
 }
 
 grabber.resize.s {
     bottom: -1px;
     right: 15px;
     left: 15px;
-    cursor: url('../../res/ui/cursors/resize_ns.cur'), ns-resize
+    cursor: url('../../res/ui/cursors/resize_ns.png') 4 10, url('../../res/ui/cursors/resize_ns.cur'), ns-resize
 }
 
 grabber.resize.w {
     top: 15px;
     bottom: 15px;
     left: -1px;
-    cursor: url('../../res/ui/cursors/resize_we.cur'), ew-resize
+    cursor: url('../../res/ui/cursors/resize_we.png') 10 4, url('../../res/ui/cursors/resize_we.cur'), ew-resize
 }
 
 grabber.resize.e {
     top: 15px;
     bottom: 15px;
     right: -1px;
-    cursor: url('../../res/ui/cursors/resize_we.cur'), ew-resize
+    cursor: url('../../res/ui/cursors/resize_we.png') 10 4, url('../../res/ui/cursors/resize_we.cur'), ew-resize
 }
 
 grabber.resize.ne,
@@ -1918,28 +1918,28 @@ grabber.resize.sw {
 grabber.resize.nw {
     top: -1px;
     left: -1px;
-    cursor: url('../../res/ui/cursors/resize_nwse.cur'), nwse-resize;
+    cursor: url('../../res/ui/cursors/resize_nwse.png') 7 7, url('../../res/ui/cursors/resize_nwse.cur'), nwse-resize;
     clip-path: polygon(0 0, 100% 0, 100% 4px, 4px 4px, 4px 100%, 0 100%)
 }
 
 grabber.resize.ne {
     top: -1px;
     right: -1px;
-    cursor: url('../../res/ui/cursors/resize_nesw.cur'), nesw-resize;
+    cursor: url('../../res/ui/cursors/resize_nesw.png') 7 7, url('../../res/ui/cursors/resize_nesw.cur'), nesw-resize;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 12px 4px, 0 4px)
 }
 
 grabber.resize.sw {
     bottom: -1px;
     left: -1px;
-    cursor: url('../../res/ui/cursors/resize_nesw.cur'), nesw-resize;
+    cursor: url('../../res/ui/cursors/resize_nesw.png') 7 7, url('../../res/ui/cursors/resize_nesw.cur'), nesw-resize;
     clip-path: polygon(0 0, 4px 0, 4px 12px, 100% 12px, 100% 100%, 0 100%)
 }
 
 grabber.resize.se {
     bottom: -1px;
     right: -1px;
-    cursor: url('../../res/ui/cursors/resize_nwse.cur'), nwse-resize;
+    cursor: url('../../res/ui/cursors/resize_nwse.png') 7 7, url('../../res/ui/cursors/resize_nwse.cur'), nwse-resize;
     clip-path: polygon(0 12px, 12px 12px, 12px 0, 100% 0, 100% 100%, 0 100%)
 }
 

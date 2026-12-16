@@ -24,7 +24,7 @@
             let e = t.currentZoom,
                 i = t.currentTranslateX,
                 a = t.currentTranslateY;
-            t.fitToWindow ? (t.imageElement.style.maxWidth = "100%", t.imageElement.style.maxHeight = "100%", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto", e = 1, i = 0, a = 0, t.currentTranslateX = 0, t.currentTranslateY = 0, t.currentZoom = 1) : (t.imageElement.style.maxWidth = "none", t.imageElement.style.maxHeight = "none", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto"), t.imageElement.style.transform = `translate(-50%, -50%) translate(${i}px, ${a}px) scale(${e}) rotate(${t.currentRotation}deg)`, t.imageWrapperElement.style.cursor = t.fitToWindow ? "default" : "grab"
+            t.fitToWindow ? (t.imageElement.style.maxWidth = "100%", t.imageElement.style.maxHeight = "100%", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto", e = 1, i = 0, a = 0, t.currentTranslateX = 0, t.currentTranslateY = 0, t.currentZoom = 1) : (t.imageElement.style.maxWidth = "none", t.imageElement.style.maxHeight = "none", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto"), t.imageElement.style.transform = `translate(-50%, -50%) translate(${i}px, ${a}px) scale(${e}) rotate(${t.currentRotation}deg)`, t.imageWrapperElement.style.cursor = t.fitToWindow ? "url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default" : "url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer"
         },
         i = async (i, a) => {
             const n = t(i);

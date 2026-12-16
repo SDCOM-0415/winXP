@@ -1,15 +1,38 @@
 body,
 html {
-    cursor: url('../res/ui/cursors/default.cur'), default
+    cursor: url('../res/ui/cursors/default.png') 0 0, url('../res/ui/cursors/default.cur'), default
 }
 
 * {
     cursor: inherit
 }
 
+*::before,
+*::after {
+    cursor: inherit
+}
+
+button,
+winbutton,
+winbutton *,
+softbutton,
+softbutton *,
+input[type=button],
+input[type=submit],
+input[type=reset],
+[role=button] {
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
+}
+
+select,
+input[type=checkbox],
+input[type=radio] {
+    cursor: url('../res/ui/cursors/default.png') 0 0, url('../res/ui/cursors/default.cur'), default
+}
+
 a,
 a * {
-    cursor: url('../res/ui/cursors/link.cur'), pointer
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
 }
 
 #inputmezo,
@@ -20,7 +43,7 @@ input[type=password],
 input[type=text],
 inputfield,
 textarea {
-    cursor: url('../res/ui/cursors/beam.cur'), text !important
+    cursor: url('../res/ui/cursors/beam.png') 4 9, url('../res/ui/cursors/beam.cur'), text !important
 }
 
 body {
@@ -328,7 +351,7 @@ scene_logon logonmid right:hover user {
 
 scene_logon logonmid right:hover :hover {
     opacity: 1;
-    cursor: url("../res/ui/cursors/link.cur"), pointer
+    cursor: url("../res/ui/cursors/link.png") 4 0, url("../res/ui/cursors/link.cur"), pointer
 }
 
 usericon span.name {
@@ -383,7 +406,7 @@ scene_logon logonbtm softbutton:before {
 
 scene_logon logonbtm softbutton:hover span {
     text-decoration: underline;
-    cursor: url("../res/ui/cursors/link.cur"), pointer
+    cursor: url("../res/ui/cursors/link.png") 4 0, url("../res/ui/cursors/link.cur"), pointer
 }
 
 scene_logon logonbtm span {

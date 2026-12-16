@@ -2,7 +2,7 @@ registerApp({
     _template: null,
     _hWnd: null,
     setup: async function() {
-        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="helpsupport">\n            <appnavigation>\n                <ul class="navbuttons">\n                    <li id="go-previous"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                    <li id="go-next"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                    <li id="go-home"><img src="res/ui/nav/home.png"></li>\n                    <li class="divider"></li>\n                    <li id="favorites-btn" class="disabled"><img src="res/ui/nav/favorites.png">收藏夹</li>\n                </ul>\n            </appnavigation>\n            <iframe id="helpcontent" src="res/sites/helpUI/index.html?v=3.2.4">\n            </iframe>\n        </appcontentholder>\n    '
+        this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="helpsupport">\n            <appnavigation>\n                <ul class="navbuttons">\n                    <li id="go-previous"><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                    <li id="go-next"><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                    <li id="go-home"><img src="res/ui/nav/home.png"></li>\n                    <li class="divider"></li>\n                    <li id="favorites-btn" class="disabled"><img src="res/ui/nav/favorites.png">收藏夹</li>\n                </ul>\n            </appnavigation>\n            <iframe id="helpcontent" src="res/sites/helpUI/index.html?v=3.2.5">\n            </iframe>\n        </appcontentholder>\n    '
     },
     start: function(i = {}) {
         var e = this._template.content.firstElementChild.cloneNode(!0);
@@ -21,7 +21,7 @@ registerApp({
         }), l.addEventListener("click", () => {
             l.classList.contains("disabled") || t.contentWindow.history.forward()
         }), a.addEventListener("click", () => {
-            t.src = "res/sites/helpUI/index.html?v=3.2.4"
-        }), i && "updates" === i.page && (t.src = "res/sites/helpUI/updates.html?v=3.2.4"), this._hWnd
+            t.src = "res/sites/helpUI/index.html?v=3.2.5"
+        }), i && "updates" === i.page && (t.src = "res/sites/helpUI/updates.html?v=3.2.5"), this._hWnd
     }
 });

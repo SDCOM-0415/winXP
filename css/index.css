@@ -54,7 +54,7 @@
 
 .boot-screen li {
     padding: 4px 8px;
-    cursor: url('../res/ui/cursors/link.cur'), pointer;
+    cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer;
     display: block;
     width: fit-content
 }

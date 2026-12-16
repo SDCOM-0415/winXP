@@ -49,7 +49,7 @@
         },
         load: async function(appNameOrPath, appOptions = null) {
             let appNameKey;
-            document.body.style.cursor = "url('/res/ui/cursors/background.cur'), progress";
+            document.body.style.cursor = "url('/res/ui/cursors/background.png') 0 0, url('/res/ui/cursors/background.cur'), progress";
             let isVFSJsPath = !1,
                 originalPathForMessages = appNameOrPath,
                 isStoreAppLaunch = !1;
@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.4`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.5`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",

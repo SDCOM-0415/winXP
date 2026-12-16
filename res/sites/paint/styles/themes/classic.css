@@ -1144,7 +1144,7 @@ body,
 .help-window .item:hover {
 	text-decoration: underline;
 	color: #0000FF;
-	cursor: url('/res/ui/cursors/link.cur'), pointer;
+	cursor: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer;
 }
 .help-window li:before {
 	background-image: url("../../images/help-icons.png");
