@@ -849,7 +849,7 @@ let $about_paint_window;
 const $about_paint_content = $("#about-paint");
 
 function show_about_paint(){
-	const $w = new $FormToolWindow("About XP Paint");
+	const $w = new $FormToolWindow("关于 XP Paint");
 
 	let aboutWindowBody = `
 	<div style="background-image: linear-gradient(to right, #6286e1, #9cb9f5, #6286e1); width: 100%; height: 48px;"></div>
@@ -863,24 +863,24 @@ function show_about_paint(){
 			
 			<div style="padding-bottom: 24px">
 				<div>XP Paint</div>
-				<div>Version 1.0.0 (Build 2020.07.01 : Service Pack 0)</div>
-				<div>Copyright © 2020 Nobody</div>
+				<div>版本 1.0.0 (内部版本 2020.07.01 : Service Pack 0)</div>
+				<div>版权所有 © 2020 Nobody</div>
 			</div>
 
 			<div style="padding-bottom: 24px">
-				<div>This product is licensed under the terms of the same license JS Paint</div>
-				<div>is licensed to:</div>
-				<div style="padding-left: 16px">You</div>
+				<div>本产品根据 JS Paint 所采用的相同许可协议的条款授权给：</div>
+
+				<div style="padding-left: 16px">您</div>
 			</div>
 			
-			<div>XP Paint is a fork of the web-based remake of MS Paint called JS Paint.</div>
-			<div>Credits to <a href="https://github.com/chowderman/">Chowder Man</a> for forking and converting JS Paint to XP Paint.</div>
-			<div>Credits to <a href="https://isaiahodhner.ml/">Isaiah Odhner</a> and contributors for creating JS Paint.</div>
+			<div>XP Paint 是基于 Web 的 MS Paint 复刻版 JS Paint 的一个分支。</div>
+			<div>感谢 <a href="https://github.com/chowderman/">Chowder Man</a> 将 JS Paint 分支并改造为 XP Paint。</div>
+			<div>感谢 <a href="https://isaiahodhner.ml/">Isaiah Odhner</a> 和各位贡献者创建了 JS Paint。</div>
 
 			<br>
 			<hr class="xp-hr">
 
-			<p>Physical memory available to Windows: 1,337,000 KB</p>
+			<p>Windows 可用物理内存：1,337,000 KB</p>
 		</div>
 	</div>
 	`;
