@@ -1220,11 +1220,9 @@ function WinXP() {
           </div>
         )}
         {state.powerState === POWER_STATE.SAFE_SHUTDOWN && (
-          <div className="scene_shutdownscreen safe">
-            <div className="scene_shutdownscreen__mid">
-              <div className="shutdown-text">你现在可以安全的关闭电源了...</div>
-            </div>
-          </div>
+          // XP 在 ATX 机器上关机后自动断电，直接黑屏，
+          // 不停留在 Win95/98 的「现在可以安全地关闭计算机了」画面
+          <div className="scene_shutdownscreen safe" />
         )}
         {state.powerState === POWER_STATE.BSOD && (
           <div className="scene_bsod" onDoubleClick={onRestartFromBsod}>

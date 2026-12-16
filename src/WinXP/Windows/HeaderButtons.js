@@ -65,8 +65,9 @@ export default styled(HeaderButtons)`
   gap: 2px;
   .header__button {
     position: relative;
-    width: 21px;
-    height: 21px;
+    /* Reborn Luna captionbutton 为 19x19、圆角 3px（此前 21x21 偏大） */
+    width: 19px;
+    height: 19px;
     border: var(--winbtn-border);
     border-radius: var(--winbtn-radius);
     flex-shrink: 0;
@@ -84,10 +85,10 @@ export default styled(HeaderButtons)`
     &:before {
       content: '';
       position: absolute;
-      left: 4px;
-      top: 13px;
+      left: 3px;
+      top: 12px;
       height: 3px;
-      width: 8px;
+      width: 7px;
       background-color: var(--winbtn-glyph);
     }
   }
@@ -98,12 +99,12 @@ export default styled(HeaderButtons)`
       content: '';
       position: absolute;
       display: block;
-      left: 4px;
-      top: 4px;
+      left: 3px;
+      top: 3px;
       box-shadow: inset 0 3px var(--winbtn-glyph),
         inset 0 0 0 1px var(--winbtn-glyph);
-      height: 12px;
-      width: 12px;
+      height: 11px;
+      width: 11px;
     }
   }
   .header__button--maximized {
@@ -113,8 +114,8 @@ export default styled(HeaderButtons)`
       content: '';
       position: absolute;
       display: block;
-      left: 7px;
-      top: 4px;
+      left: 6px;
+      top: 3px;
       box-shadow: inset 0 2px var(--winbtn-glyph),
         inset 0 0 0 1px var(--winbtn-glyph);
       height: 8px;
@@ -124,8 +125,8 @@ export default styled(HeaderButtons)`
       content: '';
       position: absolute;
       display: block;
-      left: 4px;
-      top: 7px;
+      left: 3px;
+      top: 6px;
       box-shadow: inset 0 2px var(--winbtn-glyph),
         inset 0 0 0 1px var(--winbtn-glyph), 1px -1px var(--winbtn-bg);
       height: 8px;
@@ -139,20 +140,20 @@ export default styled(HeaderButtons)`
     &:before {
       content: '';
       position: absolute;
-      left: 9px;
+      left: 8px;
       top: 2px;
       transform: rotate(45deg);
-      height: 16px;
+      height: 14px;
       width: 2px;
       background-color: var(--winbtn-glyph);
     }
     &:after {
       content: '';
       position: absolute;
-      left: 9px;
+      left: 8px;
       top: 2px;
       transform: rotate(-45deg);
-      height: 16px;
+      height: 14px;
       width: 2px;
       background-color: var(--winbtn-glyph);
     }

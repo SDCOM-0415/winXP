@@ -119,13 +119,11 @@ export default function DisplayProperties({ onClose }) {
         {tab === 'desktop' && (
           <div className="dp__panel">
             <p className="dp__hint">
-              背景图片可在"我的电脑"中查看。要替换当前壁纸，请把图片放到{' '}
-              <code>src/assets/wallpapers/</code> 并覆盖{' '}
-              <code>wallpaper.jpg</code>。
+              选择一个背景图片，或者单击“浏览”选择您自己的图片。
             </p>
             <div className="dp__note">
               <img src={wallpaper} alt="" className="dp__thumb" />
-              <span>wallpaper.jpg（1920 × 1080）</span>
+              <span>Bliss</span>
             </div>
           </div>
         )}

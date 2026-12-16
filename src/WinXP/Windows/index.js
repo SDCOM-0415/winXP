@@ -216,10 +216,11 @@ const StyledWindow = styled(Window)`
     align-items: center;
   }
   .app__header__icon {
-    width: 15px;
-    height: 15px;
+    /* Reborn appheader img 为 16x16、右间距 4px */
+    width: 16px;
+    height: 16px;
     margin-left: 1px;
-    margin-right: 3px;
+    margin-right: 4px;
   }
   .app__header__title {
     flex: 1;

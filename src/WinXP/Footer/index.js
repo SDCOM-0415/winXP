@@ -5,7 +5,9 @@ import FooterMenu from './FooterMenu';
 import Balloon from 'components/Balloon';
 import { useVfs } from '../vfs';
 import { SET_PREFS } from '../constants/actions';
-import startButton from 'assets/windowsIcons/start.png';
+// 中文 XP 的开始按钮写的是「开始」而非英文 start，
+// start-cn.png 由 Luna 的 start.png 重绘文字区生成
+import startButton from 'assets/ui/luna/blue/start-cn.png';
 // 参考站托盘音量用的是 sound.png（sndvol.png 是音量控制应用的窗口图标）
 import traySound from 'assets/ui/tray/sound.png';
 import trayNetwork from 'assets/ui/tray/connections.png';
@@ -13,10 +15,10 @@ import traySecurity from 'assets/ui/tray/security.png';
 
 const pad = n => String(n).padStart(2, '0');
 
-/** 中文 Windows 默认 24 小时制 */
+/** 中文 Windows 默认 24 小时制；任务栏时钟小时不补前导零（7:11 而非 07:11） */
 const getTime = () => {
   const date = new Date();
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${date.getHours()}:${pad(date.getMinutes())}`;
 };
 
 /** 悬停时显示的完整日期时间 */
@@ -144,7 +146,7 @@ function Footer({
           </contextmenu>
           <img
             src={startButton}
-            alt="start"
+            alt="开始"
             className="footer__start"
             onMouseDown={toggleMenu}
           />

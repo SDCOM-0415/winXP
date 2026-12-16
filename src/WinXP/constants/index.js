@@ -26,10 +26,10 @@ export const THEMES = [
 export const DEFAULT_THEME = 'luna';
 
 /** 屏保可选项 */
+// 「气泡」是 Vista/Win7 的屏保，XP 没有，不列入选项
 export const SCREENSAVERS = [
   { id: 'none', label: '(无)' },
   { id: 'starfield', label: '三维星空' },
-  { id: 'bubbles', label: '气泡' },
   { id: 'marquee', label: '字幕' },
 ];
 
@@ -63,7 +63,12 @@ export function loadPreferences() {
     if (!parsed || parsed.version !== PREFERENCES_VERSION) {
       return createDefaultPreferences();
     }
-    return { ...createDefaultPreferences(), ...parsed };
+    const prefs = { ...createDefaultPreferences(), ...parsed };
+    // 旧版本存过「气泡」屏保的，迁移回默认三维星空
+    if (!SCREENSAVERS.some(s => s.id === prefs.screensaver)) {
+      prefs.screensaver = DEFAULT_SCREENSAVER;
+    }
+    return prefs;
   } catch (e) {
     return createDefaultPreferences();
   }

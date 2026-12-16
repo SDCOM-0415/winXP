@@ -14,6 +14,7 @@ import WordPad from './WordPad';
 import CharacterMap from './CharacterMap';
 import ImageViewer from './ImageViewer';
 import Pinball from './Pinball';
+import RecycleBin from './RecycleBin';
 import FileDialog, { takeFileDialogRequest } from './FileDialog';
 import iePaper from 'assets/windowsIcons/svg/Internet Explorer 6.svg';
 import ie from 'assets/windowsIcons/svg/Internet Explorer 6.svg';
@@ -38,6 +39,7 @@ import fontIcon from 'assets/fileIcons/font.png';
 import imgviewerIcon from 'assets/fileIcons/imgviewer.png';
 import pinballIcon from 'assets/fileIcons/pinball.png';
 import folderIcon from 'assets/fileIcons/folder.png';
+import recycleBinIcon from 'assets/windowsIcons/svg/Recycle Bin (empty).svg';
 
 // const gen = () => {
 //   let id = -1;
@@ -98,6 +100,14 @@ export const defaultIconState = [
     icon: changelogIcon,
     title: '更新日志.md',
     component: Changelog,
+    isFocus: false,
+  },
+  {
+    // 真 XP 干净桌面默认至少有回收站，此前缺失
+    id: 7,
+    icon: recycleBinIcon,
+    title: '回收站',
+    component: RecycleBin,
     isFocus: false,
   },
 ];
@@ -435,6 +445,25 @@ export const appSettings = {
     maximized: false,
     multiInstance: false,
   },
+  RecycleBin: {
+    header: {
+      icon: recycleBinIcon,
+      title: '回收站',
+    },
+    component: RecycleBin,
+    defaultSize: {
+      width: 660,
+      height: 500,
+    },
+    defaultOffset: {
+      x: 240,
+      y: 60,
+    },
+    resizable: true,
+    minimized: false,
+    maximized: window.innerWidth < 800,
+    multiInstance: false,
+  },
   FileDialog: {
     header: {
       icon: folderIcon,
@@ -468,6 +497,7 @@ export {
   CharacterMap,
   ImageViewer,
   Pinball,
+  RecycleBin,
   FileDialog,
   takeFileDialogRequest,
 };
