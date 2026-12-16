@@ -4,33 +4,33 @@ const HELP_PAGES = [
     // Main Pages
     {
         url: 'updates.html',
-        title: "What's New in Reborn XP",
+        title: "Reborn XP 新增功能",
         content: 'changelog version update fix improvement release notes'
     },
     {
         url: 'bundledapps.html',
-        title: 'Included Applications Guide',
+        title: '附带应用程序指南',
         content: 'explorer internet wmp msn pinball solitaire minesweeper paint notepad wordpad cmd calculator task manager regedit sndrec32'
     },
     {
         url: 'credits.html',
-        title: 'Credits & External Resources',
+        title: '致谢与外部资源',
         content: 'microsoft webamp jspaint pinball ruffle jszip jsmediatags'
     },
     // Guides
     {
         url: 'guides/vfs_guide.html',
-        title: 'Using Files and Folders (VFS)',
+        title: '使用文件和文件夹（VFS）',
         content: 'drive c d e persistent storage system save upload create delete my documents desktop recycle bin'
     },
     {
         url: 'guides/customization_guide.html',
-        title: 'Customizing Your Desktop',
+        title: '自定义桌面',
         content: 'theme wallpaper properties screen saver appearance classic start menu user accounts picture folder options hidden files'
     },
     {
         url: 'guides/making_apps_guide.html',
-        title: 'Adding & Removing Programs',
+        title: '添加或删除程序',
         content: 'app market store web installer flash player swf vfs diy developer uninstall appwiz.cpl create shortcut launcher'
     }
 ];
@@ -47,7 +47,7 @@ function performSearch(query) {
         resultsContainer.innerHTML = '';
 
         if (!query) {
-            resultsContainer.innerHTML = '<p>Please enter a search term.</p>';
+            resultsContainer.innerHTML = '<p>请输入搜索词。</p>';
             return;
         }
 
@@ -64,7 +64,7 @@ function performSearch(query) {
                 resultsContainer.appendChild(item);
             });
         } else {
-            resultsContainer.innerHTML = '<p>No results found for your query.</p>';
+            resultsContainer.innerHTML = '<p>未找到与您的查询匹配的结果。</p>';
         }
     }
 }

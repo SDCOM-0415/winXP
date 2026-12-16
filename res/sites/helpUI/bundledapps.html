@@ -1,1 +1,139 @@
-No Content: https://xp.quenq.com/res/sites/helpUI/bundledapps.html
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>帮助和关于 - 应用程序</title>
+    <link rel="stylesheet" type="text/css" href="/css/help.css">
+</head>
+
+<body>
+    <helpheader>
+        <h2>搜索</h2><input id="search-input" type="text" placeholder="搜索..."><img id="go" src="/res/ui/nav/go.png" alt="转到">
+        <span id="titletext">帮助和关于中心</span><img class="icon" src="/res/icons/help.png"><br>
+        <span id="subtext">Reborn XP Professional</span>
+    </helpheader>
+    <helpcontents id="appslist">
+        <ul class="suggestions">
+            <h1>另请参阅</h1>
+            <a href="index.html">
+                <li>帮助和支持主页</li>
+            </a>
+            <a href="updates.html">
+                <li>Reborn XP 新增功能</li>
+            </a>
+            <a href="guides/customization_guide.html">
+                <li>自定义 Reborn XP</li>
+            </a>
+        </ul><br>
+        <h1>附带应用程序</h1>
+        <listwrapper>
+            <section onclick="parent.explorer.open();">
+                <img src="/res/icons/explorer.png">
+                <h1>Windows 资源管理器</h1>
+                <p>浏览虚拟驱动器上的文件。用熟悉的界面创建、删除和管理文件与文件夹。</p>
+            </section>
+            <section onclick="parent.apps.load('iexplore').then(app => app.start());">
+                <img src="/res/icons/iexplore.png">
+                <h1>Internet Explorer</h1>
+                <p>浏览器中的浏览器！像 2002 年一样体验网络。某些现代网站可能需要 CORS 绕过扩展才能加载。</p>
+            </section>
+            <section onclick="parent.apps.load('wmp').then(app => app.start());">
+                <img src="/res/icons/wmplayer.png">
+                <h1>Windows Media Player</h1>
+                <p>Windows Media Player 的复刻，带有动态可视化效果、外观支持，并能播放虚拟驱动器中的媒体文件。</p>
+            </section>
+            <section onclick="parent.apps.load('msnmsgr').then(app => app.start());">
+                <img src="/res/icons/messenger.png">
+                <h1>MSN Messenger</h1>
+                <p>在这个原版 MSN Messenger 的复刻中与 NPC 聊天。支持表情符号、传情动漫、闪屏振动，甚至预置了对话。</p>
+            </section>
+            <section onclick="parent.apps.load('pinball').then(app => app.start());">
+                <img src="/res/icons/pinball.png">
+                <h1>三维弹球</h1>
+                <p>永恒的经典三维弹球已在此供您游玩。移植自 alula 的 Web 版本。</p>
+            </section>
+            <section onclick="parent.apps.load('sol').then(app => app.start());">
+                <img src="/res/icons/solitaire.png">
+                <h1>纸牌</h1>
+                <p>Windows XP 纸牌的经典复刻。在等待虚拟下载完成时消磨时间的完美方式。</p>
+            </section>
+            <section onclick="parent.apps.load('winmine').then(app => app.start());">
+                <img src="/res/icons/mines.png">
+                <h1>扫雷</h1>
+                <p>XP 扫雷的忠实复刻。找出所有地雷，别被炸飞！</p>
+            </section>
+            <section onclick="parent.apps.load('spider').then(app => app.start());">
+                <img src="/res/icons/spider.png">
+                <h1>蜘蛛纸牌</h1>
+                <p>另一款纸牌。当您精通原版后，这是一款更具挑战性的纸牌游戏。</p>
+            </section>
+            <section onclick="parent.apps.load('mspaint').then(app => app.start());">
+                <img src="/res/icons/mspaint.png">
+                <h1>画图</h1>
+                <p>JS画图 的实例，一个基于 Web 的 MS 画图 复刻，原生运行于 Reborn XP，满足您的全部绘画需求。</p>
+            </section>
+            <section onclick="parent.apps.load('notepad').then(app => app.start());">
+                <img src="/res/icons/notepad.png">
+                <h1>记事本</h1>
+                <p>一个简单的文本编辑器，就像原版一样。非常适合随手记笔记或查看文本文件。</p>
+            </section>
+            <section onclick="parent.apps.load('wordpad').then(app => app.start());">
+                <img src="/res/icons/wordpad.png">
+                <h1>写字板</h1>
+                <p>一个基本的文字处理程序，用于创建带格式的文档，由基于 Web 的富文本编辑器驱动。</p>
+            </section>
+            <section onclick="parent.apps.load('imgviewer').then(app => app.start());">
+                <img src="/res/icons/imgviewer.png">
+                <h1>Windows 图片和传真查看器</h1>
+                <p>查看虚拟驱动器中的照片和图片，带有基本的缩放和旋转控制。</p>
+            </section>
+            <section onclick="parent.apps.load('cmd').then(app => app.start());">
+                <img src="/res/icons/cmd.png">
+                <h1>命令提示符</h1>
+                <p>模拟的 Windows 命令提示符，带有与虚拟文件系统交互的各种命令。</p>
+            </section>
+            <section onclick="parent.apps.load('calc').then(app => app.start());">
+                <img src="/res/icons/calc.png">
+                <h1>计算器</h1>
+                <p>一个基本的计算器，足以完成简单的算术运算。</p>
+            </section>
+            <section onclick="parent.apps.load('sndrec32').then(app => app.start());">
+                <img src="/res/icons/sound.png">
+                <h1>录音机</h1>
+                <p>从麦克风录制音频，应用简单效果，并保存到虚拟磁盘。</p>
+            </section>
+            <section onclick="parent.apps.load('taskmgr').then(app => app.start());">
+                <img src="/res/icons/taskmgr.png">
+                <h1>任务管理器</h1>
+                <p>查看和管理正在运行的应用程序与虚拟进程。</p>
+            </section>
+            <section onclick="parent.apps.load('control').then(app => app.start());">
+                <img src="/res/icons/control.png">
+                <h1>控制面板</h1>
+                <p>Reborn XP 设置之家。自定义虚拟桌面的外观和感觉。</p>
+            </section>
+            <section onclick="parent.apps.load('sndvol32').then(app => app.start());">
+                <img src="/res/icons/sndvol.png">
+                <h1>音量控制</h1>
+                <p>用此工具管理所有音频源的音量。</p>
+            </section>
+            <section onclick="parent.apps.load('regedit').then(app => app.start());">
+                <img src="/res/icons/regedit.png">
+                <h1>注册表编辑器</h1>
+                <p>模拟的注册表编辑器，可查看和编辑本地存储的模拟设置。</p>
+            </section>
+            <section onclick="parent.apps.load('winver').then(app => app.start());">
+                <img src="/res/icons/winupdate.png">
+                <h1>关于 Reborn XP</h1>
+                <p>查看 Reborn XP 模拟的版本信息。</p>
+            </section>
+        </listwrapper>
+    </helpcontents>
+    <script src="res/search.js"></script>
+    <script>
+        window.onload = setupSearch;
+    </script>
+</body>
+
+</html>

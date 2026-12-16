@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Help and Support Center</title>
+    <title>帮助和支持中心</title>
     <link rel="stylesheet" type="text/css" href="/css/help.css">
     <style>
         #search-results-container {
@@ -55,59 +55,59 @@
 
 <body>
     <helpheader>
-        <h2>Search</h2><input id="search-input" type="text" placeholder="Search..."><img id="go" src="/res/ui/nav/go.png" alt="Go">
-        <span id="titletext">Help and About Center</span><img class="icon" src="/res/icons/help.png"><br>
+        <h2>搜索</h2><input id="search-input" type="text" placeholder="搜索..."><img id="go" src="/res/ui/nav/go.png" alt="转到">
+        <span id="titletext">帮助和关于中心</span><img class="icon" src="/res/icons/help.png"><br>
         <span id="subtext">Reborn XP Professional</span>
     </helpheader>
     <helpcontents>
         <div id="leftcol">
-            <h1>Pick a Help topic</h1>
+            <h1>选择一个帮助主题</h1>
             <ul>
                 <a href="updates.html">
-                    <li><img src="/res/icons/tray/winupdate.png"> What's new in Reborn XP</li>
+                    <li><img src="/res/icons/tray/winupdate.png"> Reborn XP 新增功能</li>
                 </a>
                 <a href="guides/vfs_guide.html">
-                    <li><img src="/res/icons/tray/mydocuments.png"> Using Files and Folders (VFS)</li>
+                    <li><img src="/res/icons/tray/mydocuments.png"> 使用文件和文件夹（VFS）</li>
                 </a>
                 <a href="guides/customization_guide.html">
-                    <li><img src="/res/icons/tray/displayprops.png"> Customizing Your Desktop</li>
+                    <li><img src="/res/icons/tray/displayprops.png"> 自定义桌面</li>
                 </a>
                 <a href="guides/making_apps_guide.html">
-                    <li><img src="/res/icons/tray/install.png"> Adding & Removing Programs</li>
+                    <li><img src="/res/icons/tray/install.png"> 添加或删除程序</li>
                 </a>
 
                 <a href="bundledapps.html">
-                    <li><img src="/res/icons/tray/programgroup.png"> Included Applications</li>
+                    <li><img src="/res/icons/tray/programgroup.png"> 附带应用程序</li>
                 </a>
             </ul>
 
-            <h1>See Also</h1>
+            <h1>另请参阅</h1>
             <ul>
                 <a href="credits.html">
-                    <li>Credits & External Resources</li>
+                    <li>致谢与外部资源</li>
                 </a>
                 <a href="#" onclick="window.open('https://dsc.gg/quenq', '_blank').focus();">
-                    <li>Join the Discord Community</li>
+                    <li>加入 Discord 社区</li>
                 </a>
                 <a href="#" onclick="window.open('https://quenq.com', '_blank').focus();">
-                    <li>Project Quenq Website</li>
+                    <li>Project Quenq 网站</li>
                 </a>
             </ul>
 
         </div>
         <div id="rightcol">
             <div id="default-content">
-                <h1 style="display: flex; align-items: center; gap: 10px;"> About Reborn XP</h1>
-                <p><strong>Reborn XP</strong> is an interactive simulation of the Windows XP operating system. It is a nostalgic passion project designed to recreate the look, feel, and functionality of one of computing's most iconic eras.</p>
-                <p>This project is not just a static app; it's a dynamic environment with a persistent virtual file system, a fully functional window manager, and a growing collection of applications that mimic their original counterparts.</p>
-                <p>Our goal is to provide a fun, educational, and entertaining experience. Whether you're here to relive memories, explore a classic OS for the first time, or see what's possible with modern web technologies, we're glad to have you.</p>
+                <h1 style="display: flex; align-items: center; gap: 10px;"> 关于 Reborn XP</h1>
+                <p><strong>Reborn XP</strong> 是 Windows XP 操作系统的交互式模拟。它是一个充满怀旧情怀的项目，旨在重现计算机史上最具标志性时代之一的外观、感觉与功能。</p>
+                <p>这个项目不只是一个静态应用；它是一个动态环境，拥有持久化的虚拟文件系统、功能完整的窗口管理器，以及不断增加的、模仿原版的应用程序。</p>
+                <p>我们的目标是提供有趣、有教育意义且富娱乐性的体验。无论您是来重温回忆、第一次探索经典操作系统，还是想看看现代 Web 技术能做到什么，我们都很高兴您来到这里。</p>
 
-                <h1 style="margin-top: 20px;">Did you know?</h1>
+                <h1 style="margin-top: 20px;">您知道吗？</h1>
                 <ul id="trivia-list">
                 </ul>
             </div>
             <div id="search-results-container">
-                <h2>Search Results</h2>
+                <h2>搜索结果</h2>
                 <div id="search-results"></div>
             </div>
         </div>
@@ -118,15 +118,15 @@
             const triviaList = document.getElementById('trivia-list');
             if (triviaList) {
                 const allTriviaTips = [
-                    'Right-click the desktop to change your wallpaper or theme properties in the Display Properties app.',
-                    'The D: drive is persistent and will not be wiped during system updates. Use it to store your personal files.',
-                    'You can install new web apps using the "Web App Installer" in the Start Menu.',
-                    'Try changing the Windows Media Player skin by clicking "Skin" in the top menu.',
-                    'The Command Prompt (cmd) has several working commands like `dir`, `cd`, `type`, and even `ping`!',
-                    'Change the color depth and enable a CRT filter in Display Properties > Settings for a more retro feel.',
-                    'You can "log off" a user without closing their apps and switch between multiple logged-on users.',
-                    'Most applications, like Notepad and Paint, can open and save files directly to the virtual C: and D: drives.',
-                    'Right-click on a file in Explorer to see contextual options, like "Send To > Local Computer" to download it.'
+                    '右键单击桌面，可在“显示属性”中更改墙纸或主题属性。',
+                    'D: 驱动器是持久化的，系统更新时不会被清除。请用它存放您的个人文件。',
+                    '您可以使用「开始」菜单中的“Web 应用程序安装程序”安装新的 Web 应用。',
+                    '试试点击顶部菜单中的“外观”，更换 Windows Media Player 的外观。',
+                    '命令提示符（cmd）有多个可用命令，如 `dir`、`cd`、`type`，甚至 `ping`！',
+                    '在“显示属性 > 设置”中更改颜色深度并启用 CRT 滤镜，获得更复古的感觉。',
+                    '您可以“注销”用户而不关闭其应用程序，并在多个已登录用户之间切换。',
+                    '大多数应用程序（如记事本和画图）可以直接打开和保存文件到虚拟 C: 和 D: 驱动器。',
+                    '在资源管理器中右键单击文件可看到上下文选项，如“发送到 > 本地计算机”即可下载。'
                 ];
 
                 const shuffledTips = allTriviaTips.sort(() => 0.5 - Math.random());

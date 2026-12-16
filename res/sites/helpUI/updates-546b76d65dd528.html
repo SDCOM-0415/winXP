@@ -3,345 +3,331 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Help and Support Center - What's New</title>
+    <title>帮助和支持中心 - 新增功能</title>
     <link rel="stylesheet" type="text/css" href="/css/help.css">
 </head>
 
 <body>
     <helpheader>
-        <h2>Search</h2><input id="search-input" type="text" placeholder="Search..."><img id="go" src="/res/ui/nav/go.png" alt="Go">
-        <span id="titletext">Help and Support Center</span><img class="icon" src="/res/icons/help.png"><br>
+        <h2>搜索</h2><input id="search-input" type="text" placeholder="搜索..."><img id="go" src="/res/ui/nav/go.png" alt="转到">
+        <span id="titletext">帮助和支持中心</span><img class="icon" src="/res/icons/help.png"><br>
         <span id="subtext">Reborn XP Professional</span>
     </helpheader>
     <br><br>
     <helpcontents id="updates">
         <ul class="suggestions">
-            <h1>See Also</h1>
+            <h1>另请参阅</h1>
             <a href="index.html">
-                <li>Help and Support Home</li>
+                <li>帮助和支持主页</li>
             </a>
             <a href="bundledapps.html">
-                <li>Apps in Reborn XP</li>
+                <li>Reborn XP 中的应用程序</li>
             </a>
             <a href="credits.html">
-                <li>Credits & External Resources</li>
+                <li>致谢与外部资源</li>
             </a>
         </ul><br>
 
         <section>
-            <h1>Version 3.2.2 - Stability Hotfix</h1>
-            <h3>April 25, 2026</h3>
+            <h1>版本 3.2.2 - 稳定性热修复</h1>
+            <h3>2026 年 4 月 25 日</h3>
             <p>
-                Urgent patch addressing critical data restoration and browser isolation issues discovered after the 3.2.1 migration. If you have the .bkf file from the previous version, we highly recommend restoring your data again to ensure all files and settings are
-                correctly imported with this fix.
+                紧急补丁，修复 3.2.1 迁移后发现的关键数据恢复与浏览器隔离问题。如果您有上一版本的 .bkf 文件，强烈建议再次恢复数据，以确保所有文件和设置都通过此修复正确导入。
             </p>
             <ul>
-                <span><strong>Data Migration Fixes</strong></span>
-                <li><strong>Fixed Backup Restoration:</strong> Resolved a critical issue where imported images, wallpapers, and App Market applications (.exe/.js) would not open after a .bkf restoration. The system now correctly preserves file types and metadata
-                    during the import process.</li>
-                <li><strong>Auto-Repair Logic:</strong> Added a fallback system to automatically identify and fix broken file associations for legacy or flawed backups.</li>
+                <span><strong>数据迁移修复</strong></span>
+                <li><strong>修复备份恢复：</strong> 解决了一个关键问题：.bkf 恢复后导入的图片、墙纸和应用市场应用程序（.exe/.js）无法打开。系统现在会在导入过程中正确保留文件类型和元数据。</li>
+                <li><strong>自动修复逻辑：</strong> 新增后备系统，可自动识别并修复旧备份或有缺陷备份中损坏的文件关联。</li>
 
-                <br><span><strong>Internet Explorer Fixes</strong></span>
-                <li><strong>Window Isolation:</strong> Fixed a significant bug where browsing activity in one Internet Explorer window would replicate across all other open instances. Each window now maintains its own independent state and history.</li>
+                <br><span><strong>Internet Explorer 修复</strong></span>
+                <li><strong>窗口隔离：</strong> 修复了一个重大错误：一个 Internet Explorer 窗口中的浏览活动会复制到所有其他打开的实例。每个窗口现在都保持自己独立的状态和历史记录。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 3.2.1 - Clean Slate Update</h1>
-            <h3>April 25, 2026</h3>
+            <h1>版本 3.2.1 - 全新开始更新</h1>
+            <h3>2026 年 4 月 25 日</h3>
             <p>
-                This update removes all ads and paywalls from the operating system to ensure the experience remains pure and uninterrupted. We are also sunsetting the current native apps to focus on building a better, true offline-capable version for the future.
+                此更新移除了操作系统中的所有广告和付费墙，确保体验纯净无打扰。我们也将停止当前原生应用，转而专注于打造更好的、真正可离线使用的未来版本。
             </p>
             <ul>
-                <span><strong>Ad-Free Experience</strong></span>
-                <li><strong>Ads Removed:</strong> All third-party adware has been completely stripped from the OS. No more banners or adware popups.</li>
-                <li><strong>Free Features:</strong> The premium subscription system is discontinued. All features are now free for everyone.</li>
+                <span><strong>无广告体验</strong></span>
+                <li><strong>移除广告：</strong> 所有第三方广告软件已从操作系统中彻底清除。不再有横幅或广告弹窗。</li>
+                <li><strong>免费功能：</strong> 高级订阅系统已停用。所有功能现在对所有人免费。</li>
 
-                <br><span><strong>UI Refinements</strong></span>
-                <li><strong>Classic Blue Ball:</strong> Replaced the iOS-style assistive touch button with the authentic Windows XP "Blue Ball" icon for a more period-accurate look.</li>
-                <li><strong>Icon Corrections:</strong> Fixed the Shutdown and Logoff button icons in the power menu to match the original Windows XP styling.</li>
+                <br><span><strong>界面改进</strong></span>
+                <li><strong>经典蓝色球：</strong> 将 iOS 风格的辅助触控按钮替换为正宗的 Windows XP“蓝色球”图标，外观更贴合时代。</li>
+                <li><strong>图标修正：</strong> 修复了电源菜单中关机和注销按钮的图标，使其与原版 Windows XP 样式一致。</li>
 
-                <br><span><strong>App Sunset & Migration</strong></span>
-                <li><strong>Wrapper Sunset:</strong> Support for the legacy Electron (Desktop) and Android wrapper apps has ended. Development is shifting toward a future, true offline-capable version.</li>
-                <li><strong>Data Portability:</strong> Native app users can save their backup as <code>.bkf</code> files. These can be imported directly into the web version at <a href="https://xp.quenq.com" target="_blank">xp.quenq.com</a>.</li>
-            </ul>
-        </section>
-
-
-        <section>
-            <h1>Version 3.2.0 - The Immersion Update</h1>
-            <h3>March 13, 2026</h3>
-            <p>
-                This update delivers the most authentic Windows XP experience yet, with a complete cursor system overhaul, perfected Start Menu behavior, realistic app loading, and key fixes for native apps, ads, and stability.
-            </p>
-            <ul>
-                <span><strong>Native App & Performance Fixes</strong></span>
-                <li><strong>Fixed Installation/Updates Lag:</strong> Added a concurrency limit to prevent Android app/low end devices from throttling during VFS population.</li>
-                <li><strong>Mandatory Update Overlay:</strong> Added a blocking Blue Screen-style overlay for outdated native apps (Electron and Android). Users are now clearly prompted to install the latest version.</li>
-
-                <br><span><strong>Adware Popup System</strong></span>
-                <li>Replaced intrusive full-screen video ads with authentic XP-style "Adware" dialog boxes.</li>
-
-                <br><span><strong>Authentic Cursor System</strong></span>
-                <li>The mouse cursor system has been completely overhauled to eliminate leaks from the host operating system. Your cursor will now remain a genuine Windows XP pointer (arrow, hand, working, or beam) at all times, providing a truly immersive
-                    experience. No more seeing your Mac or Windows cursor break the illusion!</li>
-                <li><strong>Realistic "Working" Cursor:</strong> We've fine-tuned the "Working in Background" cursor (the arrow with the hourglass) to appear in all the right places, exactly like it did on the original. You'll now see it when loading applications
-                    (both for the first time and from memory), opening folders in Windows Explorer, navigating back and forward in your folder history, pasting, deleting, or creating new files, emptying the Recycle Bin or restoring files, applying a new
-                    visual theme or setting a new desktop wallpaper, refreshing the desktop, and logging off a user session.</li>
-                <li><strong>Smart Application Loading:</strong> Apps now have a more realistic loading feel. The first time you open an application, it will have a slightly longer cold start delay, just like on a real PC. Subsequent launches of the same app
-                    will be much faster but still retain a subtle, snappy re-opening delay showing the working cursor to feel authentic.</li>
-
-                <br><span><strong>Perfected Start Menu Behavior</strong></span>
-                <li>The Start Menu has been re-engineered to behave identically to the original.</li>
-                <li><strong>"All Programs" Locks Open:</strong> The "All Programs" list now correctly stays highlighted and open as you move your mouse into its submenus, only closing when you move back to your pinned apps.</li>
-                <li><strong>Sticky Submenus:</strong> Folders inside "All Programs" (like "Accessories" or "Games") will now lock open and stay highlighted. They will only close when you deliberately move your mouse to a different folder at the same level,
-                    preventing accidental closures from stray mouse movements.</li>
-                <li><strong>Stability:</strong> A rare bug where the Start button could get stuck in its active state without opening the Start Menu has been fixed.</li>
-
-                <br><span><strong>Boot Screen Polish</strong></span>
-                <li><strong>Non-Draggable Boot Screen:</strong> The classic Windows XP boot animation is now locked to the screen, preventing it from being accidentally dragged around like a normal image.</li>
-            </ul>
-        </section>
-
-        <section>
-            <h1>Version 3.1.0 - Hotfixes</h1>
-            <h3>February 26, 2026</h3>
-            <p>Rapid patches addressing web app loading issues and the desktop auto-updater.</p>
-            <ul>
-                <li><strong>Web App Loading:</strong> Fixed a Service Worker conflict with Cloudflare routing that caused 404 errors for apps like Paint, Pinball, and Help & Support.</li>
-                <br><span><strong>Desktop Auto-Updater Fixes & Notice</strong></span>
-                <li>Fixed a flaw in the desktop app where the auto-updater would force quit or get stuck.</li>
-                <li>Fixed Internet Explorer not loading in the desktop app. Restored Google as the default search engine and homepage, while the web and Android versions continue to use "Qooqle".</li>
-                <li><strong>Important for users on older versions of the desktop app (pre-3.0.0):</strong> Because the old code terminates the app before it can launch the installer, the auto-updater will fail. <br>
-                    <strong>Fix:</strong> Uninstall the old version, then download and install fresh from our Store. This is a one-time manual step; afterward, auto-updates will work normally. Your data will remain safe during this process.</li>
+                <br><span><strong>应用停用与迁移</strong></span>
+                <li><strong>封装应用停用：</strong> 旧版 Electron（桌面）和 Android 封装应用的支持已结束。开发正转向未来的真正可离线版本。</li>
+                <li><strong>数据可移植性：</strong> 原生应用用户可以将备份保存为 <code>.bkf</code> 文件。这些文件可以直接导入 Web 版，地址为 <a href="https://xp.quenq.com" target="_blank">xp.quenq.com</a>.</li>
             </ul>
         </section>
 
 
         <section>
-            <h1>Version 3.0.0 - The Unbound</h1>
-            <h3>February 25, 2026</h3>
+            <h1>版本 3.2.0 - 沉浸感更新</h1>
+            <h3>2026 年 3 月 13 日</h3>
             <p>
-                This massive milestone represents a paradigm shift for Reborn XP, evolving from a web-based simulation into a multi-platform operating environment. Featuring a native Android application, a completely rewritten performance engine, and the long-awaited
-                restoration of MSN Messenger, Version 3.0.0 is the definitive Reborn XP experience.
+                此更新带来了迄今最原汁原味的 Windows XP 体验：指针系统全面革新、「开始」菜单行为完善、逼真的应用加载，以及原生应用、广告和稳定性的关键修复。
             </p>
             <ul>
-                <span>Introducing Reborn XP for Android</span>
-                <li>Reborn XP is now available as a native Android app! Experience Windows XP on your phone with optimized touch controls, high-DPI scaling, and hardware-accelerated performance.</li>
-                <li>Unlike the web version, the Android app's Internet Explorer allows you to browse most of the websites without CORS or iframe restrictions, providing a truly open web experience.</li>
-                <li>A dynamic, multi-touch virtual gamepad overlay has been added for touch devices. Now you can play keyboard-based Flash games and App Market titles on Mobile.</li>
-                <li>Fully resolved coordinate synchronization and DPI scaling issues across various mobile resolutions and screen sizes.</li>
-                <li>Added dynamic touch controls for 3D Pinball to make the classic game fully playable on mobile devices.</li>
+                <span><strong>原生应用与性能修复</strong></span>
+                <li><strong>修复安装/更新卡顿：</strong> 新增并发限制，防止 Android 应用/低端设备在填充 VFS 时降频卡顿。</li>
+                <li><strong>强制更新覆盖层：</strong> 为过时的原生应用（Electron 和 Android）新增蓝屏风格的阻断覆盖层。用户现在会被明确提示安装最新版本。</li>
 
-                <br><span>MSN Messenger 7.5 Restoration</span>
-                <li>MSN Messenger 7.5 is back! We have restored the original UI, preloaded with classic Winks, Emoticons, Nudges, and authentic sounds.</li>
-                <li>Chat with pre-integrated NPC bots and explore preloaded conversation histories to relive the golden era of instant messaging.</li>
-                <li>For real-time user-to-user chat, Chatango app is now available via the App Market.</li>
+                <br><span><strong>广告软件弹窗系统</strong></span>
+                <li>将侵扰性的全屏视频广告替换为正宗 XP 风格的“广告软件”对话框。</li>
 
-                <br><span>Desktop Logic & User Experience</span>
-                <li><strong>Free Icon Positioning:</strong> Desktop icons have been converted to absolute positioning. You can now place your shortcuts anywhere on the screen.</li>
-                <li><strong>Grid Snapping & Auto-Arrange:</strong> Implemented a professional 75x75px "Align to Grid" system. Enabling "Auto Arrange" or changing "Sort By" now intelligently calculates and saves a clean layout.</li>
-                <li>Every icon's coordinates and your specific view settings are now saved individually in localStorage for each user account.</li>
-                <li>Removed the banner advertisement from the logon screen to ensure a pure, nostalgic first impression.</li>
-                <li>Fixed the "Take a Tour" balloon popup; it now correctly tracks state per user and only appears during the very first logon of a new account.</li>
+                <br><span><strong>原汁原味的指针系统</strong></span>
+                <li>鼠标指针系统已全面革新，消除了宿主操作系统的指针泄漏。您的指针现在将始终保持真正的 Windows XP 指针（箭头、手形、忙碌或 I 形），提供真正沉浸的体验。再也不会看到 Mac 或 Windows 指针打破幻觉！</li>
+                <li><strong>逼真的“忙碌”指针：</strong> 我们微调了“后台忙碌”指针（带沙漏的箭头），让它像原版一样出现在所有正确的位置。现在您会在以下情形看到它：加载应用程序（首次或从内存）、在 Windows 资源管理器中打开文件夹、在文件夹历史中后退和前进、粘贴/删除/新建文件、清空回收站或还原文件、应用新视觉主题或设置新桌面墙纸、刷新桌面，以及注销用户会话。</li>
+                <li><strong>智能应用程序加载：</strong> 应用现在有更逼真的加载感。首次打开应用程序时会有稍长的冷启动延迟，就像在真正的电脑上一样。之后启动同一应用会快得多，但仍保留细微而利落的重新打开延迟，并显示忙碌指针，以求真实。</li>
 
-                <br><span>Architectural & VFS Overhaul</span>
-                <li><strong>Near-Instant Loading:</strong> Optimized the Virtual File System to make folder browsing and desktop initialization near-instant, regardless of file count.</li>
-                <li><strong>Binary Streaming:</strong> Completely rewrote VFS logic to handle large Blobs as binary streams. This prevents main-thread freezing and eliminates errors during backup/restore.</li>
-                <li>Prevented the OS interface from freezing or flashing during application installations, file uploads, and ZIP extractions.</li>
-                <li>Added native-style dialogs with real-time progress bars for all file transfer operations between Reborn XP and the host OS.</li>
-                <li>Enabled in-session caching for UI assets (icons, sounds, system files). If your internet drops after boot, the OS remains functional and visually intact (no more broken images).</li>
+                <br><span><strong>完善的「开始」菜单行为</strong></span>
+                <li>「开始」菜单已重新设计，行为与原版完全一致。</li>
+                <li><strong>“所有程序”锁定打开：</strong> 当您将鼠标移入其子菜单时，“所有程序”列表现在会正确保持高亮并打开，只有移回固定应用时才会关闭。</li>
+                <li><strong>粘性子菜单：</strong> “所有程序”内的文件夹（如“附件”或“游戏”）现在会锁定打开并保持高亮。只有当您有意将鼠标移到同级的另一个文件夹时才会关闭，防止鼠标误动导致意外关闭。</li>
+                <li><strong>稳定性：</strong> 修复了一个罕见错误：「开始」按钮可能卡在激活状态而不打开「开始」菜单。</li>
 
-                <br><span>Application & System Updates</span>
-                <li>Implemented an auto-update system for installed apps. If a new version is released on the Market, you will be prompted to update directly without re-opening the App Market.</li>
-                <li>The "Qooqle" search engine has returned to Internet Explorer. It features a custom proxy for web, image, and video search, allowing you to play videos directly within search results (bypassing YouTube's iframe blocks).</li>
-                <li>Backups now use binary JSZip streaming. Automatically excludes the <code>C:/RECYCLER</code> folder to save space and includes a detection system to remain backward compatible with old backup formats.</li>
-                <li>The standalone Windows app has been upgraded to Electron 40 for improved security and performance.</li>
-                <li>Resolved titlebar style issues in the Royale Noir theme when windows are maximized.</li>
-                <li>Removed native Winamp (due to skins and file association issues)</li>
-
-                <br><span>App Market Changes</span>
-                <li>GTA: Vice City</strong> and <strong>Chatango</strong> are now available.</li>
-                <li>Removed Quake 3 (due to lack of touch controls); Winamp is planned to return as a 3rd party app soon.</li>
+                <br><span><strong>启动画面打磨</strong></span>
+                <li><strong>不可拖动的启动画面：</strong> 经典的 Windows XP 启动动画现在锁定在屏幕上，防止被当作普通图片意外拖动。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.4.1 - Firefox Compatibility</h1>
-            <h3>November 24, 2025</h3>
+            <h1>版本 3.1.0 - 热修复</h1>
+            <h3>2026 年 2 月 26 日</h3>
+            <p>快速补丁，解决 Web 应用加载问题和桌面自动更新程序问题。</p>
+            <ul>
+                <li><strong>Web 应用加载：</strong> 修复了 Service Worker 与 Cloudflare 路由的冲突，该冲突导致画图、弹球和帮助和支持等应用出现 404 错误。</li>
+                <br><span><strong>桌面自动更新修复与通知</strong></span>
+                <li>修复了桌面应用中自动更新程序会强制退出或卡住的缺陷。</li>
+                <li>修复了桌面应用中 Internet Explorer 无法加载的问题。恢复 Google 为默认搜索引擎和主页，Web 版和 Android 版继续使用“Qooqle”。</li>
+                <li><strong>桌面应用旧版本（3.0.0 之前）用户请注意：</strong> 由于旧代码会在启动安装程序之前终止应用，自动更新将失败。 <br>
+                    <strong>解决方法：</strong> 卸载旧版本，然后从我们的商店重新下载安装。这是一次性手动步骤；之后自动更新将正常工作。此过程中您的数据将保持安全。</li>
+            </ul>
+        </section>
+
+
+        <section>
+            <h1>版本 3.0.0 - 无界</h1>
+            <h3>2026 年 2 月 25 日</h3>
             <p>
-                This update introduces full compatibility with Mozilla Firefox, optimizes system performance, and streamlines the desktop application update process.
+                这个重大里程碑标志着 Reborn XP 的范式转变：从基于 Web 的模拟演进为多平台操作环境。凭借原生 Android 应用、完全重写的性能引擎，以及期待已久的 MSN Messenger 恢复，版本 3.0.0 是决定性的 Reborn XP 体验。
             </p>
             <ul>
-                <span><strong>Firefox Compatibility:</strong> Addressed critical Service Worker issues (Asset 404 errors) by improved bundling. Reborn XP now loads and functions correctly on Firefox.</span>
-                <br><span><strong>Desktop App & Bug Fixes</strong></span>
-                <li><strong>Seamless Updates:</strong> The Windows Desktop App now closes completely upon exit instead of minimizing to the system tray. This prevents file locks that previously hindered the auto-update process.</li>
-                <li><strong>Cleanup:</strong> Removed legacy background processes to reduce memory usage and improve startup times.</li>
+                <span>推出 Reborn XP Android 版</span>
+                <li>Reborn XP 现已推出原生 Android 应用！在手机上体验 Windows XP，带有优化的触控、高 DPI 缩放和硬件加速性能。</li>
+                <li>与 Web 版不同，Android 应用的 Internet Explorer 允许您浏览大多数网站，不受 CORS 或 iframe 限制，提供真正开放的网络体验。</li>
+                <li>为触控设备新增了动态多点触控虚拟游戏手柄覆盖层。现在您可以在手机上玩键盘操作的 Flash 游戏和应用市场游戏。</li>
+                <li>完全解决了各种移动分辨率和屏幕尺寸下的坐标同步与 DPI 缩放问题。</li>
+                <li>为三维弹球新增动态触控，让这款经典游戏在移动设备上完全可玩。</li>
+
+                <br><span>MSN Messenger 7.5 恢复</span>
+                <li>MSN Messenger 7.5 回来了！我们恢复了原始界面，预置了经典传情动漫、表情符号、闪屏振动和原版音效。</li>
+                <li>与预置的 NPC 机器人聊天，探索预置的对话历史，重温即时通讯的黄金时代。</li>
+                <li>如需实时用户间聊天，Chatango 应用现已通过应用市场提供。</li>
+
+                <br><span>桌面逻辑与用户体验</span>
+                <li><strong>自由图标定位：</strong> 桌面图标已改为绝对定位。现在您可以将快捷方式放在屏幕任意位置。</li>
+                <li><strong>网格对齐与自动排列：</strong> 实现了专业的 75x75px“对齐到网格”系统。启用“自动排列”或更改“排列图标”现在会智能计算并保存整洁的布局。</li>
+                <li>每个图标的坐标和您的特定视图设置现在都会按用户帐户单独保存在 localStorage 中。</li>
+                <li>移除了登录画面上的横幅广告，确保纯净怀旧的第一印象。</li>
+                <li>修复了“漫游 Windows XP”气球弹窗；它现在会按用户正确跟踪状态，仅在新帐户首次登录时出现。</li>
+
+                <br><span>架构与 VFS 大修</span>
+                <li><strong>近乎即时加载：</strong> 优化了虚拟文件系统，使文件夹浏览和桌面初始化近乎即时，无论文件数量多少。</li>
+                <li><strong>二进制流：</strong> 完全重写了 VFS 逻辑，以二进制流处理大 Blob。这可防止主线程冻结，并消除备份/恢复期间的错误。</li>
+                <li>防止操作系统界面在应用程序安装、文件上载和 ZIP 解压期间冻结或闪烁。</li>
+                <li>为 Reborn XP 与宿主操作系统之间的所有文件传输操作新增了带实时进度条的原生风格对话框。</li>
+                <li>启用了 UI 资源（图标、声音、系统文件）的会话内缓存。如果启动后断网，操作系统仍可正常运行且视觉完整（不再有损坏图片）。</li>
+
+                <br><span>应用程序与系统更新</span>
+                <li>为已安装应用实现了自动更新系统。如果市场发布新版本，您将被提示直接更新，无需重新打开应用市场。</li>
+                <li>“Qooqle”搜索引擎已回到 Internet Explorer。它具有用于网页、图片和视频搜索的自定义代理，允许您直接在搜索结果中播放视频（绕过 YouTube 的 iframe 限制）。</li>
+                <li>备份现在使用二进制 JSZip 流。自动排除 <code>C:/RECYCLER</code> 文件夹以节省空间，并包含检测系统以保持与旧备份格式的向后兼容。</li>
+                <li>独立 Windows 应用已升级到 Electron 40，提高安全性和性能。</li>
+                <li>解决了窗口最大化时 Royale Noir 主题的标题栏样式问题。</li>
+                <li>移除了原生 Winamp（因外观和文件关联问题）</li>
+
+                <br><span>应用市场变化</span>
+                <li>GTA: Vice City</strong> and <strong>Chatango</strong> 现已提供。</li>
+                <li>移除了 Quake 3（因缺乏触控）；Winamp 计划很快作为第三方应用回归。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.4.0 - Quality Updates</h1>
-            <h3>October 31, 2025</h3>
+            <h1>版本 2.4.1 - Firefox 兼容性</h1>
+            <h3>2025 年 11 月 24 日</h3>
             <p>
-                This update fixes several bugs, provides a smoother login experience, and includes additional key fixes requested by the community.
+                此更新引入了与 Mozilla Firefox 的完全兼容性，优化了系统性能，并简化了桌面应用程序更新流程。
             </p>
             <ul>
-                <span><strong>Fixed Login "Jerk" and Flicker:</strong> Resolved a visual bug where the default "Bliss" wallpaper and "Luna" theme would flash for a moment during the user login sequence.</span>
-
-                <br><span><strong>Application Updates</strong></span>
-                <li><strong>Internet Explorer Search Update:</strong> The default search engine in Internet Explorer has been updated from the custom "Qooqle" to Yep.com.</li>
-
-                <br><span><strong>Desktop App & Bug Fixes</strong></span>
-                <li><strong>Improved Update Process:</strong> For the standalone desktop app, resolved an issue where updates could fail if the app was still running in the background.</li>
-                <li><strong>Minesweeper Face-Click Fix:</strong> Clicking the smiley face in Minesweeper will now correctly restart the game, even after a game has been won or lost.</li>
-                <li><strong>General Stability:</strong> Implemented various other minor bug fixes and UI polish across the operating system for a more stable and authentic experience.</li>
+                <span><strong>Firefox 兼容性：</strong> 通过改进打包解决了关键的 Service Worker 问题（资源 404 错误）。Reborn XP 现在可以在 Firefox 上正确加载和运行。</span>
+                <br><span><strong>桌面应用与错误修复</strong></span>
+                <li><strong>无缝更新：</strong> Windows 桌面应用现在退出时会完全关闭，而不是最小化到系统托盘。这可防止之前阻碍自动更新过程的文件锁定。</li>
+                <li><strong>清理：</strong> 移除了旧版后台进程，以减少内存使用并改善启动时间。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.3.1 - VFS Fixes & App Market Returns</h1>
-            <h3>September 17, 2025</h3>
+            <h1>版本 2.4.0 - 质量更新</h1>
+            <h3>2025 年 10 月 31 日</h3>
             <p>
-                This patch addresses an urgent critical VFS pathing issue for modern web apps and re-introduces community-favorite games to the App Market.
+                此更新修复了多个错误，提供更流畅的登录体验，并包含社区要求的其他关键修复。
             </p>
             <ul>
-                <span><strong>Core System Enhancements</strong></span>
-                <li><strong>VFS Pathing Fix for HTML5 Apps:</strong> Implemented a crucial fix in the Service Worker that correctly handles relative asset paths for HTML5 games and apps installed from the App Market.</li>
-                <li><strong>Premium State Bugfix:</strong> Fixed an issue where the Premium panel and Assistive Touch drawer would not correctly display the "Premium Active" state after a page reload, instead showing the license entry prompt again.</li>
-                <li><strong>Firefox Compatibility Notice:</strong> To ensure a quality experience, a notice is now displayed to Firefox users, recommending a Chromium-based browser or the standalone desktop application for full compatibility.</li>
+                <span><strong>修复登录“抖动”和闪烁：</strong> 解决了一个视觉错误：用户登录过程中默认“Bliss”墙纸和“Luna”主题会闪烁片刻。</span>
 
-                <br><span><strong>App Market Updates</strong></span>
-                <li><strong>App Market Comebacks:</strong> The legendary games <strong>Quake III Arena</strong> and <strong>Angry Birds</strong> have been re-added to the App Market for installation.</li>
+                <br><span><strong>应用程序更新</strong></span>
+                <li><strong>Internet Explorer 搜索更新：</strong> Internet Explorer 中的默认搜索引擎已从自定义“Qooqle”更新为 Yep.com。</li>
+
+                <br><span><strong>桌面应用与错误修复</strong></span>
+                <li><strong>改进的更新流程：</strong> 对于独立桌面应用，解决了应用仍在后台运行时更新可能失败的问题。</li>
+                <li><strong>扫雷笑脸点击修复：</strong> 点击扫雷中的笑脸现在会正确重新开始游戏，即使游戏已获胜或失败。</li>
+                <li><strong>总体稳定性：</strong> 在整个操作系统中实现了各种其他小错误修复和界面打磨，带来更稳定、更原汁原味的体验。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.3.0 - The Filesystem & Functionality Overhaul</h1>
-            <h3>September 15, 2025</h3>
+            <h1>版本 2.3.1 - VFS 修复与应用市场回归</h1>
+            <h3>2025 年 9 月 17 日</h3>
             <p>
-                This major update introduces a rewritten filesystem architecture, critical new features, and significant quality improvements.
+                此补丁解决了现代 Web 应用的紧急关键 VFS 路径问题，并将社区喜爱的游戏重新引入应用市场。
             </p>
             <ul>
-                <span><strong>Critical Filesystem & App Enhancements</strong></span>
-                <li><strong>VFS Web Server:</strong> A Service Worker (<code>sw.js</code>) acts as a virtual web server, enabling URL-like paths (<code>/vfs/...</code>) for file access. Most apps now use direct VFS instead of blob-based methods, supporting
-                    future OS and community app development. <a href="https://github.com/Project-Quenq" target="_blank">Learn more</a>.</li>
-                <li><strong>Reborn XP Desktop App:</strong> Available for Windows. Offers hybrid/offline support and unrestricted website access in Internet Explorer. Apps work without iframe restrictions.</li>
-                <li><strong>App Store Overhaul:</strong> Hosted on GitHub with real-time bundle downloads to VFS. Supports offline games/apps and features a native client-side UI. Comprehensive API, SDK, and UI documentation for developers. <a href="https://github.com/Project-Quenq"
-                        target="_blank">Explore SDK</a>.</li>
+                <span><strong>核心系统增强</strong></span>
+                <li><strong>HTML5 应用的 VFS 路径修复：</strong> 在 Service Worker 中实现了一个关键修复，可正确处理从应用市场安装的 HTML5 游戏和应用的相对资源路径。</li>
+                <li><strong>高级状态错误修复：</strong> 修复了一个问题：页面重新加载后，高级面板和辅助触控抽屉无法正确显示“高级已激活”状态，而是再次显示许可证输入提示。</li>
+                <li><strong>Firefox 兼容性通知：</strong> 为确保优质体验，现在会向 Firefox 用户显示通知，建议使用基于 Chromium 的浏览器或独立桌面应用程序以获得完全兼容性。</li>
 
-                <br><span><strong>New Features & Functionality</strong></span>
-                <li><strong>Program Defaults & "Open With":</strong> Set default programs for file types. The "Open With" context menu dynamically lists newly installed App Market apps (e.g., Notepad++ for <code>.html</code> files).</li>
-                <li><strong>Backup and Restore App:</strong> Save files and settings to D: drive or download locally for restoration. Includes Files and Settings Transfer Wizard for cross-device syncing (All Programs > Accessories > System Tools).</li>
-                <li><strong>MSN Messenger Workaround:</strong> Temporary solution included to keep you connected until the perfected MSN Messenger arrives in future updates.</li>
-                <li><strong>Sound Scheme Personalization:</strong> Create custom sound schemes for system events (e.g., startup, logoff, Start Menu, Recycle Bin). Supports user-specific schemes.</li>
-                <li><strong>Premium Subscription:</strong> Ad-free experience with quarterly, 6-month, and yearly plans via Gumroad, plus exclusive perks.</li>
-
-                <br><span><strong>System & UI Polish</strong></span>
-                <li><strong>Iframe Games/Canvases Fix:</strong> Intelligent keyboard focus restoration when interacting with Start Menu, Taskbar, or other apps.</li>
-                <li><strong>Internet Explorer Improvements:</strong> Bug fixes, rewritten default homepage, and new "Qooqle" search engine.</li>
-                <li><strong>Stand By Functionality:</strong> Added to the "Turn Off Computer" menu.</li>
-                <li><strong>Performance & UI Fixes:</strong> Resolved glitches in apps, including dialogs with excessive heights.</li>
-                <li><strong>Zip File Extraction Fix:</strong> Corrected issues and added a progress bar to extraction/compression dialogs.</li>
-                <li><strong>3D Text Screensaver:</strong> Added the classic Windows XP 3D Text screensaver.</li>
-                <li><strong>Assistive Touch Drawer Redesign:</strong> Includes a realistic CRT filter option.</li>
-                <li><strong>New Apps & Games:</strong> Expanded App Market with new additions.</li>
+                <br><span><strong>应用市场更新</strong></span>
+                <li><strong>应用市场回归：</strong> 传奇游戏 <strong>Quake III Arena</strong> and <strong>Angry Birds</strong> 已重新添加到应用市场供安装。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.2.0 - The Quality & Accessibility Update</h1>
-            <h3>August 22, 2025</h3>
+            <h1>版本 2.3.0 - 文件系统与功能大修</h1>
+            <h3>2025 年 9 月 15 日</h3>
             <p>
-                This release focuses on significant quality-of-life improvements, major enhancements for mobile devices, and powerful new accessibility and display features to make the Reborn XP experience more seamless and enjoyable.
+                此重大更新引入了重写的文件系统架构、关键新功能和显著的质量改进。
             </p>
             <ul>
-                <span><strong>Mobile & Display Upgrades</strong></span>
-                <li><strong>Landscape Mode Enforced:</strong> On portrait devices, an overlay now prompts users to rotate to landscape mode for the best experience.</li>
-                <li><strong>Smart Window Resizing:</strong> App windows now auto-resize their height on mobile to prevent overlapping the taskbar.</li>
-                <li><strong>New Immersive Mode:</strong> Games and Web Apps installed from the Web Installer can now be set to launch in a distraction-free, true fullscreen mode. A draggable button allows you to exit easily.</li>
+                <span><strong>关键文件系统与应用增强</strong></span>
+                <li><strong>VFS Web 服务器：</strong> Service Worker（<code>sw.js</code>) 充当虚拟 Web 服务器，启用类似 URL 的路径（<code>/vfs/...</code>）进行文件访问。大多数应用现在使用直接 VFS 而非基于 blob 的方法，支持未来的操作系统和社区应用开发。 <a href="https://github.com/Project-Quenq" target="_blank">了解更多</a>.</li>
+                <li><strong>Reborn XP 桌面应用：</strong> 适用于 Windows。提供混合/离线支持和 Internet Explorer 中不受限制的网站访问。应用运行不受 iframe 限制。</li>
+                <li><strong>应用商店大修：</strong> 托管在 GitHub 上，可实时将软件包下载到 VFS。支持离线游戏/应用，并具有原生客户端界面。为开发者提供全面的 API、SDK 和 UI 文档。 <a href="https://github.com/Project-Quenq"
+                        target="_blank">探索 SDK</a>.</li>
 
-                <br><span><strong>New Features & Functionality</strong></span>
-                <li><strong>Assistive Touch Button:</strong> A new draggable, on-screen button provides quick access to actions like entering fullscreen, sharing Reborn XP, and hiding the button itself.</li>
-                <li><strong>Auto-Login:</strong> The system will now automatically log in if only one user account exists and it has no password.</li>
-                <li><strong>Clock App Shortcut:</strong> Double-clicking the taskbar clock now opens the Date and Time Properties window.</li>
+                <br><span><strong>新功能</strong></span>
+                <li><strong>程序默认值与“打开方式”：</strong> 为文件类型设置默认程序。“打开方式”上下文菜单会动态列出新安装的应用市场应用（例如用于 <code>.html</code> 文件的 Notepad++）。</li>
+                <li><strong>备份和还原应用：</strong> 将文件和设置保存到 D: 驱动器或下载到本地以便还原。包含文件和设置转移向导，用于跨设备同步（所有程序 > 附件 > 系统工具）。</li>
+                <li><strong>MSN Messenger 变通方案：</strong> 包含临时解决方案，让您保持连接，直到完善的 MSN Messenger 在未来更新中到来。</li>
+                <li><strong>声音方案个性化：</strong> 为系统事件创建自定义声音方案（例如启动、注销、「开始」菜单、回收站）。支持用户专属方案。</li>
+                <li><strong>高级订阅：</strong> 通过 Gumroad 提供季度、6 个月和年度计划的无广告体验，以及专属福利。</li>
 
-                <br><span><strong>System & UI Polish</strong></span>
-                <li><strong>Authentic Shutdown Screen:</strong> The classic "Windows is shutting down..." screen has been restored.</li>
-                <li><strong>Dynamic "New" Programs:</strong> The "new" highlight on Start Menu items now correctly disappears after a program has been launched for the first time.</li>
-                <li><strong>Improved User Avatars:</strong> Custom-uploaded pictures for user accounts are now automatically cropped to a square to prevent distortion.</li>
-                <li><strong>Font Correction:</strong> Windows Classic themes now uses the correct font in title bars.</li>
-                <li><strong>Security Update:</strong> The browser extension prompt has been removed. Instead, users are advised to download the upcoming standalone Reborn XP app from itch.io for the best compatibility.</li>
+                <br><span><strong>系统与界面打磨</strong></span>
+                <li><strong>Iframe 游戏/画布修复：</strong> 与「开始」菜单、任务栏或其他应用交互时智能恢复键盘焦点。</li>
+                <li><strong>Internet Explorer 改进：</strong> 错误修复、重写的默认主页，以及新的“Qooqle”搜索引擎。</li>
+                <li><strong>待机功能：</strong> 已添加到“关闭计算机”菜单。</li>
+                <li><strong>性能与界面修复：</strong> 解决了应用中的故障，包括高度过大的对话框。</li>
+                <li><strong>Zip 文件解压修复：</strong> 修正了问题，并为解压/压缩对话框添加了进度条。</li>
+                <li><strong>三维文字屏幕保护程序：</strong> 新增经典的 Windows XP 三维文字屏幕保护程序。</li>
+                <li><strong>辅助触控抽屉重新设计：</strong> 包含逼真的 CRT 滤镜选项。</li>
+                <li><strong>新应用与游戏：</strong> 扩展了应用市场，新增了内容。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.1.0 - The "Service Pack 1" Update</h1>
-            <h3>August 5, 2025</h3>
+            <h1>版本 2.2.0 - 质量与辅助功能更新</h1>
+            <h3>2025 年 8 月 22 日</h3>
             <p>
-                Just like a classic XP Service Pack, this major update delivers a massive collection of new features, security enhancements, and system fixes. Version 2.0.1 enhances the core 2.0 experience with full mobile support, the definitive MSN Messenger revival,
-                and some of the most requested community features.
+                此版本专注于显著的生活质量改进、移动设备的重大增强，以及强大的新辅助功能和显示功能，使 Reborn XP 体验更无缝、更愉快。
             </p>
             <ul>
-                <span><strong>MSN Messenger Reborn</strong></span>
-                <li>Experience the definitive, fully-featured MSN Messenger revival. This is a complete overhaul, restoring the original user interface, login screen, and the full set of classic emoticons. Connect with other Reborn XP users in real-time with
-                    Global and P2P chats, and express yourself with iconic Winks and Nudges. This is the only full MSN revival on the internet—exclusively on Reborn XP.</li>
+                <span><strong>移动与显示升级</strong></span>
+                <li><strong>强制横屏模式：</strong> 在竖屏设备上，现在会显示覆盖层提示用户旋转到横屏模式以获得最佳体验。</li>
+                <li><strong>智能窗口调整大小：</strong> 应用窗口现在会在移动设备上自动调整高度，以防止与任务栏重叠。</li>
+                <li><strong>新沉浸模式：</strong> 从 Web 安装程序安装的游戏和 Web 应用现在可以设置为以无干扰的真全屏模式启动。可拖动的按钮让您轻松退出。</li>
 
-                <br><span><strong>Mobile & Touch Support</strong></span>
-                <li>Reborn XP is now supported on mobile devices. Interact with the desktop using intuitive gestures: a single tap for a click, a double-tap for a double-click, and a long-press to open right-click context menus. You can now also drag and
-                    resize windows seamlessly on your phone or tablet.</li>
+                <br><span><strong>新功能</strong></span>
+                <li><strong>辅助触控按钮：</strong> 一个新的可拖动屏幕按钮，可快速访问进入全屏、分享 Reborn XP 和隐藏按钮本身等操作。</li>
+                <li><strong>自动登录：</strong> 如果只有一个用户帐户且没有密码，系统现在会自动登录。</li>
+                <li><strong>时钟应用快捷方式：</strong> 双击任务栏时钟现在会打开“日期和时间属性”窗口。</li>
 
-                <br><span><strong>Enhanced User Security & Customization</strong></span>
-                <li>User accounts now support <strong>password protection</strong>. Secure your profile by adding a password through the User Accounts panel in the Control Panel. You can add or remove passwords at any time.</li>
-                <li>The Appearance settings are now smarter. When selecting a classic tiled wallpaper (BMP format), the "Position" setting will now automatically default to "Tile" for the best possible look, preventing the stretching that distorted these
-                    pixel-perfect backgrounds.</li>
-
-                <br><span><strong>New Apps & System Fixes</strong></span>
-                <li>The App Store expands with two legendary additions: <strong>Firefox</strong> and <strong>Minecraft</strong>. Install them now and browse the web or build your world directly within Reborn XP.</li>
-                <li>A bug preventing Winamp from launching has been resolved.</li>
-                <li>Fixed a bug with Minesweeper that caused graphical glitches with its spritesheet.</li>
+                <br><span><strong>系统与界面打磨</strong></span>
+                <li><strong>原汁原味的关机画面：</strong> 经典的“Windows 正在关机...”画面已恢复。</li>
+                <li><strong>动态“新”程序：</strong> 程序首次启动后，「开始」菜单项目上的“新”高亮现在会正确消失。</li>
+                <li><strong>改进的用户头像：</strong> 用户帐户自定义上载的图片现在会自动裁剪为正方形，以防止变形。</li>
+                <li><strong>字体修正：</strong> Windows 经典主题现在在标题栏中使用正确的字体。</li>
+                <li><strong>安全更新：</strong> 浏览器扩展提示已被移除。建议用户从 itch.io 下载即将推出的独立 Reborn XP 应用以获得最佳兼容性。</li>
             </ul>
         </section>
 
         <section>
-            <h1>Version 2.0.0 - The "Whistler" Update</h1>
-            <h3>June 11, 2025</h3>
+            <h1>版本 2.1.0 - “Service Pack 1”更新</h1>
+            <h3>2025 年 8 月 5 日</h3>
             <p>
-                This isn't just an update; it's a new beginning. After a full year of development, Version 2.0.0 is a <b>complete, ground-up rewrite</b> of the entire operating system. Reborn XP has been transformed from a visual project into a deeply
-                functional and immersive web-based OS simulation.
+                就像经典的 XP Service Pack 一样，此重大更新带来了大量新功能、安全增强和系统修复。版本 2.0.1 以完整的移动支持、决定性的 MSN Messenger 复活，以及一些社区最要求的功能，增强了核心 2.0 体验。
+            </p>
+            <ul>
+                <span><strong>MSN Messenger 重生</strong></span>
+                <li>体验决定性的、功能齐全的 MSN Messenger 复活。这是一次全面革新，恢复了原始用户界面、登录画面和全套经典表情符号。与其他 Reborn XP 用户实时连接，使用
+                    全局和 P2P 聊天，并用标志性的传情动漫和闪屏振动表达自己。这是互联网上唯一完整的 MSN 复活——Reborn XP 独占。</li>
+
+                <br><span><strong>移动与触控支持</strong></span>
+                <li>Reborn XP 现在支持移动设备。用直观手势与桌面交互：单击为点击、双击为双击、长按打开右键上下文菜单。您现在还可以在手机或平板上无缝拖动和调整窗口大小。</li>
+
+                <br><span><strong>增强的用户安全与自定义</strong></span>
+                <li>用户帐户现在支持 <strong>密码保护</strong>。通过控制面板中的用户帐户面板添加密码来保护您的个人资料。您可以随时添加或删除密码。</li>
+                <li>外观设置现在更智能。选择经典平铺墙纸（BMP 格式）时，“位置”设置现在会自动默认为“平铺”以获得最佳外观，防止拉伸扭曲这些像素完美的背景。</li>
+
+                <br><span><strong>新应用与系统修复</strong></span>
+                <li>应用商店新增两个传奇应用： <strong>Firefox</strong> and <strong>Minecraft</strong>。立即安装它们，直接在 Reborn XP 内浏览网络或构建您的世界。</li>
+                <li>解决了阻止 Winamp 启动的错误。</li>
+                <li>修复了扫雷中导致精灵图图形故障的错误。</li>
+            </ul>
+        </section>
+
+        <section>
+            <h1>版本 2.0.0 - “Whistler”更新</h1>
+            <h3>2025 年 6 月 11 日</h3>
+            <p>
+                这不只是一次更新；这是一个新的开始。经过整整一年的开发，版本 2.0.0 是 <b>完全的、从零开始的重写</b> 整个操作系统。Reborn XP 已从一个视觉项目转变为功能深入、沉浸式的基于 Web 的操作系统模拟。
             </p>
             <p>
-                From the system core to the user interface, every component has been re-engineered for performance, authenticity, and unprecedented interactivity.
+                从系统核心到用户界面，每个组件都为性能、真实性和前所未有的交互性而重新设计。
             </p>
             <p>
                 <ul>
-                    <span><strong>A Truly Interactive System</strong></span>
-                    <li>The <b>Control Panel is now alive.</b> Customize your display, manage user accounts, configure your taskbar and Start Menu, and watch the OS respond to your choices.</li>
-                    <li>The <b>theming engine is fully realized.</b> Experience the complete suite of official XP visual styles, including Luna, Royale, Zune, Watercolor, and a comprehensive library of Classic themes.</li>
+                    <span><strong>真正交互式的系统</strong></span>
+                    <li> <b>控制面板现在活了起来。</b> 自定义您的显示、管理用户帐户、配置任务栏和「开始」菜单，看操作系统响应您的选择。</li>
+                    <li> <b>主题引擎已完全实现。</b> 体验全套官方 XP 视觉样式，包括 Luna、Royale、Zune、Watercolor，以及全面的经典主题库。</li>
 
-                    <br><span><strong>Deeply Functional Applications & Features</strong></span>
-                    <li>The entire <b>suite of bundled applications</b> has been completely overhauled. System utilities, multimedia players, and accessories now operate with the rich functionality you'd expect.</li>
-                    <li>A <b>true multi-user architecture</b> is now in place. Create, customize, and switch between multiple user accounts, each with its own secure files, personal settings, and desktop environment.</li>
-                    <li>The <b>App Market</b> is powered by a robust new backend, allowing you to install new programs directly into the fast and reliable virtual file system.</li>
+                    <br><span><strong>功能深入的应用程序与特性</strong></span>
+                    <li> entire <b>附带应用程序套件</b> 已完全革新。系统工具、多媒体播放器和附件现在都具备您期望的丰富功能。</li>
+                    <li>A <b>真正的多用户架构</b> 已就位。创建、自定义和切换多个用户帐户，每个帐户都有自己安全的文件、个人设置和桌面环境。</li>
+                    <li> <b>应用市场</b> 由强大的新后端驱动，允许您将新程序直接安装到快速可靠的虚拟文件系统中。</li>
 
-                    <br><span><strong>Unmatched Authenticity</strong></span>
-                    <li>Experience an authentic OS journey from boot to shutdown. The initial <b>first-run setup (OOBE)</b> and login processes have been perfected to mirror a real Windows XP installation.</li>
-                    <li>Countless stability fixes and performance enhancements have been implemented across the board for a fluid and responsive experience.</li>
+                    <br><span><strong>无与伦比的真实性</strong></span>
+                    <li>体验从启动到关机的真实操作系统之旅。  initial <b>首次运行设置（OOBE）</b> 和登录过程已完善，以镜像真正的 Windows XP 安装。</li>
+                    <li>已在全系统实施无数稳定性修复和性能增强，带来流畅响应的体验。</li>
                 </ul>
             </p>
         </section>
 
         <section>
-            <h1>Version 1.0 Series — The Foundation</h1>
-            <h3>April 22, 2021 - June 2024</h3>
+            <h1>版本 1.0 系列 —  基础</h1>
+            <h3>2021 年 4 月 22 日 - 2024 年 6 月</h3>
             <p>
                 <ul>
-                    <span><b>The Original Vision</b></span>
-                    <li>The Reborn XP project began on April 22, 2021, as an open-source project to demonstrate the possibilities of vanilla JavaScript, HTML, and CSS. The initial goal was to create a visual simulation of the Windows XP desktop environment
-                        that could run directly in a web browser. For several years, it was hosted on GitHub and was most notably accessible via the <i>rebornxp.js.org</i> domain, prior to the acquisition of quenq.com in 2024. These early versions served
-                        as a crucial proof of concept, establishing the core desktop environment and the iconic Windows XP look.</li>
-                    <li>The experience was centered around the classic <b>Luna theme</b> and a basic set of applications with limited interactivity. This foundational work was essential for building the community and vision that led to the complete transformation
-                        in Version 2.0.0.</li>
+                    <span><b> Original Vision</b></span>
+                    <li> Reborn XP 项目始于 2021 年 4 月 22 日，是一个展示原生 JavaScript、HTML 和 CSS 可能性的开源项目。  最初的目标是创建一个 Windows XP 桌面环境的视觉模拟
+                        可以直接在 Web 浏览器中运行。多年来它托管在 GitHub 上，最著名的是可通过 <i>rebornxp.js.org</i> 域名访问，直到 2024 年收购 quenq.com。 这些早期版本是
+                        关键的概念验证，建立了核心桌面环境和标志性的 Windows XP 外观。</li>
+                    <li> 体验以经典的 <b>Luna 主题</b> 和一组交互有限的基本应用程序为中心。这项基础工作对于建立社区和愿景至关重要，并促成了版本 2.0.0 的完全转变。</li>
                 </ul>
             </p>
         </section>

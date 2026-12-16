@@ -1,1 +1,57 @@
-No Content: https://xp.quenq.com/res/sites/helpUI/guides/vfs_guide.html
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>帮助 - 使用虚拟文件系统</title>
+    <link rel="stylesheet" type="text/css" href="/css/help.css">
+</head>
+
+<body>
+    <helpheader>
+        <h2>搜索</h2><input id="search-input" type="text" placeholder="搜索..."><img id="go" src="/res/ui/nav/go.png" alt="转到">
+        <span id="titletext">帮助和关于中心</span><img class="icon" src="/res/icons/help.png"><br>
+        <span id="subtext">Reborn XP Professional</span>
+    </helpheader>
+    <helpcontents class="guide">
+        <div style="grid-column: 1 / -1;">
+            <ul class="suggestions">
+                <h1>另请参阅</h1>
+                <a href="../index.html">
+                    <li>帮助和支持主页</li>
+                </a>
+                <a href="../bundledapps.html">
+                    <li>Reborn XP 中的应用程序</li>
+                </a>
+                <a href="customization_guide.html">
+                    <li>自定义 Reborn XP</li>
+                </a>
+            </ul><br>
+
+            <h1>使用虚拟文件系统 (VFS)</h1>
+            <p>Reborn XP 具有模拟文件系统，可将文件和文件夹存储在浏览器中。这些数据在多次访问之间持久保留，为您提供一致的桌面体验。</p>
+
+            <h2>了解驱动器</h2>
+            <ul>
+                <li><strong>C:（系统驱动器）：</strong> 此驱动器包含 Reborn XP 运行所需的全部“系统”文件。其核心文件（如 Windows/ 等）会在新版本发布时自动重置和更新。</li>
+                <li><strong>D:（持久存储驱动器）：</strong> <strong>此驱动器归您使用。</strong> 您放在这里的任何文件或文件夹都是安全的， <b>不会</b> 在系统更新期间被触碰。请用此驱动器存放个人文件。</li>
+                <li><strong>E:（好东西 CD 驱动器）：</strong> 这个可选的可重写驱动器包含音乐、视频和假病毒等额外内容。只能在初始设置期间添加。</li>
+            </ul>
+
+            <h2 style="margin-top: 20px;">使用文件</h2>
+            <ul>
+                <li><strong>创建文件和文件夹：</strong> 在桌面或 Windows 资源管理器的文件夹内右键单击并选择“新建”。</li>
+                <li><strong>上载文件：</strong> 单击辅助触控图标打开抽屉，使用“上载文件”按钮选择并将文件直接上载到当前登录用户的 Reborn XP 桌面。另一种方式
+                    是在桌面或文件夹内右键单击，选择“新建 > 从计算机上载...”。</li>
+                <li><strong>保存您的工作：</strong> 记事本和画图等应用程序可以保存您的工作。使用“文件 > 另存为...”并选择位置。强烈建议将重要工作保存到 <b>D: 驱动器</b>.</li>
+                <li><strong>删除文件：</strong> 删除的文件会被移到回收站。要永久删除它们，请清空回收站。</li>
+            </ul>
+        </div>
+    </helpcontents>
+    <script src="../res/search.js"></script>
+    <script>
+        window.onload = setupSearch;
+    </script>
+</body>
+
+</html>
