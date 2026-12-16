@@ -25,13 +25,14 @@ registerApp({
       memLine = s.querySelector("#mem-line"),
       cores = navigator.hardwareConcurrency,
       memGB = navigator.deviceMemory;
-    if (cpuLine && cores) cpuLine.textContent = `${cores} 核处理器`;
+    const cpuLabel = window.__rebornCpu?.label("zh");
+    if (cpuLine && cpuLabel) cpuLine.textContent = cpuLabel;
     if (memLine && memGB)
       memLine.textContent = `${memGB.toFixed(2)} GB 的内存`;
     else if (memLine && cores) memLine.textContent = "2.00 GB 的内存";
-    if (cpuLine && cores && navigator.userAgentData?.getHighEntropyValues)
+    if (cpuLine && navigator.userAgentData?.getHighEntropyValues)
       navigator.userAgentData
-        .getHighEntropyValues(["architecture", "bitness"])
+        .getHighEntropyValues(["architecture", "bitness", "model"])
         .then((v) => {
           const arch =
             v.architecture === "x86" && v.bitness === "64"
@@ -39,7 +40,8 @@ registerApp({
               : v.architecture === "arm" && v.bitness === "64"
                 ? "ARM64"
                 : v.architecture;
-          if (arch) cpuLine.textContent = `${cores} 核处理器 (${arch})`;
+          const lbl = window.__rebornCpu?.label("zh", arch, v.model);
+          if (lbl) cpuLine.textContent = lbl;
         })
         .catch(() => {});
     const p = s.querySelector("#support"),

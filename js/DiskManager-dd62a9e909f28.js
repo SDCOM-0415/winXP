@@ -1,6 +1,6 @@
 import {
     IDBStorage as t
-} from "./VFS/IDBStorage.js?v=3.2.16";
+} from "./VFS/IDBStorage.js?v=3.2.17";
 export class DiskManager extends EventTarget {
     storages = {};
     _isReady = !1;

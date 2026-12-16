@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.16";
+window.CURRENT_APP_VERSION = "3.2.17";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -24,12 +24,13 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             if (document.getElementById("reinstall-confirm"), !e || !o) return n();
             const cores = navigator.hardwareConcurrency,
                 memGB = navigator.deviceMemory;
-            let cpuLine = cores ? `Main Processor : ${cores} Core Processor` : "Main Processor : Intel® Pentium® 4 @ 2.80GHz";
+            const cpuLabel = window.__rebornCpu?.label("en");
+            let cpuLine = cpuLabel ? `Main Processor : ${cpuLabel}` : "Main Processor : Intel® Pentium® 4 @ 2.80GHz";
             const memLine = `Memory Testing :  ${memGB ? Math.round(memGB * 1024 * 1024) : 2097152}K OK`,
                 i = [cpuLine, memLine, "", "Detecting Pri Master ... Virtual Hard Disk C:", "Detecting Pri Slave  ... Virtual Hard Disk D:", "Detecting Sec Master ... Virtual CD/DVD E:", "Detecting Sec Slave  ... None", "", "Initializing USB Controllers ... Done", ""];
-            if (cores && navigator.userAgentData?.getHighEntropyValues)
+            if (navigator.userAgentData?.getHighEntropyValues)
                 navigator.userAgentData
-                    .getHighEntropyValues(["architecture", "bitness"])
+                    .getHighEntropyValues(["architecture", "bitness", "model"])
                     .then((v) => {
                         const arch =
                             v.architecture === "x86" && v.bitness === "64"
@@ -37,8 +38,9 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
                                 : v.architecture === "arm" && v.bitness === "64"
                                   ? "ARM64"
                                   : v.architecture;
-                        if (arch) {
-                            const updated = `Main Processor : ${cores} Core Processor (${arch})`;
+                        const lbl = window.__rebornCpu?.label("en", arch, v.model);
+                        if (lbl) {
+                            const updated = `Main Processor : ${lbl}`;
                             i[0] = updated;
                             if (t && t.innerHTML.includes(cpuLine))
                                 t.innerHTML = t.innerHTML.replace(cpuLine, updated);
