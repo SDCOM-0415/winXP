@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.24`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.25`;
                     import (a).then(a => {}).catch(a => {
                         window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                             icon: "error",
@@ -204,6 +204,10 @@
             run: null,
             sndvol32: null,
             sol: null,
+            hearts: "apps.load('hearts').then(app => { if(app && app.start) app.start() })",
+            mshearts: "apps.load('hearts').then(app => { if(app && app.start) app.start() })",
+            freecell: "apps.load('freecell').then(app => { if(app && app.start) app.start() })",
+            spider: "apps.load('spider').then(app => { if(app && app.start) app.start() })",
             startprops: null,
             taskmgr: null,
             winmine: null,

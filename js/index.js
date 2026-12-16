@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.24";
+window.CURRENT_APP_VERSION = "3.2.25";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -157,6 +157,18 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
             s.src = "res/js/ruffle/ruffle.js?v=" + window.CURRENT_APP_VERSION, s.defer = !0, document.head.appendChild(s)
         };
         "requestIdleCallback" in window ? requestIdleCallback(loadRuffle, { timeout: 4000 }) : setTimeout(loadRuffle, 2500);
+        // jsmediatags/jszip (合计约 290KB) 仅备份/压缩包/WMP 读标签时用, 空闲或首次交互再懒加载, 不挡开机。
+        let libsLoaded = !1;
+        const loadLibs = () => {
+            if (libsLoaded) return;
+            libsLoaded = !0;
+            for (const src of ["res/js/jsmediatags.min.js", "res/js/jszip.min.js"]) {
+                const s = document.createElement("script");
+                s.src = src + "?v=" + window.CURRENT_APP_VERSION, s.defer = !0, document.head.appendChild(s)
+            }
+        };
+        "requestIdleCallback" in window ? requestIdleCallback(loadLibs, { timeout: 6000 }) : setTimeout(loadLibs, 3500);
+        for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, loadLibs, { once: !0, capture: !0, passive: !0 });
         e();
         const t = localStorage.getItem("userPreferredZoom");
         if (t) document.body.style.zoom = `${t}%`;

@@ -158,7 +158,7 @@
                     s = await dm.open(n)
                 } catch {}
                 if (!s) return void utils.println(t, "找不到文件");
-                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(14)} 个文件 ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(14)} 字节`), void utils.println(t, `${String(0).padStart(14)} 个目录 ${String("2,147,483,648").padStart(14)} 可用字节`);
+                if ("file" === s.type) return utils.println(t, ` ${new Date(s.modifiedAt).toLocaleDateString()}  ${new Date(s.modifiedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} ${s.content instanceof Blob?String(s.content.size).padStart(14):String(s.content?.length||0).padStart(14)} ${s.name}`), utils.println(t, `\n${String(1).padStart(8)} 个文件 ${String(s.content instanceof Blob?s.content.size:s.content?.length||0).padStart(12)} 字节`), void utils.println(t, `${String(0).padStart(8)} 个目录 ${String("2,147,483,648").padStart(12)} 可用字节`);
                 utils.println(t, ` 驱动器 ${n.charAt(0)} 中的卷没有标签。`), utils.println(t, " 卷的序列号是 FAKE-BEEF"), utils.println(t, `\n ${n.replace(/\//g,"\\")} 的目录\n`);
                 const o = await dm.list(n);
                 let a = 0,
@@ -175,7 +175,7 @@
                         const s = e.content instanceof Blob ? e.content.size : e.content ? (new TextEncoder).encode(e.content).length : 0;
                         utils.println(t, ` ${i}  ${n} ${String(s).padStart(14)} ${e.name}`), a++, r += s
                     }
-                }), utils.println(t, `\n${String(a).padStart(14)} 个文件 ${String(r).padStart(14)} 字节`), utils.println(t, `${String(c).padStart(14)} 个目录 ${String("2,147,483,648").padStart(14)} 可用字节`)
+                }), utils.println(t, `\n${String(a).padStart(8)} 个文件 ${String(r).padStart(12)} 字节`), utils.println(t, `${String(c).padStart(8)} 个目录 ${String("2,147,483,648").padStart(12)} 可用字节`)
             },
             echo: async (t, e) => {
                 const i = utils.expandEnvVars(t, e);
