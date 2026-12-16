@@ -1,9 +1,9 @@
 import {
     DiskManager as e
-} from "./DiskManager.js";
+} from "./DiskManager.js?v=3.2.3";
 import {
     MimeTypeUtil as t
-} from "./MimeTypeUtil.js";
+} from "./MimeTypeUtil.js?v=3.2.3";
 export class StateSnapper {
     static _blobToDataURL(e) {
         return new Promise((t, o) => {
