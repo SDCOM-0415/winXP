@@ -161,7 +161,7 @@
                     }), resolveOuter(null)
                 });
                 else if ("string" == typeof appNameOrPath) {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.32`;
+                    const a = `./apps/${appNameOrPath}.js?v=3.2.33`;
                     let attempt = 0;
                     const tryImport = () => {
                         import (attempt ? `${a}&retry=${attempt}` : a).then(a => {}).catch(a => {
