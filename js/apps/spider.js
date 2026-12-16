@@ -3,7 +3,7 @@ registerApp({
   setup: async function () {
     ((this._template = document.createElement("template")),
       (this._template.innerHTML =
-        '\n        <appcontentholder class="spider">\n            <iframecontents>\n                <iframe class="embeddedAppFrame" name="spider" src="res/sites/spider/index.html?v=3.2.30">\n                </iframe>\n            </iframecontents>\n        </appcontentholder>\n    '));
+        '\n        <appcontentholder class="spider">\n            <iframecontents>\n                <iframe class="embeddedAppFrame" name="spider" src="res/sites/spider/index.html?v=3.2.31">\n                </iframe>\n            </iframecontents>\n        </appcontentholder>\n    '));
   },
   start: function () {
     var e = this._template.content.firstElementChild.cloneNode(!0),
