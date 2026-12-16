@@ -304,7 +304,7 @@ if (Date.now() < Date.parse("Jan 5 2020 23:42:42 GMT-0500")) {
 	$status_area.append($news_indicator);
 }
 
-$status_text.default = () => { $status_text.text("For Help, click Help Topics on the Help menu."); };
+$status_text.default = () => { $status_text.text("要获得帮助，请单击“帮助”菜单中的“帮助主题”。"); };
 $status_text.default();
 
 let menu_bar_outside_frame_original = false;

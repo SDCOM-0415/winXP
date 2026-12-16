@@ -212,6 +212,13 @@ export class Shell {
         await mergeDir(`${profile}/My Documents/My Music`, `${profile}/我的文档/我的音乐`);
         await mergeDir(`${profile}/My Documents/My Videos`, `${profile}/我的文档/我的视频`);
         await mergeDir(`${template}/My Documents`, `${profile}/我的文档`);
+        // 旧 VFS 兼容: 合并后删除旧英文文档目录 (含 我的文档 内的英文子目录)
+        await mergeDir(`${profile}/我的文档/My Pictures`, `${profile}/我的文档/图片收藏`);
+        await mergeDir(`${profile}/我的文档/My Music`, `${profile}/我的文档/我的音乐`);
+        await mergeDir(`${profile}/我的文档/My Videos`, `${profile}/我的文档/我的视频`);
+        for (const dir of [`${profile}/My Documents`, `${profile}/我的文档/My Pictures`, `${profile}/我的文档/My Music`, `${profile}/我的文档/My Videos`]) {
+            await dm.permanentDelete(dir).catch(() => {});
+        }
         for (const dir of ["我的文档", "Desktop", "Start Menu"]) {
             await mergeDir(`${template}/${dir}`, `${profile}/${dir}`);
         }
@@ -231,7 +238,16 @@ export class Shell {
             const items = await dm.list(dir).catch(() => []);
             const names = new Set(items.map(x => x.name));
             for (const item of items) {
-                if (/^(Web App Installer|App Market)\.lnk$/i.test(item.name)) {
+                if (/^(Web App Installer|App Market|Set Program Access and Defaults)(\.lnk)?$/i.test(item.name)) {
+                    await dm.permanentDelete(item.id).catch(() => {});
+                } else if ("Programs" === item.name && "folder" === item.type && dir.endsWith("/Programs")) {
+                    // 与中文"程序"重复的英文 Programs: 内容合并到上级后删除
+                    const existing = new Set((await dm.list(dir).catch(() => [])).map(x => x.name));
+                    for (const sub of await dm.list(item.id).catch(() => [])) {
+                        if (!existing.has(sub.name)) await dm.copy(sub.id, dir).catch(() => {});
+                    }
+                    await dm.permanentDelete(item.id).catch(() => {});
+                } else if (/^(Web App Installer|App Market)\.lnk$/i.test(item.name)) {
                     await dm.permanentDelete(item.id).catch(() => {});
                 } else if (renames[item.name] && !names.has(renames[item.name])) {
                     await dm.rename(item.id, renames[item.name]).catch(() => {});
@@ -245,10 +261,13 @@ export class Shell {
         await cleanup(`${profile}/Start Menu/Programs`, 3);
         await cleanup(`${base}/All Users/Start Menu/Programs`, 3);
         await cleanup(`${base}/All Users/Desktop`, 0);
+        await cleanup(`${profile}/Start Menu`, 0);
+        await cleanup(`${base}/All Users/Start Menu`, 0);
         // 旧 VFS 兼容: 示例图片/欢迎音乐条目缺失时补种子
         const reseed = async (vfsPath, resPath) => {
             const node = await dm.open(vfsPath).catch(() => null);
-            if (node && node.content instanceof Blob && node.content.size > 0) return;
+            const wantType = resPath.endsWith(".mp3") ? "audio/" : "image/";
+            if (node && node.content instanceof Blob && node.content.size > 0 && node.content.type.startsWith(wantType)) return;
             try {
                 const blob = await (await fetch(resPath)).blob();
                 const parent = vfsPath.substring(0, vfsPath.lastIndexOf("/"));

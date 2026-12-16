@@ -34,14 +34,14 @@
                 if ("file" !== t.type) throw new Error("Cannot open folder.");
                 const o = t.content;
                 if (!(o instanceof Blob && o.type.startsWith("image/"))) throw new Error(`"${dm.basename(a)}" is not a recognized image.`);
-                const r = dm.getVfsUrl(a);
-                n.imageElement.src = r, n.currentFilePath = a, wm.setCaption(i, `${dm.basename(a)} - Windows Picture and Fax Viewer`), n.imageElement.onload = () => {
+                const r = URL.createObjectURL(o);
+                n.imageElement.src = r, n.currentFilePath = a, wm.setCaption(i, `${dm.basename(a)} - Windows 图片和传真查看器`), n.imageElement.onload = () => {
                     n.currentRotation = 0, n.currentTranslateX = 0, n.currentTranslateY = 0, n.fitToWindow = !0, n.currentZoom = 1, e(n), n.imageElement.onload = null
                 }, n.imageElement.onerror = () => {
                     dialogHandler.spawnDialog({
                         icon: "error",
-                        title: "Image Load Error",
-                        text: `Could not display image: ${dm.basename(a)}`
+                        title: "图片加载错误",
+                        text: `无法显示图片：${dm.basename(a)}`
                     }), n.imageElement.src = "res/icons/empty.png", n.imageElement.onload = null
                 };
                 const l = dm.dirname(a),
@@ -50,9 +50,9 @@
             } catch (t) {
                 dialogHandler.spawnDialog({
                     icon: "error",
-                    title: "Image Error",
-                    text: `Could not load image "${dm.basename(a)}":<br>${t.message}`
-                }), n.imageElement.src = "res/icons/empty.png", wm.setCaption(i, "Windows Picture and Fax Viewer"), n.currentDirectoryFiles = [], n.currentIndexInDir = -1
+                    title: "图片错误",
+                    text: `无法加载图片“${dm.basename(a)}”：<br>${t.message}`
+                }), n.imageElement.src = "res/icons/empty.png", wm.setCaption(i, "Windows 图片和传真查看器"), n.currentDirectoryFiles = [], n.currentIndexInDir = -1
             }
         },
         a = async (e, a) => {
@@ -83,7 +83,7 @@
                 c = wm.createNewWindow("imgviewer", s),
                 d = wm._windows[c];
             const m = t(c);
-            return wm.setIcon(c, "imgviewer.png"), wm.setCaption(c, "Windows Picture and Fax Viewer"), wm.setSize(c, 640, 400), l ? await i(c, l) : m.imageElement.src = "res/icons/empty.png", d.querySelectorAll("imgviewcontrols li[data-action]").forEach(r => {
+            return wm.setIcon(c, "imgviewer.png"), wm.setCaption(c, "Windows 图片和传真查看器"), wm.setSize(c, 640, 400), l ? await i(c, l) : m.imageElement.src = "res/icons/empty.png", d.querySelectorAll("imgviewcontrols li[data-action]").forEach(r => {
                 switch (r.dataset.action) {
                     case "previous-image":
                         r.onclick = () => a(c, -1);

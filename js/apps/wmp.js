@@ -223,7 +223,7 @@
                     title: "Playback Error",
                     text: `No data for: "${e}".`
                 }), void(I.textContent = `No data for: ${e}`);
-                const o = dm.getVfsUrl(i);
+                const o = URL.createObjectURL(t);
                 c.songPlayableSources[c.songIndex] = o;
                 const a = sn(i || e);
                 c.currentCoverArtImage = null, "video" === a ? (v.classList.add("videomode"), U.style.display = "none", N.style.display = "block", Z && Z.clearRect(0, 0, U.width, U.height)) : (v.classList.remove("videomode"), U.style.display = "block", N.style.display = "none", t && await async function(n, i) {

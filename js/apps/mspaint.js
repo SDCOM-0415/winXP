@@ -82,10 +82,10 @@
       if (!this._hWnd) return;
       const t = this._currentVFSPath
         ? dm.basename(this._currentVFSPath)
-        : "untitled";
+        : "未命名";
       wm.setCaption(
         this._hWnd,
-        `${this._isDirtyFromPaint ? "*" : ""}${t} - Paint`,
+        `${this._isDirtyFromPaint ? "*" : ""}${t} - 画图`,
       );
     },
     sendVFSFileToJSPaint: async function (e) {
@@ -284,7 +284,7 @@
           );
       }
       const e = await wm.openFileDialog({
-        title: "Open Image - Paint",
+        title: "打开图片 - 画图",
         filters: [
           {
             name: "All Picture Files",
@@ -314,7 +314,7 @@
       if (
         ((!a && o) ||
           (o = await wm.saveFileDialog({
-            title: (a ? "Save As" : "Save") + " - Paint",
+            title: (a ? "另存为" : "保存") + " - 画图",
             defaultName:
               n ||
               (this._currentVFSPath
@@ -373,7 +373,7 @@
       return new Promise((t) => {
         const e = this._currentVFSPath
           ? dm.basename(this._currentVFSPath)
-          : "untitled";
+          : "未命名";
         dialogHandler.spawnDialog({
           title: "画图",
           text: `Save changes to ${e}?`,
