@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.26";
+window.CURRENT_APP_VERSION = "3.2.27";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {
@@ -149,7 +149,7 @@ n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
         if ("serviceWorker" in navigator) {
             // 不再因 controllerchange 整页重载: 资源 URL 带版本号, 新 SW 接管后后续请求走新缓存即可,
             // 旧逻辑会在每次发版后首访中途重载一遍, 等于开机两次。
-            navigator.serviceWorker.register("/sw.js?v=" + window.CURRENT_APP_VERSION).catch(() => {})
+            navigator.serviceWorker.register("/sw.js").catch(() => {})
         }
         // Ruffle (约 500KB) 主文档无直接消费者 (巡游页 iframe 自行加载), 空闲时再懒加载, 不挡开机。
         const loadRuffle = () => {
