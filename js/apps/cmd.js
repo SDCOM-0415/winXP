@@ -1,6 +1,6 @@
 (function() {
     const cmdTemplate = '\n        <appcontentholder>\n            <div class="cmd-main cmd-bg-0 cmd-fg-7">\n                <div class="cmd-backlog">\n                </div>\n            </div>\n        </appcontentholder>\n    ',
-        cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, Monaco, monospace;\n            font-size: 14px;\n            line-height: 12px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            height: 12px;\n            white-space: pre;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
+        cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, SimSun, Monaco, monospace;\n            font-size: 14px;\n            line-height: 14px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            min-height: 14px;\n            white-space: pre-wrap;\n            word-break: break-all;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
         VERSION_STR = "Microsoft Windows XP [Version 5.1.2600]",
         COPYRIGHT_STR = "(C) Copyright 1985-2001 Microsoft Corp.",
         initializeCmdState = (t, e) => {
@@ -149,7 +149,7 @@
                 }
             },
             dir: async (t, e) => {
-                const i = utils.parseArgs(e)[0] || "",
+                const i = utils.parseArgs(e).filter(a => !a.startsWith("/"))[0] || "",
                     n = i ? utils.resolvePath(t, i) : t.currentPath;
                 let s;
                 try {
@@ -429,7 +429,8 @@
         const expandedLine = utils.expandEnvVars(state, line),
             commandParts = expandedLine.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
         if (0 === commandParts.length) return;
-        const commandName = commandParts[0].replace(/"/g, "").toLowerCase(),
+        let commandName = commandParts[0].replace(/"/g, "").toLowerCase();
+        if (commandName.startsWith("cd..")) { commandParts.splice(1, 0, ".."); commandName = "cd"; } else if (commandName.startsWith("cd\\")) { commandParts.splice(1, 0, commandName.slice(2)); commandName = "cd"; }
             args = commandParts.slice(1).map(t => t.replace(/"/g, "")).join(" ");
         if ("format" === commandName && args.toLowerCase().trim().startsWith("c:")) window.apps && "function" == typeof window.apps.load && apps.load("bsod", {
             file: "format.com",
@@ -545,7 +546,7 @@
             const s = document.createElement("span");
             return s.classList.add("cmd-editor"), s.contentEditable = !0, n.editorElement = s, utils.println(n, VERSION_STR), utils.println(n, COPYRIGHT_STR), utils.newLine(n), utils.printPrompt(n), n.editorElement && n.editorElement.focus(), n._eventListenersAttached || (n.mainElement.addEventListener("click", t => {
                 const i = getCmdState(e);
-                i && i.editorElement && (t.target === i.mainElement || t.target === i.backlogElement) && i.editorElement.focus()
+                i && i.editorElement && !String(window.getSelection() || "") && (i.editorElement.focus(), (() => { const r = document.createRange(), sel = window.getSelection(); try { r.selectNodeContents(i.editorElement); r.collapse(!1); sel.removeAllRanges(); sel.addRange(r) } catch (t) {} })())
             }), i._boundKeydownHandler = t => keydownHandler(t), n.mainElement.addEventListener("keydown", i._boundKeydownHandler), n._eventListenersAttached = !0), i.addEventListener("wm:windowClosed", () => {
                 const t = getCmdState(e);
                 t && i._boundKeydownHandler && t.mainElement.removeEventListener("keydown", i._boundKeydownHandler), i._cmdState && delete i._cmdState

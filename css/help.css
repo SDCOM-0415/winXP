@@ -354,3 +354,27 @@ helpcontents#credits listwrapper.externalcredits section h1 {
 helpcontents#credits h1:nth-of-type(2) {
     margin-top: 50px
 }
+/* 中文排版修正：原 CSS 按英文固定高度/浮动定位，中文行高与宽度不同导致错位 */
+body { font-family: Tahoma, SimSun, "宋体", sans-serif; line-height: 1.6; }
+helpheader { height: auto; min-height: 48px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; box-sizing: border-box; }
+helpheader h2 { font-size: 14px; margin: 0; }
+helpheader input { height: 21px; box-sizing: border-box; }
+helpheader #go { transform: none; vertical-align: middle; }
+helpheader span { float: none; }
+helpheader span#titletext { font-size: 20px; margin-left: auto; line-height: 1.2; }
+helpheader span#subtext { width: 100%; text-align: right; line-height: 1.2; }
+helpheader .icon { float: none; margin: 0; }
+helpheader br { display: none; }
+helpcontents { height: auto; min-height: calc(100vh - 90px); grid-template-columns: minmax(180px, 38%) 1fr; gap: 24px; box-sizing: border-box; }
+helpcontents h1 { font-size: 16px; line-height: 1.4; margin-bottom: 8px; }
+helpcontents p { margin: 0 0 10px; }
+helpcontents #leftcol ul { padding: 4px 0 12px; list-style: none; }
+helpcontents #leftcol ul li { display: flex; align-items: center; gap: 8px; padding: 4px 0; line-height: 1.4; }
+helpcontents #leftcol ul li img { width: 24px; height: 24px; flex-shrink: 0; }
+helpcontents#updates { padding: 16px 24px; }
+helpcontents#updates section { width: auto; max-width: 640px; }
+helpcontents#updates section:first-of-type h1:after { content: " - 最新"; }
+helpcontents#updates section ul usericon { float: none; transform: none; margin: 8px 0; }
+helpcontents#appslist listwrapper, helpcontents#credits listwrapper { grid-auto-rows: auto; }
+helpcontents#appslist section, helpcontents#credits section { min-height: 100px; box-sizing: border-box; }
+helpcontents#appslist section h1, helpcontents#credits listwrapper.externalcredits section h1 { white-space: normal; overflow: visible; text-overflow: clip; font-size: 15px; }
