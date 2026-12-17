@@ -332,7 +332,11 @@
             this._usedPIDs.push(s), i.id = `${t}-${s}`, t.split(" ").forEach(t => {
                 t && i.classList.add(t)
             }), n.parent && i.setAttribute("parent", n.parent);
-            if (n.messageDialog) i.classList.add("wm-message-dialog");
+            if (n.messageDialog) {
+                i.classList.add("wm-message-dialog");
+                // 消息框没有内嵌页面；失焦后也不能覆盖按钮的点击区域。
+                i.querySelector(".iframe-focus-overlay")?.remove();
+            }
             const o = i.querySelector("appcontents");
             e instanceof Node ? o.appendChild(e) : o.innerHTML = e;
             const a = this._windowspace || this._desktop ?.querySelector("scene_windowspace");
@@ -725,7 +729,7 @@
         getOwnedMessage: function(id) {
             for (let index = this._windowStack.length - 1; index >= 0; index--) {
                 const win = this._windows[this._windowStack[index]];
-                if (win?.getAttribute("parent") === id && win.matches(".wm-message-dialog:not(.minimized)")) return win;
+                if (win && win.getAttribute("parent") === id && win.matches(".wm-message-dialog:not(.minimized)")) return win;
             }
             return null
         },
