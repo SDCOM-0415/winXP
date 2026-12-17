@@ -22,13 +22,11 @@ export default (function () {
   let s = {},
     a = {},
     l = !1;
-  const i = [
-    "Luna.theme",
-    "Royale.theme",
-    "Zune.theme",
-    "Watercolor.theme",
-    "Windows Classic.theme",
-  ];
+  // 虚拟磁盘还保留着旧 .theme 文件；这里只列出随项目提供的可用样式。
+  const availableSchemes = {
+    luna: ["blue", "homestead", "metallic"],
+    classic: ["winclassic", "winstandard"],
+  };
   async function r(e) {
     if (!e || "none" === e || "null" === e) return null;
     try {
@@ -156,7 +154,7 @@ export default (function () {
       s = e.querySelector("#selectColorScheme"),
       l = themehandler.getThemesData();
     o.innerHTML = "";
-    for (const e in l) {
+    for (const e of Object.keys(availableSchemes)) {
       const t = document.createElement("option");
       ((t.value = e), (t.textContent = l[e].name), o.appendChild(t));
     }
@@ -165,24 +163,21 @@ export default (function () {
         a = l[e];
       if (((s.innerHTML = ""), a && a.schemes)) {
         s.disabled = !1;
-        for (const e in a.schemes) {
+        for (const e of availableSchemes[o.value]) {
           const t = document.createElement("option");
           ((t.value = e), (t.textContent = a.schemes[e]), s.appendChild(t));
         }
-        e === t && a.schemes[n]
+        e === t && availableSchemes[e].includes(n)
           ? (s.value = n)
-          : Object.keys(a.schemes).length > 0
-            ? (s.value = Object.keys(a.schemes)[0])
-            : (s.value = "");
+          : (s.value = availableSchemes[e][0]);
       } else ((s.disabled = !0), (s.innerHTML = ""));
     }
-    (l[t] || (t = "luna"),
+    (Object.hasOwn(availableSchemes, t) || (t = "luna"),
       (o.value = t),
       (o.onchange = async () => {
         (i(),
           (a.mainTheme = o.value),
           (a.colorScheme = s.value),
-          delete a.appliedThemeFile,
           await c(e, a.mainTheme, a.colorScheme, !1),
           await c(e, a.mainTheme, a.colorScheme, !0),
           g(e));
@@ -190,7 +185,6 @@ export default (function () {
       (s.onchange = async () => {
         ((a.mainTheme = o.value),
           (a.colorScheme = s.value),
-          delete a.appliedThemeFile,
           await c(e, a.mainTheme, a.colorScheme, !1),
           await c(e, a.mainTheme, a.colorScheme, !0),
           g(e));
@@ -237,7 +231,7 @@ export default (function () {
       k = e.querySelector("#selectScreensaver"),
       x = e.querySelector("#screensaverDelayInput"),
       $ = e.querySelector("#onResumeLogonCheckbox");
-    (await (async function (e) {
+    ((function (e) {
       const t = e.querySelector('select[name="themeSelector"]');
       t.innerHTML = "";
       const n = document.createElement("option");
@@ -253,22 +247,6 @@ export default (function () {
         const opt = document.createElement("option");
         ((opt.value = value), (opt.textContent = label), t.appendChild(opt));
       });
-      try {
-        const e = await dm.list("C:/WINDOWS/Resources/Themes/");
-        for (const n of e)
-          if (i.includes(n.name) && n.name.toLowerCase().endsWith(".theme")) {
-            const e = document.createElement("option");
-            ((e.value = n.id),
-              (e.textContent = n.name.substring(0, n.name.lastIndexOf("."))),
-              t.appendChild(e));
-          }
-      } catch (e) {
-        const n = document.createElement("option");
-        ((n.value = "error"),
-          (n.textContent = "加载主题时出错"),
-          (n.disabled = !0),
-          t.appendChild(n));
-      }
       ["moreonline", "browse"].forEach((e) => {
         const n = document.createElement("option");
         ((n.value = e),
@@ -277,18 +255,8 @@ export default (function () {
           (n.disabled = !0),
           t.appendChild(n));
       });
-      const o = `user_${shell._currentUser}`;
-      ((s.appliedThemeFile = localStorage.getItem(`${o}.appliedThemeFile`)),
-        s.appliedThemeFile &&
-        t.querySelector(`option[value="${CSS.escape(s.appliedThemeFile)}"]`)
-          ? (t.value = s.appliedThemeFile)
-          : ((t.value =
-              "classic" === s.mainTheme
-                ? "builtin:classic:winclassic"
-                : ["blue", "homestead", "metallic"].includes(s.colorScheme)
-                  ? `builtin:luna:${s.colorScheme}`
-                  : "current"),
-            (s.appliedThemeFile = "current")));
+      const selected = `builtin:${s.mainTheme}:${s.colorScheme}`;
+      t.value = Array.from(t.options).some(option => option.value === selected) ? selected : "current";
     })(e),
       u(e, s.mainTheme, s.colorScheme),
       S && (S.value = s.wpMode),
@@ -493,42 +461,16 @@ export default (function () {
       localStorage.setItem(`${t}.desktopBgColor`, n.desktopBgColor);
     const o = void 0 !== n.wallpaper ? n.wallpaper : s.wallpaper,
       i = void 0 !== n.wpMode ? n.wpMode : s.wpMode;
-    let r;
-    if (
-      ("none" === o || null === o
-        ? (r = n.desktopBgColor || s.desktopBgColor)
-        : ((r =
-            themehandler._currentThemeCSSDesktopColor ||
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--desktop")
-              .trim()),
-          "center" === i && (r = n.desktopBgColor || s.desktopBgColor)),
-      n.appliedThemeFile && "current" !== n.appliedThemeFile)
-    ) {
-      const t = await dm.open(n.appliedThemeFile);
-      if (t && t.content) {
-        let o = t.content instanceof Blob ? await t.content.text() : t.content;
-        try {
-          const t = JSON.parse(o);
-          if (t.action) {
-            const o = await themehandler.evalThemeFileAction(
-              t.action,
-              n.appliedThemeFile,
-            );
-            u(e, o.themeKey, o.schemeKey);
-          }
-        } catch (e) {}
-      }
-    } else
-      (n.mainTheme &&
-        n.colorScheme &&
-        (await themehandler.changeTheme(n.mainTheme, n.colorScheme)),
-        (void 0 === n.wallpaper && void 0 === n.wpMode) ||
-          (o.startsWith("C:/") || o.startsWith("D:/") || o.startsWith("E:/")
-            ? localStorage.setItem(`${t}.customWallpaperPath`, o)
-            : "none" !== o &&
-              localStorage.removeItem(`${t}.customWallpaperPath`),
-          await themehandler.changeWallpaper(o, i, r)));
+    if (n.mainTheme && n.colorScheme) await themehandler.changeTheme(n.mainTheme, n.colorScheme);
+    if (n.wallpaper !== undefined || n.wpMode !== undefined) {
+      const r = !o || o === "none" || i === "center"
+        ? n.desktopBgColor || s.desktopBgColor
+        : themehandler._currentThemeCSSDesktopColor ||
+          getComputedStyle(document.documentElement).getPropertyValue("--desktop").trim();
+      if (/^[CDE]:\//.test(o)) localStorage.setItem(`${t}.customWallpaperPath`, o);
+      else if (o !== "none") localStorage.removeItem(`${t}.customWallpaperPath`);
+      await themehandler.changeWallpaper(o, i, r);
+    }
     (void 0 !== n.zoom &&
       ((document.body.style.zoom = `${n.zoom}%`),
       localStorage.setItem("userPreferredZoom", n.zoom.toString())),
@@ -711,38 +653,7 @@ export default (function () {
             .querySelector("#tab_desktop scrollbox#wallpaperList")
             .querySelector("li.highlighted");
           t && "none" === t.getAttribute("path") && (await h(n, "none"));
-          let o = "current";
-          const s = n.querySelector('select[name="themeSelector"]');
-          s && (o = s.value);
-          let l = "stock-wallpapers/Bliss.jpg",
-            i = "stretch";
-          const r = `user_${shell._currentUser}`;
-          if ("current" === o) {
-            l =
-              localStorage.getItem(`${r}.userWallpaper`) ||
-              "stock-wallpapers/Bliss.jpg";
-            const e = localStorage.getItem(`${r}.customWallpaperPath`);
-            (e && l === e && (l = e),
-              (i =
-                localStorage.getItem(`${r}.userWallpaperMode`) || "stretch"));
-          } else if (o && "error" !== o && "moreonline" !== o && "browse" !== o)
-            try {
-              const e = await dm.open(o);
-              if (e && e.content) {
-                let t =
-                  e.content instanceof Blob
-                    ? await e.content.text()
-                    : e.content;
-                const n = JSON.parse(t);
-                if (n.action) {
-                  const e = n.action.match(
-                    /themehandler\.changeWallpaper\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]/,
-                  );
-                  e && ((l = e[1]), (i = e[2]));
-                }
-              }
-            } catch (e) {}
-          await p(n, l, i, e, !0);
+          await p(n, a.wallpaper || s.wallpaper, a.wpMode || s.wpMode, e, !0);
           const d = n.querySelector("#selectMainTheme").value,
             u = n.querySelector("#selectColorScheme").value;
           await c(n, d, u, !1);
@@ -791,8 +702,7 @@ export default (function () {
           if (e.startsWith("builtin:")) {
             const [, mainTheme, colorScheme] = e.split(":");
             ((a.mainTheme = mainTheme),
-              (a.colorScheme = colorScheme),
-              delete a.appliedThemeFile);
+              (a.colorScheme = colorScheme));
             const wp = a.wallpaper || s.wallpaper,
               mode = a.wpMode || s.wpMode,
               bg =
@@ -812,92 +722,14 @@ export default (function () {
               g(n));
             return;
           }
-          if (["current", "moreonline", "browse", "error"].includes(e)) {
-            if ("current" === e) {
-              (delete a.appliedThemeFile,
-                delete a.mainTheme,
-                delete a.colorScheme,
-                await d(n));
-              const [e, t] = themehandler.getTheme();
-              (u(n, e, t), await c(n, e, t, !1));
-            }
-            return;
+          if (e === "current") {
+            delete a.mainTheme;
+            delete a.colorScheme;
+            await d(n);
+            const [main, scheme] = themehandler.getTheme();
+            u(n, main, scheme);
+            await c(n, main, scheme, false);
           }
-          ((a.appliedThemeFile = e),
-            delete a.mainTheme,
-            delete a.colorScheme,
-            delete a.wallpaper,
-            delete a.desktopBgColor);
-          const t = await dm.open(e);
-          if (t?.content) {
-            let e =
-              t.content instanceof Blob ? await t.content.text() : t.content;
-            try {
-              const t = JSON.parse(e);
-              t.action &&
-                (await (async function (e, t) {
-                  let n = "luna",
-                    o = "blue",
-                    s = "stock-wallpapers/Bliss.jpg",
-                    a = "stretch",
-                    l =
-                      themehandler._currentThemeCSSDesktopColor ||
-                      getComputedStyle(document.documentElement)
-                        .getPropertyValue("--desktop")
-                        .trim();
-                  const i = t.match(
-                    /themehandler\.changeTheme\s*\(\s*['"]([^'"]+)['"]\s*(?:,\s*['"]([^'"]+)['"])?\s*\)/,
-                  );
-                  if (i) {
-                    ((n = i[1]), (o = i[2] || null));
-                    const e = themehandler.getThemesData()[n];
-                    if (
-                      (!o &&
-                        e &&
-                        ("classic" === n
-                          ? (o = "winclassic")
-                          : "luna" === n
-                            ? (o = "blue")
-                            : "royale" === n
-                              ? (o = "royale")
-                              : "zune" === n
-                                ? (o = "zune")
-                                : "watercolor" === n
-                                  ? (o = "watercolor")
-                                  : e.schemes &&
-                                    (o = Object.keys(e.schemes)[0])),
-                      e && o && e.schemes[o])
-                    ) {
-                      const t = document.createElement("link");
-                      let n = e.cssFolder;
-                      t.href = `css/${n}/${o}.css?v=3.2.41`;
-                      try {
-                        const e = await fetch(t.href);
-                        if (e.ok) {
-                          const t = (await e.text()).match(
-                            /--desktop\s*:\s*([^;\}]+)/,
-                          );
-                          t && t[1] && (l = t[1].trim());
-                        }
-                      } catch (e) {}
-                    }
-                  }
-                  const r = t.match(
-                    /themehandler\.changeWallpaper\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"](?:,\s*['"]([^'"]*)['"])?\s*\)/,
-                  );
-                  (r
-                    ? ((s = r[1]), (a = r[2]), r[3] && (l = r[3]))
-                    : (t.includes("themehandler.changeWallpaper('none'") ||
-                        t.includes("themehandler.changeWallpaper();")) &&
-                      (s = "none"),
-                    await c(e, n, o, !0),
-                    await p(e, s, a, l, !0),
-                    u(e, n, o),
-                    await c(e, n, o, !1));
-                })(n, t.action));
-            } catch (e) {}
-          }
-          g(n);
         }),
         (n.querySelector("#selectResolution").oninput = () =>
           b(n, n.querySelector("#selectResolution"))),
