@@ -1,5 +1,5 @@
-/* 鼠标指针方案：默认 XP 方案不注入任何覆盖，完全沿用现有 PNG 光标+热点规则；
-   其余方案以内联 SVG 光标覆盖默认/链接/文本三类指针，调整大小与后台忙碌指针保持原素材不变。 */
+/* 鼠标指针方案：顶层沿用 XP 原素材，同源子文档补齐不继承的默认指针。
+   其他方案只替换普通、链接和文本指针，不接管画布、拖动和调整大小。 */
 (function () {
     const schemes = {
         xp: { name: "Windows XP（默认）", fill: null, stroke: null, size: 32 },
@@ -25,63 +25,62 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
-    function cssForScheme(scheme) {
-        if (!schemes[scheme] || scheme === "xp") return "";
-        const def = svgCursor("default", scheme);
-        const link = svgCursor("link", scheme);
-        const beam = svgCursor("beam", scheme);
+    function cssForScheme(scheme, embedded = false) {
+        if (!Object.hasOwn(schemes, scheme)) scheme = "xp";
         const scale = schemes[scheme].size / 24;
-        const hx = Math.round(4 * scale), hy = Math.round(2 * scale);
-        const lx = Math.round(12 * scale), ly = Math.round(2 * scale);
-        const bx = Math.round(12 * scale), by = Math.round(12 * scale);
+        // Blob、about:blank 等子页面没有可用的相对基址，必须使用桌面资源的绝对地址。
+        const base = new URL("/res/ui/cursors/", window.location.href).href;
+        function cursor(name, fallback, x, y, svgX, svgY) {
+            if (scheme === "xp") return `url("${base}${name}.png") ${x} ${y}, url("${base}${name}.cur"), ${fallback}`;
+            return `${svgCursor(name, scheme)} ${Math.round(svgX * scale)} ${Math.round(svgY * scale)}, ${fallback}`;
+        }
+        const vars = `:root {
+            --xp-cursor-default: ${cursor("default", "default", 0, 0, 4, 2)};
+            --xp-cursor-pointer: ${cursor("link", "pointer", 4, 0, 12, 2)};
+            --xp-cursor-text: ${cursor("beam", "text", 4, 9, 12, 12)};
+        }`;
+        if (scheme === "xp" && !embedded) return vars;
+
+        // 默认方案使用低优先级规则，保留应用自己的绘图光标、拖动光标和 cursor:none。
+        function rule(selector, kind) {
+            if (scheme === "xp") return `:where(${selector}) { cursor: var(--xp-cursor-${kind}); }`;
+            // 画图等应用在拖动时临时设置内联光标，切换方案后仍应生效。
+            if (embedded) selector = `:where(:is(${selector}):not([style*="cursor:" i]))`;
+            return `${selector} { cursor: var(--xp-cursor-${kind}) !important; }`;
+        }
         return [
-            `html, body, select, input[type=checkbox], input[type=radio] { cursor: ${def} ${hx} ${hy}, default !important; }`,
-            `a, a *, button, button *, winbutton, winbutton *, softbutton, softbutton *, input[type=button], input[type=submit], input[type=reset], [role=button] { cursor: ${link} ${lx} ${ly}, pointer !important; }`,
-            `#inputmezo, .cmd-main, [contenteditable=true], input[type=number], input[type=password], input[type=text], inputfield, textarea { cursor: ${beam} ${bx} ${by}, text !important; }`,
-            /* 屏保运行时保持隐藏指针，不被方案覆盖 */
-            `#screensaver-active-container, #screensaver-active-container * { cursor: none !important; }`
+            vars,
+            rule("html, body, select, input[type=checkbox], input[type=radio]", "default"),
+            rule("a, a *, button, button *, winbutton, winbutton *, softbutton, softbutton *, input[type=button], input[type=submit], input[type=reset], [role=button]", "pointer"),
+            rule("#inputmezo, .cmd-main, [contenteditable=true], input:not([type]), input[type=number], input[type=password], input[type=text], input[type=search], input[type=email], input[type=url], inputfield, textarea", "text"),
+            "#screensaver-active-container, #screensaver-active-container * { cursor: none !important; }"
         ].join("\n");
     }
 
     let current = "xp";
-    let observer = null;
+
+    function applyFrame(frame) {
+        if (frame.closest("#screensaver-active-container, #screensaverpreview")) return;
+        // 跨域和不透明来源的子文档不可访问，交给原网页自行处理。
+        const doc = frame.contentDocument;
+        if (doc?.head) injectInto(doc);
+    }
+
+    function onLoad(event) {
+        if (event.target.localName === "iframe") applyFrame(event.target);
+    }
 
     function injectInto(doc) {
-        try {
-            if (!doc || !doc.head) return;
-            let el = doc.getElementById("cursor-scheme-style");
-            const css = cssForScheme(current);
-            if (!css) { el && el.remove(); return; }
-            if (!el) {
-                el = doc.createElement("style");
-                el.id = "cursor-scheme-style";
-                doc.head.appendChild(el);
-            }
-            el.textContent = css;
-        } catch (e) { /* 跨域 iframe 静默跳过 */ }
-    }
-
-    function injectAllIframes() {
-        document.querySelectorAll("iframe").forEach(frame => {
-            try { injectInto(frame.contentDocument); } catch (e) {}
-        });
-    }
-
-    function watchIframes() {
-        if (observer || typeof MutationObserver === "undefined") return;
-        observer = new MutationObserver(mutations => {
-            for (const m of mutations) {
-                m.addedNodes.forEach(node => {
-                    if (node.nodeType !== 1) return;
-                    const frames = node.tagName === "IFRAME" ? [node] : node.querySelectorAll ? node.querySelectorAll("iframe") : [];
-                    frames.forEach(frame => {
-                        frame.addEventListener("load", () => { try { injectInto(frame.contentDocument); } catch (e) {} });
-                        try { injectInto(frame.contentDocument); } catch (e) {}
-                    });
-                });
-            }
-        });
-        observer.observe(document.documentElement, { childList: true, subtree: true });
+        let style = doc.head.querySelector("style#cursor-scheme-style");
+        if (!style) {
+            style = doc.createElement("style");
+            style.id = "cursor-scheme-style";
+            doc.head.appendChild(style);
+        }
+        style.textContent = cssForScheme(current, doc !== document);
+        // load 不冒泡；捕获同一 iframe 的后续导航，也兼顾写字板等嵌套编辑器。
+        doc.addEventListener("load", onLoad, true);
+        doc.querySelectorAll("iframe").forEach(applyFrame);
     }
 
     window.cursorhandler = {
@@ -90,16 +89,14 @@
         getScheme: function (user) {
             const u = user || (window.shell && shell._currentUser) || "default";
             const v = localStorage.getItem(`user_${u}.cursorScheme`);
-            return schemes[v] ? v : "xp";
+            return Object.hasOwn(schemes, v) ? v : "xp";
         },
         applyScheme: function (scheme, user) {
-            if (!schemes[scheme]) scheme = "xp";
+            if (!Object.hasOwn(schemes, scheme)) scheme = "xp";
             current = scheme;
             const u = user || (window.shell && shell._currentUser);
             if (u) localStorage.setItem(`user_${u}.cursorScheme`, scheme);
             injectInto(document);
-            injectAllIframes();
-            watchIframes();
             return scheme;
         },
         applyForUser: function (user) {
