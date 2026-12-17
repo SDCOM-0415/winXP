@@ -513,7 +513,7 @@ export class Explorer {
         desktop.addEventListener("pointerdown", this._beginIconDrag, true);
         desktop.addEventListener("keydown", this._deleteDesktopSelection)
     }
-    _deleteDesktopSelection = event => {
+    _deleteDesktopSelection = async event => {
         if (event.key !== "Delete" || event.defaultPrevented || event.repeat || event.isComposing ||
             event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
         const desktop = event.currentTarget, icon = event.target;
@@ -525,7 +525,11 @@ export class Explorer {
         const path = icon.dataset.filePath;
         if (!path || dm.dirname(path) !== `${DiskManager.USER_PROFILES_BASE_PATH}/${shell._currentUser}/Desktop`) return;
         event.preventDefault();
-        this._handleDelete(path)
+        await this._handleDelete(path);
+        // 取消后允许直接再按 Delete；切换窗口或刷新桌面后不能抢回焦点。
+        if (desktop === wm._desktop && icon.isConnected && icon.classList.contains("selected") &&
+            document.activeElement === document.body && !desktop.querySelector("app:not(.inactive, .minimized)"))
+            icon.focus({preventScroll: true})
     };
     _iconDragHit({ clientX, clientY }) {
         const hit = document.elementFromPoint(clientX, clientY);

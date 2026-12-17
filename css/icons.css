@@ -76,6 +76,11 @@ scene_iconspace fsicon icontitle[contenteditable=true] {
     padding: 1px 2px
 }
 
+/* 选中时已在标题上绘制 XP 虚线框，不叠加浏览器的整块焦点框。 */
+scene_iconspace fsicon.selected:focus {
+    outline: none
+}
+
 scene_iconspace fsicon.selected icontitle,
 scene_iconspace fsicon:active icontitle {
     background-color: #0b61ff;
