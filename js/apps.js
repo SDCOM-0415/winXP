@@ -43,7 +43,7 @@
         if (app) await app.start(options);
     }
     const shortcutApps = [
-        "appwiz", "calc", "cmd", "desk", "fakeformat", "freecell", "genius", "gonnacry",
+        "appwiz", "calc", "charmap", "cleanmgr", "cmd", "desk", "dfrg", "fakeformat", "freecell", "genius", "gonnacry",
         "hearts", "help", "hotdog", "iexplore", "logonprompt", "migwiz", "msnmsgr",
         "mspaint", "notepad", "ntbackup", "outlook", "pinball", "regedit", "repl",
         "sndrec32", "sndvol32", "sol", "spider", "systemprops", "taskmgr", "tbd",
@@ -151,8 +151,10 @@
         },
         load: async function(appNameOrPath, appOptions = null) {
             if (typeof appNameOrPath !== "string") return null;
-            // CMD、START 和“运行”共用同一个版本对话框，模块名不带 .exe。
-            if (/^winver(?:\.exe)?$/i.test(appNameOrPath)) appNameOrPath = "winver";
+            // CMD、START 和“运行”使用相同的系统工具模块名。
+            if (/^(?:winver|charmap|cleanmgr|dfrg)(?:\.exe)?$/i.test(appNameOrPath)) {
+                appNameOrPath = appNameOrPath.toLowerCase().replace(/\.exe$/, "");
+            } else if (/^dfrg\.msc$/i.test(appNameOrPath)) appNameOrPath = "dfrg";
             // 虚拟磁盘只提供数据，不能充当脚本或模块来源。
             if (/^[A-Za-z]:\//.test(appNameOrPath)) {
                 try {
@@ -182,6 +184,12 @@
         defaultAction: {
             accessprops: null,
             calc: null,
+            charmap: null,
+            "charmap.exe": null,
+            cleanmgr: null,
+            "cleanmgr.exe": null,
+            dfrg: null,
+            "dfrg.msc": null,
             cmd: "apps.load('cmd').then(app => { if(app && app.start) app.start() })",
             console: null,
             control: null,
@@ -221,6 +229,6 @@
             ntbackup: "apps.load('ntbackup').then(app => { if(app) app.start(); })",
             migwiz: "apps.load('migwiz').then(app => { if(app) app.start(); })"
         },
-        singleInstance: ["accessprops", "desk", "mouseprops", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller-disabled"]
+        singleInstance: ["accessprops", "cleanmgr", "desk", "mouseprops", "soundprops", "displayprops", "folderopt", "startprops", "sndvol32", "wmp", "taskmgr", "regedit", "appwiz", "webappinstaller-disabled"]
     }
 })();

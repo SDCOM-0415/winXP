@@ -76,7 +76,7 @@ export default (function () {
         if (/^[a-z]:[\\/].+\.(exe|cpl)$/i.test(command)) {
           return apps.load(command.replace(/\\/g, "/"), { onInvalidPath: () => showRunError(command) });
         }
-        const name = command.toLowerCase().replace(/\.exe$/, "");
+        const name = /^dfrg\.msc$/i.test(command) ? "dfrg" : command.toLowerCase().replace(/\.exe$/, "");
         const action = Object.hasOwn(apps.defaultAction, name) && apps.defaultAction[name];
         if (action && action !== "return false") return eval(action);
         if (!apps.hasAppModule(name) || action === "return false") return showRunError(command);

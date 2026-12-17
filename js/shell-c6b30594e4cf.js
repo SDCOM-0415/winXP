@@ -311,6 +311,30 @@ export class Shell {
                 localStorage.setItem("gamesShortcutsSeeded324", "true");
             } catch (e) {}
         }
+        // 兼容空的系统程序占位文件；不覆盖已编辑文件，也不重建用户删除的快捷方式。
+        try {
+            const tools = [
+                ["字符映射表", "charmap", "font.png"],
+                ["磁盘清理", "cleanmgr", "diskclean.png"],
+                ["磁盘碎片整理程序", "dfrg", "drive.png"]
+            ];
+            const dir = `${base}/All Users/Start Menu/Programs/附件/系统工具`;
+            const seed = !localStorage.getItem("systemToolsSeeded342") && (await dm.open(dir))?.type === "folder";
+            for (const [title, id, icon] of tools) {
+                const content = JSON.stringify({ action: `app:${id}`, icon });
+                const options = { metadata: { icon }, suppressEvents: true };
+                const link = `${dir}/${title}.lnk`;
+                if (seed && !await dm.open(link)) await dm.writeFile(link, content, options);
+                if (id !== "dfrg") {
+                    const exe = `C:/WINDOWS/system32/${id}.exe`;
+                    const node = await dm.open(exe);
+                    if (node?.type === "file" && node.content === "") await dm.writeFile(exe, content, options);
+                }
+            }
+            if (seed) localStorage.setItem("systemToolsSeeded342", "true");
+        } catch (error) {
+            console.warn("系统工具快捷方式未能初始化。", error);
+        }
         // 旧 VFS 兼容: 示例图片/欢迎音乐条目缺失时补种子
         const reseed = async (vfsPath, resPath) => {
             const node = await dm.open(vfsPath).catch(() => null);
