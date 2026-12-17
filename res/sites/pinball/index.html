@@ -13,6 +13,12 @@
             overflow: hidden
         }
 
+        /* SDL 会将默认指针写入行内样式。只恢复普通箭头，保留游戏隐藏等状态。 */
+        canvas[style*="cursor: default;"],
+        canvas[style*="cursor: auto;"] {
+            cursor: inherit !important;
+        }
+
         canvas {
             position: fixed;
             left: 0;
