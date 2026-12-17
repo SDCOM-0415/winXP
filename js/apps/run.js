@@ -26,9 +26,9 @@ export default (function () {
         if (window.apps.defaultAction.hasOwnProperty(runInput))
           return apps.defaultAction[runInput]
             ? (eval(apps.defaultAction[runInput]), void wm.closeWindow(hWnd))
-            : (apps.load(runInput).then((n) => n.start()),
+            : (apps.load(runInput).then((n) => n?.start()),
               void wm.closeWindow(hWnd));
-        (apps.load(runInput).then((n) => n.start()),
+        (apps.load(runInput).then((n) => n?.start()),
           wm.closeWindow(hWnd),
           wm.closeWindow(hWnd));
       }
