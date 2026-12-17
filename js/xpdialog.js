@@ -99,8 +99,8 @@
         buttons: opts.buttons.map(function (b) {
           return [b.label, function (e) {
             var app = e.target.closest("app");
-            if (app) wm.closeWindow(app.id);
             finish(b.value);
+            if (app) wm.closeWindow(app.id);
           }];
         })
       });
@@ -113,10 +113,10 @@
       }
       function onKey(e) {
         // 后台窗口不能吞掉前台输入；一次按键也只能关闭最前面的一个消息框。
-        if (e.defaultPrevented || e.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+        if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (e.key !== "Enter" && e.key !== "Escape")) return;
         if (!win || win.matches(".inactive, .minimized") || !win.getClientRects().length) return;
-        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons.find(function (b) { return b.default; }).value); }
-        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons[opts.buttons.length - 1].value); }
+        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(opts.buttons.find(function (b) { return b.default; }).value); wm.closeWindow(id); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(opts.buttons[opts.buttons.length - 1].value); wm.closeWindow(id); }
       }
       document.addEventListener("keydown", onKey, true);
     });

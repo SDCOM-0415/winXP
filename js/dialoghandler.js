@@ -3,22 +3,41 @@ window.dialogHandler = {
     buttonTemplate: "\n            <btnopt>文本</btnopt>\n        ",
     windowTitle: "默认标题",
     windowSize: [300, "auto"],
-    spawnDialog: function(t) {
-        this.dialogOrigin = document.createElement("template"), this.dialogOrigin.innerHTML = dialogHandler.windowTemplate, this.dialogOrigin = this.dialogOrigin.content.firstElementChild.cloneNode(!0), this.dialogIcon = t.icon || "info";
-        const dialogIconImg = this.dialogOrigin.querySelector(".dialogicon");
-        dialogIconImg.onerror = function() {
+    spawnDialog: function(options) {
+        const template = document.createElement("template");
+        template.innerHTML = this.windowTemplate;
+        const content = template.content.firstElementChild;
+        const icon = options.icon || "info";
+        const image = content.querySelector(".dialogicon");
+        image.onerror = function() {
             if (!this.src.includes("/info.png")) this.src = "res/icons/info.png?v=3.2.41";
             else { this.onerror = null; this.src = "res/icons/defaultapp.png?v=3.2.41"; }
-        }, dialogIconImg.src = `res/icons/${this.dialogIcon}.png?v=3.2.41`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
-        let n = this.dialogOrigin.querySelector(".dialogbuttons");
-        windowTitle = t.title, windowSize = t.windowSize || this.windowSize;
-        let i = null;
-        if (t.buttons && t.buttons.length > 0)
-            for (const [e, o, a] of t.buttons) {
-                let t = document.createElement("winbutton");
-                t.innerHTML = dialogHandler.buttonTemplate, t.querySelector("btnopt").innerHTML = e, t.addEventListener("click", o), n.appendChild(t), a && t.classList.add(a), i || (i = t)
-            }
-        return i && i.classList.add("default"), dialogHandler.playSound(t.icon), dialogHandler.createWindow()
+        };
+        image.src = `res/icons/${icon}.png?v=3.2.41`;
+        content.querySelector(".dialogtext").innerHTML = options.text;
+        const buttons = content.querySelector(".dialogbuttons");
+        for (const [label, action, style] of options.buttons || []) {
+            const button = document.createElement("winbutton");
+            button.innerHTML = this.buttonTemplate;
+            button.querySelector("btnopt").textContent = label;
+            if (!buttons.children.length) button.classList.add("default");
+            if (style) button.classList.add(style);
+            button.addEventListener("click", action);
+            buttons.appendChild(button);
+        }
+        const owner = options.parentHWnd ? wm._windows[options.parentHWnd] : null;
+        const id = wm.createNewWindow("dialog", content, {
+            messageDialog: true,
+            parent: owner?.id,
+            noTaskbarButton: !!owner
+        });
+        this.playSound(icon);
+        wm.setCaption(id, options.title || this.windowTitle);
+        wm.setIcon(id, `${icon}.png`);
+        wm.setSize(id, ...(options.windowSize || this.windowSize));
+        wm.setDialog(id);
+        if (owner || icon === "error") this.centerWindow(wm._windows[id], owner);
+        return id
     },
     playSound: function(t) {
         let n = null;
@@ -35,9 +54,28 @@ window.dialogHandler = {
         }
         n ? shell.playSystemSound(n) : "undefined" != typeof dataTable && dataTable.sound && shell.playSystemSound(dataTable.sound)
     },
-    createWindow: function() {
-        let t = wm.createNewWindow("dialog", this.dialogOrigin);
-        return wm._windows[t].classList.add("dialog"), wm.setCaption(t, windowTitle), wm.setIcon(t, `${this.dialogIcon || "info"}.png`), wm.setSize(t, windowSize[0], windowSize[1]), wm.setDialog(t), t
+    centerWindow: function(dialog, owner) {
+        const viewport = wm._desktop;
+        const space = dialog?.offsetParent;
+        if (!viewport || !space) return;
+        const bounds = viewport.getBoundingClientRect();
+        const origin = space.getBoundingClientRect();
+        const scaleX = origin.width / space.offsetWidth || 1;
+        const scaleY = origin.height / space.offsetHeight || 1;
+        const bar = viewport.querySelector("taskbar");
+        const barBounds = bar?.getBoundingClientRect();
+        const barVisible = barBounds?.height > 0;
+        const barAtTop = barVisible && barBounds.top <= bounds.top + 2;
+        const top = barAtTop ? barBounds.bottom : bounds.top;
+        const bottom = barVisible && !barAtTop ? barBounds.top : bounds.bottom;
+        const anchor = owner?.getClientRects().length ? owner.getBoundingClientRect() : {
+            left: bounds.left, right: bounds.right, top, bottom
+        };
+        const size = dialog.getBoundingClientRect();
+        const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
+        const x = clamp((anchor.left + anchor.right - size.width) / 2, bounds.left, bounds.right - size.width);
+        const y = clamp((anchor.top + anchor.bottom - size.height) / 2, top, bottom - size.height);
+        wm.setPosition(dialog.id, (x - origin.left) / scaleX, (y - origin.top) / scaleY)
     },
     positionWindow: function(t, n) {
         let i = n.clientX,

@@ -162,6 +162,15 @@
         },
         setupApp = function(t) {
             t.dataset.windowId = t.id, wm._windows[t.id] = t, wm.pushWindow(t.id);
+            const guardOwnedPrompt = event => {
+                const dialog = wm.getOwnedMessage(t.id);
+                if (!dialog) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                wm.focusWindow(dialog.id);
+            };
+            t.addEventListener("pointerdown", guardOwnedPrompt, true);
+            t.addEventListener("click", guardOwnedPrompt, true);
             const e = t.querySelector(".iframe-focus-overlay");
             (e || t).onpointerdown = function(n) {
                 e && n.stopPropagation(), wm.focusWindow(t.id)
@@ -323,6 +332,7 @@
             this._usedPIDs.push(s), i.id = `${t}-${s}`, t.split(" ").forEach(t => {
                 t && i.classList.add(t)
             }), n.parent && i.setAttribute("parent", n.parent);
+            if (n.messageDialog) i.classList.add("wm-message-dialog");
             const o = i.querySelector("appcontents");
             e instanceof Node ? o.appendChild(e) : o.innerHTML = e;
             const a = this._windowspace || this._desktop ?.querySelector("scene_windowspace");
@@ -710,16 +720,30 @@
                 n && (n.textContent = e)
             }
         },
+        getOwnedMessage: function(id) {
+            for (let index = this._windowStack.length - 1; index >= 0; index--) {
+                const win = this._windows[this._windowStack[index]];
+                if (win?.getAttribute("parent") === id && win.matches(".wm-message-dialog:not(.minimized)")) return win;
+            }
+            return null
+        },
+        windowLayer: function(win, index) {
+            // 提示框始终绘制在普通窗口之上；同一层仍遵循窗口顺序。
+            return String(index + (win.classList.contains("wm-message-dialog") ? 10000000 : 0))
+        },
         pushWindow: function(t) {
-            this._windows[t] && (this._windows[t].style.zIndex = String(this._windowStack.push(t)))
+            const win = this._windows[t];
+            if (win) win.style.zIndex = this.windowLayer(win, this._windowStack.push(t))
         },
         focusWindow: function(t) {
+            const owned = this.getOwnedMessage(t);
+            if (owned) return this.focusWindow(owned.id);
             const e = this._windows[t];
             if (!e || !this._windowStack.includes(t)) return;
             let n = this._windowStack.indexOf(t);
             this._windowStack.splice(n, 1), this._windowStack.push(t), this._windowStack.forEach((t, e) => {
                 if (this._windows[t]) {
-                    this._windows[t].style.zIndex = String(e + 1);
+                    this._windows[t].style.zIndex = this.windowLayer(this._windows[t], e + 1);
                     const n = this._windows[t].querySelector(".iframe-focus-overlay");
                     n && (n.style.display = "block"), this._windows[t].classList.add("inactive"), this._taskButtons[t] && this._taskButtons[t].classList.remove("active")
                 }
