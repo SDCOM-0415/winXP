@@ -106,6 +106,7 @@
       });
       var win = wm._windows && wm._windows[id];
       if (win) {
+        if (opts.onOpen) opts.onOpen(win);
         win.addEventListener("wm:windowClosed", function () { finish(opts.buttons[opts.buttons.length - 1].value); });
         var def = win.querySelector(".dialogbuttons winbutton");
         if (def) { def.setAttribute("tabindex", "-1"); def.focus(); }
@@ -132,8 +133,8 @@
     return overlayDialog(opts);
   }
 
-  window.xpAlert = function (text, title, icon) {
-    return show({ text: text, title: title, icon: icon || "info", buttons: [{ label: "确定", value: true, default: true }] });
+  window.xpAlert = function (text, title, icon, onOpen) {
+    return show({ text: text, title: title, icon: icon || "info", onOpen: onOpen, buttons: [{ label: "确定", value: true, default: true }] });
   };
   window.xpConfirm = function (text, title) {
     return show({

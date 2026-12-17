@@ -49,6 +49,13 @@
         "sndrec32", "sndvol32", "sol", "spider", "systemprops", "taskmgr", "tbd",
         "userprops", "winmine", "winver", "wmp", "wordpad", "xptour"
     ];
+    // “运行”不能靠请求一个不存在的模块来判断命令是否有效。
+    // 其余内置窗口可直接启动，但不因此开放为磁盘快捷方式动作。
+    const bundledApps = new Set([
+        ...shortcutApps, "bsod", "control", "folderopt", "imgviewer", "mouseprops",
+        "msoobe", "netprops", "powerprops", "run", "soundprops", "startprops", "timedate"
+    ]);
+    bundledApps.delete("logonprompt"); // 旧快捷方式名称，当前版本没有对应模块。
     for (const id of shortcutApps) {
         const load = `apps.load('${id}')`;
         defineAction(`app:${id}`, () => startApp(id),
@@ -126,6 +133,7 @@
 
     window.apps = {
         runBuiltinAction,
+        hasAppModule: id => bundledApps.has(id),
         _loadedApps: {},
         manifestCache: null,
         setup: function() {
@@ -153,7 +161,8 @@
                     if (typeof data !== "string") throw new Error();
                     await runBuiltinAction(JSON.parse(data)?.action);
                 } catch {
-                    xpAlert("此文件不是有效的内置应用程序。", "无法启动应用程序", "error");
+                    if (typeof appOptions?.onInvalidPath === "function") appOptions.onInvalidPath();
+                    else xpAlert("此文件不是有效的内置应用程序。", "无法启动应用程序", "error");
                 }
                 return null;
             }
