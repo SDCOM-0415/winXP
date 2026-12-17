@@ -574,7 +574,7 @@ export default (function () {
                     (r.onkeydown = null));
               }));
           })(d, 0, n, o, u, l))
-      : (d.style.cursor = "default"),
+      : (d.style.cursor = "var(--xp-cursor-default, default)"),
       e.appendChild(i));
   }
   return {

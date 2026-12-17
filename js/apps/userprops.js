@@ -109,7 +109,7 @@ export default (function () {
             t.forEach((t) => {
               const a = document.createElement("div");
               ((a.innerHTML = ((e) =>
-                `\n        <div class="cpl-user-item-main" data-username="${e.username}" style="display:flex; align-items:center; padding:8px; cursor:pointer; background-color:rgba(255,255,255,0.1); border:1px solid transparent; border-radius:3px;">\n            <img src="${e.pfp}" alt="${e.username}" style="width:40px; height:40px; margin-right:10px; border-radius:3px; background-color:white; padding:1px; border:1px solid #ccc;">\n            <div>\n                <span style="font-weight:bold; display:block; color:white;">${e.username}</span>\n                <span style="font-size:0.9em; color:#DDE8F7;">计算机管理员</span>\n            </div>\n        </div>\n    `)(
+                `\n        <div class="cpl-user-item-main" data-username="${e.username}" style="display:flex; align-items:center; padding:8px; cursor:var(--xp-cursor-pointer, pointer); background-color:rgba(255,255,255,0.1); border:1px solid transparent; border-radius:3px;">\n            <img src="${e.pfp}" alt="${e.username}" style="width:40px; height:40px; margin-right:10px; border-radius:3px; background-color:white; padding:1px; border:1px solid #ccc;">\n            <div>\n                <span style="font-weight:bold; display:block; color:white;">${e.username}</span>\n                <span style="font-size:0.9em; color:#DDE8F7;">计算机管理员</span>\n            </div>\n        </div>\n    `)(
                 t,
               )),
                 (a.firstElementChild.onclick = () => {
@@ -414,7 +414,7 @@ export default (function () {
             `\n      <div class="cpl-page-content" style="background-color: white; color: black; padding: 15px 20px; height:100%; display:flex; flex-direction:column;">\n        <h2 style="color: #4a82d0 !important; margin-top:0; font-family: 'Tahoma', sans-serif;">\n        为您的账户挑选一张新图片</h2>\n        <p style="font-size:0.9em; margin-bottom:15px;">您选择的图片将出现在欢迎屏幕上。</p>\n        <div id="pfp-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; border: 1px solid #A5C5E9; padding: 10px; margin-bottom:10px; background-color: #F7F7F7; flex-grow:1;">\n            ${s
               .map((e) => {
                 const n = `res/users/${e}`;
-                return `<img src="${n}" data-pfpfile="${e}" style="width:52px; height:52px; cursor:pointer; border:3px solid ${n === y.pfp || y.pfp.endsWith(e) ? "#316AC5" : "transparent"}; padding:1px; object-fit:cover; background-color:#fff; margin:auto;" alt="${e}">`;
+                return `<img src="${n}" data-pfpfile="${e}" style="width:52px; height:52px; cursor:var(--xp-cursor-pointer, pointer); border:3px solid ${n === y.pfp || y.pfp.endsWith(e) ? "#316AC5" : "transparent"}; padding:1px; object-fit:cover; background-color:#fff; margin:auto;" alt="${e}">`;
               })
               .join(
                 "",
@@ -480,7 +480,7 @@ export default (function () {
                       ((n.src = dm.getVfsUrl(e)),
                         (n.dataset.vfsPath = e),
                         (n.style.cssText =
-                          "width:52px; height:52px; cursor:pointer; border:3px solid #316AC5; padding:1px; object-fit:cover; background-color:#fff; margin:auto;"),
+                          "width:52px; height:52px; cursor:var(--xp-cursor-pointer, pointer); border:3px solid #316AC5; padding:1px; object-fit:cover; background-color:#fff; margin:auto;"),
                         (n.alt = dm.basename(e)),
                         (n.onclick = () => {
                           (d
