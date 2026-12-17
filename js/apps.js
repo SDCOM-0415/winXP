@@ -143,6 +143,8 @@
         },
         load: async function(appNameOrPath, appOptions = null) {
             if (typeof appNameOrPath !== "string") return null;
+            // CMD、START 和“运行”共用同一个版本对话框，模块名不带 .exe。
+            if (/^winver(?:\.exe)?$/i.test(appNameOrPath)) appNameOrPath = "winver";
             // 虚拟磁盘只提供数据，不能充当脚本或模块来源。
             if (/^[A-Za-z]:\//.test(appNameOrPath)) {
                 try {
@@ -200,6 +202,8 @@
             startprops: null,
             taskmgr: null,
             winmine: null,
+            winver: null,
+            "winver.exe": null,
             wmp: "apps.load('wmp').then(app => { if(app && app.start) app.start() })",
             wmplayer: "apps.load('wmp').then(app => { if(app && app.start) app.start() })",
             "appwiz.cpl": "apps.load('appwiz').then(app => { if(app && app.start) app.start() })",
