@@ -208,26 +208,44 @@ export class Shell {
         await dm.mkdir(profile).catch(() => {});
         await Promise.all(["我的文档", "Desktop", "Start Menu"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
         await Promise.all(["我的文档/图片收藏", "我的文档/我的音乐", "我的文档/我的视频", "Start Menu/Programs"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
-        // 旧 VFS 兼容: 英文文档目录内容合并到中文目录
-        const mergeDir = async (from, to) => {
-            const existing = new Set((await dm.list(to).catch(() => [])).map(x => x.name));
-            await Promise.all((await dm.list(from).catch(() => [])).filter(item => !existing.has(item.name)).map(item => dm.copy(item.id, to).catch(() => {})));
+        const docs = `${profile}/我的文档`;
+        const mediaDirs = new Map([["My Pictures", "图片收藏"], ["My Music", "我的音乐"], ["My Videos", "我的视频"]]);
+        // 旧用户目录只在同盘迁移：同名文件夹递归合并，其余节点由 move 在一个事务内
+        // 避让重名、写入目标并删除源。失败项留在原处，绝不递归删除未搬完的目录。
+        const migrationFailed = error => console.warn("旧目录迁移未完成，下次登录时重试。", error);
+        const migrateDir = async (from, to, aliases) => {
+            if ((await dm.open(from))?.type !== "folder" || (await dm.open(to))?.type !== "folder") return;
+            for (const item of await dm.list(from)) {
+                try {
+                    if (item.type === "folder") {
+                        const alias = aliases?.get(item.name);
+                        const target = dm.join(to, alias || item.name);
+                        if (target !== from && (alias || (await dm.open(target))?.type === "folder")) {
+                            await migrateDir(item.id, target);
+                            continue;
+                        }
+                    }
+                    await dm.move(item.id, to);
+                } catch (error) {
+                    migrationFailed(error);
+                }
+            }
+            await dm.removeEmptyFolder(from);
         };
-        // 子目录合并与根合并并行; 模板合并排在用户目录之后, 避免同名时模板覆盖/生成 "(1)" 副本。
-        await Promise.all([
-            mergeDir(`${profile}/My Documents`, `${profile}/我的文档`),
-            mergeDir(`${profile}/My Documents/My Pictures`, `${profile}/我的文档/图片收藏`),
-            mergeDir(`${profile}/My Documents/My Music`, `${profile}/我的文档/我的音乐`),
-            mergeDir(`${profile}/My Documents/My Videos`, `${profile}/我的文档/我的视频`)
-        ]);
-        await mergeDir(`${template}/My Documents`, `${profile}/我的文档`);
-        // 旧 VFS 兼容: 合并后删除旧英文文档目录 (含 我的文档 内的英文子目录)
-        await Promise.all([
-            mergeDir(`${profile}/我的文档/My Pictures`, `${profile}/我的文档/图片收藏`),
-            mergeDir(`${profile}/我的文档/My Music`, `${profile}/我的文档/我的音乐`),
-            mergeDir(`${profile}/我的文档/My Videos`, `${profile}/我的文档/我的视频`)
-        ]);
-        await Promise.all([`${profile}/My Documents`, `${profile}/我的文档/My Pictures`, `${profile}/我的文档/My Music`, `${profile}/我的文档/My Videos`].map(dir => dm.permanentDelete(dir).catch(() => {})));
+        await migrateDir(`${profile}/My Documents`, docs, mediaDirs).catch(migrationFailed);
+        for (const [oldName, newName] of mediaDirs)
+            await migrateDir(`${docs}/${oldName}`, `${docs}/${newName}`).catch(migrationFailed);
+
+        // 模板仅补缺，不移动原件；直接将英文媒体目录映射到中文目录，避免反复生成副本。
+        const mergeDir = async (from, to, aliases) => {
+            const existing = new Set((await dm.list(to).catch(() => [])).map(x => x.name));
+            await Promise.all((await dm.list(from).catch(() => [])).map(item => {
+                const alias = item.type === "folder" && aliases?.get(item.name);
+                if (alias) return mergeDir(item.id, dm.join(to, alias));
+                if (!existing.has(item.name)) return dm.copy(item.id, to).catch(() => {});
+            }));
+        };
+        await mergeDir(`${template}/My Documents`, docs, mediaDirs);
         // 模板"我的文档"照常合并 (旧档案迁移); Desktop/Start Menu 默认快捷方式仅首次建档种。
         await mergeDir(`${template}/我的文档`, `${profile}/我的文档`);
         if (!alreadySeeded && !profileExisted) {
@@ -254,12 +272,8 @@ export class Shell {
                 if (/^(Web App Installer|App Market|Set Program Access and Defaults)(\.lnk)?$/i.test(item.name)) {
                     await dm.permanentDelete(item.id).catch(() => {});
                 } else if ("Programs" === item.name && "folder" === item.type && dir.endsWith("/Programs")) {
-                    // 与中文"程序"重复的英文 Programs: 内容合并到上级后删除
-                    const existing = new Set((await dm.list(dir).catch(() => [])).map(x => x.name));
-                    for (const sub of await dm.list(item.id).catch(() => [])) {
-                        if (!existing.has(sub.name)) await dm.copy(sub.id, dir).catch(() => {});
-                    }
-                    await dm.permanentDelete(item.id).catch(() => {});
+                    // 与中文"程序"重复的英文 Programs 也要保留同名项和失败项。
+                    await migrateDir(item.id, dir).catch(migrationFailed);
                 } else if (/^(Web App Installer|App Market)\.lnk$/i.test(item.name)) {
                     await dm.permanentDelete(item.id).catch(() => {});
                 } else if (renames[item.name] && names.has(renames[item.name]) && item.name.endsWith(".lnk")) {
