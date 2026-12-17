@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const e = {
         email1: {
             from: "Alex Carter <alex.carter@timetraveler.net>",
@@ -121,7 +121,7 @@
             body: "嘿，《黑客帝国2：重装上阵》的预告片刚在网上发布！用我的 56k 下载了好久，但值了。想这周末在 AIM 上一起看吗？<br><br>- Steve"
         }
     };
-    registerApp({
+    return {
         _template: null,
         _splashDiv: null,
         setup: async function() {
@@ -179,5 +179,5 @@
             const p = n.querySelector(".active");
             return p && p.dataset.folder ? s(p.dataset.folder) : s("inbox"), this._splashDiv && (this._splashDiv.parentNode && this._splashDiv.parentNode.removeChild(this._splashDiv), this._splashDiv = null), t
         }
-    })
-}();
+    };
+})();

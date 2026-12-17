@@ -1,4 +1,4 @@
-registerApp({
+export default {
   _template: null,
   setup: async function () {
     this._template = document.createElement("template");
@@ -106,4 +106,4 @@ registerApp({
     win.querySelector("#cancel").onclick = close;
     return hWnd;
   },
-});
+};

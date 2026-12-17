@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   const e = (e) =>
     `\n        <div id="name-change-dialog" class="dialogsrv-32" style="padding: 15px;">\n            <p>请输入 <strong>${e}</strong> 的新名称：</p>\n            <input type="text" id="new-username-input" value="${e}" style="width: calc(100% - 10px); margin-bottom: 10px; padding: 3px;" maxlength="32">\n            <div style="text-align: right;">\n                <winbutton id="name-change-ok" class="default" style="margin-right: 5px;"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="name-change-cancel"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `;
   let n = null,
@@ -797,7 +797,7 @@
           ],
         });
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -843,5 +843,5 @@
       }
       return n;
     },
-  });
+  };
 })();

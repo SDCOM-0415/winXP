@@ -1,6 +1,6 @@
-! function() {
+export default (function() {
     const t = "res/ui/minesweeper/minesweeper_sprites.png";
-    registerApp({
+    return {
         _template: null,
         setup: async function() {
             this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="minesweeper-app">\n            <style>\n                .minesweeper-app {\n                    background-color: #C0C0C0;\n                    display: flex;\n                    flex-direction: column;\n                }\n                .minesweeper-app table {\n                    border-collapse: collapse;\n                }\n                .minesweeper-app td {\n                    padding: 0;\n                }\n                .minesweeper-app .game-container {\n                    padding: 5px;\n                }\n            </style>\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="gamemenu">游戏\n                        <ul class="submenu">\n                            <li value="0">初级</li>\n                            <li value="1">中级</li>\n                            <li value="2">高级</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div class="game-container"></div>\n        </appcontentholder>\n    '
@@ -337,5 +337,5 @@
                 once: !0
             }), s
         }
-    })
-}();
+    };
+})();

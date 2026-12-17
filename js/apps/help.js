@@ -1,4 +1,4 @@
-registerApp({
+export default {
     _template: null,
     _hWnd: null,
     setup: async function() {
@@ -24,4 +24,4 @@ registerApp({
             t.src = "res/sites/helpUI/index.html?v=3.2.33"
         }), i && "updates" === i.page && (t.src = "res/sites/helpUI/updates.html?v=3.2.33"), this._hWnd
     }
-});
+};

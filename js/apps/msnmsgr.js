@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const e = "res/msn-messenger/",
         t = "res/msn-messenger/avatars/",
         n = "res/msn-messenger/sounds/",
@@ -260,7 +260,7 @@
     function l(e) {
         return o[e] || e
     }
-    registerApp({
+    return {
         _loginContactsTemplate: null,
         _chatTemplate: null,
         _contactsHWnd: null,
@@ -447,5 +447,5 @@
             const l = r.querySelector("msn-messenger-window");
             l && (l.mainApp = o, l.setAttribute("my-user-name", this._currentUserInfo.name), l.setAttribute("my-avatar", this._currentUserInfo.avatar))
         }
-    })
-}();
+    };
+})();

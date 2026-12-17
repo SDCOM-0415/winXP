@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const t = [{
             name: "Arial",
             weight: "normal",
@@ -237,7 +237,7 @@
             const a = n(t);
             a && ("in" === e ? a.currentZoomLevel += 10 : "out" === e ? a.currentZoomLevel -= 10 : a.currentZoomLevel = 100, a.currentZoomLevel < 10 && (a.currentZoomLevel = 10), a.currentZoomLevel > 500 && (a.currentZoomLevel = 500), a.textfield.style.zoom = `${a.currentZoomLevel}%`)
         };
-    registerApp({
+    return {
         _template: null,
         setup: async function() {
             this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="notepad">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="np-file-menu">文件\n                        <ul class="submenu">\n                            <li data-action="new">新建</li>\n                            <li data-action="open">打开...</li>\n                            <li data-action="save">保存</li>\n                            <li data-action="saveas">另存为...</li>\n                            <li class="divider"></li>\n                            <li data-action="pagesetup" class="disabled">页面设置...</li>\n                            <li data-action="print" class="disabled">打印...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出</li>\n                        </ul>\n                    </li>\n                    <li id="np-edit-menu">编辑\n                        <ul class="submenu">\n                            <li data-action="undo" class="disabled">撤销</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切</li>\n                            <li data-action="copy">复制</li>\n                            <li data-action="paste">粘贴</li>\n                            <li data-action="delete" class="disabled">删除</li>\n                            <li class="divider"></li>\n                            <li data-action="find" class="disabled">查找...</li>\n                            <li data-action="findnext" class="disabled">查找下一个</li>\n                            <li data-action="replace" class="disabled">替换...</li>\n                            <li data-action="goto" class="disabled">转到...</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选</li>\n                            <li data-action="datetime">时间/日期</li>\n                        </ul>\n                    </li>\n                    <li id="np-format-menu">格式\n                        <ul class="submenu">\n                            <li data-action="wordwrap">自动换行</li>\n                            <li data-action="font">字体...</li>\n                        </ul>\n                    </li>\n                    <li id="np-view-menu">查看\n                        <ul class="submenu">\n                            <li id="np-zoom-menu" class="submenuholder">缩放\n                                <ul class="submenu">\n                                    <li data-action="zoom-in">放大</li>\n                                    <li data-action="zoom-out">缩小</li>\n                                    <li data-action="zoom-reset">恢复默认缩放</li>\n                                </ul>\n                            </li>\n                            <li data-action="statusbar" class="disabled">状态栏</li>\n                        </ul>\n                    </li>\n                    <li id="np-help-menu" class="disabled">帮助\n                        <ul class="submenu">\n                            <li data-action="help-view">帮助主题</li>\n                            <li class="divider"></li>\n                            <li data-action="help-about">关于记事本</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div name="contentinput" contenteditable="true" spellcheck="false" style="height: calc(100% - 21px); user-select: text; -webkit-user-select: text; font-family: \'Lucida Console\', \'Courier New\', monospace; font-size: 14px; padding: 0px 3px;"></div>\n        </appcontentholder>\n    '
@@ -470,5 +470,5 @@
                 once: !0
             }), m
         }
-    })
-}();
+    };
+})();

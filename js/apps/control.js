@@ -1,4 +1,4 @@
-(function () {
+export default (function () {
   const windowTemplate = window.explorer.windowContent,
     itemTemplate = window.explorer.iconContent,
     sidebarTemplate =
@@ -24,7 +24,7 @@
       ["userprops", "users", "用户账户"],
       ["ntbackup", "tray/backup", "备份与还原"],
     ];
-  registerApp({
+  return {
     _template: null,
     _itemTemplate: null,
     setup: async function () {
@@ -72,5 +72,5 @@
         hWnd
       );
     },
-  });
+  };
 })();

@@ -1,7 +1,7 @@
-(function () {
+export default (function () {
   const windowTemplate =
     '\n        <appcontentholder class="calc">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>编辑</li>\n                    <li>查看</li>\n                    <li>帮助</li>\n                </ul>\n            </appnavigation>\n            <calcbody>\n                <input type="text" value="0.">\n\n                <div class="row">\n                    <winbutton class="function"><btnopt>C</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>CE</btnopt></winbutton>\n                    <winbutton class="function disabled"><btnopt>Backspace</btnopt></winbutton>\n                    <div id="weirdbox"></div>\n                </div>\n                \n                <div class="row">\n                    <winbutton class="function"><btnopt>MC</btnopt></winbutton>\n                    <winbutton><btnopt>7</btnopt></winbutton>\n                    <winbutton><btnopt>8</btnopt></winbutton>\n                    <winbutton><btnopt>9</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>/</btnopt></winbutton>\n                    <winbutton class="disabled"><btnopt>sqrt</btnopt></winbutton>\n                </div>\n\n                <div class="row">\n                    <winbutton class="function"><btnopt>MR</btnopt></winbutton>\n                    <winbutton><btnopt>4</btnopt></winbutton>\n                    <winbutton><btnopt>5</btnopt></winbutton>\n                    <winbutton><btnopt>6</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>*</btnopt></winbutton>\n                    <winbutton class="disabled"><btnopt>%</btnopt></winbutton>\n                </div>\n\n                <div class="row">\n                    <winbutton class="function"><btnopt>MS</btnopt></winbutton>\n                    <winbutton><btnopt>1</btnopt></winbutton>\n                    <winbutton><btnopt>2</btnopt></winbutton>\n                    <winbutton><btnopt>3</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>-</btnopt></winbutton>\n                    <winbutton class="disabled"><btnopt>1/x</btnopt></winbutton>\n                </div>\n\n                <div class="row">\n                    <winbutton class="function"><btnopt>M+</btnopt></winbutton>\n                    <winbutton><btnopt>0</btnopt></winbutton>\n                    <winbutton class="disabled"><btnopt>+/-</btnopt></winbutton>\n                    <winbutton><btnopt>.</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>+</btnopt></winbutton>\n                    <winbutton class="function"><btnopt>=</btnopt></winbutton>\n                </div>\n            </calcbody>\n        </appcontentholder>\n    ';
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -57,5 +57,5 @@
         hWnd
       );
     },
-  });
+  };
 })();

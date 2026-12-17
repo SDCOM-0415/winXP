@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   const t = window.location.origin;
   async function e(t) {
     try {
@@ -12,7 +12,7 @@
       throw t;
     }
   }
-  registerApp({
+  return {
     _template: null,
     _hWnd: null,
     _iframe: null,
@@ -418,5 +418,5 @@
       }
       wm.closeWindow(this._hWnd);
     },
-  });
+  };
 })();

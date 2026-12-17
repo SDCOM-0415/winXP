@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const n = ["wmp8.css", "wmp9.css", "wmp10.css"],
         i = ["wmplayer.png", "wmplayer.png", "wmp10.png"],
         e = [80, 83, 0],
@@ -9,7 +9,7 @@
             songDisplayNames: ["Windows Welcome Music", "David Byrne - Like Humans Do", "New Stories - Highway Blues", "Beethoven's Symphony No. 9 (Scherzo)"],
             songVFSPaths: ["C:/WINDOWS/system32/oobe/images/title.wma", "C:/Documents and Settings/All Users/Shared Music/Sample Music/David Byrne - Like Humans Do.mp3", "C:/Documents and Settings/All Users/Shared Music/Sample Music/New Stories - Highway Blues.mp3", "C:/Documents and Settings/All Users/Shared Music/Sample Music/Beethoven's Symphony No. 9 (Scherzo).mp3"]
         };
-    registerApp({
+    return {
         _template: null,
         _singleInstance: !0,
         _instanceIdentifier: "wmp",
@@ -529,5 +529,5 @@
             const Mn = r.querySelector("appcontents") || r;
             return new ResizeObserver(() => setTimeout(dn, 50)).observe(Mn), c.hWnd
         }
-    })
-}();
+    };
+})();

@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   const e = {
       HKEY_LOCAL_MACHINE: {
         _isHive: !0,
@@ -577,7 +577,7 @@
       : (d.style.cursor = "default"),
       e.appendChild(i));
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -633,5 +633,5 @@
         o
       );
     },
-  });
+  };
 })();

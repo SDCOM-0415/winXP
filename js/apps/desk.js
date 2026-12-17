@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   let e = [
     "640 x 480",
     "800 x 600",
@@ -577,7 +577,7 @@
           n.src = "about:blank";
       }
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -953,5 +953,5 @@
         t
       );
     },
-  });
+  };
 })();

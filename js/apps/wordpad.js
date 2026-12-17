@@ -1,6 +1,6 @@
-!(function () {
+export default (function () {
   const t = "null" === window.location.origin ? "*" : window.location.origin;
-  registerApp({
+  return {
     _template: null,
     _hWnd: null,
     _iframe: null,
@@ -414,5 +414,5 @@
       }
       wm.closeWindow(this._hWnd);
     },
-  });
+  };
 })();

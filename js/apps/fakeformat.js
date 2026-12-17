@@ -1,8 +1,8 @@
-!(function () {
+export default (function () {
   let n,
     t,
     e = !1;
-  registerApp({
+  return {
     _template: null,
     setup: async function () {},
     start: function () {
@@ -54,5 +54,5 @@
         }
       );
     },
-  });
+  };
 })();

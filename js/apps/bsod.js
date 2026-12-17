@@ -1,4 +1,4 @@
-registerApp({
+export default {
   _template: null,
   setup: async function () {},
   start: function (n = {}) {
@@ -13,4 +13,4 @@ registerApp({
     }
     return null;
   },
-});
+};

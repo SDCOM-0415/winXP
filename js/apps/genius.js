@@ -1,4 +1,4 @@
-registerApp({
+export default {
   _template: null,
   setup: async function () {
     ((this._template = document.createElement("template")),
@@ -58,4 +58,4 @@ registerApp({
       t
     );
   },
-});
+};

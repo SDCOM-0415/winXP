@@ -75,6 +75,59 @@
         await run();
     }
 
+    const loadingApps = new Map();
+    let activeLoads = 0;
+
+    async function initializeApp(id) {
+        const url = `./apps/${id}.js?v=3.2.33`;
+        let module;
+        for (let attempt = 0; ; attempt++) {
+            try {
+                module = await import(attempt ? `${url}&retry=${attempt}` : url);
+                break;
+            } catch (error) {
+                if (attempt >= 2) throw error;
+                await new Promise(resolve => setTimeout(resolve, 2000 * (attempt + 1)));
+            }
+        }
+        const app = module.default;
+        await app.setup();
+        if (!["msoobe", "template", "tbd", "winver", "repl"].includes(id)) {
+            localStorage.setItem(`launchedApp_${id}`, "true");
+        }
+        window.apps._loadedApps[id] = app;
+        return app;
+    }
+
+    async function loadApp(id, options) {
+        // 首次加载按应用共享导入和初始化；出错后清除占位，允许重试。
+        if (!loadingApps.has(id) && !Object.hasOwn(window.apps._loadedApps, id)) {
+            const pending = initializeApp(id).catch(() => {
+                dialogHandler.spawnDialog({
+                    icon: "error",
+                    text: `${id}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
+                    title: `${id}.exe`
+                });
+                return null;
+            }).finally(() => loadingApps.delete(id));
+            loadingApps.set(id, pending);
+            return pending;
+        }
+        const app = await (loadingApps.get(id) || window.apps._loadedApps[id]);
+        if (!app) return null;
+        // 首个调用者在 load 返回后才创建窗口。让同批后续请求也能复用单实例。
+        await new Promise(resolve => setTimeout(resolve, 0));
+        const existing = wm._desktop?.querySelector(`app.${id}, app[data-app-name="${id}"]`);
+        const single = existing && window.apps.singleInstance.includes(id)
+            && localStorage.getItem("noSingleInstanceLimit") !== "true";
+        if (single) wm.focusWindow(existing.id);
+        if (options && typeof app.handleNewData === "function") {
+            await app.handleNewData(options);
+            if (!single && existing) wm.focusWindow(existing.id);
+        }
+        return single ? null : app;
+    }
+
     window.apps = {
         runBuiltinAction,
         _loadedApps: {},
@@ -110,52 +163,18 @@
                 }
                 return null;
             }
-            const appNameKey = appNameOrPath;
-            if (!/^[a-z][a-z0-9]*$/i.test(appNameKey)) {
+            if (!/^[a-z][a-z0-9]*$/i.test(appNameOrPath)) {
                 dialogHandler.spawnDialog({ icon: "error", title: "无法启动应用程序", text: "应用程序名称无效。" });
                 return null;
             }
-            if (await checkAndPromptUpdate(appNameKey)) return null;
+            if (await checkAndPromptUpdate(appNameOrPath)) return null;
+            activeLoads++;
             document.body.style.cursor = "url('/res/ui/cursors/background.png') 0 0, url('/res/ui/cursors/background.cur'), progress";
-            if (Object.hasOwn(apps._loadedApps, appNameKey)) {
-                await new Promise(a => setTimeout(a, 0));
-                const a = apps._loadedApps[appNameKey],
-                    e = wm._desktop ? wm._desktop.querySelector(`app.${appNameKey}, app[data-app-name="${appNameKey}"]`) : null;
-                return "true" != localStorage.getItem("noSingleInstanceLimit") && apps.singleInstance.includes(appNameKey) && e ? (wm.focusWindow(e.id), appOptions && "function" == typeof a.handleNewData && await a.handleNewData(appOptions), document.body.style.cursor = "", null) : (appOptions && "function" == typeof a.handleNewData && (await a.handleNewData(appOptions), e && wm.focusWindow(e.id)), document.body.style.cursor = "", a)
+            try {
+                return await loadApp(appNameOrPath, appOptions);
+            } finally {
+                if (--activeLoads === 0) document.body.style.cursor = "";
             }
-            await new Promise(a => setTimeout(a, 80 * Math.random() + 80));
-            let promise = new Promise(resolveOuter => {
-                const originalRegisterApp = window.registerApp;
-                window.registerApp = function(a) {
-                        a.setup().then(e => {
-                            apps._loadedApps[appNameKey] = a, window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, "string" != typeof appNameOrPath || ["msoobe", "template", "tbd", "winver", "repl"].includes(appNameOrPath) || localStorage.setItem(`launchedApp_${appNameOrPath}`, "true"), resolveOuter(a)
-                        }).catch(a => {
-                            window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, resolveOuter(null)
-                        })
-                    };
-                {
-                    const a = `./apps/${appNameOrPath}.js?v=3.2.33`;
-                    let attempt = 0;
-                    const tryImport = () => {
-                        import (attempt ? `${a}&retry=${attempt}` : a).then(a => {}).catch(a => {
-                            if (attempt < 2) return attempt++, void setTimeout(tryImport, 2000 * attempt);
-                            window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
-                                icon: "error",
-                                text: `${appNameOrPath}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
-                                title: `${appNameOrPath}.exe`
-                            }), resolveOuter(null)
-                        })
-                    };
-                    tryImport()
-                }
-            });
-            const loadedApp = await promise;
-            if (loadedApp && "string" == typeof appNameKey && !appNameKey.includes("/")) {
-                const a = appNameKey.split("/").pop().replace(/\.js$/i, "").replace(/\.exe$/i, ""),
-                    e = document.querySelector(`app[data-app-name="${a}"]`) || document.querySelector(`app.${a}`);
-                e && !e.dataset.appName && (e.dataset.appName = a)
-            }
-            return document.body.style.cursor = "", loadedApp
         },
         defaultAction: {
             accessprops: null,

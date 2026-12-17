@@ -1,4 +1,4 @@
-(function() {
+export default (function() {
     const cmdTemplate = '\n        <appcontentholder>\n            <div class="cmd-main cmd-bg-0 cmd-fg-7">\n                <div class="cmd-backlog">\n                </div>\n            </div>\n        </appcontentholder>\n    ',
         cmdCss = "\n        @font-face {\n            font-family: vga8x14;\n            src: url('res/fonts/Web437_IBM_VGA_8x14.woff');\n        }\n        .cmd-main {\n            font-family: vga8x14, \"IBM VGA 8x14\", Fixedsys, SimSun, Monaco, monospace;\n            font-size: 14px;\n            line-height: 14px;\n            letter-spacing: 0;\n            height: 100%;\n            overflow-x: hidden;\n            overflow-y: scroll;\n        }\n        .cmd-line {\n            min-height: 14px;\n            white-space: pre-wrap;\n            word-break: normal;\n            overflow-wrap: break-word;\n        }\n        .cmd-editor {\n            display: inline-block;\n            outline: 0px transparent;\n            user-select: text;\n            -webkit-user-select: text;\n            min-width: 1px;\n        }\n        .cmd-fg-0 { color: #000000; } .cmd-fg-1 { color: #000080; }\n        .cmd-fg-2 { color: #008000; } .cmd-fg-3 { color: #008080; }\n        .cmd-fg-4 { color: #800000; } .cmd-fg-5 { color: #800080; }\n        .cmd-fg-6 { color: #808000; } .cmd-fg-7 { color: #c0c0c0; }\n        .cmd-fg-8 { color: #808080; } .cmd-fg-9 { color: #0000ff; }\n        .cmd-fg-a { color: #00ff00; } .cmd-fg-b { color: #00ffff; }\n        .cmd-fg-c { color: #ff0000; } .cmd-fg-d { color: #ff00ff; }\n        .cmd-fg-e { color: #ffff00; } .cmd-fg-f { color: #ffffff; }\n        .cmd-bg-0 { background-color: #000000; } .cmd-bg-1 { background-color: #000080; }\n        .cmd-bg-2 { background-color: #008000; } .cmd-bg-3 { background-color: #008080; }\n        .cmd-bg-4 { background-color: #800000; } .cmd-bg-5 { background-color: #800080; }\n        .cmd-bg-6 { background-color: #800000; } .cmd-bg-7 { background-color: #c0c0c0; }\n        .cmd-bg-8 { background-color: #808080; } .cmd-bg-9 { background-color: #0000ff; }\n        .cmd-bg-a { background-color: #00ff00; } .cmd-bg-b { background-color: #00ffff; }\n        .cmd-bg-c { background-color: #ff0000; } .cmd-bg-d { background-color: #ff00ff; }\n        .cmd-bg-e { background-color: #ffff00; } .cmd-bg-f { background-color: #ffffff; }\n    ",
         VERSION_STR = "Microsoft Windows XP [版本 5.1.2600]",
@@ -530,7 +530,7 @@
         else "Tab" === t.key && t.preventDefault();
         else t.preventDefault()
     };
-    registerApp({
+    return {
         _template: null,
         _cssInjected: !1,
         setup: async function() {
@@ -556,5 +556,5 @@
                 once: !0
             }), e
         }
-    })
+    };
 })();

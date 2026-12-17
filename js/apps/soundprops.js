@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   let e = null,
     n = { activeSchemeName: "", schemes: {} },
     t = { activeSchemeName: "", schemes: {} };
@@ -240,7 +240,7 @@
       (n = JSON.parse(JSON.stringify(t))),
       d());
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -345,5 +345,5 @@
             r)
       );
     },
-  });
+  };
 })();

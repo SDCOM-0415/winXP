@@ -1,7 +1,7 @@
-(function () {
+export default (function () {
   const windowTemplate =
     '\n        <appcontentholder class="rundialog">\n            <img class="dialogicon" src="res/icons/run.png">\n            <span>请键入程序、文件夹、文档或<br> Internet 资源的名称，Windows 将为您打开它。</span>\n            <br>\n            打开: \n            <input type="text" name="runfield">\n            <br>\n            <btncontainer>\n                <winbutton id="runbutton" class="default"><btnopt>确定</btnopt></winbutton>\n                <winbutton onclick="return this.parentElement.parentElement.parentElement.parentElement.remove()"><btnopt>取消</btnopt></winbutton>\n                <winbutton class="disabled"><btnopt>浏览...</btnopt></winbutton>\n            </btncontainer>\n        </appcontentholder>\n    ';
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -44,5 +44,5 @@
         hWnd
       );
     },
-  });
+  };
 })();

@@ -1,4 +1,4 @@
-registerApp({
+export default {
     _template: null,
     _splash: null,
     setup: async function() {
@@ -105,4 +105,4 @@ registerApp({
             once: !0
         }), t
     }
-});
+};

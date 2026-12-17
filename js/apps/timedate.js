@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   const t = `\n        <appcontentholder class="">\n            <tab_ui class="nomargin" style="height:calc(100% - 80px); margin-bottom:50px;">\n                <tabholder>\n                    <ul class="tabs">\n                        <li id="tab_timedate_btn" class="selected">日期和时间</li>\n                        <li id="tab_timezone_btn">时区</li>\n                        <li id="tab_internettime_btn">Internet 时间</li>\n                    </ul>\n                </tabholder>\n\n                <tabcontent id="tab_timedate" class="selected" style="padding:12px; font-size: 13px;">\n                    <div style="display: flex; flex-direction: row; gap: 15px;">\n                        \x3c!-- Date Section --\x3e\n                        <div class="date-section" style="width: 55%;">\n                            <p style="margin-top:0; margin-bottom: 3px;">日期</p>\n                            <div class="controls-group" style="padding: 10px; border: 1px solid #aca899; min-height: 200px;">\n                                <div class="date-selectors" style="display: flex; margin-bottom: 8px; gap: 5px;">\n                                    <select id="month-select" style="flex-grow: 1; min-width: 80px; height:21px; font-size:12px;"></select>\n                                    <div class="year-input-container" style="display: flex; align-items: center;">\n                                        <input type="text" id="year-input" readonly style="width: 50px; text-align: center; height:19px; font-size:12px; border:1px solid #7F9DB9;">\n                                        <div class="spinner-buttons" style="margin-left: 1px;">\n                                            <button id="year-up" class="spinner-btn">▲</button>\n                                            <button id="year-down" class="spinner-btn">▼</button>\n                                        </div>\n                                    </div>\n                                </div>\n                                <table id="calendar-table" class="calendar">\n                                    <thead>\n                                        <tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr>\n                                    </thead>\n                                    <tbody>\n                                        \x3c!-- Calendar days will be populated here --\x3e\n                                    </tbody>\n                                </table>\n                            </div>\n                        </div>\n\n                        \x3c!-- Time Section --\x3e\n                        <div class="time-section" style="width: 45%;">\n                            <p style="margin-top:0; margin-bottom: 3px;">时间</p>\n                            <div class="controls-group" style="padding: 10px; border: 1px solid #aca899; text-align: center; min-height: 200px; display:flex; flex-direction:column; justify-content:center; align-items:center;">\n                                <svg id="analog-clock" width="120" height="120" viewBox="-60 -60 120 120" style="margin-bottom:10px;">\n                                    <circle cx="0" cy="0" r="55" stroke="#7F9DB9" stroke-width="2" fill="white"/>\n                                    \x3c!-- Hour markers --\x3e\n                                    ${Array.from(
       { length: 12 },
     )
@@ -104,7 +104,7 @@
         "当前时区：未知";
     }
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -185,5 +185,5 @@
     stop: function () {
       e && (clearInterval(e), (e = null));
     },
-  });
+  };
 })();

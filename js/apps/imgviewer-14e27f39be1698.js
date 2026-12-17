@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const t = t => {
             const e = wm._windows[t];
             return e ? (e._imgViewerState || (e._imgViewerState = {
@@ -72,7 +72,7 @@
             const n = t(i);
             n && (n.currentRotation = (n.currentRotation + a + 360) % 360, e(n))
         };
-    registerApp({
+    return {
         _template: null,
         setup: async function() {
             this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="imgviewer">\n            <imagewrapper style="overflow: hidden; position: relative; cursor: grab;">\n                <span class="imagehelper"></span>\n                <img name="imageholder" referrerpolicy="no-referrer" src="res/icons/empty.png"\n                     draggable="false"\n                     style="transform-origin: center center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform 0.05s linear;">\n            </imagewrapper>\n            <imgviewcontrols>\n                <ul>\n                    <li data-action="previous-image" title="上一张图片"></li>\n                    <li data-action="next-image" title="下一张图片"></li>\n                    <divide></divide>\n                    <li data-action="zoom-actual" title="实际大小"></li>\n                    <li data-action="zoom-fit" title="最适合窗口"></li>\n                    <li data-action="slideshow" title="开始幻灯片放映" class="disabled"></li>\n                    <divide></divide>\n                    <li data-action="zoom-in" title="放大"></li>\n                    <li data-action="zoom-out" title="缩小"></li>\n                    <divide></divide>\n                    <li data-action="rotate-ccw" title="逆时针旋转"></li>\n                    <li data-action="rotate-cw" title="顺时针旋转"></li>\n                    <divide></divide>\n                    <li data-action="delete-image" title="删除"></li>\n                    <li data-action="print-image" title="打印" class="disabled"></li>\n                    <li data-action="save-image" title="另存为" class="disabled"></li>\n                    <li data-action="open-paint" title="用画图打开"></li>\n                    <divide></divide>\n                    <li data-action="help-imgviewer" title="帮助" class="disabled"></li>\n                </ul>\n            </imgviewcontrols>\n        </appcontentholder>\n    '
@@ -204,5 +204,5 @@
                 passive: !1
             }), c
         }
-    })
-}();
+    };
+})();

@@ -1,4 +1,4 @@
-registerApp({
+export default {
   _template: null,
   _originalTheme: null,
   _originalStyle: null,
@@ -22,4 +22,4 @@ registerApp({
       return null;
     }
   },
-});
+};

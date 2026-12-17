@@ -1,4 +1,4 @@
-!(function () {
+export default (function () {
   let e = {},
     i = {},
     n = null;
@@ -126,7 +126,7 @@
       }),
       a());
   }
-  registerApp({
+  return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
@@ -239,5 +239,5 @@
         d
       );
     },
-  });
+  };
 })();

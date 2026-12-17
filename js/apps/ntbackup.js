@@ -1,4 +1,4 @@
-! function() {
+export default (function() {
     const t = {
         welcome: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">欢迎使用备份或还原向导</h1>\n                <p>本向导帮助您备份或还原文件和设置。</p>\n                <p>备份范围：您的用户文件（桌面、我的文档等个人文件夹与 D: 驱动器）和外观设置，不包括系统文件与账号密码。</p>\n                <p>要继续，请单击“下一步”。</p>\n            </div>',
         action: '\n            <div style="padding: 20px 25px;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">备份或还原</h1>\n                <p>请选择备份还是还原您的文件和设置。</p>\n                <form>\n                    <li style="margin: 15px 0; list-style:none;"><label style="display:flex; align-items:start; cursor:pointer;"><input type="radio" name="backupAction" value="backup" checked><winradio></winradio><span style="margin-left:8px;">备份文件和设置</span></label></li>\n                    <li style="margin: 15px 0; list-style:none;"><label style="display:flex; align-items:start; cursor:pointer;"><input type="radio" name="backupAction" value="restore"><winradio></winradio><span style="margin-left:8px;">还原文件和设置</span></label></li>\n                </form>\n            </div>',
@@ -9,7 +9,7 @@
         backupComplete: '\n            <div style="padding: 20px 25px; height: 100%; display: flex; flex-direction: column;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">完成备份或还原向导</h1>\n                <div style="border: 1px inset; background: white; padding: 10px; flex-grow: 1; overflow-y: auto;">\n                    <p>备份已完成。</p>\n                    <br>\n                    <p>要关闭此向导，请单击“完成”。</p>\n                </div>\n            </div>',
         restoreComplete: '\n            <div style="padding: 20px 25px; height: 100%; display: flex; flex-direction: column;">\n                <h1 style="font-family: \'Tahoma\', sans-serif; font-size: 18px; font-weight: normal; margin: 0 0 15px 0;">完成备份或还原向导</h1>\n                <div style="border: 1px inset; background: white; padding: 10px; flex-grow: 1; overflow-y: auto;">\n                    <p>还原已完成。必须重新启动计算机，更改才能生效。</p>\n                    <br>\n                    <p>要关闭此向导，请单击“完成”。</p>\n                </div>\n            </div>'
     };
-    registerApp({
+    return {
         _template: null,
         setup: async function() {
             this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="backup-wizard" style="font-size: 13px; display: flex; flex-direction: column; height: 100%;">\n            <div class="xptour-content-area" style="display: flex; flex-grow: 1; overflow: hidden;">\n                <div class="xptour-left-pane" style="width: 164px; flex-shrink: 0; background-color: #4A608A;">\n                    <img src="res/ui/ntbackup.png" style="width: 100%; height: 100%; object-fit: cover;">\n                </div>\n                <div class="xptour-right-pane" style="padding: 0; flex-grow: 1; background-color: #fff; display: flex; flex-direction: column;">\n                </div>\n            </div>\n            <div class="xptour-footer" style="padding: 10px; border-top: 1px solid #ccc; text-align: right; flex-shrink: 0;">\n                <winbutton id="wizard-back-btn" class="disabled" style="min-width: 75px; margin-right: 5px;"><btnopt>< 上一步</btnopt></winbutton>\n                <winbutton id="wizard-next-btn" class="default" style="min-width: 75px; margin-right: 5px;"><btnopt>下一步 ></btnopt></winbutton>\n                <winbutton id="wizard-cancel-btn" style="min-width: 75px;"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </appcontentholder>\n    '
@@ -149,5 +149,5 @@
                 };
             return c("welcome"), n
         }
-    })
-}();
+    };
+})();

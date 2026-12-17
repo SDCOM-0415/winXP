@@ -1,4 +1,4 @@
-registerApp({
+export default {
     _template: null,
     setup: async function() {
         this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="sndvol32">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li>选项</li>\n                    <li>帮助</li>\n                </ul>\n            </appnavigation>\n            <volcontents>\n            </volcontents>\n            <statusbar>Creative SoundBlaster PCI</statusbar>\n        </appcontentholder>\n    '
@@ -43,4 +43,4 @@ registerApp({
         }
         return t
     }
-});
+};
