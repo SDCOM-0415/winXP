@@ -1,4 +1,61 @@
 (function() {
+    function isActiveDesktop(desktop) {
+        return desktop && desktop === wm._desktop && desktop.dataset.env !== "system"
+            && desktop.getClientRects().length
+            && !document.querySelector("scene_overlay:not(.inactive), scene_standby.active, #screensaver-active-container");
+    }
+
+    // 只接受当前桌面中真正获得焦点的 iframe 链，忽略其他用户或后台窗口。
+    function hasShortcutFocus(source, desktop) {
+        while (source !== window) {
+            const frame = source.frameElement;
+            if (!frame?.isConnected || frame.ownerDocument.activeElement !== frame) return false;
+            source = frame.ownerDocument.defaultView;
+            if (source === window && !desktop.contains(frame)) return false;
+        }
+        return true;
+    }
+
+    async function onTaskManagerShortcut(event) {
+        if (event.key !== "Escape" || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.isComposing) return;
+        const desktop = wm._desktop;
+        if (!isActiveDesktop(desktop) || !hasShortcutFocus(event.currentTarget, desktop)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+        try {
+            wm.closeStartMenu();
+            document.querySelector("contextmenu.visible")?.remove();
+            // 和任务栏共用单实例逻辑；已有窗口会被还原并置前，此时 load 返回 null。
+            const app = await apps.load("taskmgr");
+            if (!isActiveDesktop(desktop)) return;
+            await app?.start();
+            const task = desktop.querySelector("app.taskmgr:not(.inactive)");
+            if (task && !task.contains(document.activeElement)) {
+                task.tabIndex = -1;
+                task.focus({ preventScroll: true });
+            }
+        } catch (error) {
+            console.error("无法打开任务管理器", error);
+            if (isActiveDesktop(desktop)) xpAlert("无法打开任务管理器，请稍后重试。", "Windows 任务管理器", "error");
+        }
+    }
+
+    // iframe 的键盘事件不会冒泡到桌面。为同源应用及其内嵌编辑器绑定，导航后重新绑定。
+    function bindAppFrame(frame) {
+        if (frame.ownerDocument === document && !frame.closest("app")) return;
+        const doc = frame.contentDocument;
+        if (doc) bindTaskManagerShortcut(doc);
+    }
+    function onAppFrameLoad(event) {
+        if (event.target.localName === "iframe") bindAppFrame(event.target);
+    }
+    function bindTaskManagerShortcut(doc) {
+        doc.defaultView.addEventListener("keydown", onTaskManagerShortcut, true);
+        doc.addEventListener("load", onAppFrameLoad, true);
+        doc.querySelectorAll("iframe").forEach(bindAppFrame);
+    }
+
     var pos1 = 0,
         pos2 = 0,
         pos3 = 0,
@@ -125,6 +182,7 @@
         },
         setupStartButtonAndGlobalClicks = function() {
             let prevSelect, newSelect, prevMenu, newMenu, contextTarget, contextSpawn;
+            bindTaskManagerShortcut(document);
             document.addEventListener("keydown", function(t) {
                 t.metaKey && "e" === t.key.toLowerCase() ? (t.preventDefault(), window.explorer && window.explorer.open("")) : t.metaKey && "r" === t.key.toLowerCase() ? (t.preventDefault(), window.apps && apps.load("run").then(t => t.start())) : t.metaKey && (t.preventDefault(), wm.toggleStartMenu())
             }), document.addEventListener("mouseover", function(t) {
