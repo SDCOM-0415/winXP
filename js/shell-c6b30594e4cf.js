@@ -551,7 +551,17 @@ export class Shell {
         const r = n.querySelector("scene_shell");
         return r && r.appendChild(t), window.wm._desktop && window.wm._desktop.id === e && (window.wm._startMenu = t), t
     }
-    async setupUser(e, n, s, t, a = !1) {
+    // 隐藏中的桌面不会立即请求 CSS 背景；趁登录动画和图标初始化先解码，慢网不阻塞登录。
+    _prepareWallpaper(src) {
+        if (!src || !/^(stock-wallpapers\/|tiled-wallpapers\/|blob:)/.test(src)) return;
+        const image = new Image();
+        image.src = src.startsWith("blob:") ? src : `./res/background/${src}`;
+        return Promise.race([
+            image.decode().then(() => true, () => false),
+            new Promise(resolve => setTimeout(resolve, 1500, false))
+        ]);
+    }
+    async setupUser(e, n, s, t, a = !1, wallpaper = this._prepareWallpaper(s)) {
         const _lu = this._logon && this._logon.querySelector(`user#${CSS.escape(e)}`), _la = _lu && _lu.querySelector(".apps");
         _la && (_la.innerText = "正在加载您的个人设置...");
         await this._ensureUserProfile(e).catch(() => {});
@@ -568,6 +578,7 @@ export class Shell {
             p = localStorage.getItem(`${c}.userTheme`) || "luna",
             d = localStorage.getItem(`${c}.userStyle`) || "blue";
         await themehandler.changeTheme(p, d), window.cursorhandler && cursorhandler.applyForUser(e);
+        if (i._currentWallpaperObjectURL) wallpaper = this._prepareWallpaper(i._currentWallpaperObjectURL);
         const u = this._userShell.querySelector("#clock");
         u && (this._updateClock(u), setInterval(() => this._updateClock(u), 15e3), u.addEventListener("dblclick", () => {
             apps.load("timedate").then(e => {
@@ -594,7 +605,12 @@ export class Shell {
             const color = info.pct <= 10 ? "#c33" : info.pct <= 25 ? "#d8a012" : "#3c9a3c";
             icon.title = info.tray;
             icon.innerHTML = `<svg width="20" height="12" viewBox="0 0 20 12"><rect x="0.5" y="1.5" width="16" height="9" fill="#fff" stroke="#333"/><rect x="17" y="4" width="2.5" height="4" fill="#333"/><rect x="1.5" y="2.5" width="${fill}" height="7" fill="${color}"/>${battery.charging ? '<path d="M9 1 L6 7 L8.5 7 L7.5 11 L11 5 L8.5 5 Z" fill="#f7c948" stroke="#333" stroke-width="0.5"/>' : ""}</svg>`;
-        }), await window.explorer.setupDesktop(), this._logon.style.display = "none", this._logon.classList.remove("isLoggingOn"), this._logon.style.cursor = "";
+        });
+        await window.explorer.setupDesktop();
+        if (wallpaper && !await wallpaper && i.style.backgroundColor === "transparent") {
+            i.style.backgroundColor = "var(--desktop, #3a6ea5)";
+        }
+        this._logon.style.display = "none", this._logon.classList.remove("isLoggingOn"), this._logon.style.cursor = "";
         const m = this._logon.querySelector(`user#${CSS.escape(e)}`);
         m && (m.classList.remove("active"), m.querySelector(".apps").innerText = ""), i.style.display = "block", a || this.playSystemSound("startup");
         const w = `${c}.tourSeen`,
@@ -707,8 +723,9 @@ export class Shell {
                     n && (n.innerText = "正在加载您的个人设置...")
                 }
                 const s = this._fastlogon ? 0 : 800;
+                const wallpaper = this._prepareWallpaper(a);
                 setTimeout(() => {
-                    this.setupUser(n, t, a, i, !1)
+                    this.setupUser(n, t, a, i, !1, wallpaper)
                 }, s)
             }
         };
