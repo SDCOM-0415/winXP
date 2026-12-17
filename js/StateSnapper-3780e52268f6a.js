@@ -1,6 +1,6 @@
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.37";
+} from "./MimeTypeUtil.js?v=3.2.38";
 
 /* 备份/还原（ntbackup、文件和设置转移向导共用）。
    口径：只备份用户文件（各用户配置文件目录 + D: 盘，排除系统种子、

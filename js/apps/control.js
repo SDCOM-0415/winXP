@@ -56,7 +56,7 @@ export default (function () {
           ((itemData = document.createElement("fsicon")),
             (itemData.innerHTML = this._itemTemplate.innerHTML),
             (itemData.querySelector("icon").innerHTML =
-              `<img src="res/icons/${item[1]}.png?v=3.2.37" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.37'">`),
+              `<img src="res/icons/${item[1]}.png?v=3.2.38" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.38'">`),
             (itemData.querySelector("icontitle").innerHTML = item[2]),
             contentFrame.appendChild(itemData),
             item[3]

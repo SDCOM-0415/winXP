@@ -79,7 +79,7 @@
     let activeLoads = 0;
 
     async function initializeApp(id) {
-        const url = `./apps/${id}.js?v=3.2.37`;
+        const url = `./apps/${id}.js?v=3.2.38`;
         let module;
         for (let attempt = 0; ; attempt++) {
             try {
