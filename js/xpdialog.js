@@ -28,7 +28,7 @@
       ".xp-dialog-text{line-height:1.5;word-break:break-word;white-space:pre-wrap}" +
       ".xp-dialog-input{width:100%;box-sizing:border-box;margin-top:10px;padding:3px 5px;border:1px solid #7F9DB9;font-family:inherit;font-size:12px}" +
       ".xp-dialog-btns{display:flex;justify-content:center;gap:8px;padding:12px}" +
-      ".xp-dialog-btns button{min-width:78px;padding:4px 12px;background:#ECE9D8;border:1px solid #003C74;border-radius:3px;box-shadow:inset 0 0 0 1px #fff;font-family:inherit;font-size:12px;cursor:pointer}" +
+      ".xp-dialog-btns button{min-width:78px;padding:4px 12px;background:#ECE9D8;border:1px solid #003C74;border-radius:3px;box-shadow:inset 0 0 0 1px #fff;font-family:inherit;font-size:12px;cursor:var(--xp-cursor-pointer, pointer)}" +
       ".xp-dialog-btns button.default{box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #003C74;font-weight:bold}" +
       ".xp-dialog-btns button:hover{background:#F5F4EC}" +
       ".xp-dialog-btns button:active{background:#E3E0D2}";
