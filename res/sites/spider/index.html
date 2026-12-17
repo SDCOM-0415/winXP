@@ -30,6 +30,11 @@ html,body{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/def
 a,a *,button,button *,input[type=button],input[type=submit],input[type=reset],[role=button]{cursor:url('/res/ui/cursors/link.png') 4 0,url('/res/ui/cursors/link.cur'),pointer}
 input[type=text],input[type=password],input[type=number],textarea,[contenteditable=true]{cursor:url('/res/ui/cursors/beam.png') 4 9,url('/res/ui/cursors/beam.cur'),text}
 select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
+/* Phaser 在按钮进入和离开时重设画布的行内光标，只替换这两种原生状态。 */
+#content canvas[style*="cursor: default;"] { cursor: inherit !important; }
+#content canvas[style*="cursor: pointer;"] {
+    cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer) !important;
+}
 </style>
 </head>
 	<body>

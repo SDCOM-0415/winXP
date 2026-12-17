@@ -10,8 +10,15 @@
     <title>纸牌</title>
     <style>
         body, button, .menu-button, .menu-item { font-family: Tahoma, SimSun, "宋体", sans-serif; }
-        * { cursor: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), auto; }
-        button, .menu-button, .menu-item { cursor: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer; }
+        html, body {
+            cursor: var(--xp-cursor-default, url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default);
+        }
+        .menus, .menu-popup, .os-window, .os-window .window-titlebar, .os-window .window-title {
+            cursor: inherit;
+        }
+        button, .menu-button, .menu-item, .card--front, .deck__pile {
+            cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
+        }
     </style>
 </head>
 <body>
