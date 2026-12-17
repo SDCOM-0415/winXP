@@ -744,7 +744,8 @@
                 n.style.setProperty("--destLeft", length(c));
                 t && (t.classList.add("animating"), setTimeout(() => t.classList.remove("animating"), 250))
             }
-            const o = e.querySelector("iframe");
+            // 显示属性里的 iframe 仅供预览，不能抢走组合框和输入框的焦点。
+            const o = !e.classList.contains("desk-cpl") && e.querySelector("iframe");
             o && o.contentWindow && setTimeout(() => {
                 o.contentWindow.focus()
             }, 0)

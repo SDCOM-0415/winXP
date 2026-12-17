@@ -211,6 +211,112 @@ app.iexplore .status-zone img {
     margin-right: 4px
 }
 
+/* 显示属性：沿用当前主题的组合框、列表高亮和滚动箭头。 */
+app.desk-cpl select,
+app.ss3dtext-settings select {
+    display: none
+}
+
+app combobox.desk-combo {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: stretch;
+    height: 21px;
+    width: 100%;
+    margin: 1px 0;
+    padding: 1px;
+    font: var(--systemFontSize) var(--systemFont);
+    color: var(--contentText);
+    outline: none
+}
+
+app .desk-combo bdi {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 17px;
+    padding: 0 3px
+}
+
+app .desk-combo::after {
+    content: "";
+    flex: 0 0 15px;
+    border: 1px solid #b4c5eb;
+    border-radius: 2px;
+    background: url("../res/ui/luna/blue/scroll_down.png") center no-repeat,
+                linear-gradient(125deg, #e1eafe, #b6cdfb)
+}
+
+body.homestead app .desk-combo::after {
+    border-color: #acae83;
+    background: url("../res/ui/luna/metallic/scroll_down.png") center no-repeat,
+                linear-gradient(125deg, #f2f3e4, #c6c9a7)
+}
+
+body.metallic app .desk-combo::after {
+    border-color: #9d9eab;
+    background: url("../res/ui/luna/metallic/scroll_down.png") center no-repeat,
+                linear-gradient(125deg, #f7f7f9, #c7c8d6)
+}
+
+body.classic app .desk-combo::after {
+    border-radius: 0;
+    border-color: var(--raiseBoxDark);
+    box-shadow: var(--insetBSRaiseLight);
+    background: url("../res/ui/classic/scroll_down_classic.png") center no-repeat var(--mainColor)
+}
+
+app .desk-combo:hover::after {
+    filter: brightness(1.06)
+}
+
+app .desk-combo[aria-expanded=true]::after {
+    filter: brightness(.9)
+}
+
+app .desk-combo[aria-disabled=true] {
+    color: var(--inactiveBodyText);
+    background: var(--mainColor);
+    pointer-events: none
+}
+
+app .desk-combo[aria-disabled=true]::after {
+    opacity: .45
+}
+
+app .desk-options {
+    position: absolute;
+    z-index: 10;
+    box-sizing: border-box;
+    max-height: 216px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--contentColor);
+    color: var(--contentText);
+    border: 1px solid var(--contentText);
+    font: var(--systemFontSize) var(--systemFont)
+}
+
+app .desk-options [role=option] {
+    line-height: 17px;
+    padding: 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+app .desk-options [aria-disabled=true] {
+    color: var(--inactiveBodyText)
+}
+
+app .desk-combo:focus[aria-expanded=false] bdi,
+app .desk-options .active {
+    background-color: var(--highlightColor);
+    color: var(--highlightText);
+    outline: 1px dotted currentColor;
+    outline-offset: -1px
+}
+
 app appcontents .displayprops tabcontent:not(.selected) {
     display: none
 }
@@ -233,7 +339,7 @@ app appcontents .displayprops #tab_themes span.descriptor {
     padding-top: 10px
 }
 
-app appcontents .displayprops #tab_themes select {
+app appcontents .displayprops #tab_themes .desk-combo {
     width: 186px;
     margin: 0
 }
@@ -352,7 +458,7 @@ app appcontents .displayprops #tab_screensaver grouper#screensaver #topspacer {
     margin: -3px
 }
 
-app appcontents .displayprops #tab_screensaver grouper#screensaver select {
+app appcontents .displayprops #tab_screensaver grouper#screensaver .desk-combo {
     width: 170px
 }
 
@@ -389,7 +495,7 @@ app appcontents .displayprops #tab_appearance span {
     display: block
 }
 
-app appcontents .displayprops #tab_appearance select {
+app appcontents .displayprops #tab_appearance .desk-combo {
     margin: 0;
     width: 195px
 }
@@ -810,11 +916,11 @@ app appcontents .displayprops #tab_settings grouper#screenResContain #sliderReso
     display: inherit
 }
 
-app appcontents .displayprops #tab_settings grouper#colorContain :not(:first-child) {
+app appcontents .displayprops #tab_settings grouper#colorContain > :not(:first-child) {
     transform: translateY(-5px)
 }
 
-app appcontents .displayprops #tab_settings grouper#colorContain #selectColorDepth {
+app appcontents .displayprops #tab_settings grouper#colorContain .desk-combo {
     margin: 0;
     width: 100%
 }

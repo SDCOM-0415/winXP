@@ -1,3 +1,5 @@
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.35";
+
 export default (function () {
   let e = [
     "640 x 480",
@@ -619,6 +621,7 @@ export default (function () {
           { once: !0 },
         ),
         await m(n),
+        setupDisplaySelectors(n),
         wm.setupTabs(t),
         n.querySelector("#ok").addEventListener("click", async () => {
           (await f(n), wm.closeWindow(t));
@@ -691,6 +694,7 @@ export default (function () {
                 wm.setSize(a, 300, 200),
                 wm.setDialog(a),
                 wm.removeIcon(a));
+              setupDisplaySelectors(wm._windows[a]);
               const l = s.querySelector("#ss-3dtext-ok"),
                 i = s.querySelector("#ss-3dtext-cancel");
               ((l.onclick = () => {
