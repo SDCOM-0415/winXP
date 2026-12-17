@@ -19,6 +19,14 @@
             flex-direction: column;
             overflow: hidden;
         }
+        /* 编辑器皮肤会把整个工具栏重置成 auto；只恢复可操作控件，保留禁用和调整大小提示。 */
+        body .tox { cursor: var(--xp-cursor-default, inherit); }
+        .tox :is(button, .tox-tbtn, .tox-collection__item):not(:disabled, [aria-disabled="true"], .tox-tbtn--disabled, .tox-collection__item--state-disabled) {
+            cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
+        }
+        .tox .tox-tbtn .tox-tbtn__select-label { cursor: inherit; }
+        .tox .tox-tbtn--disabled, .tox .tox-tbtn--disabled * { cursor: not-allowed !important; }
+        .tox :is(.tox-textarea, .tox-textfield, .tox-toolbar-textfield):enabled { cursor: var(--xp-cursor-text, text); }
         .tox .tox-edit-area {
             flex-grow: 1;
             overflow: hidden;
