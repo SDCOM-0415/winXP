@@ -679,7 +679,12 @@
                 const a = e.getAttribute("oldWidth") || e.style.width || e.getBoundingClientRect().width,
                     l = e.getAttribute("oldTop") || e.style.top || e.getBoundingClientRect().top - o.top,
                     c = e.getAttribute("oldLeft") || e.style.left || e.getBoundingClientRect().left - o.left;
-                n.style.setProperty("--destWidth", `${a.includes("px")?a:a+"px"}`), n.style.setProperty("--destTop", `${l.includes("px")?l:l+"px"}`), n.style.setProperty("--destLeft", `${c.includes("px")?c:c+"px"}`), t && (t.classList.add("animating"), setTimeout(() => t.classList.remove("animating"), 250))
+                // 历史属性为纯数字字符串，内联样式带单位，DOMRect 则直接返回数字。
+                const length = value => Number.isFinite(Number(value)) ? `${value}px` : value;
+                n.style.setProperty("--destWidth", length(a));
+                n.style.setProperty("--destTop", length(l));
+                n.style.setProperty("--destLeft", length(c));
+                t && (t.classList.add("animating"), setTimeout(() => t.classList.remove("animating"), 250))
             }
             const o = e.querySelector("iframe");
             o && o.contentWindow && setTimeout(() => {
