@@ -1,78 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1" />
-    <title>3D Text</title>
+<meta charset="utf-8">
+<title>三维文字</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: black; cursor: none }
+  body { display: grid; place-items: center; perspective: 160vmax }
+  #text { display: grid; transform-style: preserve-3d; font: bold 100px/1.2 Arial, sans-serif; white-space: pre }
+  #text span { grid-area: 1 / 1; color: #aa740e }
+  #text span:first-child, #text span:last-child {
+    color: transparent;
+    background: linear-gradient(#8b5800 5%, #ffe893 24%, #fffbc8 38%, #f9c949 49%, #99600a 53%, #ebae24 73%, #fff4b2 92%);
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+  @keyframes spin { from { transform: rotateX(-12deg) rotateY(0) } to { transform: rotateX(-12deg) rotateY(360deg) } }
+  @keyframes seesaw {
+    0%, 100% { transform: rotateY(-30deg) rotateZ(-20deg) }
+    50% { transform: rotateY(30deg) rotateZ(20deg) }
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotateX(38deg) rotateY(0) }
+    25% { transform: rotateX(0) rotateY(40deg) }
+    50% { transform: rotateX(-38deg) rotateY(0) }
+    75% { transform: rotateX(0) rotateY(-40deg) }
+  }
+  @keyframes tumble { from { transform: rotateX(0) rotateY(0) } to { transform: rotateX(360deg) rotateY(360deg) } }
+</style>
 </head>
 <body>
-    <div id="main">
-        <form id="form" style="display: none;">
-            <div class="field">
-                <label class="label">Text</label>
-                <div class="control">
-                    <input class="input" type="text" placeholder="Screensaver Text" name="text" maxlength="20" />
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="label">Animation</label>
-                <div class="control">
-                    <div class="select">
-                        <select name="animation">
-                            <option value="spin">Spin</option>
-                            <option value="seesaw">See-saw</option>
-                            <option value="wobble">Wobble</option>
-                            <option value="tumble">Tumble</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="label">Rotation Speed</label>
-                <div class="control">
-                    <input type="range" id="volume" name="speed" min="0" max="1" step="0.1" />
-                </div>
-            </div>
-
-            <div class="field is-grouped buttonWrap">
-                <div class="control">
-                    <button class="button is-dark">Start</button>
-                </div>
-            </div>
-        </form>
-    </div>
-    <script src="main.min.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        try {
-            const hash = window.location.hash.substring(1);
-            if (hash) {
-                const settings = JSON.parse(decodeURIComponent(hash));
-                const form = document.getElementById('form');
-
-                if (settings.hideUI) {
-                    form.style.display = 'none';
-                }
-                if (settings.text) {
-                    form.elements.text.value = settings.text;
-                }
-                if (settings.animation) {
-                    form.elements.animation.value = settings.animation;
-                }
-                if (settings.speed) {
-                    form.elements.speed.value = settings.speed;
-                }
-
-                if (settings.hideUI) {
-                   form.querySelector('button').click();
-                }
-            }
-        } catch (e) {
-            console.error("Could not parse screensaver settings from URL hash.", e);
-        }
-    });
+<div id="text"></div>
+<script>
+(() => {
+  const el = document.getElementById("text");
+  function render() {
+    let settings;
+    try { settings = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch {}
+    const text = String(settings?.text || "").trim().slice(0, 20) || "Windows XP";
+    const mode = ["spin", "seesaw", "wobble", "tumble"].includes(settings?.animation) ? settings.animation : "spin";
+    const speed = Math.min(1, Math.max(0, Number(settings?.speed ?? .5)));
+    // 层叠字面保留文字厚度，中文无需下载额外的三维字体。
+    el.replaceChildren();
+    el.style.fontSize = "100px";
+    const face = document.createElement("span");
+    face.textContent = text;
+    el.appendChild(face);
+    const size = Math.min(innerWidth * .75, innerHeight * 1.25) * 100 / Math.max(100, face.offsetWidth);
+    el.style.fontSize = Math.min(size, innerHeight * .37) + "px";
+    face.style.transform = "translateZ(-.08em)";
+    for (let i = 1; i <= 16; i++) {
+      const layer = face.cloneNode(true);
+      layer.style.transform = "translateZ(" + (i - 8) * .01 + "em)";
+      layer.setAttribute("aria-hidden", "true");
+      el.appendChild(layer);
+    }
+    el.style.animation = speed ? mode + " " + (4 / speed) + "s linear infinite" : "none";
+  }
+  addEventListener("hashchange", render);
+  addEventListener("resize", render);
+  render();
+})();
 </script>
 </body>
 </html>
