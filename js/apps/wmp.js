@@ -55,7 +55,7 @@ export default (function() {
             const u = new Promise(i => {
                 c.wmpUiCssLink = document.getElementById(`wmpCSS_instance_${c.hWnd}`), c.wmpUiCssLink || (c.wmpUiCssLink = document.createElement("link"), c.wmpUiCssLink.id = `wmpCSS_instance_${c.hWnd}`, c.wmpUiCssLink.rel = "stylesheet", c.wmpUiCssLink.type = "text/css", document.head.appendChild(c.wmpUiCssLink)), c.wmpUiCssLink.onload = () => i(), c.wmpUiCssLink.onerror = () => {
                     i()
-                }, c.wmpUiCssLink.href = `css/${n[c.currentUI]}?v=3.2.34`
+                }, c.wmpUiCssLink.href = `css/${n[c.currentUI]}?v=3.2.35`
             });
             await u, r.querySelector("wmpmainframe");
             const m = r.querySelector("wmpcolorifier"),
@@ -393,7 +393,7 @@ export default (function() {
             }
 
             function xn() {
-                c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}?v=3.2.34`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
+                c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}?v=3.2.35`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
             }
             async function Pn() {
                 let n = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
