@@ -417,6 +417,7 @@
         },
         _setupFileDialogEventListeners(t, e, n) {
             const i = this._currentFileDialogState;
+            t.addEventListener("wm:windowClosed", () => i.promiseResolve(null), { once: true });
             t.querySelector(".file-dialog-cancel-btn").onclick = () => {
                 i.promiseResolve(null), wm.closeWindow(e)
             }, t.querySelector(".file-dialog-up").onclick = () => {
@@ -457,6 +458,7 @@
                         title: "确认另存为",
                         text: `"${t}" 已存在。\n是否要替换它？`,
                         icon: "question",
+                        parentHWnd: e,
                         buttons: [
                             ["是", t => {
                                 wm.closeWindow(t.target.closest("app").id), i.promiseResolve(c), wm.closeWindow(e)
@@ -499,7 +501,7 @@
                     mode: "open",
                     selectedFileNode: null,
                     currentFilterExtensions: t.filters && t.filters[0] ? t.filters[0].extensions : ["*.*"]
-                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "打开", t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
+                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "打开", this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
             })
         },
         saveFileDialog: function(t = {}) {
@@ -524,7 +526,7 @@
                     mode: "save",
                     selectedFileNode: null,
                     currentFilterExtensions: t.filters && t.filters[0] ? t.filters[0].extensions : ["*.*"]
-                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "保存", t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
+                }, a.querySelector(".file-dialog-action-btn btnopt").textContent = "保存", this._renderFileDialogItems(a, this._currentFileDialogState.currentPath), t.defaultName && (a.querySelector(".file-dialog-filename-input").value = t.defaultName), this._setupFileDialogEventListeners(a, o, t), this.focusWindow(o)
             })
         },
         setupTabs: function(t) {
