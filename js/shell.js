@@ -556,7 +556,7 @@ export class Shell {
             if (!icon) {
                 icon = document.createElement("span");
                 icon.id = "trayBattery";
-                icon.style.cssText = "display:inline-flex; align-items:center; margin:0 2px; cursor:pointer;";
+                icon.style.cssText = "display:inline-flex; align-items:center; margin:0 2px; cursor:var(--xp-cursor-pointer, pointer);";
                 icon.addEventListener("click", () => {
                     apps.load("powerprops").then(e => {
                         e && e.start()
@@ -590,7 +590,7 @@ export class Shell {
         const popup = document.createElement("div");
         popup.id = "tray-volume-popup";
         popup.style.cssText = "position:fixed;z-index:99999999;width:64px;padding:8px 4px 6px;background:var(--dialog-bg,#ECE9D8);color:var(--text-color,#000);border:1px solid var(--border-dark,#716F64);box-shadow:2px 2px 4px rgba(0,0,0,.35);font-size:11px;text-align:center;user-select:none";
-        popup.innerHTML = '<div style="margin-bottom:4px">音量</div><input type="range" min="0" max="100" step="1" style="writing-mode:vertical-lr;direction:rtl;width:24px;height:110px;margin:0 auto;display:block"><label style="display:block;margin-top:6px;cursor:pointer"><input type="checkbox" style="vertical-align:-2px"> 静音</label>';
+        popup.innerHTML = '<div style="margin-bottom:4px">音量</div><input type="range" min="0" max="100" step="1" style="writing-mode:vertical-lr;direction:rtl;width:24px;height:110px;margin:0 auto;display:block"><label style="display:block;margin-top:6px;cursor:var(--xp-cursor-pointer, pointer)"><input type="checkbox" style="vertical-align:-2px"> 静音</label>';
         const slider = popup.querySelector("input[type=range]"),
             mute = popup.querySelector("input[type=checkbox]");
         slider.value = Math.round(audio.volume * 100), mute.checked = audio.muted;
