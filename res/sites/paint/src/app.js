@@ -47,7 +47,7 @@ window.addEventListener('message', function(event) {
                     redos.length = 0;
                     current_history_node = root_history_node = make_history_node({
                         name: "Load Document", 
-                        icon: get_help_folder_icon("p_open.png"), 
+                        icon: get_help_folder_icon("p_blank.png"),
                     });
                     current_history_node.image_data = ctx.getImageData(0, 0, window.jspaint_main_canvas_element.width, window.jspaint_main_canvas_element.height);
                     $G.triggerHandler("history-update");
