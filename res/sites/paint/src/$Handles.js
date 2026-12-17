@@ -26,31 +26,13 @@ function $Handles($container, getRect, options){
 		
 		let delta_x = 0, delta_y = 0, width, height;
 		let dragged = false;
-		const resizes_height = y_axis !== "middle";
-		const resizes_width = x_axis !== "middle";
 		if(size_only && (y_axis === "top" || x_axis === "left")){
 			$h.addClass("useless-handle");
 		}else{
-			
-			let cursor_fname;
-			if((x_axis === "left" && y_axis === "top") || (x_axis === "right" && y_axis === "bottom")){
-				cursor_fname = "nwse-resize";
-			}else if((x_axis === "right" && y_axis === "top") || (x_axis === "left" && y_axis === "bottom")){
-				cursor_fname = "nesw-resize";
-			}else if(resizes_width){
-				cursor_fname = "ew-resize";
-			}else if(resizes_height){
-				cursor_fname = "ns-resize";
-			}
-			
-			let fallback_cursor = "";
-			if(y_axis === "top"){ fallback_cursor += "n"; }
-			if(y_axis === "bottom"){ fallback_cursor += "s"; }
-			if(x_axis === "left"){ fallback_cursor += "w"; }
-			if(x_axis === "right"){ fallback_cursor += "e"; }
-			
-			fallback_cursor += "-resize";
-			const cursor = make_css_cursor(cursor_fname, [16, 16], fallback_cursor);
+			// 调整大小使用 CSS 光标名，不能当作图片 URL 加载。
+			const vertical = y_axis === "middle" ? "" : y_axis === "top" ? "n" : "s";
+			const horizontal = x_axis === "middle" ? "" : x_axis === "left" ? "w" : "e";
+			const cursor = vertical + horizontal + "-resize";
 			$h.css({cursor});
 			
 			const drag = (event) => {
