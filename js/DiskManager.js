@@ -15,7 +15,7 @@ export class DiskManager extends EventTarget {
     }
     async _initializeStorages() {
         try {
-            await Promise.all([this.storages.C._getDB(), this.storages.D._getDB(), this.storages.E._getDB()]), this._isReady = !0;
+            await Promise.all([this.storages.C._getDB(), this.storages.D._getDB(), this.storages.E._getDB()]);
             const t = this._getStorage("C"),
                 e = [{
                     path: DiskManager.USER_PROFILES_BASE_PATH,
@@ -50,6 +50,8 @@ export class DiskManager extends EventTarget {
                     if (!i || "folder" !== i.type) throw new Error(`初始化持久目录 ${a.path} 失败：${e.message}`)
                 }
             }
+            await this._recoverLegacyRecycleBin();
+            this._isReady = true;
             this.dispatchEvent(new Event("disksReady"))
         } catch (t) {
             throw xpAlert("致命错误：无法初始化虚拟驱动器。请查看控制台。详细信息：" + t.message, "Windows XP", "error"), t
@@ -464,6 +466,31 @@ export class DiskManager extends EventTarget {
                 type: "rename"
             }
         }))
+    }
+    async _recoverLegacyRecycleBin() {
+        // 旧版本会把 C:/RECYCLER/... 键写入原盘数据库。只迁移原盘信息匹配的项目。
+        const bin = DiskManager.RECYCLE_BIN_PATH,
+            target = this._getStorage(this._normalizeAndSplitPath(bin).drive);
+        if ((await target.getNode(bin))?.type !== "folder") return;
+        for (const source of Object.values(this.storages)) {
+            if (source === target) continue;
+            const items = await source.listChildren(bin).catch(error => {
+                console.warn("暂时无法读取旧版回收站。", error);
+                return []
+            });
+            for (const node of items) {
+                if (!node.metadata?.originalPath) continue;
+                try {
+                    const { drive, path } = this._normalizeAndSplitPath(node.metadata.originalPath);
+                    if (drive !== source.driveLetter || path === "/") continue;
+                    const destination = await this._availablePath(target, node.id, node.type);
+                    await this._transferTree(source, target, node, destination, { removeSource: true })
+                } catch (error) {
+                    // 空间不足时保留原件，不能阻断桌面启动。
+                    console.warn("旧版回收站项目迁移失败，已保留原件。", error)
+                }
+            }
+        }
     }
     async moveToRecycleBin(t) {
         await this.ready();
