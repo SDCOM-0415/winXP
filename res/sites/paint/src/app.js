@@ -845,3 +845,11 @@ prevent_selection($toolbox);
 prevent_selection($colorbox);
 
 $G.on("blur", () => { $G.triggerHandler("pointerup"); });
+
+// 主脚本完整执行后，等样式表和编辑界面可用再通知宿主。
+window.addEventListener("load", () => {
+    if (canvas.isConnected && getComputedStyle($app[0]).display === "flex" &&
+        document.querySelector(".tools .tool") && document.querySelector(".menus .menu-button")) {
+        document.documentElement.setAttribute("data-paint-ready", "");
+    }
+}, { once: true });

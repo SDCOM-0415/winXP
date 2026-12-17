@@ -21,62 +21,91 @@ export default (function () {
     _jspaintReady: !1,
     _initialFileToLoad: null,
     setup: async function () {
-      ((this._template = document.createElement("template")),
-        (this._template.innerHTML =
-          '\n        <appcontentholder class="mspaint-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background-color: var(--app-workspace, #808080);">\n            <iframe src="res/sites/paint/index.html?v=3.2.34" style="width: 100%; height: 100%; border: none;" name="jspaintFrame"></iframe>\n        </appcontentholder>\n    '),
-        (this._boundHandleJSPaintMessage =
-          this.handleJSPaintMessage.bind(this)));
+      this._template = document.createElement("template");
+      this._template.innerHTML = `
+        <appcontentholder class="mspaint-app" style="display:grid; place-items:center; height:100%; overflow:hidden; background:var(--mainColor); color:var(--mainText)">
+          <div style="grid-area:1/1; text-align:center">
+            <p role="status"></p>
+            <button type="button" style="background:none; border:0; padding:0" hidden><winbutton class="default"><btnopt>重试</btnopt></winbutton></button>
+          </div>
+        </appcontentholder>`;
     },
-    start: async function (e = {}) {
-      const i = this._template.content.firstElementChild.cloneNode(!0);
-      this._hWnd = wm.createNewWindow("mspaint", i);
-      const n = wm._windows[this._hWnd];
-      ((this._iframe = n.querySelector('iframe[name="jspaintFrame"]')),
-        (this._initialFileToLoad = e.filePath || null),
-        (this._currentVFSPath = null),
-        (this._isDirtyFromPaint = !1),
-        (this._jspaintReady = !1),
-        wm.setIcon(this._hWnd, "mspaint.png"),
-        this.updateWindowTitle(),
-        wm.setSize(this._hWnd, 750, 580),
-        window.addEventListener("message", this._boundHandleJSPaintMessage),
-        (this._iframe.onload = async () => {
-          ((this._jspaintReady = !0),
-            this._iframe.contentWindow.postMessage(
-              { xpPaintAction: "init", parentOrigin: window.location.origin },
-              t,
-            ),
-            this._initialFileToLoad
-              ? (await this.sendVFSFileToJSPaint(this._initialFileToLoad),
-                (this._initialFileToLoad = null))
-              : this._iframe.contentWindow.postMessage(
-                  { xpPaintAction: "newImage" },
-                  t,
-                ));
-        }));
-      const a = n.querySelector("appcontrols .closebtn");
-      if (a) {
-        const t = a.cloneNode(!0);
-        (a.parentNode.replaceChild(t, a),
-          (t.onclick = async (t) => {
-            (t.stopPropagation(), await this.handleAppExit());
-          }));
+    start: async function (options = {}) {
+      // 模块可以复用，但每扇窗口的 iframe、文件和消息监听必须相互独立。
+      return Object.create(this)._openWindow(options);
+    },
+    _openWindow: function (options) {
+      const holder = this._template.content.firstElementChild.cloneNode(true);
+      this._hWnd = wm.createNewWindow("mspaint", holder);
+      const win = wm._windows[this._hWnd];
+      this._initialFileToLoad = options.filePath || null;
+      wm.setIcon(this._hWnd, "mspaint.png");
+      this.updateWindowTitle();
+      wm.setSize(this._hWnd, 750, 580);
+
+      const onMessage = this.handleJSPaintMessage.bind(this);
+      window.addEventListener("message", onMessage);
+      const close = win.querySelector("appcontrols .closebtn");
+      if (close) {
+        const button = close.cloneNode(true);
+        close.replaceWith(button);
+        button.onclick = (event) => {
+          event.stopPropagation();
+          this.handleAppExit();
+        };
       }
-      return (
-        n.addEventListener(
-          "wm:windowClosed",
-          () => {
-            (window.removeEventListener(
-              "message",
-              this._boundHandleJSPaintMessage,
-            ),
-              (this._iframe = null),
-              (this._hWnd = null));
-          },
-          { once: !0 },
-        ),
-        this._hWnd
-      );
+
+      const status = holder.querySelector('[role="status"]');
+      const retry = holder.querySelector("button");
+      let timer;
+      const load = (retrying = false) => {
+        status.textContent = retrying ? "正在重新加载画图…" : "正在加载画图…";
+        retry.hidden = true;
+        const frame = document.createElement("iframe");
+        this._iframe = frame;
+        frame.name = "jspaintFrame";
+        frame.title = "画图";
+        frame.style.cssText = "grid-area:1/1; width:100%; height:100%; border:none; visibility:hidden";
+        const checkReady = () => {
+          if (frame !== this._iframe || this._jspaintReady) return;
+          clearTimeout(timer);
+          frame.onload = null;
+          // iframe 的 load 在资源 404 或脚本初始化异常时也会触发。
+          if (!frame.contentDocument?.documentElement?.hasAttribute("data-paint-ready")) {
+            this._iframe = null;
+            frame.remove();
+            if (!retrying) return load(true);
+            status.textContent = "画图加载失败，请检查网络连接后重试。";
+            retry.hidden = false;
+            if (win.matches(":not(.inactive, .minimized)")) retry.focus();
+            return;
+          }
+          this._jspaintReady = true;
+          status.parentElement.remove();
+          frame.style.visibility = "visible";
+          frame.contentWindow.postMessage({ xpPaintAction: "init", parentOrigin: t }, t);
+          if (this._initialFileToLoad) {
+            this.sendVFSFileToJSPaint(this._initialFileToLoad);
+            this._initialFileToLoad = null;
+          } else {
+            frame.contentWindow.postMessage({ xpPaintAction: "newImage" }, t);
+          }
+          if (win.matches(":not(.inactive, .minimized)")) frame.contentWindow.focus();
+        };
+        frame.onload = checkReady;
+        timer = setTimeout(checkReady, 15000);
+        frame.src = "res/sites/paint/index.html?v=3.2.34";
+        holder.appendChild(frame);
+      };
+      retry.onclick = () => load();
+      win.addEventListener("wm:windowClosed", () => {
+        clearTimeout(timer);
+        window.removeEventListener("message", onMessage);
+        this._iframe = null;
+        this._hWnd = null;
+      }, { once: true });
+      load();
+      return this._hWnd;
     },
     updateWindowTitle: function () {
       if (!this._hWnd) return;
@@ -104,7 +133,7 @@ export default (function () {
           {
             const n = new FileReader();
             ((n.onload = (i) => {
-              this._iframe.contentWindow.postMessage(
+              this._iframe?.contentWindow?.postMessage(
                 {
                   xpPaintAction: "loadImageData",
                   dataUrl: i.target.result,
@@ -117,6 +146,7 @@ export default (function () {
               n.readAsDataURL(i.content));
           }
         } catch (e) {
+          if (!this._iframe) return;
           (dialogHandler.spawnDialog({
             title: "画图 - 文件错误",
             text: `无法从虚拟文件系统加载图片：${e.message}`,
