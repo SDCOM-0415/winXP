@@ -510,9 +510,7 @@ startmenu links applinks ul#allapps ul ul {
 }
 
 startmenu links applinks ul#allapps.expanded ul#start-programs {
-    display: block;
-    opacity: 0;
-    animation: linear .2s .3s menuFade forwards
+    display: block
 }
 
 startmenu links applinks ul#allapps ul#start-programs li {
@@ -576,9 +574,7 @@ startmenu links applinks ul#allapps.expanded ul#start-programs li:not(.divider):
 }
 
 startmenu links applinks ul#allapps.expanded ul#start-programs li.expanded>ul {
-    display: block;
-    opacity: 0;
-    animation: linear .2s .3s menuFade forwards
+    display: block
 }
 
 startmenu links applinks li.expanded,

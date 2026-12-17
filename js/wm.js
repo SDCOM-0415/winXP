@@ -56,6 +56,51 @@
         doc.querySelectorAll("iframe").forEach(bindAppFrame);
     }
 
+    // 先展开再量取实际尺寸。子菜单贴着父项，空间不足时向左翻开并避开任务栏。
+    function fitStartSubmenu(item) {
+        const submenu = item.querySelector(":scope > ul");
+        if (!submenu) return;
+        submenu.style.translate = "";
+        const desktop = wm._desktop;
+        const bounds = desktop.getBoundingClientRect();
+        const bar = desktop.querySelector("taskbar").getBoundingClientRect();
+        const top = bar.top <= bounds.top ? bar.bottom : bounds.top;
+        const bottom = bar.top > bounds.top ? bar.top : bounds.bottom;
+        const rect = submenu.getBoundingClientRect();
+        const left = rect.right <= bounds.right ? rect.left : item.getBoundingClientRect().left - rect.width;
+        const dx = Math.max(bounds.left, left) - rect.left;
+        const dy = Math.max(top - rect.top, Math.min(0, bottom - rect.bottom));
+        const zoom = bounds.width / desktop.offsetWidth || 1;
+        if (dx || dy) submenu.style.translate = `${dx / zoom}px ${dy / zoom}px`;
+    }
+
+    let startMenuTimer;
+    function activateStartItem(item, immediate = false) {
+        clearTimeout(startMenuTimer);
+        const menu = item.closest("startmenu");
+        const list = item.parentElement;
+        const branch = list.classList.contains("submenu") || list.id === "links";
+        const previous = branch ? list.querySelector(":scope > li.expanded") :
+            menu.querySelector("#allapps.expanded, #links > li.expanded");
+        if (previous?.contains(item)) return;
+        const activate = () => {
+            if (!menu.isConnected || menu.classList.contains("hidden")) return;
+            previous?.classList.remove("expanded");
+            previous?.querySelectorAll(".expanded").forEach(el => el.classList.remove("expanded"));
+            if (list.id === "allapps") list.classList.add("expanded");
+            if (item.matches(".submenuHolder, .submenuholder")) {
+                item.classList.add("expanded");
+                fitStartSubmenu(item);
+            }
+        };
+        // 首次展开和点击不等待。斜向移入子菜单时，短暂划过同级项不要收起已有分支。
+        if (previous && !immediate) {
+            startMenuTimer = setTimeout(() => {
+                if (item.matches(":hover")) activate();
+            }, 220);
+        } else activate();
+    }
+
     var pos1 = 0,
         pos2 = 0,
         pos3 = 0,
@@ -195,18 +240,8 @@
             document.addEventListener("keydown", function(t) {
                 t.metaKey && "e" === t.key.toLowerCase() ? (t.preventDefault(), window.explorer && window.explorer.open("")) : t.metaKey && "r" === t.key.toLowerCase() ? (t.preventDefault(), window.apps && apps.load("run").then(t => t.start())) : t.metaKey && (t.preventDefault(), wm.toggleStartMenu())
             }), document.addEventListener("mouseover", function(t) {
-                const e = t.target.closest("startmenu");
-                if (!e) return;
-                const n = t.target.closest("li");
-                if (!n) return;
-                const i = n.parentElement;
-                if (i && ["pinnedapps", "userapps", "syslocations", "settings", "support", "poweropt"].includes(i.id)) {
-                    const t = e.querySelector("ul#allapps");
-                    t && t.classList.contains("expanded") && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
-                }
-                i && "allapps" === i.id && (i.classList.add("expanded"), n.classList.add("expanded")), i && (i.classList.contains("submenu") || "links" === i.id) && (Array.from(i.children).forEach(t => {
-                    t !== n && t.classList.contains("expanded") && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
-                }), (n.classList.contains("submenuholder") || n.classList.contains("submenuHolder")) && n.classList.add("expanded"))
+                const item = t.target.closest("startmenu li");
+                if (item) activateStartItem(item);
             }), document.addEventListener("click", function(event) {
                 const activeDesktop = wm._desktop,
                     startBtn = activeDesktop ? activeDesktop.querySelector("startbtn") : wm._startButton,
@@ -223,12 +258,8 @@
                             t && t.start(appData)
                         }), wm.closeStartMenu()
                     }
-                    const allAppsEl = startMenu.querySelector("ul#allapps");
-                    if (allAppsEl) {
-                        const t = allAppsEl.contains(event.target),
-                            e = event.target.closest("ul#allapps > .submenuHolder");
-                        e && !event.target.closest("ul#start-programs") ? (allAppsEl.classList.toggle("expanded"), e.classList.toggle("expanded"), allAppsEl.classList.contains("expanded") || allAppsEl.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded"))) : t || (allAppsEl.classList.remove("expanded"), allAppsEl.querySelectorAll(".expanded").forEach(t => t.classList.remove("expanded")))
-                    }
+                    const group = event.target.closest("li");
+                    if (group?.matches(".submenuHolder, .submenuholder")) activateStartItem(group, true);
                 } else startMenu.classList.contains("hidden") || wm.closeStartMenu();
                 const fsIcon = event.target.closest("fsicon"),
                     entryItem = event.target.closest("entry");
@@ -798,6 +829,7 @@
             e && n && (n.classList.contains("hidden") ? (e.classList.add("active"), n.classList.remove("hidden"), window.shell && shell.playSystemSound("start")) : this.closeStartMenu())
         },
         closeStartMenu: function() {
+            clearTimeout(startMenuTimer);
             const t = this._desktop;
             if (!t) return;
             const e = t.querySelector("startbtn"),
