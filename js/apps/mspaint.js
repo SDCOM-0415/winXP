@@ -415,36 +415,39 @@ export default (function () {
           );
     },
     promptSaveChangesJSPaint: function () {
-      return new Promise((t) => {
-        const e = this._currentVFSPath
-          ? dm.basename(this._currentVFSPath)
-          : "未命名";
-        dialogHandler.spawnDialog({
+      return new Promise((resolve) => {
+        const name = this._currentVFSPath ? dm.basename(this._currentVFSPath) : "未命名";
+        let choice = "cancel";
+        const choose = (value) => () => {
+          choice = value;
+          wm.closeWindow(id);
+        };
+        const id = dialogHandler.spawnDialog({
           title: "画图",
-          text: `保存对 ${e} 的更改吗？`,
+          text: `保存对 ${name} 的更改吗？`,
           icon: "question",
           buttons: [
-            [
-              "是(Y)",
-              (e) => {
-                (wm.closeWindow(e.target.closest("app").id), t("save"));
-              },
-            ],
-            [
-              "否(N)",
-              (e) => {
-                (wm.closeWindow(e.target.closest("app").id), t("dontsave"));
-              },
-            ],
-            [
-              "取消",
-              (e) => {
-                (wm.closeWindow(e.target.closest("app").id), t("cancel"));
-              },
-            ],
+            ["是(Y)", choose("save")],
+            ["否(N)", choose("dontsave")],
+            ["取消", choose("cancel")],
           ],
           parentHWnd: this._hWnd,
         });
+        const dialog = wm._windows[id];
+        const onKey = (event) => {
+          if (event.isComposing || event.defaultPrevented || dialog.matches(".inactive, .minimized")) return;
+          if (event.key !== "Escape" && event.key !== "Enter") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.key === "Escape") wm.closeWindow(id);
+          else dialog.querySelector(".dialogbuttons winbutton.default").click();
+        };
+        // 标题栏关闭和 Esc 与“取消”相同，保留画布和未保存状态。
+        dialog.addEventListener("wm:windowClosed", () => {
+          document.removeEventListener("keydown", onKey, true);
+          resolve(choice);
+        }, { once: true });
+        document.addEventListener("keydown", onKey, true);
       });
     },
     handleAppExit: async function () {
