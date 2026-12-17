@@ -36,7 +36,7 @@ window.dialogHandler = {
         wm.setIcon(id, `${icon}.png`);
         wm.setSize(id, ...(options.windowSize || this.windowSize));
         wm.setDialog(id);
-        if (owner || icon === "error") this.centerWindow(wm._windows[id], owner);
+        if (owner || options.center || icon === "error") this.centerWindow(wm._windows[id], owner);
         return id
     },
     playSound: function(t) {

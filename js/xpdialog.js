@@ -96,6 +96,8 @@
         icon: opts.icon || "info",
         title: opts.title,
         text: esc(opts.text),
+        center: opts.center,
+        parentHWnd: opts.parentHWnd,
         buttons: opts.buttons.map(function (b) {
           return [b.label, function (e) {
             var app = e.target.closest("app");
@@ -136,9 +138,10 @@
   window.xpAlert = function (text, title, icon, onOpen) {
     return show({ text: text, title: title, icon: icon || "info", onOpen: onOpen, buttons: [{ label: "确定", value: true, default: true }] });
   };
-  window.xpConfirm = function (text, title) {
+  window.xpConfirm = function (text, title, options) {
     return show({
       text: text, title: title, icon: "question",
+      center: options?.center, parentHWnd: options?.parentHWnd,
       buttons: [{ label: "是", value: true, default: true }, { label: "否", value: false }]
     });
   };

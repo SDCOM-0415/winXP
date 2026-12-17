@@ -602,7 +602,7 @@ export class Explorer {
             if (!ghost || !icon.isConnected || desktop !== wm._desktop) return;
             const hit = this._iconDragHit(event);
             if (recycleTarget(hit)) {
-                if (canRecycle) this._handleDelete(path);
+                if (canRecycle) this._handleDelete(path, icon.closest("app.explorer")?.explorerWindowInstance);
                 return
             }
             if (!onDesktop || !hit || (hit !== desktop && !hit.closest("scene_iconspace"))) return;
@@ -1233,7 +1233,10 @@ export class Explorer {
         if (["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].includes(path))
             return xpAlert("系统项目不能移到回收站。", "错误", "error");
         const name = dm.basename(path), desktop = wm._desktop;
-        if (!await xpConfirm(`确定要将“${name}”放入回收站吗？`, "确认删除文件") || desktop !== wm._desktop) return;
+        if (!await xpConfirm(`确定要将“${name}”放入回收站吗？`, "确认删除文件", {
+            center: true,
+            parentHWnd: owner?.hWnd
+        }) || desktop !== wm._desktop) return;
         document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
         try {
             owner?.showLoadingOverlay?.(`正在将“${name}”放入回收站...`);
@@ -1401,6 +1404,8 @@ export class Explorer {
             label: "删除",
             action: () => dialogHandler.spawnDialog({
                 title: "确认删除文件",
+                center: true,
+                parentHWnd: r?.hWnd,
                 text: `确定要永久删除"${dm.basename(t)}"吗？`,
                 icon: "question",
                 buttons: [
@@ -1590,6 +1595,7 @@ export class Explorer {
                     ]
                 }) : dialogHandler.spawnDialog({
                     title: "确认操作",
+                    center: true,
                     text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
                     icon: "question",
                     buttons: [
@@ -1650,6 +1656,8 @@ export class Explorer {
                     ]
                 }) : dialogHandler.spawnDialog({
                     title: "确认操作",
+                    center: true,
+                    parentHWnd: i?.hWnd,
                     text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
                     icon: "question",
                     buttons: [
@@ -2181,6 +2189,8 @@ class ExplorerWindow {
                 ]
             }) : dialogHandler.spawnDialog({
                 title: "确认操作",
+                center: true,
+                parentHWnd: this.hWnd,
                 text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
                 icon: "question",
                 buttons: [
