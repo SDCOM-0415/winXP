@@ -8,7 +8,8 @@ import {
 // 直接内嵌现有的 res/icons/tray/defaultapp.png，网络不可用时占位图也能立即显示。
 const iconPlaceholder = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABhGlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw1AUhU9TpaIVh3YQcchQnSyIijhqFYpQIdQKrTqYvPQPmjQkKS6OgmvBwZ/FqoOLs64OroIg+APi5uak6CIl3pcUWsR44fE+zrvn8N59gNCoMM3qGgc03TbTyYSYza2KoVf0IYAwIgjIzDLmJCkF3/q6p16quzjP8u/7s/rVvMWAgEg8ywzTJt4gnt60Dc77xFFWklXic+Ixky5I/Mh1xeM3zkWXBZ4ZNTPpeeIosVjsYKWDWcnUiKeIY6qmU76Q9VjlvMVZq9RY6578heG8vrLMdVrDSGIRS5AgQkENZVRgI067ToqFNJ0nfPxDrl8il0KuMhg5FlCFBtn1g//B79lahckJLymcALpfHOdjBAjtAs2643wfO07zBAg+A1d6219tADOfpNfbWuwIGNgGLq7bmrIHXO4Ag0+GbMquFKQlFArA+xl9Uw6I3AK9a97cWuc4fQAyNKvUDXBwCIwWKXvd5909nXP7t6c1vx/ax3JqwPNUqAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB+ULAQwbI0d6NWkAAABmSURBVDjL7ZIxDoAwDAMvqA/Lz+r+LD8LQ4WgC1IpEgteMuVkJ4ZFmaRcARQAd59ejAgkdUCHzBmRLg7ulOmYGZk5TNB5A3cnIqZjDBFqrVPLrTUAttU3/oAXAOWo5ZMeABiQfKkdGtUh4UmhUCwAAAAASUVORK5CYII=";
 function setFileIcon(img, src) {
-    if (img.getAttribute("src") === src && (!img.complete || img.naturalWidth)) return;
+    const sameSource = img.getAttribute("src") === src;
+    if (sameSource && img.complete && img.naturalWidth) return;
     const fallback = [];
     if (src.startsWith("res/icons/tray/")) fallback.push(src.replace("/tray/", "/"));
     else if (src.startsWith("res/icons/") && !src.slice("res/icons/".length).includes("/"))
@@ -23,7 +24,8 @@ function setFileIcon(img, src) {
         }
     };
     img.onload = () => img.style.removeProperty("background");
-    img.src = src;
+    // 模板中已有的图片仍在加载时只补占位和回退，不重复发起请求。
+    if (!sameSource || img.complete) img.src = src;
     if (!img.naturalWidth) img.style.background = `url("${iconPlaceholder}") center / contain no-repeat`
 }
 
@@ -95,13 +97,13 @@ export class Explorer {
     constructor() {
         // 开机时预取常用图标。最多并发两张，避免在 HTTP/1.1 慢连接上挤占启动资源。
         const desktop = ["mycomputer", "recycler-empty", "mydocuments", "iexplore", "wmplayer"];
-        const computer = ["folder", "drive", "cddrive"];
+        const folders = ["folder", "drive", "cddrive", "mypictures", "mymusic", "myvideos"];
         const preloadNext = () => {
-            if (!desktop.length && !computer.length) return;
+            if (!desktop.length && !folders.length) return;
             const icon = new Image();
             icon.fetchPriority = desktop.length ? "high" : "low";
             icon.onload = icon.onerror = preloadNext;
-            icon.src = `res/icons/${desktop.shift() || computer.shift()}.png?v=3.2.41`
+            icon.src = `res/icons/${desktop.shift() || folders.shift()}.png?v=3.2.41`
         };
         preloadNext();
         preloadNext();
@@ -500,6 +502,11 @@ export class Explorer {
                 console.warn("无法保存桌面图标位置", error)
             }
         }
+    }
+    // 资源管理器和控制面板共用窗口模板，工具栏、侧栏和项目都要在首帧显示占位。
+    prepareWindowIcons(win) {
+        for (const img of win.querySelectorAll("appnavigation img[src], sidebarcontents img[src], fscontents img[src]"))
+            setFileIcon(img, img.getAttribute("src"))
     }
     // 桌面和资源管理器共用指针拖动；外部文件的 HTML 拖放仍交给 hostbridge。
     addDropHandlers(desktop) {
@@ -2086,6 +2093,7 @@ class ExplorerWindow {
     _reloadQueued = !1;
     constructor(e, t, i, n) {
         this.itemTemplate = t, this.explorer = i, this.hWnd = wm.createNewWindow("explorer", e), wm._windows[this.hWnd].explorerWindowInstance = this, this._setupEventListeners();
+        this.explorer.prepareWindowIcons(this.window);
         const o = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
             s = "true" === localStorage.getItem(o);
         this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", s);
@@ -2382,7 +2390,7 @@ class ExplorerWindow {
         this._updateRecycleSidebar();
         const t = this.window.querySelector("#explorer-addressbar-combo img"),
             i = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        t && (t.src = "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("正在加载驱动器..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
+        t && setFileIcon(t, "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("正在加载驱动器..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
     }
     async navigate(e, {
         modifyHistory: t = !0
@@ -2418,7 +2426,7 @@ class ExplorerWindow {
         const o = await ExplorerWindow.determineIconName(n),
             s = this.window.querySelector("#explorer-addressbar-combo img"),
             a = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        s && (s.src = o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.41`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
+        s && setFileIcon(s, o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.41`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
         const l = this.window.querySelector("#sidebar-parentfolder"),
             r = this.pwd.substring(0, 1);
         if (this.pwd === `${r}:/`) {

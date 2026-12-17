@@ -7,12 +7,12 @@ export default (function () {
       ["desk", "displayprops", "显示"],
       ["mouseprops", "config", "鼠标"],
       ["folderopt", "folderprops", "文件夹选项"],
-      ["fonts", "fonts", "字体", "explorer.open('C:/WINDOWS/Fonts')"],
+      ["fonts", "fonts", "字体", () => window.explorer.open("C:/WINDOWS/Fonts")],
       [
         "tasks",
         "tasks",
         "任务计划",
-        "explorer.open('C:/WINDOWS/Tasks')",
+        () => window.explorer.open("C:/WINDOWS/Tasks"),
       ],
       ["appwiz", "install", "添加或删除程序"],
       ["soundprops", "sound", "声音和音频设备"],
@@ -47,30 +47,19 @@ export default (function () {
       let addressBar = selfWindow.querySelector("combobox");
       addressBar.innerHTML =
         '<img src="res/icons/tray/control.png">控制面板';
-      let contentFrame = selfWindow
-          .querySelector("fscontents")
-          .querySelector("items"),
-        itemData;
-      return (
-        cplItems.forEach((item) => {
-          ((itemData = document.createElement("fsicon")),
-            (itemData.innerHTML = this._itemTemplate.innerHTML),
-            (itemData.querySelector("icon").innerHTML =
-              `<img src="res/icons/${item[1]}.png?v=3.2.41" onerror="this.onerror=null;this.src='res/icons/default.png?v=3.2.41'">`),
-            (itemData.querySelector("icontitle").innerHTML = item[2]),
-            contentFrame.appendChild(itemData),
-            item[3]
-              ? itemData.addEventListener("dblclick", (e) => {
-                  eval(item[3]);
-                })
-              : itemData.addEventListener("dblclick", (e) => {
-                  apps.load(item[0]).then((e) => {
-                    e.start();
-                  });
-                }));
-        }),
-        hWnd
-      );
+      const contentFrame = selfWindow.querySelector("fscontents items");
+      cplItems.forEach(([appName, icon, label, openFolder]) => {
+        const itemData = this._itemTemplate.content.firstElementChild.cloneNode(true);
+        itemData.querySelector("img").src = `res/icons/${icon}.png?v=3.2.41`;
+        itemData.querySelector("icontitle").textContent = label;
+        itemData.addEventListener("dblclick", () => {
+          if (openFolder) openFolder();
+          else apps.load(appName).then((app) => app.start());
+        });
+        contentFrame.appendChild(itemData);
+      });
+      window.explorer.prepareWindowIcons(selfWindow);
+      return hWnd;
     },
   };
 })();

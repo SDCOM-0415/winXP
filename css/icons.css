@@ -97,6 +97,11 @@ scene_iconspace fsicon.shortcut icon:before {
     background-size: contain
 }
 
+appcontentholder.explorer sidebarcontents .sidebargroup li img {
+    width: 16px;
+    height: 16px
+}
+
 appcontentholder fscontents.thumbview fsicon {
     position: relative;
     text-align: center;
