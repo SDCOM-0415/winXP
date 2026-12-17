@@ -406,35 +406,104 @@ export class Explorer {
             y: 10 + e % i * 75
         }
     }
-    _setupDesktopIconDrag(e, t) {
-        e.draggable = !1, e.ondragstart = () => !1;
-        let i, n, o, s, a = !1,
-            l = !1;
-        e.addEventListener("pointerdown", t => {
-            0 === t.button && ("true" !== t.target.getAttribute("contenteditable") ? this._getDesktopSettings().autoArrange || (t.stopPropagation(), t.ctrlKey || wm._desktop.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")), e.classList.add("selected"), a = !0, l = !1, i = t.clientX, n = t.clientY, o = parseFloat(e.style.left) || 0, s = parseFloat(e.style.top) || 0, e.setPointerCapture(t.pointerId), e.style.zIndex = "1000") : t.stopPropagation())
-        }), e.addEventListener("pointermove", t => {
-            if (!a) return;
-            const r = t.clientX - i,
-                d = t.clientY - n;
-            (Math.abs(r) > 2 || Math.abs(d) > 2) && (l = !0);
-            const c = parseFloat(document.body.style.zoom || 100) / 100;
-            e.style.left = `${o+r/c}px`, e.style.top = `${s+d/c}px`
-        }), e.addEventListener("pointerup", i => {
-            if (!a) return;
-            a = !1, e.releasePointerCapture(i.pointerId), e.style.zIndex = "";
-            const n = this._getDesktopSettings();
-            if (l) {
-                let i = parseFloat(e.style.left),
-                    o = parseFloat(e.style.top);
-                if (i < 0 && (i = 0), o < 0 && (o = 0), n.alignGrid) {
-                    let e = Math.round((i - this._gridMargin.left) / this._gridSize.w),
-                        t = Math.round((o - this._gridMargin.top) / this._gridSize.h);
-                    e < 0 && (e = 0), t < 0 && (t = 0), i = this._gridMargin.left + e * this._gridSize.w, o = this._gridMargin.top + t * this._gridSize.h
-                }
-                e.style.left = `${i}px`, e.style.top = `${o}px`, this._saveIconPosition(t, i, o)
-            } else e.style.left = `${o}px`, e.style.top = `${s}px`
-        })
+    // 桌面和资源管理器共用指针拖动；外部文件的 HTML 拖放仍交给 hostbridge。
+    addDropHandlers(desktop) {
+        desktop.addEventListener("pointerdown", this._beginIconDrag, true)
     }
+    _iconDragHit({ clientX, clientY }) {
+        const hit = document.elementFromPoint(clientX, clientY);
+        if (!hit?.matches("app.explorer .iframe-focus-overlay")) return hit;
+        // 未激活的资源管理器有透明聚焦层，只查找同一窗口内其下方的内容。
+        const owner = hit.closest("app.explorer");
+        return document.elementsFromPoint(clientX, clientY).find(item => item !== hit && owner.contains(item))
+    }
+    _beginIconDrag = down => {
+        const desktop = down.currentTarget;
+        if (desktop !== wm._desktop || down.button !== 0 || !down.isPrimary || down.target.isContentEditable) return;
+        const icon = this._iconDragHit(down)?.closest("scene_iconspace > fsicon, app.explorer fscontents > items > fsicon");
+        if (!icon) return;
+        const onDesktop = !!icon.closest("scene_iconspace"),
+            path = icon.dataset.filePath,
+            binSelector = 'scene_iconspace > fsicon[data-file-path="RECYCLE_BIN_VIRTUAL"]',
+            bin = DiskManager.RECYCLE_BIN_PATH,
+            canRecycle = icon.dataset.isSystem !== "true" && /^[A-Z]:\/.+/.test(path) && path !== bin && !path.startsWith(bin + "/");
+        if (!onDesktop && !canRecycle) return;
+        down.preventDefault(); // 避免浏览器接管图标图片的拖动。
+        if (onDesktop) {
+            if (!down.ctrlKey) desktop.querySelectorAll("scene_iconspace fsicon.selected").forEach(item => item.classList.remove("selected"));
+            icon.classList.add("selected")
+        }
+        icon.setPointerCapture(down.pointerId);
+        const bounds = desktop.getBoundingClientRect(),
+            scale = bounds.width / desktop.offsetWidth || 1,
+            controller = new AbortController(),
+            options = { capture: true, signal: controller.signal };
+        let ghost, highlight;
+        const cancel = () => {
+            controller.abort();
+            if (icon.hasPointerCapture(down.pointerId)) icon.releasePointerCapture(down.pointerId);
+            ghost?.remove();
+            highlight?.classList.remove("drop-target-active")
+        };
+        // 捕获指针后 event.target 始终是源图标，按松手坐标只取最上层，不能穿透遮挡窗口。
+        const recycleTarget = hit => {
+            if (!hit || !desktop.contains(hit)) return null;
+            const binIcon = hit.closest(binSelector);
+            if (binIcon) return binIcon;
+            const contents = hit.closest("fscontents");
+            return contents?.closest("app.explorer")?.explorerWindowInstance?._isRecycleBin() ? contents : null
+        };
+        document.addEventListener("pointermove", event => {
+            if (event.pointerId !== down.pointerId) return;
+            if (!icon.isConnected || !(event.buttons & 1)) return cancel();
+            if (!ghost) {
+                if (Math.max(Math.abs(event.clientX - down.clientX), Math.abs(event.clientY - down.clientY)) <= 3) return;
+                ghost = new Image();
+                ghost.src = icon.querySelector("img").src;
+                ghost.style.cssText = "position:absolute;width:32px;height:32px;pointer-events:none;opacity:.55;z-index:999999";
+                desktop.appendChild(ghost)
+            }
+            ghost.style.left = (event.clientX - bounds.left) / scale - 16 + "px";
+            ghost.style.top = (event.clientY - bounds.top) / scale - 16 + "px";
+            const target = canRecycle ? recycleTarget(this._iconDragHit(event)) : null;
+            if (target !== highlight) {
+                highlight?.classList.remove("drop-target-active");
+                highlight = target;
+                highlight?.classList.add("drop-target-active")
+            }
+        }, options);
+        document.addEventListener("pointerup", event => {
+            if (event.pointerId !== down.pointerId) return;
+            cancel();
+            if (!ghost || !icon.isConnected || desktop !== wm._desktop) return;
+            const hit = this._iconDragHit(event);
+            if (recycleTarget(hit)) {
+                if (canRecycle) this._handleDelete(path);
+                return
+            }
+            if (!onDesktop || !hit || (hit !== desktop && !hit.closest("scene_iconspace"))) return;
+            const settings = this._getDesktopSettings();
+            if (settings.autoArrange) return;
+            let x = Math.max(0, icon.offsetLeft + (event.clientX - down.clientX) / scale),
+                y = Math.max(0, icon.offsetTop + (event.clientY - down.clientY) / scale);
+            if (settings.alignGrid) {
+                x = this._gridMargin.left + Math.max(0, Math.round((x - this._gridMargin.left) / this._gridSize.w)) * this._gridSize.w;
+                y = this._gridMargin.top + Math.max(0, Math.round((y - this._gridMargin.top) / this._gridSize.h)) * this._gridSize.h
+            }
+            // 松在图标边缘外时，网格吸附也不能让源图标盖住回收站。
+            const recycleIcon = desktop.querySelector(binSelector);
+            if (recycleIcon && icon !== recycleIcon && x === recycleIcon.offsetLeft && y === recycleIcon.offsetTop) return;
+            icon.style.left = x + "px";
+            icon.style.top = y + "px";
+            this._saveIconPosition(path, x, y)
+        }, options);
+        for (const name of ["pointercancel", "lostpointercapture"]) {
+            document.addEventListener(name, event => { if (event.pointerId === down.pointerId) cancel() }, options)
+        }
+        document.addEventListener("keydown", event => { if (event.key === "Escape") cancel() }, options);
+        window.addEventListener("blur", cancel, options);
+        window.addEventListener("shellUserSwitched", cancel, options)
+    };
     async setupDesktop() {
         if (this._isSettingUpDesktop) return void(this._desktopSetupQueued = !0);
         this._isSettingUpDesktop = !0;
@@ -496,7 +565,7 @@ export class Explorer {
                     }
                     h(x, v)
                 }
-                return y.style.left = `${x}px`, y.style.top = `${v}px`, this._setupDesktopIconDrag(y, n), g.appendChild(y), y
+                return y.style.left = `${x}px`, y.style.top = `${v}px`, g.appendChild(y), y
             };
         f("我的电脑", "res/icons/mycomputer.png?v=3.2.36", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.36", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
         try {
@@ -1065,7 +1134,7 @@ export class Explorer {
         n.addEventListener("blur", d), n.addEventListener("keydown", c), document.addEventListener("pointerdown", p, !0)
     }
     async _handleDelete(e, t) {
-        e.endsWith("_VIRTUAL") ? dialogHandler.spawnDialog({
+        ["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].includes(e) ? dialogHandler.spawnDialog({
             title: "错误",
             text: "系统项目不能移到回收站。",
             icon: "error",
@@ -1081,7 +1150,7 @@ export class Explorer {
                     var n;
                     wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", n = `正在将"${dm.basename(e)}"放入回收站...`, t ?.showLoadingOverlay ?.(n);
                     try {
-                        await dm.delete(e)
+                        await dm.moveToRecycleBin(e)
                     } catch (e) {
                         dialogHandler.spawnDialog({
                             title: "错误",
@@ -1925,7 +1994,6 @@ export class Explorer {
             wm._windows[o] && wm.closeWindow(o)
         }
     }
-    addDropHandlers(e, t) {}
     async traverseFileTree(e, t) {}
 }
 class ExplorerWindow {
@@ -2376,6 +2444,5 @@ class ExplorerWindow {
             document.body.style.cursor = "", this._isReloading = !1, this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0))
         }
     }
-    static setupItemDragAndDrop(e, t, i) {}
 }
 window.ExplorerWindow = ExplorerWindow;

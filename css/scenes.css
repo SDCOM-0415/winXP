@@ -878,6 +878,11 @@ actionbox footing winbutton {
     z-index: 99999
 }
 
+fscontents.drop-target-active {
+    outline: 2px dotted var(--highlightColor, #316ac5);
+    outline-offset: -2px
+}
+
 fsicon.drop-target-active {
     background-color: rgba(49, 105, 197, .5);
     border-radius: 3px
