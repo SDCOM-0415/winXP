@@ -434,11 +434,71 @@ export class Explorer {
             }
         })
     }
-    _calculateAutoPosition(e, t) {
-        const i = Math.floor((t - 10) / 75);
+    _desktopGrid(space) {
+        // 所有坐标都用桌面的布局像素，缩放时不能混用屏幕像素。
+        const taskbar = wm._desktop?.querySelector("taskbar"),
+            workTop = taskbar?.offsetTop === 0 ? taskbar.offsetHeight : 0,
+            top = this._gridMargin.top + workTop,
+            bottom = Math.min(space?.clientHeight || window.innerHeight, taskbar?.offsetTop || Infinity),
+            rows = Math.max(1, Math.floor((bottom - top) / this._gridSize.h));
+        return {top, workTop, bottom, rows, width: space?.clientWidth || window.innerWidth}
+    }
+    _calculateAutoPosition(index, {top, rows}) {
         return {
-            x: 10 + 75 * Math.floor(e / i),
-            y: 10 + e % i * 75
+            x: this._gridMargin.left + this._gridSize.w * Math.floor(index / rows),
+            y: top + this._gridSize.h * (index % rows)
+        }
+    }
+    _positionDesktopIcons(space, icons, settings) {
+        const grid = this._desktopGrid(space),
+            {w, h} = this._gridSize,
+            left = this._gridMargin.left,
+            saved = this._getSavedIconPositions(),
+            current = new Map(Array.from(space.children, icon => [icon.dataset.filePath, {
+                x: icon.offsetLeft, y: icon.offsetTop
+            }])),
+            occupied = new Set(),
+            placed = new Map();
+        const reserve = (icon, {x, y}) => {
+            placed.set(icon.dataset.filePath, {x, y});
+            icon.style.left = x + "px";
+            icon.style.top = y + "px";
+            // 未对齐的图标可能同时压住相邻的几个网格。
+            const col = (x - left) / w, row = (y - grid.top) / h;
+            for (let i = Math.floor(col); i <= Math.ceil(col); i++)
+                for (let j = Math.floor(row); j <= Math.ceil(row); j++)
+                    if (j >= 0 && j < grid.rows) occupied.add(i * grid.rows + j)
+        };
+        // 先保留已有图标的位置，再安放新项目；不能让文件名排序挤走 IE 等快捷方式。
+        if (!settings.autoArrange) for (const icon of icons) {
+            const path = icon.dataset.filePath;
+            if (current.size && !current.has(path)) continue;
+            let {x, y} = saved[path] || current.get(path) || {};
+            if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+            if (settings.alignGrid) {
+                const col = Math.max(0, Math.round((x - left) / w)),
+                    row = Math.max(0, Math.round((y - grid.top) / h));
+                if (row >= grid.rows || occupied.has(col * grid.rows + row)) continue;
+                x = left + col * w;
+                y = grid.top + row * h
+            } else if (Array.from(placed.values()).some(pos => Math.abs(x - pos.x) < w && Math.abs(y - pos.y) < h)) continue;
+            if (x >= 0 && y >= grid.workTop && x + w <= grid.width && y + h <= grid.bottom) reserve(icon, {x, y})
+        }
+        let next = 0, changed = false;
+        for (const icon of icons) {
+            const path = icon.dataset.filePath;
+            if (placed.has(path)) continue;
+            while (occupied.has(next)) next++;
+            reserve(icon, this._calculateAutoPosition(next++, grid));
+            if (!current.has(path)) changed = true
+        }
+        if (current.size && changed && !settings.autoArrange) {
+            // 连同尚未手动移动的图标一起记住，刷新后仍留在原位。
+            try {
+                localStorage.setItem(`user_${shell._currentUser}.desktopIconsLayout`, JSON.stringify({...saved, ...Object.fromEntries(placed)}))
+            } catch (error) {
+                console.warn("无法保存桌面图标位置", error)
+            }
         }
     }
     // 桌面和资源管理器共用指针拖动；外部文件的 HTML 拖放仍交给 hostbridge。
@@ -523,7 +583,8 @@ export class Explorer {
                 y = Math.max(0, icon.offsetTop + (event.clientY - down.clientY) / scale);
             if (settings.alignGrid) {
                 x = this._gridMargin.left + Math.max(0, Math.round((x - this._gridMargin.left) / this._gridSize.w)) * this._gridSize.w;
-                y = this._gridMargin.top + Math.max(0, Math.round((y - this._gridMargin.top) / this._gridSize.h)) * this._gridSize.h
+                const {top} = this._desktopGrid(icon.parentElement);
+                y = top + Math.max(0, Math.round((y - top) / this._gridSize.h)) * this._gridSize.h
             }
             // 松在图标边缘外时，网格吸附也不能让源图标盖住回收站。
             const recycleIcon = desktop.querySelector(binSelector);
@@ -542,65 +603,34 @@ export class Explorer {
     async setupDesktop() {
         if (this._isSettingUpDesktop) return void(this._desktopSetupQueued = !0);
         this._isSettingUpDesktop = !0;
-        const e = wm._desktop ?.querySelector("scene_iconspace");
-        if (!e) return void(this._isSettingUpDesktop = !1);
-        if (e.innerHTML = "", await dm.ready(), !shell._currentUser) return void(this._isSettingUpDesktop = !1);
-        const t = this._getDesktopSettings();
-        if (!t.showIcons) return void(this._isSettingUpDesktop = !1);
-        const i = "true" === localStorage.getItem(`user_${shell._currentUser}.showHiddenContents`),
-            n = `C:/Documents and Settings/${shell._currentUser}/Desktop`,
-            o = this._getSavedIconPositions(),
-            s = e.getBoundingClientRect(),
-            a = s.height || window.innerHeight,
-            l = s.width || window.innerWidth,
-            r = this._gridSize.w,
-            d = this._gridSize.h,
-            c = this._gridMargin.left,
-            p = this._gridMargin.top,
-            m = Math.floor((a - p) / d) || 1,
-            u = new Set,
-            h = (e, t) => {
-                const i = Math.round((e - c) / r),
-                    n = Math.round((t - p) / d);
-                u.add(`${i},${n}`)
-            },
-            w = () => {
-                let e = 0,
-                    t = 0;
-                for (; u.has(`${e},${t}`);) t++, t >= m && (t = 0, e++);
-                return {
-                    x: c + e * r,
-                    y: p + t * d
-                }
-            },
+        try {
+            await this._renderDesktop()
+        } finally {
+            this._isSettingUpDesktop = !1;
+            if (this._desktopSetupQueued) {
+                this._desktopSetupQueued = !1;
+                setTimeout(() => this.setupDesktop(), 0)
+            }
+        }
+    }
+    async _renderDesktop() {
+        const e = wm._desktop?.querySelector("scene_iconspace"),
+            user = shell._currentUser,
+            t = this._getDesktopSettings();
+        if (!e) return;
+        if (!user || !t.showIcons) return e.replaceChildren();
+        await dm.ready();
+        const i = "true" === localStorage.getItem(`user_${user}.showHiddenContents`),
+            n = `C:/Documents and Settings/${user}/Desktop`,
             g = document.createDocumentFragment(),
             f = (e, i, n, s, m, f, b = null) => {
                 const y = this.itemTemplate.content.firstElementChild.cloneNode(!0);
-                let x, v;
                 b && b.name.toLowerCase().endsWith(".lnk") && y.classList.add("shortcut"), y.querySelector("icontitle").textContent = e, setFileIcon(y.querySelector("img"), i), y.addEventListener("dblclick", m), y.dataset.filePath = n, y.dataset.isSystem = String(f), y.dataset.itemType = s, f ? ("回收站" === e && (this._recycleBinIconElement = y.querySelector("img")), y.addEventListener("contextmenu", t => {
                     t.preventDefault(), t.stopPropagation(), "回收站" === e ? this._showRecycleBinContextMenu(t, DiskManager.RECYCLE_BIN_PATH, y, !0) : this._showItemContextMenu(t, n, y, !0)
                 })) : y.addEventListener("contextmenu", e => {
                     e.preventDefault(), e.stopPropagation(), this._showItemContextMenu(e, n, y, !0)
                 });
-                let $ = o[n];
-                if (t.autoArrange) {
-                    const e = w();
-                    x = e.x, v = e.y, h(x, v)
-                } else {
-                    let e = !1;
-                    if ($ && $.x < l - 20 && $.y < a - 20)
-                        if (x = $.x, v = $.y, t.alignGrid) {
-                            let t = Math.round((x - c) / r),
-                                i = Math.round((v - p) / d);
-                            t < 0 && (t = 0), i < 0 && (i = 0), u.has(`${t},${i}`) || (x = c + t * r, v = p + i * d, e = !0)
-                        } else e = !0;
-                    if (!e) {
-                        const e = w();
-                        x = e.x, v = e.y
-                    }
-                    h(x, v)
-                }
-                return y.style.left = `${x}px`, y.style.top = `${v}px`, g.appendChild(y), y
+                g.appendChild(y)
             };
         f("我的电脑", "res/icons/mycomputer.png?v=3.2.40", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.40", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
         try {
@@ -608,7 +638,7 @@ export class Explorer {
             if (!e || "folder" !== e.type) try {
                 await dm.mkdir(n), e = await dm.open(n)
             } catch (e) {
-                return void(this._isSettingUpDesktop = !1)
+                return
             }
             let o = await dm.list(n);
             o = o.filter(e => !(this.hiddenFiles.includes(e.name) && !i || e.metadata && e.metadata.hidden && !i)), o = this._sortNodes(o, t.sort);
@@ -624,7 +654,9 @@ export class Explorer {
                 f(n, t.src, e.id, e.type, async () => this._handleItemDoubleClick(e.id, e.type, o, null, null, e), !1, e)
             }
         } catch (e) {}
-        e.appendChild(g), this._isSettingUpDesktop = !1, this._desktopSetupQueued && (this._desktopSetupQueued = !1, setTimeout(() => this.setupDesktop(), 0))
+        if (user !== shell._currentUser || !wm._desktop?.contains(e)) return;
+        this._positionDesktopIcons(e, g.children, t);
+        e.replaceChildren(g)
     }
     async _reorganizeAndSave(e = null) {
         if (!shell._currentUser) return;
@@ -635,7 +667,7 @@ export class Explorer {
         let s = await dm.list(n);
         s = s.filter(e => !(this.hiddenFiles.includes(e.name) && !o || e.metadata ?.hidden && !o)), this._sortNodes(s, i);
         const a = wm._desktop ?.querySelector("scene_iconspace"),
-            l = a ? a.getBoundingClientRect().height : window.innerHeight,
+            l = this._desktopGrid(a),
             r = {};
         let d = 0;
         ["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].forEach(e => {

@@ -16,7 +16,7 @@ scene_iconspace fsicon {
     height: auto;
     min-height: 65px;
     margin: 0;
-    padding: 2px;
+    padding: 2px 0;
     touch-action: none;
     z-index: 1
 }
@@ -44,7 +44,10 @@ scene_iconspace fsicon icontitle {
     padding: 2px 4px;
     margin: 0 auto;
     max-width: 100%;
-    max-height: 36px;
+    /* 两行中文标题及重命名框都要留在 75 × 75 的桌面网格内。 */
+    box-sizing: border-box;
+    line-height: 15px;
+    max-height: 34px;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     font-family: var(--contentFont);
@@ -57,8 +60,9 @@ scene_iconspace fsicon icontitle {
 
 scene_iconspace fsicon icontitle[contenteditable=true] {
     -webkit-line-clamp: unset !important;
-    max-height: none !important;
-    overflow: visible !important;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    scrollbar-width: none;
     white-space: normal;
     background-color: #fff;
     color: #000;
@@ -68,7 +72,7 @@ scene_iconspace fsicon icontitle[contenteditable=true] {
     user-select: text;
     width: auto;
     min-width: 60px;
-    max-width: 150px;
+    max-width: 100%;
     padding: 1px 2px
 }
 
