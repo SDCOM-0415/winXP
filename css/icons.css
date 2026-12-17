@@ -365,3 +365,80 @@ appcontentholder fscontents.listview fsicon.shortcut icon:before {
     bottom: -2px;
     background-size: contain
 }
+
+/* 仅“我的电脑”根页分组，普通目录保留原有的文件布局和拖放区域。 */
+appcontentholder.explorer.computer-root fscontents,
+appcontentholder.explorer.computer-root sidebarcontents {
+    scrollbar-width: none
+}
+
+appcontentholder.explorer.computer-root fscontents items {
+    display: block;
+    height: auto;
+    min-height: 100%
+}
+
+appcontentholder.explorer.computer-root .computer-group-title {
+    position: relative;
+    font-weight: bold;
+    line-height: 15px;
+    padding: 2px 0 3px 12px
+}
+
+appcontentholder.explorer.computer-root .computer-group-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: calc(100% - 12px);
+    background: linear-gradient(to right, #70bfff, var(--contentColor, white))
+}
+
+appcontentholder.explorer.computer-root .computer-group-items {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px
+}
+
+appcontentholder.explorer.computer-root .listview .computer-group-items {
+    flex-direction: column;
+    align-content: flex-start;
+    max-height: 200px
+}
+
+appcontentholder.explorer.computer-root fsicon {
+    max-width: 100%;
+    flex-shrink: 0
+}
+
+appcontentholder.explorer.computer-root .tileview fsicon icontitle {
+    padding: 1px 3px
+}
+
+appcontentholder.explorer.computer-root .iconview fsicon icontitle {
+    max-height: none
+}
+
+appcontentholder.explorer.computer-root fsicon.selected icontitle,
+appcontentholder.explorer.computer-root fsicon:focus-visible icontitle {
+    outline: 1px dotted currentColor
+}
+
+appcontentholder.explorer.computer-root .sidebargroup li.disabled {
+    pointer-events: none;
+    opacity: .5
+}
+
+appcontentholder.explorer.computer-root #sidebar-details-list li:empty {
+    display: none
+}
+
+appcontentholder.explorer.computer-root .sidebargroup ul li {
+    line-height: 16px
+}
+
+appcontentholder.explorer.computer-root .navbuttons li[name^="go-"].disabled {
+    filter: grayscale(1);
+    opacity: .7
+}
