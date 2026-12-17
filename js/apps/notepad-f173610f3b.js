@@ -250,6 +250,27 @@ export default (function() {
             w.currentFilePath = o.filePath || null, w.isDirty = !1, w.wordWrapEnabled = null === localStorage.getItem("notepadWordWrap") || "true" === localStorage.getItem("notepadWordWrap"), w.currentZoomLevel = parseInt(localStorage.getItem("notepadZoomLevel")) || 100, w.textfield.style.whiteSpace = w.wordWrapEnabled ? "pre-wrap" : "pre", w.textfield.style.overflowX = w.wordWrapEnabled ? "hidden" : "auto", w.textfield.style.zoom = `${w.currentZoomLevel}%`, e(w), wm.setIcon(m, "notepad.png"), wm.setSize(m, 657, 397), w.currentFilePath ? await i(m, w.currentFilePath) : o && "string" == typeof o.contents ? (w.textfield.innerText = o.contents, a(m, w.isDirty, w.currentFilePath)) : a(m, w.isDirty, w.currentFilePath), w.textfield.oninput = () => {
                 w.isDirty || (w.isDirty = !0, a(m, w.isDirty, w.currentFilePath))
             };
+            // 快捷键和菜单共用同一路径：新文档先选位置，已有文件原位保存。
+            let saving = false;
+            const saveDocument = async (saveAs = false) => {
+                if (saving) return;
+                saving = true;
+                try {
+                    await (saveAs ? d(m) : s(m))
+                } finally {
+                    saving = false;
+                    if (u.isConnected && !u.matches(".inactive, .minimized")) w.textfield.focus({ preventScroll: true })
+                }
+            };
+            u.addEventListener("keydown", event => {
+                if (event.defaultPrevented || event.isComposing || !event.ctrlKey ||
+                    event.shiftKey || event.altKey || event.metaKey || event.key.toLowerCase() !== "s" ||
+                    u.matches(".inactive, .minimized")) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (!event.repeat) saveDocument()
+            });
+            if (!u.matches(".inactive, .minimized")) w.textfield.focus({ preventScroll: true });
             const saveRange = () => {
                 const sel = window.getSelection();
                 if (sel.rangeCount > 0 && w.textfield.contains(sel.getRangeAt(0).commonAncestorContainer))
@@ -329,10 +350,10 @@ export default (function() {
                         })(m);
                         break;
                     case "save":
-                        o.onclick = () => s(m);
+                        o.onclick = () => saveDocument();
                         break;
                     case "saveas":
-                        o.onclick = () => d(m);
+                        o.onclick = () => saveDocument(true);
                         break;
                     case "exit":
                         o.onclick = () => r(m);
