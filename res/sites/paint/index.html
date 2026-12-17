@@ -4,17 +4,22 @@
 		<meta charset="utf-8">
 		<title>画图</title>
 
-		<link href="styles/normalize.css" rel="stylesheet" type="text/css">
-		<link href="styles/layout.css" rel="stylesheet" type="text/css">
-		<link href="styles/print.css" rel="stylesheet" type="text/css" media="print">
-		<link href="lib/os-gui/layout.css" rel="stylesheet" type="text/css">
-		<link href="styles/xp.css" rel="stylesheet" type="text/css">
-
 		<meta name="viewport" content="width=device-width, user-scalable=no">
 
-		<script src="../../../js/xpdialog.js?v=3.2.40"></script>
-		<script src="src/theme-consts.js"></script>
-		<script src="src/theme.js"></script>
+		<!-- 依赖在本地合并，纯静态服务器无须运行构建任务。 -->
+		<script>
+			// 必需文件下载失败时立即退出，不再运行缺少依赖的编辑器。
+			window.addEventListener("error", event => {
+				if (event.target.matches?.("head > script[src], head > link[rel=stylesheet]")) {
+					window.frameElement?.dispatchEvent(new Event("xp:paintError"));
+				}
+			}, true);
+		</script>
+		<link href="styles/editor.css?v=3.2.40" rel="stylesheet">
+		<link href="styles/themes/classic.css?v=3.2.40" rel="stylesheet" id="theme-link">
+		<script defer src="../../../js/xpdialog.js?v=3.2.40"></script>
+		<script defer src="editor.js?v=3.2.40"></script>
+		<script defer src="src/app.js?v=3.2.40"></script>
 	<style>
 html,body{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
 *,*::before,*::after{cursor:inherit}
@@ -24,48 +29,6 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
 </style>
 </head>
 	<body>
-		<script src="lib/jquery-3.4.1.min.js"></script>
-		<script src="lib/pep.js"></script>
-		<script src="lib/canvas.toBlob.js"></script>
-		<script src="lib/gif.js/gif.js"></script>
-		<script src="lib/palette.js"></script>
-		<script src="lib/FileSaver.js"></script>
-		<script src="lib/font-detective.js"></script>
-		<script src="lib/libtess.min.js"></script>
-		<script src="lib/os-gui/parse-theme.js"></script>
-		<script src="lib/os-gui/$Window.js"></script>
-		<script src="lib/os-gui/$MenuBar.js"></script>
-		<script src="lib/imagetracer_v1.2.5.js"></script>
-		<script src="lib/xp.js"></script>
-
-		<script src="src/cursor-consts.js"></script>
-		<script src="src/help-icons-consts.js"></script>
-		<script src="src/helpers.js"></script>
-		<script src="src/storage.js"></script>
-		<script src="src/$Component.js"></script>
-		<script src="src/$ToolWindow.js"></script>
-		<script src="src/toolbox-consts.js"></script>
-		<script src="src/$ToolBox.js"></script>
-		<script src="src/$ColorBox.js"></script>
-		<script src="src/font-box-consts.js"></script>
-		<script src="src/$FontBox.js"></script>
-		<script src="src/$Handles.js?v=3.2.40"></script>
-		<script src="src/OnCanvasObject.js"></script>
-		<script src="src/OnCanvasSelection.js"></script>
-		<script src="src/OnCanvasTextBox.js"></script>
-		<script src="src/OnCanvasHelperLayer.js"></script>
-		<script src="src/image-manipulation.js"></script>
-		<script src="src/tool-options.js"></script>
-		<script src="src/tools.js"></script>
-		<script src="src/gif-worker-consts.js"></script>
-		<script src="src/strech-and-skew-consts.js"></script>
-		<script src="src/about-consts.js"></script>
-		<script src="src/functions.js"></script>
-		<script src="src/chm-icons-consts.js"></script>
-		<script src="src/menus.js"></script>
-		<script src="src/app.js?v=3.2.40"></script>
-		
-
 		<script>
 			if(/MSIE \d|Trident.*rv:/.test(navigator.userAgent)){
 				document.write(

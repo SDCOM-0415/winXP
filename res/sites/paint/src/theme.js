@@ -25,12 +25,7 @@
 		}, 15);
 	}
 
-	const theme_link = document.createElement("link");
-	theme_link.rel = "stylesheet";
-	theme_link.type = "text/css";
-	theme_link.href = href_for(current_theme);
-	theme_link.id = "theme-link";
-	document.head.appendChild(theme_link);
+	const theme_link = document.getElementById("theme-link");
 
 	window.get_theme = () => current_theme;
 

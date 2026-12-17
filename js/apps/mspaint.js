@@ -25,6 +25,7 @@ export default (function () {
       this._template.innerHTML = `
         <appcontentholder class="mspaint-app" style="display:grid; place-items:center; height:100%; overflow:hidden; background:var(--mainColor); color:var(--mainText)">
           <div style="grid-area:1/1; text-align:center">
+            <img alt="" width="32" height="32" hidden>
             <p role="status"></p>
             <button type="button" style="background:none; border:0; padding:0" hidden><winbutton class="default"><btnopt>重试</btnopt></winbutton></button>
           </div>
@@ -56,26 +57,37 @@ export default (function () {
       }
 
       const status = holder.querySelector('[role="status"]');
+      const errorIcon = holder.querySelector("img");
       const retry = holder.querySelector("button");
       let timer;
-      const load = (retrying = false) => {
-        status.textContent = retrying ? "正在重新加载画图…" : "正在加载画图…";
+      const load = () => {
+        if (this._iframe || !this._hWnd) return;
+        status.setAttribute("role", "status");
+        status.textContent = "正在加载画图…";
+        errorIcon.hidden = true;
         retry.hidden = true;
         const frame = document.createElement("iframe");
         this._iframe = frame;
         frame.name = "jspaintFrame";
         frame.title = "画图";
         frame.style.cssText = "grid-area:1/1; width:100%; height:100%; border:none; visibility:hidden";
-        const checkReady = () => {
+        const checkReady = (event) => {
           if (frame !== this._iframe || this._jspaintReady) return;
           clearTimeout(timer);
           frame.onload = null;
+          frame.removeEventListener("xp:paintReady", checkReady);
+          frame.removeEventListener("xp:paintError", checkReady);
           // iframe 的 load 在资源 404 或脚本初始化异常时也会触发。
           if (!frame.contentDocument?.documentElement?.hasAttribute("data-paint-ready")) {
             this._iframe = null;
             frame.remove();
-            if (!retrying) return load(true);
-            status.textContent = "画图加载失败，请检查网络连接后重试。";
+            // 超时不自动销毁再重载第二轮，避免反复打断慢速连接。
+            errorIcon.src = "res/icons/error.png";
+            errorIcon.hidden = false;
+            status.setAttribute("role", "alert");
+            status.textContent = event
+              ? "画图初始化失败。请检查程序文件或网络连接后重试。"
+              : "画图加载超时。请检查网络连接后重试。";
             retry.hidden = false;
             if (win.matches(":not(.inactive, .minimized)")) retry.focus();
             return;
@@ -92,12 +104,15 @@ export default (function () {
           }
           if (win.matches(":not(.inactive, .minimized)")) frame.contentWindow.focus();
         };
+        // 先接收同源编辑器的就绪事件，load 只作为兼容及失败兜底。
+        frame.addEventListener("xp:paintReady", checkReady);
+        frame.addEventListener("xp:paintError", checkReady);
         frame.onload = checkReady;
-        timer = setTimeout(checkReady, 15000);
+        timer = setTimeout(checkReady, 25000);
         frame.src = "res/sites/paint/index.html?v=3.2.40";
         holder.appendChild(frame);
       };
-      retry.onclick = () => load();
+      retry.onclick = load;
       win.addEventListener("wm:windowClosed", () => {
         clearTimeout(timer);
         window.removeEventListener("message", onMessage);
