@@ -1,5 +1,7 @@
 import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.35";
 
+import { readScreensaverSettings, screensaverSource } from "../screensave.js?v=3.2.35";
+
 export default (function () {
   let e = [
     "640 x 480",
@@ -198,6 +200,7 @@ export default (function () {
   async function m(e) {
     if (!shell._currentUser) return;
     const o = `user_${shell._currentUser}`;
+    const saver = readScreensaverSettings();
     ((a = {}),
       (l = !1),
       (s.wallpaper =
@@ -217,14 +220,10 @@ export default (function () {
       (s.customWallpaperPath = localStorage.getItem(
         `${o}.customWallpaperPath`,
       )),
-      (s.screensaverType =
-        localStorage.getItem(`${o}.screensaverType`) || "winxp"),
-      (s.screensaverDelay = parseInt(
-        localStorage.getItem(`${o}.screensaverDelay`) || "120000",
-        10,
-      )));
-    const r = localStorage.getItem(`${o}.screensaverOnResumeLogon`);
-    ((s.screensaverOnResumeLogon = null !== r && "true" === r),
+      (s.screensaverType = saver.type),
+      (s.screensaverDelay = saver.delay),
+      (s.screensaverText = saver.text),
+      (s.screensaverOnResumeLogon = saver.onresume),
       (s.zoom = localStorage.getItem("userPreferredZoom")),
       (s.colorDepth = localStorage.getItem("colorDepth") || "default"),
       (e.querySelector("#desktopBgColorPreview").style.backgroundColor =
@@ -538,6 +537,8 @@ export default (function () {
         localStorage.setItem(`${t}.screensaverType`, n.screensaverType),
       void 0 !== n.screensaverDelay &&
         localStorage.setItem(`${t}.screensaverDelay`, n.screensaverDelay),
+      n.screensaverText &&
+        localStorage.setItem(`${t}.screensaver.3d-text.settings`, JSON.stringify(n.screensaverText)),
       void 0 !== n.screensaverOnResumeLogon &&
         localStorage.setItem(
           `${t}.screensaverOnResumeLogon`,
@@ -548,36 +549,65 @@ export default (function () {
       (a = {}),
       v(e));
   }
-  function y(e, t) {
-    const n = e.querySelector("#screensaverpreview");
-    if (n)
-      switch (t) {
-        case "winxp":
-          n.src = "res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.35";
-          break;
-        case "starfield":
-          n.src = "res/screensavers/starfield/index.html";
-          break;
-        case "3d-pipes":
-          n.src = `res/screensavers/pipes/index.html#${encodeURIComponent(JSON.stringify({ hideUI: !0 }))}`;
-          break;
-        case "3d-text": {
-          const e = window.shell?._currentUser || "default";
-          let t = { hideUI: !0 };
-          const o = localStorage.getItem(
-            `user_${e}.screensaver.3d-text.settings`,
-          );
-          if (o)
-            try {
-              const e = JSON.parse(o);
-              t = { ...t, ...e };
-            } catch (e) {}
-          n.src = `res/screensavers/3dtext/index.html#${encodeURIComponent(JSON.stringify(t))}`;
-          break;
-        }
-        default:
-          n.src = "about:blank";
-      }
+  function y(win, type) {
+    const preview = win.querySelector("#screensaverpreview");
+    const none = type === "none";
+    win.querySelector("#scrPreview").classList.toggle("disabled", none);
+    win.querySelector("#scrSettingsBtn").classList.toggle("disabled", type !== "3d-text");
+    win.querySelector("#screensaverDelayInput").disabled = none;
+    win.querySelector("#onResumeLogonCheckbox").disabled = none;
+    // （无）露出显示器的桌面；空白屏保显示黑屏，也允许全屏预览。
+    preview.hidden = none;
+    preview.style.background = "black";
+    preview.style.pointerEvents = "none";
+    preview.tabIndex = -1;
+    preview.src = screensaverSource(type, a.screensaverText || s.screensaverText);
+  }
+  function openTextSettings(parent) {
+    const value = a.screensaverText || s.screensaverText;
+    const form = document.createElement("div");
+    form.innerHTML = `
+      <appcontentholder>
+        <label for="ss-3dtext-text">自定义文字:</label>
+        <input type="text" id="ss-3dtext-text" maxlength="20" style="margin-bottom:10px; width:97%;">
+        <label for="ss-3dtext-anim">动画样式:</label>
+        <select id="ss-3dtext-anim" style="margin-bottom:10px; width:100%;">
+          <option value="spin">旋转</option>
+          <option value="seesaw">跷跷板</option>
+          <option value="wobble">摇摆</option>
+          <option value="tumble">翻滚</option>
+        </select>
+        <label for="ss-3dtext-speed">旋转速度:</label>
+        <input type="range" id="ss-3dtext-speed" min="0" max="1" step="0.1" style="width:100%;">
+        <btncontainer class="right" style="margin-top:20px;">
+          <winbutton id="ss-3dtext-ok" class="default"><btnopt>确定</btnopt></winbutton>
+          <winbutton id="ss-3dtext-cancel"><btnopt>取消</btnopt></winbutton>
+        </btncontainer>
+      </appcontentholder>`;
+    const text = form.querySelector("#ss-3dtext-text");
+    const animation = form.querySelector("#ss-3dtext-anim");
+    const speed = form.querySelector("#ss-3dtext-speed");
+    text.value = value.text;
+    animation.value = value.animation;
+    if (animation.selectedIndex < 0) animation.value = "spin";
+    speed.value = value.speed;
+    const id = wm.createNewWindow("ss3dtext-settings", form, {
+      parent: parent.id,
+      skipIteratedPosition: true,
+    });
+    wm.setCaption(id, "三维文字屏幕保护程序设置");
+    wm.setSize(id, 300, 200);
+    wm.setDialog(id);
+    wm.removeIcon(id);
+    setupDisplaySelectors(wm._windows[id]);
+    form.querySelector("#ss-3dtext-ok").onclick = () => {
+      // 只更新待应用的设置，关闭主对话框时仍可取消。
+      a.screensaverText = { text: text.value.trim() || "Windows XP", animation: animation.value, speed: speed.value };
+      y(parent, parent.querySelector("#selectScreensaver").value);
+      g(parent);
+      wm.closeWindow(id);
+    };
+    form.querySelector("#ss-3dtext-cancel").onclick = () => wm.closeWindow(id);
   }
   return {
     _template: null,
@@ -653,70 +683,21 @@ export default (function () {
         n.querySelector("#apply").addEventListener("click", async () => {
           await f(n);
         }));
-      const o = n.querySelector("#scrPreview"),
-        i = n.querySelector("#scrSettingsBtn"),
-        r = n.querySelector("#selectScreensaver");
-      (n.querySelector("#powerBtn") &&
-        (n.querySelector("#powerBtn").onclick = () => {
-          apps.load("powerprops").then((e) => {
-            e && e.start();
-          });
-        }),
-        (r.onchange = () => {
-        const e = r.value;
-        ((a.screensaverType = e),
-          o.classList.toggle("disabled", "none" === e || "blank" === e),
-          i.classList.toggle("disabled", "3d-text" !== e),
-          y(n, e),
-          g(n));
-      }),
-        (o.onclick = () => {
-          window.shell?.startScreensaverPreview &&
-            shell.startScreensaverPreview();
-        }),
-        (i.onclick = () => {
-          "3d-text" === r.value &&
-            (function (e) {
-              const t = `user_${window.shell?._currentUser || "default"}.screensaver.3d-text.settings`;
-              let n = { text: "Reborn XP", animation: "spin", speed: 0.5 };
-              try {
-                const e = localStorage.getItem(t);
-                e && (n = { ...n, ...JSON.parse(e) });
-              } catch (e) {}
-              const o = `\n            <appcontentholder>\n                <label for="ss-3dtext-text">自定义文字:</label>\n                <input type="text" id="ss-3dtext-text" value="${n.text}" maxlength="20" style="margin-bottom: 10px; width: 97%;">\n                \n                <label for="ss-3dtext-anim">动画样式:</label>\n                <select id="ss-3dtext-anim" style="margin-bottom: 10px; width: 100%;">\n                    <option value="spin" ${"spin" === n.animation ? "selected" : ""}>旋转</option>\n                    <option value="seesaw" ${"seesaw" === n.animation ? "selected" : ""}>跷跷板</option>\n                    <option value="wobble" ${"wobble" === n.animation ? "selected" : ""}>摇摆</option>\n                    <option value="tumble" ${"tumble" === n.animation ? "selected" : ""}>翻滚</option>\n                </select>\n\n                <label for="ss-3dtext-speed">旋转速度:</label>\n                <input type="range" id="ss-3dtext-speed" min="0" max="1" step="0.1" value="${n.speed}" style="width: 100%;">\n\n                <btncontainer class="right" style="margin-top: 20px;">\n                    <winbutton id="ss-3dtext-ok" class="default"><btnopt>确定</btnopt></winbutton>\n                    <winbutton id="ss-3dtext-cancel"><btnopt>取消</btnopt></winbutton>\n                </btncontainer>\n            </appcontentholder>\n        `,
-                s = document.createElement("div");
-              s.innerHTML = o;
-              const a = wm.createNewWindow("ss3dtext-settings", s, {
-                parent: e.id,
-                skipIteratedPosition: !0,
-              });
-              (wm.setCaption(a, "三维文字屏幕保护程序设置"),
-                wm.setSize(a, 300, 200),
-                wm.setDialog(a),
-                wm.removeIcon(a));
-              setupDisplaySelectors(wm._windows[a]);
-              const l = s.querySelector("#ss-3dtext-ok"),
-                i = s.querySelector("#ss-3dtext-cancel");
-              ((l.onclick = () => {
-                const n = {
-                  text: s.querySelector("#ss-3dtext-text").value,
-                  animation: s.querySelector("#ss-3dtext-anim").value,
-                  speed: s.querySelector("#ss-3dtext-speed").value,
-                };
-                (localStorage.setItem(t, JSON.stringify(n)),
-                  g(e),
-                  wm.closeWindow(a));
-              }),
-                (i.onclick = () => {
-                  wm.closeWindow(a);
-                }));
-            })(n);
-        }),
-        o.classList.toggle(
-          "disabled",
-          "none" === r.value || "blank" === r.value,
-        ),
-        i.classList.toggle("disabled", "3d-text" !== r.value));
+      const r = n.querySelector("#selectScreensaver");
+      n.querySelector("#powerBtn").onclick = () => {
+        apps.load("powerprops").then(app => app?.start());
+      };
+      r.onchange = () => {
+        a.screensaverType = r.value;
+        y(n, r.value);
+        g(n);
+      };
+      n.querySelector("#scrPreview").onclick = () => {
+        shell.startScreensaverPreview(r.value, a.screensaverText || s.screensaverText);
+      };
+      n.querySelector("#scrSettingsBtn").onclick = () => {
+        if (r.value === "3d-text") openTextSettings(n);
+      };
       const v = n.querySelector("#desktopBgColorBtn"),
         S = n.querySelector("#desktopBgColorPicker");
       (v.addEventListener("click", () => S.click()),
@@ -942,11 +923,13 @@ export default (function () {
           await themehandler.changeWallpaper(t, a.wpMode, l);
           ((s.wallpaper = t), (s.wpMode = a.wpMode), g(n));
         }),
-        (n.querySelector("#screensaverDelayInput").onchange = () => {
-          ((a.screensaverDelay =
-            6e4 *
-            parseInt(n.querySelector("#screensaverDelayInput").value, 10)),
-            g(n));
+        (n.querySelector("#screensaverDelayInput").onchange = ({target}) => {
+          const minutes = Math.round(target.valueAsNumber);
+          target.value = Number.isFinite(minutes)
+            ? Math.max(1, Math.min(9999, minutes))
+            : s.screensaverDelay / 60000;
+          a.screensaverDelay = target.valueAsNumber * 60000;
+          g(n);
         }),
         (n.querySelector("#onResumeLogonCheckbox").onchange = () => {
           ((a.screensaverOnResumeLogon = n.querySelector(

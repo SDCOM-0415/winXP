@@ -331,6 +331,7 @@ export class Shell {
         }
     }
     createWindowManagerLinks(e, n, s) {
+        window.initializeScreensaver?.();
         if (window.wm._desktop = e, window.wm._windowspace = e.querySelector("scene_windowspace"), window.wm._taskholder = n.querySelector("taskarea"), window.wm._startButton = n.querySelector("startbtn"), window.wm._startMenu = s, window.wm._taskholder.addEventListener("click", e => {
                 e.target === window.wm._taskholder && wm.defocusAllWindows()
             }), e.addEventListener("click", n => {

@@ -1,139 +1,114 @@
-const e = {
-    winxp: {
-        name: "Windows XP",
-        type: "internal-image",
-        path: "res/ui/screensave.png"
-    },
-    "3d-pipes": {
-        name: "三维管道",
-        type: "iframe",
-        path: "res/screensavers/pipes/index.html"
-    },
-    "3d-text": {
-        name: "三维文字",
-        type: "iframe",
-        path: "res/screensavers/3dtext/index.html"
-    },
-    starfield: {
-        name: "星空",
-        type: "iframe",
-        path: "res/screensavers/starfield/index.html"
-    },
-    blank: {
-        name: "空白",
-        type: "blank",
-        path: null
-    }
+const pages = {
+    winxp: "res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.35",
+    "3d-pipes": "res/screensavers/pipes/index.html?v=3.2.35",
+    "3d-text": "res/screensavers/3dtext/index.html?v=3.2.35",
+    starfield: "res/screensavers/starfield/index.html?v=3.2.35"
 };
-let n = Date.now(),
-    t = null,
-    o = null,
-    r = !1,
-    a = null,
-    i = null;
 
-function c() {
-    n = Date.now(), o && f(), l()
-}
-
-function s() {
-    const e = window.shell ?._currentUser || "default",
-        n = {
-            delay: parseInt(localStorage.getItem(`user_${e}.screensaverDelay`) || "600000", 10),
-            onresume: "true" === localStorage.getItem(`user_${e}.screensaverOnResumeLogon`),
-            type: localStorage.getItem(`user_${e}.screensaverType`) || "winxp",
-            disabled: "none" === localStorage.getItem(`user_${e}.screensaverType`)
-        };
-    return (isNaN(n.delay) || n.delay < 5e3) && (n.delay = 6e5), n
-}
-
-function l() {
-    const e = s();
-    e.disabled ? clearTimeout(t) : (clearTimeout(t), t = setTimeout(d, e.delay))
-}
-
-function u() {
-    const e = document.querySelectorAll("video, audio");
-    for (const n of e)
-        if (!n.paused && !n.ended && n.currentTime > 0) return !0;
-    return !1
-}
-
-function d() {
-    const e = s();
-    if (!e.disabled && !o) return u() ? (n = Date.now(), void l()) : void(Date.now() - n >= e.delay && p(e.type, !1))
-}
-
-function p(n, i) {
-    if (o) return;
-    r = i;
-    const c = e[n] || e.blank,
-        l = document.querySelector("scene_holder");
-    if (!l) return;
-    let u;
-    if (o = document.createElement("div"), o.id = "screensaver-active-container", o.style.cssText = "position:absolute; top:0; left:0; width:100%; height:100%; z-index:9999998; background:black;", "iframe" === c.type) {
-        u = document.createElement("iframe");
-        let e = c.path;
-        s();
-        let t = {
-            hideUI: !0
-        };
-        if ("3d-text" === n) {
-            const e = window.shell ?._currentUser || "default",
-                n = localStorage.getItem(`user_${e}.screensaver.3d-text.settings`);
-            if (n) try {
-                const e = JSON.parse(n);
-                t = { ...t,
-                    ...e
-                }
-            } catch (e) {}
+export function readScreensaverSettings() {
+    const prefix = "user_" + (window.shell?._currentUser || "default") + ".screensaver";
+    const type = localStorage.getItem(prefix + "Type");
+    const delay = Number(localStorage.getItem(prefix + "Delay"));
+    let text;
+    try { text = JSON.parse(localStorage.getItem(prefix + ".3d-text.settings")); } catch {}
+    return {
+        type: type === "none" || type === "blank" || Object.hasOwn(pages, type) ? type : "winxp",
+        delay: Number.isFinite(delay) && delay >= 60000 && delay <= 9999 * 60000 ? delay : 600000,
+        onresume: localStorage.getItem(prefix + "OnResumeLogon") === "true",
+        text: {
+            text: String(text?.text || "Windows XP").slice(0, 20),
+            animation: text?.animation || "spin",
+            speed: text?.speed ?? .5
         }
-        e += `#${encodeURIComponent(JSON.stringify(t))}`, u.src = e, u.style.cssText = "width:100%; height:100%; border:none;", o.appendChild(u)
-    } else if ("internal-image" === c.type) {
-        u = document.createElement("div"), u.style.cssText = "width:100%; height:100%; background:black; overflow:hidden;";
-        const e = document.createElement("img");
-        e.src = c.path, e.style.position = "absolute", u.appendChild(e),
-            function(e) {
-                const n = () => {
-                    if (!e || !e.closest("#screensaver-active-container")) return clearInterval(a), void(a = null);
-                    const n = e.parentElement.parentElement.getBoundingClientRect(),
-                        t = n.width - 275,
-                        o = n.height - 174,
-                        r = Math.max(0, Math.floor(Math.random() * t)),
-                        i = Math.max(0, Math.floor(Math.random() * o));
-                    e.style.left = `${r}px`, e.style.top = `${i}px`
-                };
-                e.style.transition = "none", n(), a && clearInterval(a), a = setInterval(n, 5e3)
-            }(e), o.appendChild(u)
-    }
-    const d = document.createElement("div");
-    d.style.cssText = "position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; background:transparent; cursor:none;", o.appendChild(d), l.appendChild(o), clearTimeout(t)
+    };
 }
 
-function f() {
-    if (!o) return;
-    a && (clearInterval(a), a = null);
-    const e = s();
-    o.parentElement && o.remove(), o = null, e.onresume && !r && window.shell && shell.switchLogon(!1), r = !1, l()
+// 监视器缩略图、全屏预览和空闲启动共用同一个入口及设置。
+export function screensaverSource(type, text) {
+    if (!Object.hasOwn(pages, type)) return "about:blank";
+    return pages[type] + (type === "3d-text" ? "#" + encodeURIComponent(JSON.stringify(text)) : "");
 }
-window.shell && (window.shell.startScreensaverPreview = function() {
-    o && f();
-    const e = document.querySelector("app.desk-cpl");
-    let n = s().type;
-    if (e) {
-        const t = e.querySelector("#selectScreensaver");
-        t && (n = t.value)
+
+let settings, timer, active, lastActivity;
+
+function start(type, preview, text) {
+    const holder = document.querySelector("scene_holder");
+    if (active || !holder || type === "none") return;
+    clearTimeout(timer);
+    const layer = document.createElement("div");
+    layer.id = "screensaver-active-container";
+    layer.style.cssText = "position:absolute; inset:0; z-index:9999998; background:black; cursor:none;";
+    layer.tabIndex = -1;
+    if (type !== "blank") {
+        const frame = document.createElement("iframe");
+        frame.title = "屏幕保护程序";
+        frame.src = screensaverSource(type, text);
+        frame.tabIndex = -1;
+        frame.style.cssText = "display:block; width:100%; height:100%; border:0; pointer-events:none;";
+        layer.appendChild(frame);
     }
-    n && "none" !== n && setTimeout(() => p(n, !0), 50)
-}), window.initializeScreensaver = function() {
-    const e = document.querySelector("scene_holder");
-    e && (e.removeEventListener("pointermove", c), e.removeEventListener("keydown", c), e.removeEventListener("click", c), e.addEventListener("pointermove", c, {
-        capture: !0
-    }), e.addEventListener("keydown", c, {
-        capture: !0
-    }), e.addEventListener("click", c, {
-        capture: !0
-    }), i && clearInterval(i), i = setInterval(() => {
-        u() && (n = Date.now())
-    }, 5e3), l())
+    active = { layer, preview, focus: document.activeElement };
+    holder.appendChild(layer);
+    layer.focus({ preventScroll: true });
+}
+
+function schedule() {
+    clearTimeout(timer);
+    if (!window.shell?._currentUser || settings.type === "none" || active) return;
+    const remaining = settings.delay - (Date.now() - lastActivity);
+    if (remaining > 0) {
+        timer = setTimeout(schedule, remaining);
+        return;
+    }
+    const playing = Array.from(document.querySelectorAll("audio,video"))
+        .some(media => !media.paused && !media.ended && media.currentTime > 0);
+    if (playing || document.querySelector("scene_standby.active, scene_overlay:not(.inactive)")) {
+        lastActivity = Date.now();
+        timer = setTimeout(schedule, settings.delay);
+        return;
+    }
+    start(settings.type, false, settings.text);
+}
+
+function onInput(event) {
+    lastActivity = Date.now();
+    if (!active) return;
+    // 消耗恢复时的第一次输入，避免击穿到桌面或对话框。
+    event.stopImmediatePropagation();
+    if (event.cancelable) event.preventDefault();
+    const { layer, preview, focus } = active;
+    active = null;
+    layer.remove();
+    if (!preview && settings.onresume) {
+        shell.switchLogon(false);
+        return;
+    }
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+    schedule();
+}
+
+// 焦点可在画图等同源子窗口内；子文档的按键和鼠标活动不会冒泡到父文档。
+function watchInput(doc) {
+    for (const name of ["pointermove", "pointerdown", "keydown", "wheel", "click"]) {
+        doc.defaultView.addEventListener(name, onInput, { capture: true, passive: false });
+    }
+    doc.addEventListener("load", event => {
+        const frame = event.target;
+        if (frame.localName === "iframe" && frame.contentDocument && !frame.closest("#screensaver-active-container")) {
+            watchInput(frame.contentDocument);
+        }
+    }, true);
+}
+
+watchInput(document);
+window.initializeScreensaver = function () {
+    active?.layer.remove();
+    active = null;
+    settings = readScreensaverSettings();
+    lastActivity = Date.now();
+    if (window.shell) {
+        shell.startScreensaverPreview = (type = settings.type, text = settings.text) => start(type, true, text);
+    }
+    schedule();
 };
+window.addEventListener("shellUserSwitched", window.initializeScreensaver);

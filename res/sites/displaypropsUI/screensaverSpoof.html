@@ -1,76 +1,25 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-	<title>屏幕保护程序预览</title>
-	<meta name="viewport" content="width=device-width, initial-scale=2">
-	<meta charset=UTF-8>
-	<style>
-		body{
-			margin: 0;
-            padding: 0;
-            background: #000;
-            overflow: hidden;
-		}
-		*{
-			-webkit-user-select: none;
-			user-select: none;
-			pointer-events: none;
-		}
-        scene_screensaver img{
-            position: absolute;
-        }
-	</style>
+<meta charset="utf-8">
+<title>Windows XP 屏幕保护程序</title>
 <style>
-html,body{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
-*,*::before,*::after{cursor:inherit}
-a,a *,button,button *,input[type=button],input[type=submit],input[type=reset],[role=button]{cursor:url('/res/ui/cursors/link.png') 4 0,url('/res/ui/cursors/link.cur'),pointer}
-input[type=text],input[type=password],input[type=number],textarea,[contenteditable=true]{cursor:url('/res/ui/cursors/beam.png') 4 9,url('/res/ui/cursors/beam.cur'),text}
-select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none }
+  img { position: absolute; max-width: 100%; max-height: 100%; user-select: none }
 </style>
 </head>
-
 <body>
-	<scene_holder>
-        <scene_screensaver>
-            <img src="../../ui/screensave.png" style="left: 142px; top: 380px;">
-        </scene_screensaver>
-	</scene_holder>
-</body>
+<img src="../../ui/screensave.png?v=3.2.35" alt="Windows XP" width="275">
 <script>
-    let shiftDelay = 5000;
-
-    const imgWidth = 275;
-    const imgHeight = 174;
-    let maxLeft;
-    let maxTop;
-
-    function getBoundsSize() {
-        console.log("grabbing screen dimensions");
-        maxLeft = 1024 - imgWidth;
-        maxTop = 768 - imgHeight;
-    };
-
-    let scrSpace = document.querySelector("scene_screensaver");
-    let isActive = true;
-
-    function runScreensaver() {
-        getBoundsSize();
-        if (isActive) {
-            mainLoop = setInterval(function(){
-                newL = getRandomPos(min = 0, maxLeft);
-                newT = getRandomPos(min = 0, maxTop);
-                scrSpace.querySelector("img").style.left=`${newL}px`;
-                scrSpace.querySelector("img").style.top=`${newT}px`;
-            }, shiftDelay);
-        }
-    }
-
-    function getRandomPos(min = 0, max) {
-        min = Math.ceil(min);
-        max = Math.floor(max);
-        return Math.floor(Math.random() * (max - min) + min);
-    }
-
-    runScreensaver();
-    </script>
+  const logo = document.querySelector("img");
+  function reposition() {
+    logo.style.left = Math.floor(Math.random() * Math.max(0, innerWidth - logo.offsetWidth)) + "px";
+    logo.style.top = Math.floor(Math.random() * Math.max(0, innerHeight - logo.offsetHeight)) + "px";
+  }
+  if (logo.complete) reposition();
+  else logo.addEventListener("load", reposition, { once: true });
+  addEventListener("resize", reposition);
+  setInterval(reposition, 5000);
+</script>
+</body>
 </html>
