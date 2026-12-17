@@ -27,14 +27,14 @@
          "type": "file",
          "icon": "iexplore.png",
          "contents": {
-          "action": "apps.load('iexplore').then(app => { if(app) app.start({}); })"
+          "action": "app:iexplore"
          }
         },
         "Windows Media Player.lnk": {
          "type": "file",
          "icon": "wmplayer.png",
          "contents": {
-          "action": "apps.load('wmp').then(app => app.start());"
+          "action": "app:wmp"
          }
         }
        }
@@ -171,21 +171,21 @@
                "type": "file",
                "icon": "sound.png",
                "contents": {
-                "action": "apps.load('sndrec32').then(app => app.start())"
+                "action": "app:sndrec32"
                }
               },
               "音量控制.lnk": {
                "type": "file",
                "icon": "sndvol.png",
                "contents": {
-                "action": "apps.load('sndvol32').then(app => app.start())"
+                "action": "app:sndvol32"
                }
               },
               "Windows Media Player.lnk": {
                "type": "file",
                "icon": "wmplayer.png",
                "contents": {
-                "action": "apps.load('wmp').then(app => app.start());"
+                "action": "app:wmp"
                }
               }
              }
@@ -198,14 +198,14 @@
                "type": "file",
                "icon": "backup.png",
                "contents": {
-                "action": "apps.load('ntbackup').then(app => app.start())"
+                "action": "app:ntbackup"
                }
               },
               "文件和设置转移向导.lnk": {
                "type": "file",
                "icon": "migrate.png",
                "contents": {
-                "action": "apps.load('migwiz').then(app => app.start())"
+                "action": "app:migwiz"
                }
               },
               "计划任务.lnk": {
@@ -217,14 +217,14 @@
                "type": "file",
                "icon": "security.png",
                "contents": {
-                "action": "apps.load('tbd').then(app => app.start())"
+                "action": "app:tbd"
                }
               },
               "系统信息.lnk": {
                "type": "file",
                "icon": "sysinfo.png",
                "contents": {
-                "action": "apps.load('systemprops').then(app => app.start())"
+                "action": "app:systemprops"
                }
               }
              }
@@ -233,49 +233,49 @@
              "type": "file",
              "icon": "calc.png",
              "contents": {
-              "action": "apps.load('calc').then(app => app.start())"
+              "action": "app:calc"
              }
             },
             "命令提示符.lnk": {
              "type": "file",
              "icon": "cmd.png",
              "contents": {
-              "action": "apps.load('cmd').then(app => app.start())"
+              "action": "app:cmd"
              }
             },
             "记事本.lnk": {
              "type": "file",
              "icon": "notepad.png",
              "contents": {
-              "action": "apps.load('notepad').then(app => app.start())"
+              "action": "app:notepad"
              }
             },
             "画图.lnk": {
              "type": "file",
              "icon": "mspaint.png",
              "contents": {
-              "action": "apps.load('mspaint').then(app => app.start())"
+              "action": "app:mspaint"
              }
             },
             "漫游 Windows XP.lnk": {
              "type": "file",
              "icon": "xptour.png",
              "contents": {
-              "action": "apps.load('xptour').then(app => app.start())"
+              "action": "app:xptour"
              }
             },
             "Windows 资源管理器.lnk": {
              "type": "file",
              "icon": "explorer.png",
              "contents": {
-              "action": "explorer.open()"
+              "action": "explorer:open"
              }
             },
             "写字板.lnk": {
              "type": "file",
              "icon": "wordpad.png",
              "contents": {
-              "action": "apps.load('wordpad').then(app => app.start())"
+              "action": "app:wordpad"
              }
             }
            }
@@ -288,42 +288,42 @@
              "type": "file",
              "icon": "mines.png",
              "contents": {
-              "action": "apps.load('winmine').then(app => app.start())"
+              "action": "app:winmine"
              }
             },
             "三维弹球.lnk": {
              "type": "file",
              "icon": "pinball.png",
              "contents": {
-              "action": "apps.load('pinball').then(app => app.start())"
+              "action": "app:pinball"
              }
             },
             "纸牌.lnk": {
              "type": "file",
              "icon": "solitaire.png",
              "contents": {
-              "action": "apps.load('sol').then(app => app.start())"
+              "action": "app:sol"
              }
             },
             "蜘蛛纸牌.lnk": {
              "type": "file",
              "icon": "spider.png",
              "contents": {
-              "action": "apps.load('spider').then(app => app.start())"
+              "action": "app:spider"
              }
             },
             "红心大战.lnk": {
              "type": "file",
              "icon": "hearts.png",
              "contents": {
-              "action": "apps.load('hearts').then(app => app.start())"
+              "action": "app:hearts"
              }
             },
             "空当接龙.lnk": {
              "type": "file",
              "icon": "freecell.png",
              "contents": {
-              "action": "apps.load('freecell').then(app => app.start())"
+              "action": "app:freecell"
              }
             }
            }
@@ -337,28 +337,28 @@
            "type": "file",
            "icon": "iexplore.png",
            "contents": {
-            "action": "apps.load('iexplore').then(app => { if(app) app.start({}); })"
+            "action": "app:iexplore"
            }
           },
           "Outlook Express.lnk": {
            "type": "file",
            "icon": "outlook.png",
            "contents": {
-            "action": "apps.load('outlook').then(app => app.start());"
+            "action": "app:outlook"
            }
           },
           "Windows Media Player.lnk": {
            "type": "file",
            "icon": "wmplayer.png",
            "contents": {
-            "action": "apps.load('wmp').then(app => app.start());"
+            "action": "app:wmp"
            }
           },
           "Windows Messenger.lnk": {
            "type": "file",
            "icon": "messenger.png",
            "contents": {
-            "action": "apps.load('msnmsgr').then(app => app.start())"
+            "action": "app:msnmsgr"
            }
           }
          }
@@ -367,21 +367,21 @@
          "type": "file",
          "icon": "defaults.png",
          "contents": {
-          "action": "apps.load('appwiz').then(app => app.start())"
+          "action": "app:appwiz"
          }
         },
         "Windows 目录.lnk": {
          "type": "file",
          "icon": "catalog.png",
          "contents": {
-          "action": "apps.load('iexplore').then(app => { if (app?.start) app.start({ contents: `https://web.archive.org/web/20020601221159/http://microsoft.com/windows/catalog/Catalogshell/shell.asp?page=1&pgn=about&subid=22` }); });"
+          "action": "windows:catalog"
          }
         },
         "Windows Update.lnk": {
          "type": "file",
          "icon": "winupdate.png",
          "contents": {
-          "action": "apps.load('help').then(app => { if (app && app.start) app.start({ page: 'updates' }); })"
+          "action": "windows:update"
          }
         }
        }
@@ -424,7 +424,7 @@
        "type": "file",
        "icon": "iexplore.png",
        "contents": {
-        "action": "apps.load('iexplore').then(app => { if(app) app.start({}); })"
+        "action": "app:iexplore"
        }
       },
       "ielowutil.exe": {
@@ -1398,7 +1398,7 @@
            "type": "file",
            "icon": "macromedia.png",
            "contents": {
-            "action": "apps.load('xptour').then(app => { if(app) app.start({}); })"
+            "action": "app:xptour"
            }
           }
          }
@@ -2684,7 +2684,7 @@
       "desk.cpl": {
        "type": "file",
        "contents": {
-        "action": "apps.load('desk').then(app => app.start({contents: ' '}))"
+        "action": "app:desk"
        }
       },
       "firewall.cpl": {
@@ -2710,7 +2710,7 @@
       "nusrmgr.cpl": {
        "type": "file",
        "contents": {
-        "action": "apps.load('userprops').then(app => app.start({contents: ' '}))"
+        "action": "app:userprops"
        }
       },
       "sysdm.cpl": {
@@ -2728,7 +2728,7 @@
       "calc.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('calc').then(app => app.start({contents: ' '}))",
+        "action": "app:calc",
         "icon": "calc.png"
        }
       },
@@ -2747,7 +2747,7 @@
       "cmd.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('cmd').then(app => app.start())",
+        "action": "app:cmd",
         "icon": "cmd.png"
        }
       },
@@ -2766,7 +2766,7 @@
       "freecell.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('freecell').then(app => app.start())",
+        "action": "app:freecell",
         "icon": "freecell.png"
        }
       },
@@ -2787,21 +2787,21 @@
       "mshearts.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('hearts').then(app => app.start())",
+        "action": "app:hearts",
         "icon": "hearts.png"
        }
       },
       "mspaint.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('mspaint').then(app => app.start({contents: ' '}))",
+        "action": "app:mspaint",
         "icon": "mspaint.png"
        }
       },
       "notepad.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('notepad').then(app => app.start({contents: ' '}))",
+        "action": "app:notepad",
         "icon": "notepad.png"
        }
       },
@@ -2814,7 +2814,7 @@
       "regedt32.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('regedit').then(app => app.start({contents: ' '}))",
+        "action": "app:regedit",
         "icon": "regedit.png"
        }
       },
@@ -2827,13 +2827,13 @@
       "sndrec32.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('sndrec32').then(app => app.start({contents: ' '}))"
+        "action": "app:sndrec32"
        }
       },
       "sndvol32.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('sndvol32').then(app => app.start({contents: ' '}))",
+        "action": "app:sndvol32",
         "icon": "sndvol.png"
        }
       },
@@ -2874,35 +2874,35 @@
       "winhlp32.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('help').then(app => app.start({contents: ' '}))",
+        "action": "app:help",
         "icon": "winhlp32.png"
        }
       },
       "winlogon.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('logonprompt').then(app => app.start({contents: ' '}))",
+        "action": "app:logonprompt",
         "icon": "winlogon.png"
        }
       },
       "winmine.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('winmine').then(app => app.start({contents: ' '}))",
+        "action": "app:winmine",
         "icon": "mines.png"
        }
       },
       "winver.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('winver').then(app => app.start())",
+        "action": "app:winver",
         "icon": "win.png"
        }
       },
       "write.exe": {
        "type": "file",
        "contents": {
-        "action": "apps.load('wordpad').then(app => app.start())",
+        "action": "app:wordpad",
         "icon": "wordpad.png"
        }
       },
@@ -3459,28 +3459,28 @@
     "explorer.exe": {
      "type": "file",
      "contents": {
-      "action": "window.explorer.open(\"C:/\")",
+      "action": "explorer:root",
       "icon": "mycomputer.png"
      }
     },
     "NOTEPAD.exe": {
      "type": "file",
      "contents": {
-      "action": "apps.load('notepad').then(app => app.start({contents: ' '}))",
+      "action": "app:notepad",
       "icon": "notepad.png"
      }
     },
     "regedit.exe": {
      "type": "file",
      "contents": {
-      "action": "apps.load('regedit').then(app => app.start({contents: ' '}))",
+      "action": "app:regedit",
       "icon": "regedit.png"
      }
     },
     "TASKMAN.EXE": {
      "type": "file",
      "contents": {
-      "action": "apps.load('taskmgr').then(app => app.start({contents: ' '}))",
+      "action": "app:taskmgr",
       "icon": "taskmgr.png"
      }
     },
@@ -3498,20 +3498,20 @@
      "type": "file",
      "icon": "winhelp.png",
      "contents": {
-      "action": "apps.load('help').then(app => app.start())"
+      "action": "app:help"
      }
     },
     "winhlp32.exe": {
      "type": "file",
      "icon": "winhlp32.png",
      "contents": {
-      "action": "apps.load('help').then(app => app.start())"
+      "action": "app:help"
      }
     },
     "winver.exe": {
      "type": "file",
      "contents": {
-      "action": "apps.load('winver').then(app => app.start())",
+      "action": "app:winver",
       "icon": "win.png"
      }
     },
@@ -3646,7 +3646,7 @@
      "type": "file",
      "icon": "explorer.png",
      "contents": {
-      "action": "window.explorer.open(\"C:/\")"
+      "action": "explorer:root"
      }
     }
    }

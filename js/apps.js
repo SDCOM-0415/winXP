@@ -31,7 +31,52 @@
         } catch (a) {}
         return !1
     }
+    // 新快捷方式只存动作 ID。旧存档的操作文本仅用作完整匹配的键，
+    // 应用名、参数和调用方式均由本站定义，不解析或执行文件中的脚本。
+    const builtinActions = new Map();
+    function defineAction(id, run, ...legacyKeys) {
+        builtinActions.set(id, run);
+        for (const key of legacyKeys) builtinActions.set(key, run);
+    }
+    async function startApp(id, options) {
+        const app = await window.apps.load(id);
+        if (app) await app.start(options);
+    }
+    const shortcutApps = [
+        "appwiz", "calc", "cmd", "desk", "fakeformat", "freecell", "genius", "gonnacry",
+        "hearts", "help", "hotdog", "iexplore", "logonprompt", "migwiz", "msnmsgr",
+        "mspaint", "notepad", "ntbackup", "outlook", "pinball", "regedit", "repl",
+        "sndrec32", "sndvol32", "sol", "spider", "systemprops", "taskmgr", "tbd",
+        "userprops", "winmine", "winver", "wmp", "wordpad", "xptour"
+    ];
+    for (const id of shortcutApps) {
+        const load = `apps.load('${id}')`;
+        defineAction(`app:${id}`, () => startApp(id),
+            `${load}.then(app => app.start())`,
+            `${load}.then(app => app.start());`,
+            `${load}.then(app => app.start({contents: ' '}))`,
+            `${load}.then(app => { if(app) app.start({}); })`,
+            `${load}.then((app) => {if(app) app.start()});`);
+    }
+    const catalog = "https://web.archive.org/web/20020601221159/http://microsoft.com/windows/catalog/Catalogshell/shell.asp?page=1&pgn=about&subid=22";
+    defineAction("windows:catalog", () => startApp("iexplore", { contents: catalog }),
+        `apps.load('iexplore').then(app => { if (app?.start) app.start({ contents: \`${catalog}\` }); });`);
+    defineAction("windows:update", () => startApp("help", { page: "updates" }),
+        "apps.load('help').then(app => { if (app && app.start) app.start({ page: 'updates' }); })");
+    defineAction("explorer:open", () => window.explorer.open(), "explorer.open()");
+    defineAction("explorer:root", () => window.explorer.open("C:/"), 'window.explorer.open("C:/")');
+    defineAction("themes:off", () => window.themehandler.unload(), "themehandler.unload()");
+    defineAction("extras:picture", () => startApp("bsod", { file: "trojan.sys", message: "TOTALLY_UNSAFE_PICTURE" }),
+        "apps.load('bsod').then(app => app.start({ file: 'trojan.sys', message: 'TOTALLY_UNSAFE_PICTURE' }))");
+
+    async function runBuiltinAction(action) {
+        const run = builtinActions.get(action);
+        if (!run) throw new Error("不支持此快捷方式操作。");
+        await run();
+    }
+
     window.apps = {
+        runBuiltinAction,
         _loadedApps: {},
         manifestCache: null,
         setup: function() {
@@ -48,54 +93,31 @@
             return null
         },
         load: async function(appNameOrPath, appOptions = null) {
-            let appNameKey;
+            if (typeof appNameOrPath !== "string") return null;
+            // 虚拟磁盘只提供数据，不能充当脚本或模块来源。
+            if (/^[A-Za-z]:\//.test(appNameOrPath)) {
+                try {
+                    if (!/\.(exe|cpl)$/i.test(appNameOrPath)) throw new Error();
+                    const data = await dm.readFile(appNameOrPath);
+                    if (typeof data !== "string") throw new Error();
+                    await runBuiltinAction(JSON.parse(data)?.action);
+                } catch {
+                    dialogHandler.spawnDialog({
+                        icon: "error",
+                        title: "无法启动应用程序",
+                        text: "此文件不是有效的内置应用程序。"
+                    });
+                }
+                return null;
+            }
+            const appNameKey = appNameOrPath;
+            if (!/^[a-z][a-z0-9]*$/i.test(appNameKey)) {
+                dialogHandler.spawnDialog({ icon: "error", title: "无法启动应用程序", text: "应用程序名称无效。" });
+                return null;
+            }
+            if (await checkAndPromptUpdate(appNameKey)) return null;
             document.body.style.cursor = "url('/res/ui/cursors/background.png') 0 0, url('/res/ui/cursors/background.cur'), progress";
-            let isVFSJsPath = !1,
-                originalPathForMessages = appNameOrPath,
-                isStoreAppLaunch = !1;
-            const isVFSPathRegex = /^[A-Za-z]:\//;
-            if (!("string" != typeof appNameOrPath || appNameOrPath.includes("/") || appNameOrPath.includes(":") || appNameOrPath.toLowerCase().endsWith(".exe") || appNameOrPath.toLowerCase().endsWith(".js") || window.apps.defaultAction.hasOwnProperty(appNameOrPath.toLowerCase()))) {
-                let a = null;
-                for (let e = 0; e < localStorage.length; e++) {
-                    const p = localStorage.key(e);
-                    if (p.startsWith("installedApp_DisplayName_")) {
-                        const e = localStorage.getItem(p);
-                        if (e && e.toLowerCase() === appNameOrPath.toLowerCase()) {
-                            a = p.substring(25);
-                            break
-                        }
-                    }
-                }
-                if (a) {
-                    const e = localStorage.getItem(`installedApp_DisplayName_${a}`);
-                    appNameOrPath = `C:/Program Files/${e}/${e}.exe`, isStoreAppLaunch = !0
-                }
-            }
-            "string" == typeof appNameOrPath && isVFSPathRegex.test(appNameOrPath) ? appNameOrPath.toLowerCase().endsWith(".js") ? (isVFSJsPath = !0, appNameKey = appNameOrPath) : (appNameKey = appNameOrPath, isVFSJsPath = !1) : appNameKey = appNameOrPath;
-            let internalIdForUpdateCheck = null;
-            if ("string" != typeof appNameKey || appNameKey.includes("/") || appNameKey.includes(":")) {
-                if ("string" == typeof appNameKey && appNameKey.startsWith("C:/Program Files/")) {
-                    const a = appNameKey.split("/");
-                    if (a.length >= 3) {
-                        const e = a[2];
-                        for (let a = 0; a < localStorage.length; a++) {
-                            const p = localStorage.key(a);
-                            if (p.startsWith("installedApp_DisplayName_")) {
-                                const a = localStorage.getItem(p);
-                                if (a === e) {
-                                    internalIdForUpdateCheck = p.replace("installedApp_DisplayName_", "");
-                                    break
-                                }
-                            }
-                        }
-                    }
-                }
-            } else internalIdForUpdateCheck = appNameKey;
-            if (internalIdForUpdateCheck) {
-                const a = await checkAndPromptUpdate(internalIdForUpdateCheck);
-                if (a) return document.body.style.cursor = "", null
-            }
-            if (!(isVFSJsPath || "string" != typeof appNameKey || appNameKey.toLowerCase().endsWith(".exe") || appNameKey.toLowerCase().endsWith(".js") || isStoreAppLaunch) && appNameKey in apps._loadedApps) {
+            if (Object.hasOwn(apps._loadedApps, appNameKey)) {
                 await new Promise(a => setTimeout(a, 0));
                 const a = apps._loadedApps[appNameKey],
                     e = wm._desktop ? wm._desktop.querySelector(`app.${appNameKey}, app[data-app-name="${appNameKey}"]`) : null;
@@ -104,63 +126,14 @@
             await new Promise(a => setTimeout(a, 80 * Math.random() + 80));
             let promise = new Promise(resolveOuter => {
                 const originalRegisterApp = window.registerApp;
-                if (window.registerApp = function(a) {
+                window.registerApp = function(a) {
                         a.setup().then(e => {
-                            isVFSJsPath || "string" != typeof appNameKey || appNameKey.toLowerCase().endsWith(".exe") || appNameKey.toLowerCase().endsWith(".js") || "string" != typeof appNameKey || appNameKey.includes("/") || (apps._loadedApps[appNameKey] = a), window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, "string" != typeof appNameOrPath || ["msoobe", "template", "tbd", "winver", "repl"].includes(appNameOrPath) || localStorage.setItem(`launchedApp_${appNameOrPath}`, "true"), resolveOuter(a)
+                            apps._loadedApps[appNameKey] = a, window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, "string" != typeof appNameOrPath || ["msoobe", "template", "tbd", "winver", "repl"].includes(appNameOrPath) || localStorage.setItem(`launchedApp_${appNameOrPath}`, "true"), resolveOuter(a)
                         }).catch(a => {
                             window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, resolveOuter(null)
                         })
-                    }, isVFSPathRegex.test(appNameOrPath) && appNameOrPath.toLowerCase().endsWith(".exe")) dm.readFile(appNameOrPath).then(async fileContent => {
-                    if ("string" != typeof fileContent || "" === fileContent.trim()) return window.registerApp = originalRegisterApp, window._tempAppOptions && delete window._tempAppOptions, void resolveOuter(null);
-                    if ("string" == typeof fileContent) try {
-                        const parsedJsonAction = JSON.parse(fileContent);
-                        if (!parsedJsonAction || !parsedJsonAction.action) throw new Error("VFS .exe 内容不是有效的 JSON 操作。");
-                        window._tempAppOptions = { ...appOptions || {}
-                        }, parsedJsonAction.windowSettings && !window._tempAppOptions.windowSettings && (window._tempAppOptions.windowSettings = parsedJsonAction.windowSettings), eval(parsedJsonAction.action)
-                    } catch (a) {
-                        window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
-                            icon: "error",
-                            text: `${dm.basename(appNameOrPath)} 已损坏或无效。${a.message}`,
-                            title: dm.basename(appNameOrPath)
-                        }), resolveOuter(null)
-                    } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
-                        icon: "error",
-                        text: `${dm.basename(appNameOrPath)} 为空。`,
-                        title: dm.basename(appNameOrPath)
-                    }), resolveOuter(null)
-                }).catch(a => {
-                    window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, window._tempAppOptions && delete window._tempAppOptions, dialogHandler.spawnDialog({
-                        icon: "error",
-                        text: `无法访问应用程序 ${dm.basename(appNameOrPath)}。${a.message}`,
-                        title: dm.basename(appNameOrPath)
-                    }), resolveOuter(null)
-                });
-                else if (isVFSJsPath) dm.readFile(appNameOrPath).then(async a => {
-                    if ("string" == typeof a) {
-                        const e = new Blob([a], {
-                                type: "text/javascript"
-                            }),
-                            p = URL.createObjectURL(e);
-                        import (p).catch(a => {
-                            window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
-                                icon: "error",
-                                text: `${dm.basename(appNameOrPath)} 中出现错误。${a.message}`,
-                                title: dm.basename(appNameOrPath)
-                            }), resolveOuter(null)
-                        }).finally(() => URL.revokeObjectURL(p))
-                    } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
-                        icon: "error",
-                        text: `${dm.basename(appNameOrPath)} 的内容无效。`,
-                        title: dm.basename(appNameOrPath)
-                    }), resolveOuter(null)
-                }).catch(a => {
-                    window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
-                        icon: "error",
-                        text: `无法访问文件 ${dm.basename(appNameOrPath)}。${a.message}`,
-                        title: dm.basename(appNameOrPath)
-                    }), resolveOuter(null)
-                });
-                else if ("string" == typeof appNameOrPath) {
+                    };
+                {
                     const a = `./apps/${appNameOrPath}.js?v=3.2.33`;
                     let attempt = 0;
                     const tryImport = () => {
@@ -168,13 +141,13 @@
                             if (attempt < 2) return attempt++, void setTimeout(tryImport, 2000 * attempt);
                             window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, dialogHandler.spawnDialog({
                                 icon: "error",
-                                text: `${originalPathForMessages}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
-                                title: `${originalPathForMessages}.exe`
+                                text: `${appNameOrPath}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
+                                title: `${appNameOrPath}.exe`
                             }), resolveOuter(null)
                         })
                     };
                     tryImport()
-                } else window.registerApp = originalRegisterApp, window.registerApp || delete window.registerApp, resolveOuter(null)
+                }
             });
             const loadedApp = await promise;
             if (loadedApp && "string" == typeof appNameKey && !appNameKey.includes("/")) {

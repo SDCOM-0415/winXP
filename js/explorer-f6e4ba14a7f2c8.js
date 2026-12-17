@@ -725,7 +725,23 @@ export class Explorer {
                 fileNode: i
             })
         };
-        this.handlers.exe = genericExeRunner, this.handlers.com = genericExeRunner, this.handlers.bat = genericExeRunner, this.handlers.zip = (e, t, i) => this._handleExtract(e, t ? t.pwd : null), this.handlers.lnk = async (filePath, windowReference, fileNode) => {
+        this.handlers.exe = this.handlers.cpl = this.handlers.com = this.handlers.bat = genericExeRunner;
+        this.handlers.zip = (e, t) => this._handleExtract(e, t ? t.pwd : null);
+        this.handlers.theme = this.handlers.msstyles = async (path, _, fileNode) => {
+            // 仅接受系统预置的主题、配色与壁纸格式，不把操作文本交给脚本引擎。
+            try {
+                const content = fileNode ? fileNode.content : await dm.readFile(path);
+                if (typeof content !== "string") throw new Error();
+                const action = JSON.parse(content)?.action;
+                const match = /^themehandler\.changeTheme\('([a-z]+)', '([a-z0-9]+)'\);?(?: themehandler\.changeWallpaper\('(stock-wallpapers\/[a-zA-Z_ ]+\.jpg)', 'stretch'\);)?$/.exec(action);
+                if (!match || !Object.hasOwn(themehandler.getThemesData()[match[1]]?.schemes || {}, match[2])) throw new Error();
+                await themehandler.changeTheme(match[1], match[2]);
+                if (match[3]) await themehandler.changeWallpaper(match[3], "stretch");
+            } catch {
+                dialogHandler.spawnDialog({ title: "加载主题时出错", text: "此文件不是有效的主题或视觉样式。", icon: "error" });
+            }
+        };
+        this.handlers.lnk = async (filePath, windowReference, fileNode) => {
             const node = fileNode || await dm.open(filePath);
             if (node && "file" === node.type) try {
                 let contentStr = node.content;
@@ -736,12 +752,9 @@ export class Explorer {
                     parsedLinkData = JSON.parse(contentStr)
                 } catch (e) {}
                 if (parsedLinkData ?.action) {
-                    try {
-                        eval(parsedLinkData.action)
-                    } catch (e) {
-                        TypeError
-                    }
-                    return
+                    if (typeof node.content !== "string") throw new Error("不支持导入的应用程序快捷方式。");
+                    await apps.runBuiltinAction(parsedLinkData.action);
+                    return;
                 }
                 if (parsedLinkData ?.target ? targetToOpen = parsedLinkData.target : "string" == typeof contentStr && (contentStr.startsWith("C:/") || contentStr.startsWith("D:/") || contentStr.startsWith("E:/") || contentStr.startsWith("http:") || contentStr.startsWith("https:")) && (targetToOpen = contentStr.trim()), !targetToOpen) throw new Error("快捷方式内容无效或未指定目标。"); {
                     if (shell._currentUser) targetToOpen = targetToOpen.replace("/Default User/", "/" + shell._currentUser + "/").replace("/My Documents/My Pictures", "/我的文档/图片收藏").replace("/My Documents/My Music", "/我的文档/我的音乐").replace("/My Documents", "/我的文档"); const e = targetToOpen.split(".").pop().toLowerCase(),
@@ -803,14 +816,8 @@ export class Explorer {
             } else if ("file" === itemType) {
             const extLower = extension.toLowerCase(),
                 nodeToPass = fileNode || await dm.open(itemPath);
-            try {
-                let contentStr = nodeToPass.content;
-                if (contentStr instanceof Blob && (contentStr = await contentStr.text()), "string" == typeof contentStr && contentStr.trim().startsWith("{")) {
-                    const parsedContent = JSON.parse(contentStr);
-                    if (parsedContent && parsedContent.action) return void eval(parsedContent.action)
-                }
-            } catch (e) {}
-            if (this.handlers[extLower] && ["exe", "com", "bat", "lnk", "zip", "wsz"].includes(extLower)) return void this.handlers[extLower](itemPath, explorerWindowInstance, nodeToPass);
+            // 普通文档只交给关联应用，双击前不读取或解释文件内容。
+            if (this.handlers[extLower] && ["exe", "cpl", "com", "bat", "lnk", "theme", "msstyles", "zip", "wsz"].includes(extLower)) return this.handlers[extLower](itemPath, explorerWindowInstance, nodeToPass);
             const association = await this._getEffectiveFileAssociation(extLower);
             if (association && association.appId) {
                 const e = await apps.load(association.appId, {

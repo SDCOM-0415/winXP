@@ -9,49 +9,49 @@
                     "type": "file",
                     "icon": "theme.png",
                     "contents": {
-                        "action": "themehandler.unload()"
+                        "action": "themes:off"
                     }
                 },
                 "you_are_a_genius.exe": {
                     "type": "file",
                     "icon": "defaultapp.png",
                     "contents": {
-                        "action": "apps.load('genius').then((app) => {if(app) app.start()});"
+                        "action": "app:genius"
                     }
                 },
                 "Wanna Laugh.exe": {
                     "type": "file",
                     "icon": "gonnacry.png",
                     "contents": {
-                        "action": "apps.load('gonnacry').then((app) => {if(app) app.start()});"
+                        "action": "app:gonnacry"
                     }
                 },
                 "Ram Downloader.exe": {
                     "type": "file",
                     "icon": "repl.png",
                     "contents": {
-                        "action": "apps.load('repl').then((app) => {if(app) app.start()});"
+                        "action": "app:repl"
                     }
                 },
                 "totally_safe_picture.jpeg.lnk": {
                     "type": "file",
                     "icon": "gif.png",
                     "contents": {
-                        "action": "apps.load('bsod').then(app => app.start({ file: 'trojan.sys', message: 'TOTALLY_UNSAFE_PICTURE' }))"
+                        "action": "extras:picture"
                     }
                 },
                 "System Cleanup.exe": {
                     "type": "file",
                     "icon": "diskclean.png",
                     "contents": {
-                        "action": "apps.load('fakeformat').then(app => app.start())"
+                        "action": "app:fakeformat"
                     }
                 },
                 "Display Enhancer.exe": {
                     "type": "file",
                     "icon": "displayprops.png",
                     "contents": {
-                        "action": "apps.load('hotdog').then(app => app.start())"
+                        "action": "app:hotdog"
                     }
                 }
             }
