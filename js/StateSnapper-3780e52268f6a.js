@@ -93,8 +93,8 @@ export class StateSnapper {
         for (const node of nodes) {
             const { content, ...meta } = node;
             meta.hasContent = node.type === "file" && content != null;
-            if (typeof content === "string") meta._isString = true;
-            else if (content instanceof Blob) meta._mimeType = content.type;
+            if (meta.hasContent) meta._isString = typeof content === "string";
+            if (content instanceof Blob) meta._mimeType = content.type;
             files.push(meta);
             if (meta.hasContent) zip.file(`${node.id[0]}/${node.id.substring(3)}`, content);
             done++;
@@ -203,16 +203,26 @@ export class StateSnapper {
         for (const file of files) {
             await StateSnapper._ensureFolder(file.id.substring(0, file.id.lastIndexOf("/")));
             const entry = zip.file(`${file.id[0]}/${file.id.substring(3)}`);
-            let content = null;
+            // 旧版备份会省略空字符串对应的 ZIP 条目。
+            let content = file._isString === true ? "" : null;
             if (entry) {
-                const ext = file.name && file.name.includes(".")
-                    ? file.name.split(".").pop().toLowerCase() : "";
-                if (file._isString === true || (file._isString === undefined && textExts.includes(ext))) {
+                if (file._isString === true) {
                     content = await entry.async("string");
                 } else {
-                    const raw = await entry.async("blob");
-                    content = new Blob([raw], {
-                        type: file._mimeType || MimeTypeUtil.getMimeType(file.name) || "application/octet-stream",
+                    const bytes = await entry.async("uint8array");
+                    // 旧版 Blob 只记了 MIME 类型（可能为空字符串），不能按扩展名转码。
+                    const hasMime = typeof file._mimeType === "string";
+                    const ext = file.name && file.name.includes(".")
+                        ? file.name.split(".").pop().toLowerCase() : "";
+                    if (file._isString === undefined && !hasMime && textExts.includes(ext)) {
+                        try {
+                            content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+                        } catch {
+                            // 无类型标记且不是有效的 UTF-8，按原始字节还原。
+                        }
+                    }
+                    if (content === null) content = new Blob([bytes], {
+                        type: hasMime ? file._mimeType : MimeTypeUtil.getMimeType(file.name) || "application/octet-stream",
                     });
                 }
             }
