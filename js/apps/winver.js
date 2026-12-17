@@ -6,6 +6,7 @@ export default {
         '\n        <appcontentholder class="winver">\n            <div id="winver-header" style="min-height: 42px; padding-top: 5px;">\n            </div>\n            <div id="winver-text" style="position: relative;">\n                <span id="app-name-display">Microsoft ® Windows XP</span><br>\n                版本 5.1 (内部版本 2600.xpsp_sp1_quenq: Service Pack 1)<br>\n                版权所有 © 1985 - 2001 Microsoft Corporation.<br>\n                <br>\n                <br>\n                本产品未按照<a>最终用户许可协议</a>的条款授权给：<br><br>\n\n                <span id="username">用户</span><br>\n                Project Quenq<br>\n                <hr>\n                <span id="physical-memory">Windows 可用物理内存：2,096,624 KB</span>\n            </div>\n            <winbutton class="default" id="close"><btnopt>确定</btnopt></winbutton>\n        </appcontentholder>\n    '));
   },
   start: function (e = {}) {
+    const previousFocus = document.activeElement;
     var n = this._template.content.firstElementChild.cloneNode(!0),
       t = wm.createNewWindow("winver", n),
       o = wm._windows[t];
@@ -67,11 +68,25 @@ export default {
           navigator.deviceMemory * 1024 * 1024,
         ).toLocaleString("en-US")} KB`);
     }
+    const close = o.querySelector("#close");
+    close.addEventListener("click", () => wm.closeWindow(t));
+    if (!e?.appName) {
+      // 避免在“关于 Windows”打开时继续向后台的命令提示符输入。
+      close.tabIndex = 0;
+      close.setAttribute("role", "button");
+      close.addEventListener("keydown", (event) => {
+        if (o.classList.contains("inactive") || !["Enter", "Escape", " "].includes(event.key)) return;
+        event.preventDefault();
+        close.click();
+      });
+      close.focus({ preventScroll: true });
+      // 关闭事件先于窗口栈更新，等原窗口重新激活后再恢复输入焦点。
+      o.addEventListener("wm:windowClosed", () => queueMicrotask(() => {
+        if (previousFocus?.closest("app:not(.inactive)")) previousFocus.focus({ preventScroll: true });
+      }), { once: true });
+    }
     return (
       (o.querySelector("#username").textContent = a),
-      o.querySelector("#close").addEventListener("click", (e) => {
-        wm.closeWindow(t);
-      }),
       p ? wm.setIcon(t, p) : wm.removeIcon(t),
       wm.setCaption(t, d),
       wm.setSize(t, 413, 322),

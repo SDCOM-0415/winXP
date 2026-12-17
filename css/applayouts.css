@@ -1470,6 +1470,11 @@ app appcontents .winver winbutton {
     right: 9px
 }
 
+app appcontents .winver winbutton:focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: -4px
+}
+
 app appcontents .taskmgr tab_ui {
     height: calc(100% - 82px)
 }
