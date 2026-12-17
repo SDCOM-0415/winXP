@@ -40,7 +40,7 @@ export default (function () {
                 t >= 100 &&
                   (clearInterval(n),
                   setTimeout(() => {
-                    window.shell && window.shell.reboot();
+                    window.shell && window.shell.reboot({ immediate: true });
                   }, 2e3)));
             }, 400)));
         }, 2500),

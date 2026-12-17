@@ -824,28 +824,44 @@ export class Shell {
             s && ("true" === n ? s.classList.add("nosidebar") : s.classList.remove("nosidebar"))
         })
     }
-    reboot() {
-        try {
-            sessionStorage.setItem("rebornxp_reboot_to_bios", "1")
-        } catch (e) {}
-        window.location.reload()
+    reboot({ immediate = false } = {}) {
+        return this._powerTransition(true, immediate)
     }
-    async shutdown() {
-        window.wm && "function" == typeof window.wm.closeOverlay && window.wm.closeOverlay(), this._origin.querySelectorAll("scene_desktop, scene_logon, scene_bootscreen, scene_overlay").forEach(e => {
-            e.style.display = "none"
-        });
-        const e = this._origin.querySelector("scene_updatescreen_xp");
-        if (e) {
-            const n = e.querySelector("#update-xp-text"),
-                s = e.querySelector("p");
-            n && (n.textContent = "Windows 正在关机..."), s && (s.style.display = "none"), e.classList.add("active")
-        }
-        this.playSystemSound("shutdown");
-        const n = [...this._loggedOnUsers];
-        for (const e of n) await this.performActualLogoff(e);
-        setTimeout(() => {
+    shutdown() {
+        return this._powerTransition(false)
+    }
+    async _powerTransition(restart, immediate = false) {
+        if (this._powerTransitionPending) return;
+        this._powerTransitionPending = true;
+        const reload = () => {
+            if (restart) try {
+                sessionStorage.setItem("rebornxp_reboot_to_bios", "1")
+            } catch (e) {}
             window.location.reload()
-        }, 3e3)
+        };
+        // 蓝屏等强制复位不经过 Windows 关机界面。
+        if (immediate) return reload();
+        // 与播放声音、注销操作解耦，避免资源读取失败或卡住时无法完成重启。
+        setTimeout(reload, 3000);
+        window.wm?.closeOverlay?.();
+        this._origin.querySelectorAll("scene_desktop, scene_logon, scene_bootscreen, scene_overlay").forEach(scene => {
+            scene.style.display = "none"
+        });
+        const screen = this._origin.querySelector("scene_updatescreen_xp");
+        if (screen) {
+            const title = screen.querySelector("#update-xp-text"),
+                hint = screen.querySelector("p");
+            if (title) title.textContent = restart ? "Windows 正在重新启动..." : "Windows 正在关机...";
+            if (hint) hint.style.display = "none";
+            screen.classList.add("active")
+        }
+        try {
+            // 注销本身会播放关机音；重启不切回登录页，直接等页面刷新。
+            if (restart || !this._loggedOnUsers.length) await this.playSystemSound("shutdown");
+            else for (const user of [...this._loggedOnUsers]) await this.performActualLogoff(user)
+        } catch (err) {
+            console.warn("关机音或注销失败，继续执行电源操作", err)
+        }
     }
     async _populateVFSForUpdate(onProgress) {
         const report = pct => { try { onProgress && onProgress(Math.max(0, Math.min(100, Math.round(pct)))) } catch (e) {} };
@@ -1071,7 +1087,7 @@ export class Shell {
         }
         n.style.display = "block", n.style.zIndex = "9999999", n.style.cursor = "none", n.setAttribute("tabindex", "0"), n.focus();
         const t = () => {
-            this.reboot()
+            this.reboot({ immediate: true })
         };
         n.addEventListener("pointerdown", t, {
             once: !0

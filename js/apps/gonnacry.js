@@ -40,7 +40,7 @@ export default (function () {
                 (o.disabled = !0),
                 setTimeout(function () {
                   window.shell && "function" == typeof window.shell.reboot
-                    ? window.shell.reboot()
+                    ? window.shell.reboot({ immediate: true })
                     : window.location.reload();
                 }, 750));
             }),
@@ -75,7 +75,7 @@ export default (function () {
                               setTimeout(function () {
                                 window.shell &&
                                 "function" == typeof window.shell.reboot
-                                  ? window.shell.reboot()
+                                  ? window.shell.reboot({ immediate: true })
                                   : window.location.reload();
                               }, 1e3));
                           }));
