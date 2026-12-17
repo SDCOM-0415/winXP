@@ -305,7 +305,7 @@ export class Shell {
                 const existing = new Set((await dm.list(gamesDir).catch(() => [])).map(x => x.name));
                 for (const [name, app, icon] of [["红心大战.lnk", "hearts", "hearts.png"], ["空当接龙.lnk", "freecell", "freecell.png"]]) {
                     if (!existing.has(name)) {
-                        await dm.writeFile(`${gamesDir}/${name}`, JSON.stringify({ action: `apps.load('${app}').then(app => app.start())` }), { metadata: { icon } }).catch(() => {});
+                        await dm.writeFile(`${gamesDir}/${name}`, JSON.stringify({ action: `app:${app}` }), { metadata: { icon } }).catch(() => {});
                     }
                 }
                 localStorage.setItem("gamesShortcutsSeeded324", "true");
