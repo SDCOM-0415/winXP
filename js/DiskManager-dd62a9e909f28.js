@@ -595,6 +595,17 @@ export class DiskManager extends EventTarget {
     async delete(t) {
         return await this.ready(), t.startsWith(DiskManager.RECYCLE_BIN_PATH) ? this.permanentDelete(t) : this.moveToRecycleBin(t)
     }
+    async _availablePath(storage, path, type, label = "") {
+        const name = this.basename(path),
+            dot = type === "file" ? name.lastIndexOf(".") : -1,
+            stem = dot > 0 ? name.slice(0, dot) : name,
+            extension = dot > 0 ? name.slice(dot) : "";
+        let candidate = path;
+        for (let index = 1; await storage.getNode(candidate); index++) {
+            candidate = this.join(this.dirname(path), `${stem} (${label}${index})${extension}`)
+        }
+        return candidate
+    }
     async copy(t, e) {
         await this.ready();
         const {
@@ -607,13 +618,7 @@ export class DiskManager extends EventTarget {
         if (!l) throw new Error(`找不到源"${i}"。`);
         const d = await s.getNode(o);
         if (!d || "folder" !== d.type) throw new Error(`目标"${o}"不是有效的文件夹。`);
-        let c = l.name,
-            h = 1,
-            w = this.join(o, c);
-        for (; await s.getNode(w);) {
-            const t = c.includes(".") ? c.substring(c.lastIndexOf(".")) : "";
-            constbase = c.includes(".") ? c.substring(0, c.lastIndexOf(".")) : c, c = `${base} (${h})${t}`, w = this.join(o, c), h++
-        }
+        const w = await this._availablePath(s, this.join(o, l.name), l.type);
         const f = async (t, e) => {
             const a = { ...t,
                 id: e,
