@@ -55,7 +55,7 @@ export default {
       const css = document.createElement("link");
       css.id = "gonnacryVirusCSS";
       css.rel = "stylesheet";
-      css.href = "css/gonnacry.css?v=3.2.39";
+      css.href = "css/gonnacry.css?v=3.2.40";
       document.head.appendChild(css);
     }
   },
