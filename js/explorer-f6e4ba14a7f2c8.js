@@ -1292,7 +1292,7 @@ export class Explorer {
             // “我的电脑”的入口不能像真实文件那样剪切、删除或重命名。
             m = [{ label: "打开", default: true, action: i.ondblclick },
                  { type: "divider" },
-                 { label: "属性", disabled: a === "shortcut", action: () => this._showProperties(t) }]
+                 { label: "属性", action: () => this._showProperties(t) }]
         } else if (d) m = [{
             label: "还原",
             action: async () => {
@@ -2387,7 +2387,7 @@ class ExplorerWindow {
         for (const entry of entries) {
             const item = this.itemTemplate.content.firstElementChild.cloneNode(true);
             item.dataset.filePath = entry.path;
-            item.dataset.itemType = entry.url ? "shortcut" : "folder";
+            item.dataset.itemType = "folder";
             item.dataset.isSystem = "true";
             item.dataset.detailType = entry.type;
             item.querySelector("img").src = "res/icons/" + (small ? "tray/" : "") + entry.icon + "?v=3.2.39";
@@ -2395,7 +2395,7 @@ class ExplorerWindow {
             if (entry.hidden) item.style.opacity = "0.7";
             item.tabIndex = 0;
             item.setAttribute("role", "button");
-            item.ondblclick = () => entry.url ? window.open(entry.url, "_blank", "noopener,noreferrer") : this.navigate(entry.path);
+            item.ondblclick = () => this.navigate(entry.path);
             item.onkeydown = event => {
                 if (event.key === "Enter" && !event.repeat) {
                     event.preventDefault();
@@ -2431,15 +2431,10 @@ class ExplorerWindow {
         }
         if (this.pwd !== "" || !this.window) return;
         const drives = Object.keys(dm.storages).sort().map(ExplorerWindow.driveItem);
-        const links = [
-            { label: "CNB", type: "快捷方式", path: "CNB_VIRTUAL", icon: "catalog.png", url: "https://cnb.cool/SDCOM/winXP" },
-            { label: "我的网站", type: "快捷方式", path: "WEBSITE_VIRTUAL", icon: "iexplore.png", url: "https://www.sdcom.top" }
-        ];
         items.replaceChildren(
             this._computerGroup("在这台计算机上存储的文件", documents),
             this._computerGroup("硬盘驱动器", drives.filter(drive => !drive.removable)),
-            this._computerGroup("可移动存储设备", drives.filter(drive => drive.removable)),
-            this._computerGroup("关于我", links)
+            this._computerGroup("可移动存储设备", drives.filter(drive => drive.removable))
         );
         this.updateSidebarTasks(false);
         this.hideLoadingOverlay();
