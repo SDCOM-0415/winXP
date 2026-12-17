@@ -647,65 +647,88 @@ export class DiskManager extends EventTarget {
         }
         return candidate
     }
-    async copy(t, e) {
-        await this.ready();
-        const {
-            drive: a,
-            fullPath: i
-        } = this._normalizeAndSplitPath(t), {
-            drive: r,
-            fullPath: o
-        } = this._normalizeAndSplitPath(e), n = this._getStorage(a), s = this._getStorage(r), l = await n.getNode(i);
-        if (!l) throw new Error(`找不到源"${i}"。`);
-        const d = await s.getNode(o);
-        if (!d || "folder" !== d.type) throw new Error(`目标"${o}"不是有效的文件夹。`);
-        const w = await this._availablePath(s, this.join(o, l.name), l.type);
-        const f = async (t, e) => {
-            const a = { ...t,
-                id: e,
-                name: this.basename(e),
-                createdAt: Date.now(),
-                modifiedAt: Date.now()
-            };
-            if ("file" === t.type) await s.putNode(a);
-            else if ("folder" === t.type) {
-                a.content = null, await s.putNode(a);
-                const i = await n.listChildren(t.id);
-                for (const t of i) await f(t, this.join(e, t.name))
+    async _transferTree(source, target, root, destination, { removeSource = false, prepare } = {}) {
+        // 先读取完整子树，写入期间不再遍历变化中的目标目录。
+        let nodes = [root];
+        if (root.type === "folder") {
+            const store = await source._getTransaction();
+            const children = await new Promise((resolve, reject) => {
+                const request = store.getAll(this._descendantRange(root.id));
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error)
+            });
+            nodes = nodes.concat(children)
+        }
+        const remove = store => {
+            // 复制期间若有文件被新增或改写，放弃删除整棵源树。
+            if (root.type === "folder") {
+                const count = store.count(this._descendantRange(root.id));
+                count.onsuccess = () => {
+                    if (count.result !== nodes.length - 1) store.transaction.abort()
+                }
+            }
+            for (const node of nodes) {
+                const current = store.get(node.id);
+                current.onsuccess = () => {
+                    if (!current.result || current.result.modifiedAt !== node.modifiedAt) store.transaction.abort()
+                };
+                store.delete(node.id)
             }
         };
-        await f(l, w), this.dispatchEvent(new CustomEvent("fileChanged", {
-            detail: {
-                path: o,
-                type: "create",
-                name: this.basename(w)
+        const now = Date.now();
+        await this._writeTransaction(target, store => {
+            for (const node of nodes) {
+                const id = destination + node.id.slice(root.id.length);
+                const copy = { ...node, id, name: this.basename(id), modifiedAt: now };
+                if (node.type === "folder") copy.content = null;
+                if (prepare) prepare(copy, node);
+                store.add(copy)
             }
-        }));
-        return w
+            if (removeSource && source === target) remove(store)
+        });
+        // 不同盘是独立的 IndexedDB。目标事务提交后才能删除源，不能只等单条请求成功。
+        if (removeSource && source !== target) await this._writeTransaction(source, remove)
+    }
+    async copy(t, e) {
+        return this._copyOrMove(t, e, false)
     }
     async move(t, e) {
+        return this._copyOrMove(t, e, true)
+    }
+    async _copyOrMove(t, e, move) {
         await this.ready();
-        const {
-            drive: a,
-            fullPath: i
-        } = this._normalizeAndSplitPath(t), {
-            drive: r,
-            fullPath: o
-        } = this._normalizeAndSplitPath(e);
-        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase(), DiskManager.RECYCLE_BIN_PATH.toUpperCase()].includes(i.toUpperCase())) throw new Error(`无法移动系统文件夹"${i}"。`);
-        if (a === r && this.dirname(i) === o) {
-            let t = this.basename(i),
-                e = 1,
-                r = this.join(o, t);
-            const n = this._getStorage(a);
-            for (; await n.getNode(r) && r !== i;) {
-                const a = t.includes(".") ? t.substring(t.lastIndexOf(".")) : "",
-                    i = t.includes(".") ? t.substring(0, t.lastIndexOf(".")) : t;
-                t = `${i} (${e})${a}`, r = this.join(o, t), e++
-            }
-            return r !== i ? this.rename(i, t) : void 0
+        const { drive, path, fullPath } = this._normalizeAndSplitPath(t),
+            { drive: targetDrive, fullPath: folder } = this._normalizeAndSplitPath(e),
+            source = this._getStorage(drive),
+            target = this._getStorage(targetDrive);
+        if (path === "/") throw new Error("无法复制或移动根目录。");
+        if (move && [DiskManager.USER_PROFILES_BASE_PATH, `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`,
+            `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`, DiskManager.RECYCLE_BIN_PATH
+        ].some(item => item.toUpperCase() === fullPath.toUpperCase())) throw new Error(`无法移动系统文件夹"${fullPath}"。`);
+        const node = await source.getNode(fullPath);
+        if (!node) throw new Error(`找不到源"${fullPath}"。`);
+        if (node.type === "folder" && (folder === fullPath || folder.startsWith(fullPath + "/"))) {
+            throw new Error("无法将文件夹复制或移动到其自身或其子文件夹中。")
         }
-        await this.copy(t, e), await this.permanentDelete(t)
+        if ((await target.getNode(folder))?.type !== "folder") throw new Error(`目标"${folder}"不是有效的文件夹。`);
+        if (move && this.dirname(fullPath) === folder) return fullPath;
+        const destination = await this._availablePath(target, this.join(folder, node.name), node.type);
+        await this._transferTree(source, target, node, destination, {
+            removeSource: move,
+            prepare(copy) {
+                if (!move) copy.createdAt = copy.modifiedAt
+            }
+        });
+        this.dispatchEvent(new CustomEvent("fileChanged", {
+            detail: { path: folder, type: "create", name: this.basename(destination) }
+        }));
+        if (move) {
+            this.dispatchEvent(new CustomEvent("fileChanged", {
+                detail: { path: fullPath, type: "delete_permanent" }
+            }));
+            if (fullPath.startsWith(DiskManager.RECYCLE_BIN_PATH + "/")) this.dispatchEvent(new CustomEvent("recycleBinChanged"))
+        }
+        return destination
     }
     dirname(t) {
         const {
