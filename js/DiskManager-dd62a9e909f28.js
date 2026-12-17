@@ -576,6 +576,47 @@ export class DiskManager extends EventTarget {
             })), r.startsWith(DiskManager.RECYCLE_BIN_PATH) && this.dispatchEvent(new CustomEvent("recycleBinChanged")))
         }
     }
+    _descendantRange(path) {
+        // “/” 的下一个字符是 “0”，区间只匹配 path/ 下的键，不包含同前缀的兄弟目录。
+        return IDBKeyRange.bound(`${path}/`, `${path}0`, false, true)
+    }
+    async _writeTransaction(storage, enqueue) {
+        const store = await storage._getTransaction("readwrite"),
+            transaction = store.transaction;
+        return new Promise((resolve, reject) => {
+            transaction.oncomplete = () => resolve();
+            transaction.onabort = () => reject(transaction.error || new Error("磁盘写入已中止。"));
+            try {
+                enqueue(store)
+            } catch (error) {
+                transaction.abort();
+                reject(error)
+            }
+        })
+    }
+    async removeEmptyFolder(t) {
+        await this.ready();
+        const { drive, path, fullPath } = this._normalizeAndSplitPath(t);
+        if (path === "/" || [DiskManager.RECYCLE_BIN_PATH, DiskManager.USER_PROFILES_BASE_PATH,
+            `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`, `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`
+        ].some(item => item.toUpperCase() === fullPath.toUpperCase())) return false;
+        let removed = false;
+        await this._writeTransaction(this._getStorage(drive), store => {
+            // 检查和删除必须在同一事务内，避免误删迁移期间新加入的文件。
+            const folder = store.get(fullPath),
+                child = store.getKey(this._descendantRange(fullPath));
+            child.onsuccess = () => {
+                if (folder.result?.type === "folder" && child.result === undefined) {
+                    store.delete(fullPath);
+                    removed = true
+                }
+            }
+        });
+        if (removed) this.dispatchEvent(new CustomEvent("fileChanged", {
+            detail: { path: fullPath, type: "delete_permanent" }
+        }));
+        return removed
+    }
     async getRecycleBinStatus() {
         await this.ready();
         try {
@@ -639,7 +680,8 @@ export class DiskManager extends EventTarget {
                 type: "create",
                 name: this.basename(w)
             }
-        }))
+        }));
+        return w
     }
     async move(t, e) {
         await this.ready();
