@@ -1,4 +1,4 @@
-window.CURRENT_APP_VERSION = "3.2.38";
+window.CURRENT_APP_VERSION = "3.2.39";
 const n = document.getElementById("current-app-version");
 n && window.CURRENT_APP_VERSION && (n.textContent = window.CURRENT_APP_VERSION),
     function() {

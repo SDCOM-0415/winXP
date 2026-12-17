@@ -133,17 +133,17 @@ taskbar startbtn {
     flex: 0 0 auto;
     width: 98px;
     height: 100%;
-    background: url("../../res/ui/luna/metallic/start.png?v=3.2.38") no-repeat left center, linear-gradient(to bottom, #7db35a, #4c8a34);
+    background: url("../../res/ui/luna/metallic/start.png?v=3.2.39") no-repeat left center, linear-gradient(to bottom, #7db35a, #4c8a34);
     filter: drop-shadow(1px 1px 1px #ffffff)
 }
 
 taskbar startbtn:hover {
-    background: url("../../res/ui/luna/metallic/start_hover.png?v=3.2.38") no-repeat left center, linear-gradient(to bottom, #8fc46a, #5a9a40)
+    background: url("../../res/ui/luna/metallic/start_hover.png?v=3.2.39") no-repeat left center, linear-gradient(to bottom, #8fc46a, #5a9a40)
 }
 
 taskbar startbtn.active,
 taskbar startbtn:active {
-    background: url("../../res/ui/luna/metallic/start_press.png?v=3.2.38") no-repeat left center, linear-gradient(to bottom, #4c8a34, #3c7028)
+    background: url("../../res/ui/luna/metallic/start_press.png?v=3.2.39") no-repeat left center, linear-gradient(to bottom, #4c8a34, #3c7028)
 }
 
 taskbar quicklaunch {
