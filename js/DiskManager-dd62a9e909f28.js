@@ -467,96 +467,69 @@ export class DiskManager extends EventTarget {
     }
     async moveToRecycleBin(t) {
         await this.ready();
-        const {
-            drive: e,
-            path: a,
-            fullPath: i
-        } = this._normalizeAndSplitPath(t), r = this._getStorage(e), o = await r.getNode(i);
-        if (!o) throw new Error(`找不到要移到回收站的"${i}"。`);
-        if ("/" === a) throw new Error("无法将根目录移到回收站。");
-        if (i.startsWith(DiskManager.RECYCLE_BIN_PATH)) throw new Error("无法将已在回收站中的项目移到回收站。");
-        if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(i.toUpperCase())) throw new Error(`无法将系统文件夹"${i}"移到回收站。`);
-        let n = o.name,
-            s = 1,
-            l = this.join(DiskManager.RECYCLE_BIN_PATH, n);
-        for (; await r.getNode(l);) {
-            const t = n.includes(".") ? n.substring(n.lastIndexOf(".")) : "",
-                e = n.includes(".") ? n.substring(0, n.lastIndexOf(".")) : n;
-            n = `${e} (${s})${t}`, l = this.join(DiskManager.RECYCLE_BIN_PATH, n), s++
-        }
-        const d = o.id,
-            c = async (t, e) => {
-                const a = this.basename(e),
-                    i = { ...t,
-                        id: e,
-                        name: a,
-                        metadata: { ...t.metadata,
-                            originalPath: t.id,
-                            recycledAt: Date.now()
-                        },
-                        modifiedAt: Date.now()
-                    };
-                if ("folder" === t.type) {
-                    i.content = null, await r.putNode(i);
-                    const e = await r.listChildren(t.id);
-                    for (const t of e) await c(t, this.join(i.id, t.name))
-                } else await r.putNode(i);
-                await r.deleteNode(t.id)
-            };
-        await c(o, l), this.dispatchEvent(new CustomEvent("fileChanged", {
-            detail: {
-                path: d,
-                type: "recycle",
-                newPath: l
+        const { drive, path, fullPath } = this._normalizeAndSplitPath(t),
+            source = this._getStorage(drive),
+            bin = DiskManager.RECYCLE_BIN_PATH,
+            target = this._getStorage(this._normalizeAndSplitPath(bin).drive),
+            node = await source.getNode(fullPath);
+        if (!node) throw new Error(`找不到要移到回收站的"${fullPath}"。`);
+        if (path === "/") throw new Error("无法将根目录移到回收站。");
+        if (fullPath === bin || fullPath.startsWith(bin + "/")) throw new Error("无法将已在回收站中的项目移到回收站。");
+        if ([DiskManager.USER_PROFILES_BASE_PATH, `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`,
+            `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`
+        ].some(item => item.toUpperCase() === fullPath.toUpperCase())) throw new Error(`无法将系统文件夹"${fullPath}"移到回收站。`);
+        if ((await target.getNode(bin))?.type !== "folder") throw new Error("找不到回收站文件夹。");
+        const destination = await this._availablePath(target, this.join(bin, node.name), node.type);
+        await this._transferTree(source, target, node, destination, {
+            removeSource: true,
+            prepare(copy, original) {
+                copy.metadata = { ...original.metadata, originalPath: original.id, recycledAt: copy.modifiedAt }
             }
-        })), this.dispatchEvent(new CustomEvent("recycleBinChanged"))
+        });
+        this.dispatchEvent(new CustomEvent("fileChanged", {
+            detail: { path: fullPath, type: "recycle", newPath: destination }
+        }));
+        this.dispatchEvent(new CustomEvent("recycleBinChanged"));
+        return destination
     }
     async restoreFromRecycleBin(t) {
         await this.ready();
-        const {
-            drive: e,
-            path: a,
-            fullPath: i
-        } = this._normalizeAndSplitPath(t), r = this._getStorage(e), o = await r.getNode(i);
-        if (!o) throw new Error(`找不到回收站项目"${i}"。`);
-        if (!o.metadata || !o.metadata.originalPath) throw new Error(`回收站项目"${i}"缺少原始路径信息。`);
-        const n = o.metadata.originalPath;
-        let s = n,
-            l = 1;
-        for (; await r.getNode(s) && s !== o.id;) {
-            const t = this.basename(n),
-                e = t.includes(".") ? t.substring(t.lastIndexOf(".")) : "",
-                a = `${t.includes(".")?t.substring(0,t.lastIndexOf(".")):t} (Restored ${l})${e}`;
-            s = this.join(this.dirname(n), a), l++
+        const { drive, fullPath } = this._normalizeAndSplitPath(t),
+            source = this._getStorage(drive),
+            bin = DiskManager.RECYCLE_BIN_PATH,
+            node = await source.getNode(fullPath);
+        if (!fullPath.startsWith(bin + "/") || !node) throw new Error(`找不到回收站项目"${fullPath}"。`);
+        if (!node.metadata?.originalPath) throw new Error(`回收站项目"${fullPath}"缺少原始路径信息。`);
+        const original = this._normalizeAndSplitPath(node.metadata.originalPath);
+        if (original.path === "/" || original.fullPath === bin || original.fullPath.startsWith(bin + "/")) {
+            throw new Error(`回收站项目"${fullPath}"的原始路径无效。`)
         }
-        const d = async (t, e) => {
-            const {
-                originalPath: a,
-                recycledAt: i,
-                ...o
-            } = t.metadata, n = { ...t,
-                id: e,
-                name: this.basename(e),
-                metadata: o,
-                modifiedAt: Date.now()
-            };
-            if ("folder" === t.type) {
-                n.content = null, await r.putNode(n);
-                const e = await r.listChildren(t.id);
-                for (const t of e) {
-                    const e = t.metadata.originalPath ? this.basename(t.metadata.originalPath) : t.name;
-                    await d(t, this.join(n.id, e))
-                }
-            } else await r.putNode(n);
-            await r.deleteNode(t.id)
-        };
-        return await d(o, s), this.dispatchEvent(new CustomEvent("fileChanged", {
-            detail: {
-                path: s,
-                type: "restore",
-                oldPath: i
+        const target = this._getStorage(original.drive),
+            destination = await this._availablePath(target, original.fullPath, node.type, "Restored "),
+            parents = [];
+        // 原文件夹可能也已被移走。缺失的父目录与还原内容一起提交，不产生无法访问的孤立文件。
+        for (let id = this.dirname(destination); ; id = this.dirname(id)) {
+            const parent = await target.getNode(id);
+            if (parent?.type === "folder") break;
+            if (parent || id === this.dirname(id)) throw new Error(`无法还原，原路径"${id}"不是有效的文件夹。`);
+            parents.unshift({
+                id, name: this.basename(id), type: "folder", content: null,
+                createdAt: Date.now(), modifiedAt: Date.now(), metadata: {}
+            })
+        }
+        await this._transferTree(source, target, node, destination, {
+            removeSource: true,
+            parents,
+            prepare(copy) {
+                const { originalPath, recycledAt, ...metadata } = copy.metadata || {};
+                copy.metadata = metadata
             }
-        })), this.dispatchEvent(new CustomEvent("recycleBinChanged")), s
+        });
+        this.dispatchEvent(new CustomEvent("fileChanged", {
+            detail: { path: destination, type: "restore", oldPath: fullPath }
+        }));
+        this.dispatchEvent(new CustomEvent("recycleBinChanged"));
+        return destination
     }
     async permanentDelete(t, e = {}) {
         await this.ready();
@@ -567,13 +540,14 @@ export class DiskManager extends EventTarget {
         } = this._normalizeAndSplitPath(t), o = this._getStorage(a), n = await o.getNode(r);
         if (n) {
             if ("/" === i) throw new Error("无法删除根目录。");
+            if (r === DiskManager.RECYCLE_BIN_PATH) throw new Error("无法删除回收站文件夹。");
             if ([DiskManager.USER_PROFILES_BASE_PATH.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/Default User`.toUpperCase(), `${DiskManager.USER_PROFILES_BASE_PATH}/All Users`.toUpperCase()].includes(r.toUpperCase()) && !r.startsWith(DiskManager.RECYCLE_BIN_PATH + "/")) throw new Error(`无法永久删除系统文件夹"${r}"。`);
             "folder" === n.type ? await o.deleteFolderRecursive(r) : await o.deleteNode(r), e.suppressEvents || (this.dispatchEvent(new CustomEvent("fileChanged", {
                 detail: {
                     path: r,
                     type: "delete_permanent"
                 }
-            })), r.startsWith(DiskManager.RECYCLE_BIN_PATH) && this.dispatchEvent(new CustomEvent("recycleBinChanged")))
+            })), r.startsWith(DiskManager.RECYCLE_BIN_PATH + "/") && this.dispatchEvent(new CustomEvent("recycleBinChanged")))
         }
     }
     _descendantRange(path) {
@@ -634,7 +608,8 @@ export class DiskManager extends EventTarget {
         }
     }
     async delete(t) {
-        return await this.ready(), t.startsWith(DiskManager.RECYCLE_BIN_PATH) ? this.permanentDelete(t) : this.moveToRecycleBin(t)
+        const { fullPath } = this._normalizeAndSplitPath(t);
+        return fullPath.startsWith(DiskManager.RECYCLE_BIN_PATH + "/") ? this.permanentDelete(fullPath) : this.moveToRecycleBin(fullPath)
     }
     async _availablePath(storage, path, type, label = "") {
         const name = this.basename(path),
@@ -647,7 +622,7 @@ export class DiskManager extends EventTarget {
         }
         return candidate
     }
-    async _transferTree(source, target, root, destination, { removeSource = false, prepare } = {}) {
+    async _transferTree(source, target, root, destination, { removeSource = false, prepare, parents = [] } = {}) {
         // 先读取完整子树，写入期间不再遍历变化中的目标目录。
         let nodes = [root];
         if (root.type === "folder") {
@@ -677,6 +652,7 @@ export class DiskManager extends EventTarget {
         };
         const now = Date.now();
         await this._writeTransaction(target, store => {
+            for (const parent of parents) store.add(parent);
             for (const node of nodes) {
                 const id = destination + node.id.slice(root.id.length);
                 const copy = { ...node, id, name: this.basename(id), modifiedAt: now };
