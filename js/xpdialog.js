@@ -111,7 +111,9 @@
         if (def) { def.setAttribute("tabindex", "-1"); def.focus(); }
       }
       function onKey(e) {
-        if (!win || !document.body.contains(win)) return;
+        // 后台窗口不能吞掉前台输入；一次按键也只能关闭最前面的一个消息框。
+        if (e.defaultPrevented || e.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+        if (!win || win.matches(".inactive, .minimized") || !win.getClientRects().length) return;
         if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons.find(function (b) { return b.default; }).value); }
         else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); wm.closeWindow(id); finish(opts.buttons[opts.buttons.length - 1].value); }
       }
