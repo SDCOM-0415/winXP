@@ -134,16 +134,16 @@
             });
             r && n.schemes[r] || (r = "classic" === s ? "winstandard" : "luna" === s && n.schemes.blue ? "blue" : "royale" === s && n.schemes.royale ? "royale" : "zune" === s && n.schemes.zune ? "zune" : "watercolor" === s && n.schemes.watercolor ? "watercolor" : Object.keys(n.schemes)[0]), document.querySelectorAll(".theme").forEach(e => e.remove()), e.classList.remove(...e.classList);
             const p = n.cssFolder;
-            let c = [`css/${p}/controls.css?v=3.2.33`, `css/${p}/modules.css?v=3.2.33`];
+            let c = [`css/${p}/controls.css?v=3.2.34`, `css/${p}/modules.css?v=3.2.34`];
             if (r && n.schemes[r]) {
-                const e = `css/${p}/${r}.css?v=3.2.33`;
+                const e = `css/${p}/${r}.css?v=3.2.34`;
                 c.includes(e) || c.push(e)
             }
             this._currentThemeCSSDesktopColor = null;
             for (const e of c) {
                 if (!e || e.endsWith("null.css") || e.endsWith("undefined.css")) continue;
                 const l = document.createElement("link");
-                if (l.classList.add("theme"), l.rel = "stylesheet", l.href = e, e === `css/${p}/${r}.css?v=3.2.33`) try {
+                if (l.classList.add("theme"), l.rel = "stylesheet", l.href = e, e === `css/${p}/${r}.css?v=3.2.34`) try {
                     const l = await fetch(e);
                     if (l.ok) {
                         const e = (await l.text()).match(/--desktop\s*:\s*([^;\}]+)/);
@@ -157,7 +157,7 @@
                 localStorage.setItem(`${e}.userTheme`, s), localStorage.setItem(`${e}.userStyle`, r), this._isApplyingFullTheme || this.storeAppliedThemeFilePath(null), window.shell.setupStartMenu(shell._currentUser)
             } {
                 let e = document.head.appendChild(document.createElement("link"));
-                e.classList.add("theme"), e.rel = "stylesheet", e.href = "css/pixeltype.css?v=3.2.33"
+                e.classList.add("theme"), e.rel = "stylesheet", e.href = "css/pixeltype.css?v=3.2.34"
             }
             if ("classic" === s) { /* 经典主题不覆盖用户壁纸: 保留已选壁纸/模式/底色重新应用, 仅当用户选了(无)才纯色 */ if (!this._isApplyingFullTheme && shell._currentUser) { const e = `user_${shell._currentUser}`, l = localStorage.getItem(`${e}.userWallpaper`), t = localStorage.getItem(`${e}.userWallpaperMode`), a = localStorage.getItem(`${e}.desktopBgColor`); await this.changeWallpaper(l, t, "none" === l || null === l ? a || this._currentThemeCSSDesktopColor : "center" === t && a ? a : this._currentThemeCSSDesktopColor) } return void(document.body.style.cursor = "") }
             if (!this._isApplyingFullTheme) {
