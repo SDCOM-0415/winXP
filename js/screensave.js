@@ -45,6 +45,19 @@ function start(type, preview, text) {
         frame.src = screensaverSource(type, text);
         frame.tabIndex = -1;
         frame.style.cssText = "display:block; width:100%; height:100%; border:0; pointer-events:none;";
+        if (type === "3d-text") {
+            // 全屏预览和空闲启动会重新请求子页。慢网或加载失败时也应显示文字，而非黑屏。
+            const fallback = document.createElement("div");
+            fallback.textContent = String(text?.text || "").trim().slice(0, 20) || "Windows XP";
+            fallback.style.cssText = "position:absolute; inset:0; display:grid; place-items:center; color:#ffdc72; font:bold 9vmin Arial,sans-serif; text-align:center; overflow-wrap:anywhere;";
+            layer.appendChild(fallback);
+            frame.style.visibility = "hidden";
+            frame.onload = () => {
+                if (!frame.contentDocument?.querySelector("canvas[data-ready]")) return;
+                fallback.remove();
+                frame.style.visibility = "visible";
+            };
+        }
         layer.appendChild(frame);
     }
     active = { layer, preview, focus: document.activeElement };

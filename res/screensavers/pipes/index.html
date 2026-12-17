@@ -16,33 +16,53 @@
   const ctx = canvas.getContext("2d");
   const directions = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]];
   const occupied = new Set();
+  const pieces = [];
   const random = list => list[Math.floor(Math.random() * list.length)];
   let scale, angle, paths, start;
 
-  // 固定斜视角下的三维格点。每条管道只沿一个轴生长，不穿过已有接头。
+  // 在空间格点上生长；保留景深，用于透视缩放和前后遮挡。
   function project([x, y, z]) {
     const side = x * Math.cos(angle) - z * Math.sin(angle);
-    const depth = z * Math.cos(angle) + x * Math.sin(angle);
-    const ratio = scale * 36 / (36 - depth * .9 - y * .4);
-    return [canvas.width / 2 + side * ratio, canvas.height / 2 + (y * .9 - depth * .4) * ratio, ratio * .18];
+    const front = z * Math.cos(angle) + x * Math.sin(angle);
+    const depth = front * .9 + y * .4;
+    const ratio = scale * 36 / (36 - depth);
+    return { x: canvas.width / 2 + side * ratio,
+             y: canvas.height / 2 + (y * .9 - front * .4) * ratio,
+             r: ratio * .29, depth };
   }
 
-  function shade(gradient, hue, shine) {
-    gradient.addColorStop(0, "hsl(" + hue + ",100%,15%)");
-    gradient.addColorStop(shine, "hsl(" + hue + ",95%,85%)");
-    gradient.addColorStop(shine + .17, "hsl(" + hue + ",95%,49%)");
-    gradient.addColorStop(1, "hsl(" + hue + ",100%,9%)");
-    return gradient;
-  }
-
-  function joint([x, y, r], hue) {
-    const g = ctx.createRadialGradient(x - r / 3, y - r / 3, 0, x, y, r);
+  function joint({x, y, r}, hue) {
+    r *= 1.2;
+    const g = ctx.createRadialGradient(x - r * .36, y - r * .42, 0, x, y, r);
     g.addColorStop(0, "white");
-    g.addColorStop(.34, "hsl(" + hue + ",100%,55%)");
-    g.addColorStop(1, "hsl(" + hue + ",100%,12%)");
+    g.addColorStop(.15, `hsl(${hue},95%,75%)`);
+    g.addColorStop(.38, `hsl(${hue},100%,51%)`);
+    g.addColorStop(.89, `hsl(${hue},100%,9%)`);
+    g.addColorStop(1, `hsl(${hue},90%,29%)`);
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function cylinder(a, b, hue) {
+    // 沿管身法线布置高光和暗部，光源固定在左上角，与生长方向无关。
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const sign = cos - sin >= 0 ? 1 : -1;
+    const nx = sin * sign, ny = -cos * sign;
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, r = (a.r + b.r) / 2;
+    const g = ctx.createLinearGradient(x + nx * r, y + ny * r, x - nx * r, y - ny * r);
+    for (const [stop, light] of [[0,23],[.13,56],[.24,91],[.32,65],[.48,47],[.87,9],[1,29]]) {
+      g.addColorStop(stop, `hsl(${hue},95%,${light}%)`);
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    // 远近端使用各自的半径；相邻段略微重叠，避免抗锯齿造成黑缝。
+    ctx.moveTo(a.x - cos + nx * a.r, a.y - sin + ny * a.r);
+    ctx.lineTo(b.x + cos + nx * b.r, b.y + sin + ny * b.r);
+    ctx.lineTo(b.x + cos - nx * b.r, b.y + sin - ny * b.r);
+    ctx.lineTo(a.x - cos - nx * a.r, a.y - sin - ny * a.r);
     ctx.fill();
   }
 
@@ -52,49 +72,56 @@
     function free(d) {
       const p = next(d);
       if (occupied.has(p.join()) || Math.abs(p[2]) > 7) return false;
-      const [x, y, r] = project(p);
+      const {x, y, r} = project(p);
       return x > r && x < canvas.width - r && y > r && y < canvas.height - r;
     }
-    const d = direction && Math.random() < .72 && free(direction) ? direction : random(directions.filter(free));
+    const d = direction && Math.random() < .68 && free(direction) ? direction : random(directions.filter(free));
+    const a = project(point);
+    if (d !== direction) pieces.push({ a, hue, depth: a.depth + .32 });
     if (!d) return false;
-    const [x, y, r] = project(point);
+    pipe.direction = d;
     pipe.point = next(d);
     occupied.add(pipe.point.join());
-    const [u, v, radius] = project(pipe.point);
-    const rotation = Math.atan2(v - y, u - x);
-    const dx = Math.sin(rotation) * r, dy = Math.cos(rotation) * r;
-    ctx.strokeStyle = shade(ctx.createLinearGradient(x + dx, y - dy, x - dx, y + dy), hue, .27);
-    ctx.lineWidth = r + radius;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(u, v);
-    ctx.stroke();
-    if (d !== direction) joint([x, y, r * 1.35], hue);
-    pipe.direction = d;
+    const b = project(pipe.point);
+    pieces.push({ a, b, hue, depth: (a.depth + b.depth) / 2 });
     return true;
+  }
+
+  function step() {
+    paths = paths.filter(advance);
+    const tips = paths.map(({point, hue}) => {
+      const a = project(point);
+      return { a, hue, depth: a.depth + .32 };
+    });
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const scene = pieces.concat(tips).sort((a,b) => a.depth - b.depth);
+    for (const {a, b, hue} of scene) {
+      if (b) cylinder(a, b, hue);
+      else joint(a, hue);
+    }
   }
 
   function reset() {
     canvas.width = Math.max(1, innerWidth);
     canvas.height = Math.max(1, innerHeight);
-    scale = Math.min(canvas.width, canvas.height) / 17;
+    scale = Math.min(canvas.width, canvas.height) / 12;
     angle = .42 + Math.random() * .35;
     start = performance.now();
     occupied.clear();
-    paths = [[-4,-3,0], [4,3,0], [-2,3,-4], [3,-2,4]].map((point, i) => {
+    pieces.length = 0;
+    paths = [[-3,-3,0], [3,3,0], [-2,2,-3], [3,-2,3]].map((point, i) => {
       occupied.add(point.join());
-      return { point, hue: (i * 90 + Math.random() * 45) % 360 };
+      return { point, hue: i * 90 + Math.random() * 45 };
     });
-    paths.forEach(advance);
+    step();
   }
   reset();
   addEventListener("resize", reset);
   setInterval(() => {
     if (document.hidden) return;
     if (!paths.length || performance.now() - start > 21000) reset();
-    else paths = paths.filter(advance);
-  }, 135);
+    else step();
+  }, 200);
 })();
 </script>
 </body>
