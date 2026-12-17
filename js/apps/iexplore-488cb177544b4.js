@@ -37,7 +37,7 @@ export default (function() {
                 z = -1,
                 E = null,
                 R = document.createElement("iframe");
-            R.name = `webview-${a}`, R.id = `iexploreframe-${a}`, R.style.cssText = "width: 100%; height: 100%; border: none;", c.appendChild(R);
+            R.name = `webview-${a}`, R.id = `iexploreframe-${a}`, R.style.cssText = "width: 100%; height: 100%; border: none; background:white;", c.appendChild(R);
             const U = () => {
                 if (!s || !c.isConnected) return;
                 const e = p.offsetHeight,
@@ -49,7 +49,7 @@ export default (function() {
             const C = new ResizeObserver(U);
             C.observe(s.querySelector("appcontents"));
             const F = e => {
-                    e === d ? f.value = "https://www.qooqle.com" : e && "about:blank" !== e && (f.value = function(e) {
+                    e === d ? f.value = "https://www.qooqle.com" : e && (f.value = function(e) {
                         if (!e) return "";
                         try {
                             const n = e.match(/\/vfs\/([a-zA-Z]:\/.*)/);
@@ -85,14 +85,19 @@ export default (function() {
                     }, 500)
                 },
                 P = (e, n) => {
-                    D(), R.src = e, z < $.length - 1 && ($ = $.slice(0, z + 1)), $.push({
+                    D(), z < $.length - 1 && ($ = $.slice(0, z + 1)), $.push({
                         url: e,
                         displayUrl: n
-                    }), z++, F(n)
+                    }), z++, F(n), R.src = e
                 },
                 B = async t => {
                     let o, i = String(t || "").trim(),
                         r = i;
+                    // 空白页属于 IE 的本地导航，既不查询搜索服务也不离开当前历史记录。
+                    if (/^about:blank(?:[?#].*)?$/i.test(i)) {
+                        const blank = "about:blank" + i.slice("about:blank".length);
+                        return P(blank, blank)
+                    }
                     var a;
                     if (/^[A-Za-z]:\//i.test(i)) {
                         r = i;
@@ -109,7 +114,7 @@ export default (function() {
                         }
                         return void P(o, r)
                     }
-                    /^(https?:\/\/)?(www\.)?qooqle\.com\/?$/i.test(i) || "about:home" === i ? (o = d, r = "https://www.qooqle.com") : (/^(https?:\/\/)?(www\.)?qooqle\.com\/search/i.test(i) && (i = function(e) {
+                    /^(https?:\/\/)?(www\.)?qooqle\.com\/?$/i.test(i) || /^about:home$/i.test(i) ? (o = d, r = "https://www.qooqle.com") : (/^(https?:\/\/)?(www\.)?qooqle\.com\/search/i.test(i) && (i = function(e) {
                         if (!e) return "";
                         const n = /^(https?:\/\/)?(www\.)?qooqle\.com\/search/i;
                         return n.test(e) ? e.replace(n, "https://search.aol.com/aol/search") : e
@@ -162,7 +167,7 @@ export default (function() {
                     dialogTitle: "Internet Explorer",
                     appIconPath: "iexplore.png",
                     headerIconPath: "res/icons/iexplore.png"
-                })), B(o || t || "about:home"), T(!0),
+                })), T(!0), B(o || t || "about:home"),
                 function() {
                     if ("true" === localStorage.getItem("hideXFrameNotice")) return;
                     const e = /firefox|iceweasel|fxios/i.test(navigator.userAgent),
