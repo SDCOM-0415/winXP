@@ -103,11 +103,7 @@
         // 首次加载按应用共享导入和初始化；出错后清除占位，允许重试。
         if (!loadingApps.has(id) && !Object.hasOwn(window.apps._loadedApps, id)) {
             const pending = initializeApp(id).catch(() => {
-                dialogHandler.spawnDialog({
-                    icon: "error",
-                    text: `${id}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`,
-                    title: `${id}.exe`
-                });
+                xpAlert(`${id}.exe 不是有效的 Win32 应用程序，或者找不到该文件。`, `${id}.exe`, "error");
                 return null;
             }).finally(() => loadingApps.delete(id));
             loadingApps.set(id, pending);
@@ -155,16 +151,12 @@
                     if (typeof data !== "string") throw new Error();
                     await runBuiltinAction(JSON.parse(data)?.action);
                 } catch {
-                    dialogHandler.spawnDialog({
-                        icon: "error",
-                        title: "无法启动应用程序",
-                        text: "此文件不是有效的内置应用程序。"
-                    });
+                    xpAlert("此文件不是有效的内置应用程序。", "无法启动应用程序", "error");
                 }
                 return null;
             }
             if (!/^[a-z][a-z0-9]*$/i.test(appNameOrPath)) {
-                dialogHandler.spawnDialog({ icon: "error", title: "无法启动应用程序", text: "应用程序名称无效。" });
+                xpAlert("应用程序名称无效。", "无法启动应用程序", "error");
                 return null;
             }
             if (await checkAndPromptUpdate(appNameOrPath)) return null;
