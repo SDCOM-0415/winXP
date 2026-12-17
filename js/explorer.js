@@ -503,8 +503,23 @@ export class Explorer {
     }
     // 桌面和资源管理器共用指针拖动；外部文件的 HTML 拖放仍交给 hostbridge。
     addDropHandlers(desktop) {
-        desktop.addEventListener("pointerdown", this._beginIconDrag, true)
+        desktop.addEventListener("pointerdown", this._beginIconDrag, true);
+        desktop.addEventListener("keydown", this._deleteDesktopSelection)
     }
+    _deleteDesktopSelection = event => {
+        if (event.key !== "Delete" || event.defaultPrevented || event.repeat || event.isComposing ||
+            event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+        const desktop = event.currentTarget, icon = event.target;
+        // 只处理当前桌面上获得焦点的项目；不能误删其他窗口后面仍保留选中样式的图标。
+        if (desktop !== wm._desktop || !shell._currentUser || icon !== document.activeElement ||
+            !icon.matches('scene_iconspace > fsicon.selected[data-is-system="false"]') ||
+            desktop.querySelector("app:not(.inactive, .minimized), app.dialog, startmenu:not(.hidden)") ||
+            document.querySelector("contextmenu.visible, scene_overlay:not(.inactive), .xp-dialog-mask")) return;
+        const path = icon.dataset.filePath;
+        if (!path || dm.dirname(path) !== `${DiskManager.USER_PROFILES_BASE_PATH}/${shell._currentUser}/Desktop`) return;
+        event.preventDefault();
+        this._handleDelete(path)
+    };
     _iconDragHit({ clientX, clientY }) {
         const hit = document.elementFromPoint(clientX, clientY);
         if (!hit?.matches("app.explorer .iframe-focus-overlay")) return hit;
@@ -526,7 +541,10 @@ export class Explorer {
         down.preventDefault(); // 避免浏览器接管图标图片的拖动。
         if (onDesktop) {
             if (!down.ctrlKey) desktop.querySelectorAll("scene_iconspace fsicon.selected").forEach(item => item.classList.remove("selected"));
-            icon.classList.add("selected")
+            icon.classList.add("selected");
+            wm.defocusAllWindows();
+            icon.tabIndex = -1;
+            icon.focus({preventScroll: true})
         }
         icon.setPointerCapture(down.pointerId);
         const bounds = desktop.getBoundingClientRect(),
@@ -1200,40 +1218,21 @@ export class Explorer {
             };
         n.addEventListener("blur", d), n.addEventListener("keydown", c), document.addEventListener("pointerdown", p, !0)
     }
-    async _handleDelete(e, t) {
-        ["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].includes(e) ? dialogHandler.spawnDialog({
-            title: "错误",
-            text: "系统项目不能移到回收站。",
-            icon: "error",
-            buttons: [
-                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
-            ]
-        }) : dialogHandler.spawnDialog({
-            title: "确认删除文件",
-            text: `确定要将"${dm.basename(e)}"放入回收站吗？`,
-            icon: "question",
-            buttons: [
-                ["是", async i => {
-                    var n;
-                    wm.closeWindow(i.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", n = `正在将"${dm.basename(e)}"放入回收站...`, t ?.showLoadingOverlay ?.(n);
-                    try {
-                        await dm.moveToRecycleBin(e)
-                    } catch (e) {
-                        dialogHandler.spawnDialog({
-                            title: "错误",
-                            text: e.message,
-                            icon: "error",
-                            buttons: [
-                                ["确定", e => wm.closeWindow(e.target.closest("app").id)]
-                            ]
-                        })
-                    } finally {
-                        t ?.hideLoadingOverlay ?.(), document.body.style.cursor = ""
-                    }
-                }],
-                ["否", e => wm.closeWindow(e.target.closest("app").id)]
-            ]
-        })
+    async _handleDelete(path, owner) {
+        if (["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].includes(path))
+            return xpAlert("系统项目不能移到回收站。", "错误", "error");
+        const name = dm.basename(path), desktop = wm._desktop;
+        if (!await xpConfirm(`确定要将“${name}”放入回收站吗？`, "确认删除文件") || desktop !== wm._desktop) return;
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+        try {
+            owner?.showLoadingOverlay?.(`正在将“${name}”放入回收站...`);
+            await dm.moveToRecycleBin(path)
+        } catch (error) {
+            xpAlert(error.message, "错误", "error")
+        } finally {
+            owner?.hideLoadingOverlay?.();
+            document.body.style.cursor = ""
+        }
     }
     async _showOpenWithDialog(e, t, i = null) {
         const n = document.createElement("template");
