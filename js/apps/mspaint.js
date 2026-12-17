@@ -94,7 +94,7 @@ export default (function () {
         };
         frame.onload = checkReady;
         timer = setTimeout(checkReady, 15000);
-        frame.src = "res/sites/paint/index.html?v=3.2.36";
+        frame.src = "res/sites/paint/index.html?v=3.2.37";
         holder.appendChild(frame);
       };
       retry.onclick = () => load();

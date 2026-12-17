@@ -7,9 +7,9 @@ window.dialogHandler = {
         this.dialogOrigin = document.createElement("template"), this.dialogOrigin.innerHTML = dialogHandler.windowTemplate, this.dialogOrigin = this.dialogOrigin.content.firstElementChild.cloneNode(!0), this.dialogIcon = t.icon || "info";
         const dialogIconImg = this.dialogOrigin.querySelector(".dialogicon");
         dialogIconImg.onerror = function() {
-            if (!this.src.includes("/info.png")) this.src = "res/icons/info.png?v=3.2.36";
-            else { this.onerror = null; this.src = "res/icons/defaultapp.png?v=3.2.36"; }
-        }, dialogIconImg.src = `res/icons/${this.dialogIcon}.png?v=3.2.36`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
+            if (!this.src.includes("/info.png")) this.src = "res/icons/info.png?v=3.2.37";
+            else { this.onerror = null; this.src = "res/icons/defaultapp.png?v=3.2.37"; }
+        }, dialogIconImg.src = `res/icons/${this.dialogIcon}.png?v=3.2.37`, this.dialogOrigin.querySelector(".dialogtext").innerHTML = t.text;
         let n = this.dialogOrigin.querySelector(".dialogbuttons");
         windowTitle = t.title, windowSize = t.windowSize || this.windowSize;
         let i = null;
