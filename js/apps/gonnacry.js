@@ -15,7 +15,7 @@ export default (function () {
         ((n.id = "gonnacryVirusCSS"),
           (n.rel = "stylesheet"),
           (n.type = "text/css"),
-          (n.href = "css/gonnacry.css?v=3.2.35"),
+          (n.href = "css/gonnacry.css?v=3.2.36"),
           document.head.appendChild(n));
       }
     },

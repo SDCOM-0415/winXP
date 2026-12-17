@@ -154,7 +154,7 @@ taskbar startbtn:before {
     width: 16px;
     height: 16px;
     content: " ";
-    background: url('../../res/icons/tray/win.png?v=3.2.35');
+    background: url('../../res/icons/tray/win.png?v=3.2.36');
     background-size: contain;
     margin: 0 -1px 0 1px;
     line-height: 20px;
