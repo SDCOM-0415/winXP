@@ -910,29 +910,38 @@ export class Explorer {
         const statusEl = wm._windows[progressWnd] ?.querySelector("#upload-status-text");
         let done = 0;
         try {
-            // 顶层同名文件夹/文件先整体改名，避免覆盖已有内容
-            const topRenames = {};
-            for (const { relPath } of accepted) {
-                const top = relPath.split("/")[0];
-                if (top in topRenames) continue;
-                let name = top, n = 1;
-                while (await dm.open(dm.join(t, name))) {
-                    const dot = top.lastIndexOf(".");
-                    name = dot > 0 ? `${top.substring(0, dot)} (${n})${top.substring(dot)}` : `${top} (${n})`;
-                    n++;
+            // 自动编号时为同批的原名留位；只有目录能复用已分配的路径。
+            const incoming = new Set(accepted.map(({ relPath }) => relPath.split("/")[0]));
+            const reserved = new Set();
+            const directories = new Map();
+            const reservePath = async (dir, name) => {
+                const dot = name.lastIndexOf(".");
+                const base = dot > 0 ? name.slice(0, dot) : name;
+                const ext = dot > 0 ? name.slice(dot) : "";
+                for (let n = 0; ; n++) {
+                    const candidate = n ? `${base} (${n})${ext}` : name;
+                    if (n && dir === t && incoming.has(candidate)) continue;
+                    const path = dm.join(dir, candidate);
+                    if (reserved.has(path) || await dm.open(path)) continue;
+                    reserved.add(path);
+                    return path;
                 }
-                topRenames[top] = name;
-            }
+            };
             for (const { file, relPath } of accepted) {
                 statusEl && (statusEl.textContent = `正在复制：${relPath}`);
                 const parts = relPath.split("/");
-                parts[0] = topRenames[parts[0]];
-                let dir = t;
-                for (const part of parts.slice(0, -1)) {
-                    dir = dm.join(dir, part);
-                    if (!await dm.open(dir)) await dm.mkdir(dir, { suppressEvents: !0 });
+                const filename = parts.pop();
+                let dir = t, sourceDir = "";
+                for (const part of parts) {
+                    sourceDir += "/" + part;
+                    if (!directories.has(sourceDir)) {
+                        const path = await reservePath(dir, part);
+                        await dm.mkdir(path, { suppressEvents: !0 });
+                        directories.set(sourceDir, path);
+                    }
+                    dir = directories.get(sourceDir);
                 }
-                await dm.writeFile(dm.join(dir, parts[parts.length - 1]), file, { suppressEvents: !0 });
+                await dm.writeFile(await reservePath(dir, filename), file, { suppressEvents: !0 });
                 done++;
                 progressEl && (progressEl.value = Math.round(done / accepted.length * 100));
             }
