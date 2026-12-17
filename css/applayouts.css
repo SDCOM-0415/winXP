@@ -961,6 +961,14 @@ app appcontents .helpsupport #helpcontent {
     font-family: "Franklin Gothic", Tahoma, sans-serif
 }
 
+/* 工作区过小时让内容整体滚动，不让底部按钮盖住输入框。 */
+app appcontents .rundialog {
+    position: relative;
+    min-width: 280px;
+    min-height: 150px;
+    height: 100%
+}
+
 app appcontents .rundialog img {
     margin: 10px 0 15px;
     display: inline-block;
@@ -970,14 +978,15 @@ app appcontents .rundialog img {
 
 app appcontents .rundialog span {
     margin: 10px 0 15px;
-    width: auto;
-    height: 32px;
+    max-width: calc(100% - 48px);
+    line-height: 16px;
     display: inline-block;
     vertical-align: middle
 }
 
 app appcontents .rundialog input {
     width: 270px;
+    max-width: calc(100% - 48px);
     height: 15px;
     margin-left: 4px
 }
