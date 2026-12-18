@@ -35,8 +35,9 @@
     // 应用名、参数和调用方式均由本站定义，不解析或执行文件中的脚本。
     const builtinActions = new Map();
     function defineAction(id, run, ...legacyKeys) {
-        builtinActions.set(id, run);
-        for (const key of legacyKeys) builtinActions.set(key, run);
+        const action = { run, appId: id.startsWith("app:") ? id.slice(4) : null };
+        builtinActions.set(id, action);
+        for (const key of legacyKeys) builtinActions.set(key, action);
     }
     async function startApp(id, options) {
         const app = await window.apps.load(id);
@@ -77,9 +78,9 @@
         "apps.load('bsod').then(app => app.start({ file: 'trojan.sys', message: 'TOTALLY_UNSAFE_PICTURE' }))");
 
     async function runBuiltinAction(action) {
-        const run = builtinActions.get(action);
-        if (!run) throw new Error("不支持此快捷方式操作。");
-        await run();
+        const builtin = builtinActions.get(action);
+        if (!builtin) throw new Error("不支持此快捷方式操作。");
+        await builtin.run();
     }
 
     // 命令别名由“运行”、CMD 和 START 共用，不把来自输入框的字符串拼成脚本。
@@ -92,8 +93,33 @@
     const loadingApps = new Map();
     let activeLoads = 0;
 
+    const appUrl = id => `./apps/${id}.js?v=3.2.49`;
+    const warmedApps = new Set();
+    let hoverTimer;
+    // 只预载准备启动的内置模块，不执行 setup、不记录“已使用”，也不提前挂载窗口或启动画面。
+    function prepareStartApp(event) {
+        if (wm.isStartMenuHidden()) return;
+        const item = event.target.closest("startmenu li");
+        if (item?.contains(event.relatedTarget)) return;
+        clearTimeout(hoverTimer);
+        if (!item || item.matches(".disabled, [aria-disabled=true]") || navigator.connection?.saveData) return;
+        const id = item.dataset.launchAppId || item.dataset.appId || item.dataset.action?.replace(/^open-/, "");
+        if (!bundledApps.has(id) || warmedApps.has(id) || loadingApps.has(id) || Object.hasOwn(window.apps._loadedApps, id)) return;
+        // 浏览器共用 modulepreload 与 import 的模块映射；快速掠过菜单时不拉取沿途所有程序。
+        hoverTimer = setTimeout(() => {
+            if (wm.isStartMenuHidden() || !wm._startMenu.contains(item) || !item.matches(":hover, :focus-within") || loadingApps.has(id)) return;
+            const link = document.createElement("link");
+            if (!link.relList.supports?.("modulepreload")) return;
+            link.rel = "modulepreload";
+            link.href = new URL(appUrl(id), import.meta.url).href;
+            link.onload = link.onerror = () => link.remove();
+            warmedApps.add(id);
+            document.head.append(link);
+        }, 65);
+    }
+
     async function initializeApp(id) {
-        const url = `./apps/${id}.js?v=3.2.49`;
+        const url = appUrl(id);
         let module;
         for (let attempt = 0; ; attempt++) {
             try {
@@ -155,7 +181,10 @@
         hasAppModule: id => typeof id === "string" && bundledApps.has(resolveCommand(id)),
         _loadedApps: {},
         manifestCache: null,
+        shortcutId: action => builtinActions.get(action)?.appId,
         setup: function() {
+            document.addEventListener("pointerover", prepareStartApp);
+            document.addEventListener("focusin", prepareStartApp);
             this.updateManifest()
         },
         updateManifest: async function() {
