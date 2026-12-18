@@ -64,6 +64,7 @@ export async function mountSolitaire(host) {
   let ticker = null;
   let wonReported = false;
   let running = null;
+  let opening = null;
   let bankStart = settings.cumulative && settings.scoring === 'vegas' ? readJSON(BANK_KEY, 0) : 0;
 
   const $ = (selector) => host.querySelector(selector);
@@ -96,7 +97,7 @@ export async function mountSolitaire(host) {
     canDrop: (from, to) => engine.canMove(from.pile, to, from.count),
     drop: (from, to) => performMove(from.pile, to, from.count),
     activate(pile, index) {
-      if (pile === 's') { turnStock(); return; }
+      if (pile === 's') { action('draw'); return; }
       const state = engine.state();
       if (pile[0] === 't' && state.tableau[Number(pile[1])].length && !state.autoFlip) {
         const column = Number(pile[1]);
@@ -302,7 +303,9 @@ export async function mountSolitaire(host) {
 
     announce('已发牌，祝您好运！');
     renderChrome(state);
-    return table.deal(pileState(state), { from: 's', order: dealOrder(state), stagger: 26 });
+    opening = table.deal(pileState(state), { from: 's', order: dealOrder(state), stagger: 26 })
+      .finally(() => { opening = null; });
+    return opening;
   }
   /** Take back one move. Returns whether there was a move to take back. */
   function undo() {
@@ -366,10 +369,15 @@ export async function mountSolitaire(host) {
     if (name === 'deal') dialog.querySelector('input').select();
   }
 
-  function action(name) {
+  async function action(name) {
     closeMenus();
     $('dialog[open]')?.close();
-    if (name === 'new') newGame();
+    // F2 先将旧牌收回，再绘制开局快照。若此时直接翻牌，快照会覆盖第一次操作。
+    if (name !== 'exit' && name !== 'cancel-dialog') {
+      while (opening) await opening;
+    }
+    if (name === 'draw') turnStock();
+    else if (name === 'new') newGame();
     else if (name === 'same') newGame(engine.state().seed);
     else if (name === 'deal' || name === 'options' || name === 'help' || name === 'about') showDialog(name);
     else if (name === 'undo') undo();
@@ -443,7 +451,7 @@ export async function mountSolitaire(host) {
     else if (event.ctrlKey || event.metaKey || event.altKey) return;
     else if (key === 'h') { event.preventDefault(); action('hint'); }
     else if (key === 'f' && engine.state().canAutoFinish) { event.preventDefault(); action('finish'); }
-    else if (key === 'd') { event.preventDefault(); closeMenus(); turnStock(); }
+    else if (key === 'd') { event.preventDefault(); action('draw'); }
   }
 
   host.addEventListener('pointerdown', event => closeMenus(event.target.closest('details')));
