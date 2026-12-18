@@ -21,7 +21,12 @@
         } else {
             body = `<path d="M4 2 L4 19 L8.6 14.8 L11.4 21.4 L14.2 20.2 L11.5 13.8 L17.4 13.8 Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.4" stroke-linejoin="round"/>`;
         }
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">${body}</svg>`;
+        // 任务栏贴近视口边缘，去掉箭头外的透明留白，并把大号指针限制在 32px 内。
+        const compact = kind === "taskbar";
+        const height = compact ? Math.min(32, Math.round(size * 22 / 24)) : size;
+        const width = compact ? Math.ceil(height * 16 / 22) : size;
+        const viewBox = compact ? "3 1 16 22" : "0 0 24 24";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}" preserveAspectRatio="xMinYMin">${body}</svg>`;
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
@@ -34,12 +39,20 @@
             if (scheme === "xp") return `url("${base}${name}.png") ${x} ${y}, url("${base}${name}.cur"), ${fallback}`;
             return `${svgCursor(name, scheme)} ${Math.round(svgX * scale)} ${Math.round(svgY * scale)}, ${fallback}`;
         }
-        const vars = `:root {
+        let vars = `:root {
             --xp-cursor-default: ${cursor("default", "default", 0, 0, 4, 2)};
             --xp-cursor-pointer: ${cursor("link", "pointer", 4, 0, 12, 2)};
             --xp-cursor-text: ${cursor("beam", "text", 4, 9, 12, 12)};
         }`;
-        if (scheme === "xp" && !embedded) return vars;
+        if (!embedded) {
+            // XP 原图仅裁去右、下透明边，热点仍为 (0, 0)；矢量箭头尖端相对裁剪框为 (1, 1)。
+            const arrow = scheme === "xp"
+                ? `url("${base}taskbar.png?v=3.2.43") 0 0`
+                : `${svgCursor("taskbar", scheme)} 1 1`;
+            vars += `
+taskbar, taskbar * { cursor: ${arrow}, var(--xp-cursor-default); }`;
+            if (scheme === "xp") return vars;
+        }
 
         // 默认方案使用低优先级规则，保留应用自己的绘图光标、拖动光标和 cursor:none。
         function rule(selector, kind) {
