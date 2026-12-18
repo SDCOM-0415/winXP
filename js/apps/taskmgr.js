@@ -378,7 +378,7 @@ export default {
         if (!n) return;
         const e = n.getAttribute("data-id");
         if (e && e.startsWith("system-"))
-          return void xpAlert("无法结束系统进程。", "Windows 任务管理器", "warning");
+          return void xpAlert("无法结束系统进程。", "Windows 任务管理器", "error");
         e &&
           (e === t && (clearInterval(c), perfStop()),
           window.wm.closeWindow(e),
@@ -393,7 +393,7 @@ export default {
           ? dialogHandler.spawnDialog({
               title: "确认注销",
               text: `确定要注销 ${t} 吗？`,
-              icon: "question",
+              icon: "warning",
               buttons: [
                 [
                   "是",
@@ -402,13 +402,13 @@ export default {
                       window.shell &&
                       "function" == typeof window.shell.logoffUser
                         ? (await window.shell.logoffUser(t), w())
-                        : xpAlert("注销功能不可用。", "Windows 任务管理器", "warning"));
+                        : xpAlert("注销功能不可用。", "Windows 任务管理器", "error"));
                   },
                 ],
                 ["否", (n) => wm.closeWindow(n.target.closest("app").id)],
               ],
             })
-          : xpAlert("无法确定要注销的用户。", "Windows 任务管理器", "warning");
+          : xpAlert("无法确定要注销的用户。", "Windows 任务管理器", "error");
       }),
       m.addEventListener("change", w),
       (e.querySelector("appcontents").style.backgroundColor =
