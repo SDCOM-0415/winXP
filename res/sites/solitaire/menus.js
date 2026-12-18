@@ -40,7 +40,7 @@ var menus = {
 			ariaKeyShortcuts: "",
 			action: ()=> {
 				if (window.parent !== window) {
-					window.parent.postMessage({ action: "solitaire-exit" }, "*");
+					window.parent.postMessage({ action: "solitaire-exit" }, window.location.origin);
 				} else {
 					close();
 				}

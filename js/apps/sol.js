@@ -4,11 +4,22 @@ export default {
         this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="solitaire">\n            <iframecontents>\n                <iframe class="embeddedAppFrame" name="solitaire" src="res/sites/solitaire/index.html?v=3.2.45">\n                </iframe>\n            </iframecontents>\n        </appcontentholder>\n    '
     },
     start: function() {
-        var t = this._template.content.firstElementChild.cloneNode(!0),
-            e = wm.createNewWindow("solitaire", t);
-        const o = t => {
-            t.data && "solitaire-exit" === t.data.action && (window.removeEventListener("message", o), wm.closeWindow(e))
+        const holder = this._template.content.firstElementChild.cloneNode(true);
+        const frame = holder.querySelector('iframe[name="solitaire"]');
+        const id = wm.createNewWindow("solitaire", holder);
+        const onExit = event => {
+            if (event.origin !== window.location.origin || !frame.isConnected ||
+                !event.source || event.source !== frame.contentWindow) return;
+            if (event.data?.action === "solitaire-exit") wm.closeWindow(id);
         };
-        return window.addEventListener("message", o), wm.setIcon(e, "solitaire.png"), wm.setCaption(e, "纸牌"), wm.setSize(e, "800", "600"), wm.focusWindow(e), e
+        window.addEventListener("message", onExit);
+        wm._windows[id].addEventListener("wm:windowClosed", () => {
+            window.removeEventListener("message", onExit);
+        }, { once: true });
+        wm.setIcon(id, "solitaire.png");
+        wm.setCaption(id, "纸牌");
+        wm.setSize(id, "800", "600");
+        wm.focusWindow(id);
+        return id;
     }
 };
