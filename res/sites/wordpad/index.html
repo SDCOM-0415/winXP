@@ -433,9 +433,10 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                         }
                     }
                 });
-                editor.shortcuts.add('ctrl+s', '保存文档', function() {
-                    editor.execCommand('mceSave');
-                });
+                // 保存插件自带 Meta+S，在非苹果平台已映射为 Ctrl+S，重复注册会弹出两个保存框。
+                if (tinymce.Env.os.isMacOS() || tinymce.Env.os.isiOS()) {
+                    editor.shortcuts.add('ctrl+s', '保存文档', 'mceSave');
+                }
                 editor.shortcuts.add('ctrl+n', '新建文档', function() {
                     if (parentOriginForPostMessage) {
                         window.parent.postMessage({ xpWordpadAction: 'requestNewFromIframe' }, parentOriginForPostMessage);
