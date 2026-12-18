@@ -9,7 +9,7 @@
   button,.card.playable{cursor:url('/res/ui/cursors/link.png') 4 0,url('/res/ui/cursors/link.cur'),pointer}
   #menubar{background:#ece9d8;color:#000;padding:3px 8px;display:flex;gap:14px;border-bottom:1px solid #aca899}
   #menubar button{background:none;border:none;font:inherit;padding:1px 4px}
-  #menubar button:hover{background:#316ac5;color:#fff}
+  #menubar button:enabled:hover{background:#316ac5;color:#fff}
   #table{position:relative;height:calc(100% - 24px)}
   .seat{position:absolute;text-align:center}
   .seat .name{background:rgba(0,0,0,.35);border-radius:3px;padding:2px 8px;display:inline-block;margin-bottom:4px}
@@ -38,6 +38,10 @@
   #trick .pos2{left:72px;top:0}#trick .pos3{right:0;top:45px}
   #status{position:absolute;left:50%;top:calc(44% + 105px);transform:translateX(-50%);background:rgba(0,0,0,.4);padding:3px 14px;border-radius:3px;white-space:nowrap}
   #scoreboard{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.4);border-radius:4px;padding:6px 10px;line-height:1.7}
+  #scoreboard table{border-collapse:collapse}
+  #scoreboard th,#scoreboard td{padding:0 5px;text-align:right;font-variant-numeric:tabular-nums}
+  #scoreboard th:first-child,#scoreboard td:first-child{text-align:left;padding-left:0}
+  #scoreboard th:last-child,#scoreboard td:last-child{padding-right:0}
   #passbar{display:none;margin-top:6px}
   #passbar button,#dialog button{background:#ece9d8;border:1px solid #716f64;border-radius:3px;padding:3px 18px;font:inherit;color:#000}
   #dialog{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:5}
@@ -79,7 +83,7 @@
   var PASS_NAMES = ["左家", "右家", "对家", null]; // 第 1/2/3/4 局传牌方向
   var PASS_OFFSET = [1, 3, 2, 0];
 
-  var totals = [0, 0, 0, 0], roundNo = 0;
+  var totals = [0, 0, 0, 0], roundNo = 0, roundScores, turnTimer;
   var hands, taken, trick, leader, turn, heartsBroken, firstTrick, phase, selectedPass, busy;
 
   function $(id) { return document.getElementById(id); }
@@ -92,13 +96,25 @@
     return el;
   }
   function setStatus(text) { $("status").textContent = text; }
+  function scoreTable(detailed) {
+    // 对局中只预览已收墩的分数。局末全收换算后，totals 已包含本局，不再叠加。
+    var settled = phase === "over";
+    return "<table><thead><tr><th>玩家</th>" + (detailed ? "<th>此前累计</th>" : "") +
+      "<th>本局</th><th>" + (settled ? "总分" : "暂计总分") + "</th></tr></thead><tbody>" +
+      NAMES.map(function (name, i) {
+        var total = settled ? totals[i] : totals[i] + roundScores[i];
+        return "<tr><td>" + name + "</td>" + (detailed ? "<td>" + (total - roundScores[i]) + "</td>" : "") +
+          "<td>" + roundScores[i] + "</td><td>" + total + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
   function renderScore() {
-    $("scoreboard").innerHTML = "<b>总分</b>（低者胜）<br>" + NAMES.map(function (n, i) {
-      return n + "：" + totals[i] + " 分";
-    }).join("<br>");
+    $("scoreboard").innerHTML = scoreTable(false);
+    // 结算时不能让其它弹窗覆盖“下一局”入口。
+    $("menu-score").disabled = $("menu-help").disabled = phase === "over";
+    var live = $("live-score");
+    if (live && $("dialog").style.display === "flex") live.innerHTML = scoreTable(true);
   }
   function render() {
-    renderScore();
     [2, 1, 3].forEach(function (p) {
       var seat = $(p === 2 ? "seat-top" : p === 1 ? "seat-left" : "seat-right");
       seat.querySelector(".name").textContent = NAMES[p] + "（" + hands[p].length + " 张）";
@@ -145,11 +161,14 @@
     dlg.style.display = "flex";
   }
   function newMatch() {
+    clearTimeout(turnTimer);
+    $("dialog").style.display = "none";
     totals = [0, 0, 0, 0]; roundNo = 0;
     newRound();
   }
   function newRound() {
     roundNo++;
+    roundScores = [0, 0, 0, 0];
     hands = L.deal();
     taken = [[], [], [], []];
     trick = []; heartsBroken = false; firstTrick = true; busy = false;
@@ -164,6 +183,7 @@
       setStatus("第 " + roundNo + " 局：选 3 张牌传给" + PASS_NAMES[(roundNo - 1) % 4]);
       render();
     }
+    renderScore();
   }
   function doPass() {
     var offset = PASS_OFFSET[(roundNo - 1) % 4];
@@ -215,7 +235,7 @@
     render();
     if (trick.length === 4) {
       busy = true;
-      setTimeout(finishTrick, 900);
+      turnTimer = setTimeout(finishTrick, 900);
     } else {
       turn = (player + 1) % 4;
       render();
@@ -226,11 +246,13 @@
     var winner = L.trickWinner(trick);
     var points = L.trickPoints(trick);
     trick.forEach(function (play) { taken[winner].push(play.card); });
+    roundScores[winner] += points;
     trick = [];
     firstTrick = false;
     busy = false;
     leader = winner; turn = winner;
     if (hands[0].length === 0) { endRound(); return; }
+    renderScore();
     setStatus(NAMES[winner] + " 赢下这一墩" + (points ? "，吃 " + points + " 分" : "") +
       (heartsBroken ? "（红心已破）" : ""));
     render();
@@ -239,7 +261,7 @@
   function maybeAiTurn() {
     if (phase !== "play" || turn === 0 || busy) return;
     busy = true;
-    setTimeout(function () {
+    turnTimer = setTimeout(function () {
       busy = false;
       var card = L.aiChoosePlay(hands[turn], trick, { firstTrick: firstTrick, heartsBroken: heartsBroken });
       playCard(turn, card);
@@ -247,31 +269,26 @@
   }
   function endRound() {
     phase = "over";
-    var scores = L.scoreRound(taken);
-    var moon = taken.some(function (cards) {
-      return cards.reduce(function (s, c) { return s + L.cardPoints(c); }, 0) === 26;
-    });
-    totals = totals.map(function (t, i) { return t + scores[i]; });
+    var moon = roundScores.indexOf(26) >= 0;
+    roundScores = L.scoreRound(taken);
+    totals = totals.map(function (t, i) { return t + roundScores[i]; });
+    renderScore();
     render();
-    var rows = NAMES.map(function (n, i) {
-      return "<tr><td>" + n + "</td><td>本局 " + scores[i] + " 分</td><td>总分 " + totals[i] + "</td></tr>";
-    }).join("");
     var winner = L.matchWinner(totals);
     if (winner >= 0) {
       showDialog("对局结束", (moon ? "有人全收 26 分！<br>" : "") +
-        "<table>" + rows + "</table><br><b>" + NAMES[winner] + " 获胜！</b>",
+        scoreTable(true) + "<br><b>" + NAMES[winner] + " 获胜！</b>",
         [["再来一局", newMatch]]);
     } else {
       showDialog("第 " + roundNo + " 局结束", (moon ? "有人全收 26 分，其余三家各加 26 分！<br>" : "") +
-        "<table>" + rows + "</table>", [["下一局", newRound]]);
+        scoreTable(true), [["下一局", newRound]]);
     }
   }
   $("pass-btn").onclick = function () { if (selectedPass.length === 3) doPass(); };
   $("menu-new").onclick = newMatch;
   $("menu-score").onclick = function () {
-    showDialog("记分板", "<table>" + NAMES.map(function (n, i) {
-      return "<tr><td>" + n + "</td><td>" + totals[i] + " 分</td></tr>";
-    }).join("") + "</table>", [["确定", function () {}]]);
+    showDialog("记分板", '<div id="live-score">' + scoreTable(true) + "</div>" +
+      "每墩更新，全收在局末结算。总分低者胜。", [["确定", function () {}]]);
   };
   $("menu-help").onclick = function () {
     showDialog("红心大战帮助",
