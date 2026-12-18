@@ -1,6 +1,14 @@
 export default (function() {
     const e = "https://search.aol.com/aol/search?q=",
         n = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/;
+    // 仅允许随项目发布的 XP 之旅页面使用宿主来源。用户文件不能选择信任级别。
+    const tourPages = new Set([
+        "default.htm", "best_road.htm", "best_robust.htm", "best_secure.htm",
+        "connected_data.htm", "connected_multiple.htm", "connected_networks.htm", "connected_wizard.htm",
+        "safe_better.htm", "safe_easier.htm", "safe_faster.htm", "start_control.htm",
+        "start_desktop.htm", "start_ending.htm", "start_files.htm", "start_icons.htm",
+        "start_menu.htm", "start_taskbar.htm", "start_windows.htm", "unlock_built.htm", "unlock_optimized.htm"
+    ]);
     return {
         _template: null,
         async setup() {
@@ -14,7 +22,7 @@ export default (function() {
             const r = this._template.content.firstElementChild.cloneNode(!0),
                 a = wm.createNewWindow("iexplore", r),
                 s = wm._windows[a],
-                l = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Qooqle 搜索</title>\n<style>\n    body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background-color: #fff; font-family: "MS Gothic", SimSun, monospace; }\n    .main-content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 10px; }\n    .content-wrapper { text-align: center; width: 100%; }\n    #search-form { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; padding: 10px; border-top: 1px solid #c0c0c0; }\n    #search-form div { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }\n    .info-footer { display: flex; flex-direction: row; justify-content: center; }\n    .info-footer p { margin: 15px; font-size: 10px; }\n    form input[type="text"] { width: 400px; height: 22px; border: 2px solid; border-top-color: #808080; border-left-color: #808080; border-right-color: #d0d0d0; border-bottom-color: #d0d0d0; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; background-color: #ffffff; padding: 2px 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; }\n    form input[type="submit"], form button { background-color: #c0c0c0; border: 2px solid; border-top-color: #ffffff; border-left-color: #ffffff; border-right-color: #808080; border-bottom-color: #808080; padding: 2px 10px; margin: 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; color: #000000; cursor: var(--xp-cursor-pointer, pointer); text-align: center; height: 28px; }\n    form input[type="submit"]:hover, form button:hover { border-top-color: #808080; border-left-color: #808080; border-right-color: #ffffff; border-bottom-color: #ffffff; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; }\n    .footer-container { flex-shrink: 0; padding: 10px; width: 100%; box-sizing: border-box; }\n    @media (max-width: 600px) {\n        .content-wrapper img { width: 150px; }\n        #search-form input[type="text"] { width: 90%; max-width: 380px; }\n        .info-footer { flex-direction: column; align-items: center; margin-top: 1rem; }\n        .info-footer p { margin: 2px; }\n    }\n</style>\n</head>\n<body>\n    <div class="main-content">\n        <div class="content-wrapper">\n            <img src="${window.location.origin}/res/sites/iexplore/logo.png" alt="Qooqle" width="200px">\n            <form id="search-form">\n                <input required maxlength="256" name="q" placeholder="搜索" type="text">\n                <div>\n                    <input type="submit" value="Qooqle 搜索">\n                    <button type="button" id="lucky-button">手气不错</button>\n                </div>\n            </form>\n            <div class="info-footer"><p>©2002 Qooqle</p><p>搜索 6,767,676,767 个网页</p></div>\n        </div>\n    </div>\n    <div class="footer-container"></div>\n    <script>\n        document.getElementById('search-form').addEventListener('submit', (e) => {\n            e.preventDefault();\n            const q = document.querySelector('input[name="q"]').value;\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'search', query: q }, '*');\n            } else {\n                window.location.href = 'https://www.qooqle.com/search?q=' + encodeURIComponent(q);\n            }\n        });\n        document.getElementById('lucky-button').addEventListener('click', () => {\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'navigate_to', url: 'https://quenq.com' }, '*');\n            } else {\n                window.location.href = 'https://quenq.com';\n            }\n        });\n        document.querySelector('input[name="q"]').focus();\n    <\/script>\n</body>\n</html>`,
+                l = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Qooqle 搜索</title>\n<style>\n    body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background-color: #fff; font-family: "MS Gothic", SimSun, monospace; }\n    .main-content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 10px; }\n    .content-wrapper { text-align: center; width: 100%; }\n    #search-form { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; padding: 10px; border-top: 1px solid #c0c0c0; }\n    #search-form div { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }\n    .info-footer { display: flex; flex-direction: row; justify-content: center; }\n    .info-footer p { margin: 15px; font-size: 10px; }\n    form input[type="text"] { width: 400px; height: 22px; border: 2px solid; border-top-color: #808080; border-left-color: #808080; border-right-color: #d0d0d0; border-bottom-color: #d0d0d0; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; background-color: #ffffff; padding: 2px 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; }\n    form input[type="submit"], form button { background-color: #c0c0c0; border: 2px solid; border-top-color: #ffffff; border-left-color: #ffffff; border-right-color: #808080; border-bottom-color: #808080; padding: 2px 10px; margin: 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; color: #000000; cursor: var(--xp-cursor-pointer, pointer); text-align: center; height: 28px; }\n    form input[type="submit"]:hover, form button:hover { border-top-color: #808080; border-left-color: #808080; border-right-color: #ffffff; border-bottom-color: #ffffff; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; }\n    .footer-container { flex-shrink: 0; padding: 10px; width: 100%; box-sizing: border-box; }\n    @media (max-width: 600px) {\n        .content-wrapper img { width: 150px; }\n        #search-form input[type="text"] { width: 90%; max-width: 380px; }\n        .info-footer { flex-direction: column; align-items: center; margin-top: 1rem; }\n        .info-footer p { margin: 2px; }\n    }\n</style>\n</head>\n<body>\n    <div class="main-content">\n        <div class="content-wrapper">\n            <img src="${window.location.origin}/res/sites/iexplore/logo.png" alt="Qooqle" width="200px">\n            <form id="search-form">\n                <input required maxlength="256" name="q" placeholder="搜索" type="text">\n                <div>\n                    <input type="submit" value="Qooqle 搜索">\n                    <button type="button" id="lucky-button">手气不错</button>\n                </div>\n            </form>\n            <div class="info-footer"><p>©2002 Qooqle</p><p>搜索 6,767,676,767 个网页</p></div>\n        </div>\n    </div>\n    <div class="footer-container"></div>\n    <script>\n        document.getElementById('search-form').addEventListener('submit', (e) => {\n            e.preventDefault();\n            const q = document.querySelector('input[name="q"]').value;\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'search', query: q }, window.location.origin);\n            } else {\n                window.location.href = 'https://www.qooqle.com/search?q=' + encodeURIComponent(q);\n            }\n        });\n        document.getElementById('lucky-button').addEventListener('click', () => {\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'lucky' }, window.location.origin);\n            } else {\n                window.location.href = 'https://quenq.com';\n            }\n        });\n        document.querySelector('input[name="q"]').focus();\n    <\/script>\n</body>\n</html>`,
                 // 仅将固定的内置主页建为同源 Blob，外部地址仍由浏览器按原来源加载。
                 d = URL.createObjectURL(new Blob([l], { type: "text/html;charset=utf-8" })),
                 p = s.querySelector("appnavigation"),
@@ -36,8 +44,9 @@ export default (function() {
             let $ = [],
                 z = -1,
                 E = null,
-                R = document.createElement("iframe");
-            R.name = `webview-${a}`, R.id = `iexploreframe-${a}`, R.style.cssText = "width: 100%; height: 100%; border: none; background:white;", c.appendChild(R);
+                R = null;
+            let navigation = 0;
+            const documentUrls = new Set();
             const U = () => {
                 if (!s || !c.isConnected) return;
                 const e = p.offsetHeight,
@@ -84,41 +93,84 @@ export default (function() {
                         h.style.display = "none", b.value = 0
                     }, 500)
                 },
-                P = (e, n) => {
-                    D(), z < $.length - 1 && ($ = $.slice(0, z + 1)), $.push({
-                        url: e,
-                        displayUrl: n
-                    }), z++, F(n), R.src = e
+                show = entry => {
+                    D();
+                    const frame = document.createElement("iframe");
+                    frame.name = `webview-${a}`;
+                    frame.id = `iexploreframe-${a}`;
+                    frame.style.cssText = "width: 100%; height: 100%; border: none; background:white;";
+                    if (!["home", "tour", "blank"].includes(entry.kind)) {
+                        // 新建 iframe 并在加载前隔离，避免从历史或刷新复用旧权限。
+                        frame.setAttribute("sandbox", entry.kind === "web" ? "allow-forms allow-scripts" : "");
+                        frame.referrerPolicy = "no-referrer";
+                    }
+                    frame.addEventListener("load", () => {
+                        if (frame === R) M();
+                    });
+                    frame.src = entry.url;
+                    R = frame;
+                    c.replaceChildren(frame);
+                    F(entry.displayUrl);
                 },
-                B = async t => {
-                    let o, i = String(t || "").trim(),
-                        r = i;
-                    // 空白页属于 IE 的本地导航，既不查询搜索服务也不离开当前历史记录。
-                    if (/^about:blank(?:[?#].*)?$/i.test(i)) {
-                        const blank = "about:blank" + i.slice("about:blank".length);
-                        return P(blank, blank)
-                    }
-                    var a;
-                    if (/^[A-Za-z]:\//i.test(i)) {
-                        r = i;
-                        const _tour = i.match(/^C:\/WINDOWS\/Help\/Tours\/htmlTour\/(.+)$/i);
-                        if (_tour) return void P(`res/sites/htmlTour/${_tour[1]}`, r);
-                        try {
-                            const t = await dm.open(i),
-                                n = t && t.content;
-                            "string" == typeof n && n.startsWith("res/") ? o = n : n instanceof Blob ? o = URL.createObjectURL(n) : "string" == typeof n && n ? o = URL.createObjectURL(new Blob([n], {
-                                type: "text/html"
-                            })) : o = dm.getVfsUrl(i)
-                        } catch (t) {
-                            o = dm.getVfsUrl(i)
+                P = (url, displayUrl, kind = "document") => {
+                    if (z < $.length - 1) {
+                        for (const entry of $.splice(z + 1)) {
+                            if (documentUrls.delete(entry.url)) URL.revokeObjectURL(entry.url);
                         }
-                        return void P(o, r)
                     }
-                    /^(https?:\/\/)?(www\.)?qooqle\.com\/?$/i.test(i) || /^about:home$/i.test(i) ? (o = d, r = "https://www.qooqle.com") : (/^(https?:\/\/)?(www\.)?qooqle\.com\/search/i.test(i) && (i = function(e) {
-                        if (!e) return "";
-                        const n = /^(https?:\/\/)?(www\.)?qooqle\.com\/search/i;
-                        return n.test(e) ? e.replace(n, "https://search.aol.com/aol/search") : e
-                    }(i)), "string" == typeof(a = i) && /^[A-Za-z]:\//i.test(a) ? (o = dm.getVfsUrl(i), r = i) : i.startsWith("res/") ? (o = i, r = i) : o = i.startsWith("http://") || i.startsWith("https://") || i.startsWith("data:") ? i : n.test(i) && !i.includes(" ") ? "http://" + i : `${e}${encodeURIComponent(i)}`), o.includes("search.aol.com") ? P("https://reborn-xp-api.still-art-7dd7-mega.workers.dev/aol-proxy?url=" + encodeURIComponent(o), o) : P(o, r)
+                    const entry = { url, displayUrl, kind };
+                    $.push(entry);
+                    z++;
+                    show(entry);
+                },
+                B = async value => {
+                    const request = ++navigation;
+                    const address = String(value || "").trim();
+                    if (/^about:blank(?:[?#].*)?$/i.test(address)) {
+                        const blank = "about:blank" + address.slice("about:blank".length);
+                        return P(blank, blank, "blank");
+                    }
+                    if (/^(https?:\/\/)?(www\.)?qooqle\.com\/?$/i.test(address) || /^about:home$/i.test(address)) {
+                        return P(d, "https://www.qooqle.com", "home");
+                    }
+                    if (/^[A-Za-z]:[\/\\]/.test(address)) {
+                        const diskPath = address.replaceAll("\\", "/");
+                        const tour = diskPath.match(/^C:\/WINDOWS\/Help\/Tours\/htmlTour\/([a-z_]+\.htm)$/i)?.[1].toLowerCase();
+                        if (tourPages.has(tour)) return P(`/res/sites/htmlTour/${tour}`, address, "tour");
+
+                        let content;
+                        try {
+                            content = (await dm.open(diskPath))?.content;
+                        } catch {}
+                        if (request !== navigation) return;
+                        // VFS 字符串只是文件内容，即使看起来像站内资源路径也不授予导航权限。
+                        if (content instanceof Blob || typeof content === "string") {
+                            const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], {
+                                type: /\.html?$/i.test(diskPath) ? "text/html;charset=utf-8" : "text/plain;charset=utf-8"
+                            }));
+                            documentUrls.add(url);
+                            return P(url, address);
+                        }
+                        return P(dm.getVfsUrl(diskPath), address);
+                    }
+                    if (address.startsWith("data:")) return P(address, address);
+                    if (/^\/?(?:res|vfs)\//.test(address)) return P(address, address);
+                    const webAddress = /^(https?:\/\/)?(www\.)?qooqle\.com\/search(?:[?#]|$)/i.test(address)
+                        ? address.replace(/^(https?:\/\/)?(www\.)?qooqle\.com\/search/i, "https://search.aol.com/aol/search")
+                        : /^https?:\/\//i.test(address) ? address
+                        : n.test(address) && !address.includes(" ") ? "http://" + address
+                        : `${e}${encodeURIComponent(address)}`;
+                    let url;
+                    try {
+                        url = new URL(webAddress);
+                    } catch {
+                        return P("about:blank", "about:blank", "blank");
+                    }
+                    if (url.origin === location.origin) return P(url.href, address);
+                    if (url.hostname === "search.aol.com") {
+                        return P("https://reborn-xp-api.still-art-7dd7-mega.workers.dev/aol-proxy?url=" + encodeURIComponent(url.href), url.href, "web");
+                    }
+                    return P(url.href, address, "web");
                 };
             wm.setIcon(a, "iexplore.png"), wm.setCaption(a, "Internet Explorer"), wm.setSize(a, i.windowWidth || 800, i.windowHeight || 600), wm.setIFrameApp(a), q.onclick = () => B(f.value), f.onkeypress = e => {
                 "Enter" === e.key && B(f.value)
@@ -135,30 +187,40 @@ export default (function() {
                     e && e.start()
                 })
             };
-            const L = n => {
-                n.source === R.contentWindow && ("search" === n.data ?.action ? B(`${e}${encodeURIComponent(n.data.query)}`) : "navigate_to" === n.data ?.action && ("about:home" === n.data.url ? B("https://www.qooqle.com") : B(n.data.url)))
+            const L = event => {
+                if ($[z]?.kind !== "home" || event.origin !== location.origin || event.source !== R?.contentWindow) return;
+                if (event.data?.action === "search" && typeof event.data.query === "string") {
+                    B(`${e}${encodeURIComponent(event.data.query.slice(0, 256))}`);
+                } else if (event.data?.action === "lucky") {
+                    B("https://quenq.com");
+                }
             };
-            return window.addEventListener("message", L), R.addEventListener("load", M), g.onclick = () => {
+            return window.addEventListener("message", L), g.onclick = () => {
                     if (z > 0) {
-                        z--;
-                        const e = $[z];
-                        R.src = e.url, F(e.displayUrl), A()
+                        navigation++;
+                        show($[--z]);
                     }
                 }, w.onclick = () => {
                     if (z < $.length - 1) {
-                        z++;
-                        const e = $[z];
-                        R.src = e.url, F(e.displayUrl), A()
+                        navigation++;
+                        show($[++z]);
                     }
                 }, v.onclick = () => {
-                    R.src && (D(), R.src = R.src)
+                    if ($[z]) {
+                        navigation++;
+                        show($[z]);
+                    }
                 }, y.onclick = () => {
                     try {
                         R.contentWindow.stop()
                     } catch (e) {}
                     M()
                 }, s.addEventListener("wm:windowClosed", () => {
+                    navigation++;
+                    R = null;
                     URL.revokeObjectURL(d);
+                    for (const url of documentUrls) URL.revokeObjectURL(url);
+                    documentUrls.clear();
                     window.removeEventListener("message", L), C.disconnect(), E && clearInterval(E)
                 }, {
                     once: !0
