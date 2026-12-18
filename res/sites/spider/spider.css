@@ -1,0 +1,130 @@
+/* 蜘蛛纸牌，基于 Stillplay 的规则和牌桌样式，见 ../stillplay/LICENSE。 */
+:root {
+  --xp-cursor-default: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
+  --xp-cursor-pointer: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer;
+  cursor: var(--xp-cursor-default);
+  -webkit-user-select: none;
+  user-select: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button, kbd, input { font: inherit; cursor: inherit; }
+.xp-card-menu { width: 168px; }
+.xp-card-menu kbd { float: right; }
+.xp-card-menu hr { border: 0; border-top: 1px solid #aca899; margin: 3px 2px; }
+.sp-mode { margin: auto 7px auto auto; color: #45423b; }
+.xp-card-status { display: flex; align-items: center; padding: 2px 3px; gap: 2px; }
+.xp-card-status span {
+  padding: 1px 6px; border: 1px solid; border-color: #aca899 #fff #fff #aca899;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+.sp-message { flex: 1; min-width: 0; }
+.sp-status-score, .sp-status-moves { min-width: 72px; }
+dialog {
+  padding: 0; margin: auto; width: min(340px, 92vw); color: #000; background: #ece9d8;
+  font: inherit; border: 3px solid #0054e3; border-radius: 7px 7px 0 0; box-shadow: 3px 4px 8px #0005;
+}
+dialog::backdrop { background: transparent; }
+dialog h2 {
+  background: linear-gradient(#3094ff, #0965ed 20%, #0054e3 90%, #0042b6);
+  color: white; margin: 0; font: bold 13px/24px Tahoma, sans-serif; padding-left: 6px; text-shadow: 1px 1px #003c74;
+}
+dialog fieldset, dialog p { margin: 14px; line-height: 1.55; }
+dialog fieldset { border: 1px solid #b4b3a7; border-radius: 3px; }
+dialog legend { color: #0046d5; }
+dialog label { display: flex; align-items: center; margin: 6px 0; }
+dialog input {
+  -webkit-appearance: none; appearance: none; margin: 0 5px; border-radius: 50%;
+  width: 13px; height: 13px; border: 1px solid #1c5180; background: linear-gradient(135deg, #dcdcd7, #fff 70%);
+}
+dialog input:checked { background: radial-gradient(circle, #47a738 0 41%, transparent 46%), linear-gradient(135deg, #dcdcd7, #fff 70%); }
+.buttons { display: flex; justify-content: center; gap: 6px; margin: 14px; }
+dialog button {
+  color: #000; border: 1px solid #003c74; border-radius: 3px; min-width: 75px; height: 23px;
+  background: linear-gradient(#fff, #f6f6f2 60%, #eceadd 94%, #d6d0c0);
+}
+dialog button[autofocus] { box-shadow: inset 0 0 0 2px #90c5f5; }
+dialog button:hover { box-shadow: inset 0 0 0 2px #ffbd5b; }
+dialog button:active { background: #e2e0d5; box-shadow: inset 1px 1px 3px #999; }
+dialog button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.sp-felt {
+  --sp-pad: clamp(5px, 1.5vw, 14px);
+  --sp-gap: clamp(3px, 1vw, 10px);
+  --sp-card-w: min(calc((100vw - 2 * var(--sp-pad) - 9 * var(--sp-gap)) / 10), 18vh, 112px);
+  --sp-card-h: calc(var(--sp-card-w) * 1.4);
+  --sp-run-step: calc(var(--sp-card-w) * 0.3);
+  --ct-accent: #f3cf6a;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--sp-pad);
+  background: #008000;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+}
+.sp-tableau, .sp-bottom { width: calc(10 * var(--sp-card-w) + 9 * var(--sp-gap)); margin-inline: auto; }
+.sp-tableau {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--sp-gap);
+  align-items: start; flex: 1; min-height: 0;
+}
+.sp-pile { aspect-ratio: 5 / 7; min-width: 0; }
+.sp-slot {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  display: grid; place-items: center;
+  border: 1px dashed rgb(255 255 255 / 0.13);
+  border-radius: var(--ct-radius);
+  background: rgb(0 0 0 / 0.05);
+  color: rgb(214 236 219 / 0.42);
+}
+.sp-slot:hover { background: rgb(255 255 255 / 0.05); }
+.sp-card .ct-face { background: #fffefa; }
+.ct-drop-legal > .sp-slot { border-color: rgb(243 207 106 / 0.45); }
+.sp-needs-card > .sp-slot { animation: sp-needs-card 0.6s ease-in-out 3; }
+@keyframes sp-needs-card {
+  50% { border-style: solid; border-color: var(--ct-accent); background: rgb(243 207 106 / 0.12); }
+}
+
+/* The bottom row: completed runs on the left, the stock on the right. */
+.sp-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-gap);
+  margin-top: var(--sp-gap);
+  height: var(--sp-card-h);
+}
+.sp-done-area {
+  position: relative;
+  width: calc(var(--sp-card-w) + 7 * var(--sp-run-step));
+  height: var(--sp-card-h);
+  flex: none;
+}
+.sp-done-slot {
+  position: absolute; left: 0; top: 0;
+  width: var(--sp-card-w); height: var(--sp-card-h);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--ct-radius);
+  background: rgb(0 0 0 / 0.08);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16);
+  transition: opacity 0.3s ease;
+}
+.sp-done-some .sp-done-slot { opacity: 0; }
+.sp-done {
+  position: absolute;
+  top: 0;
+  left: calc(var(--sp-run) * var(--sp-run-step));
+  width: var(--sp-card-w);
+}
+.sp-done .ct-card { cursor: var(--xp-cursor-default); }
+.sp-stock { width: var(--sp-card-w); flex: none; }
+.sp-stock .sp-slot { border-style: solid; border-color: rgb(255 255 255 / 0.1); background: rgb(0 0 0 / 0.08); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16); }
+.sp-stock-empty { width: 34%; aspect-ratio: 1; border: 1.5px solid currentColor; border-radius: 50%; position: relative; opacity: 0.6; }
+.sp-stock-empty::after { content: ""; position: absolute; left: 50%; top: -12%; width: 1.5px; height: 124%; background: currentColor; transform: rotate(45deg); }
+.sp-stock .ct-card:hover .ct-face { translate: 0 -2px; }
+@media (max-width: 520px) {
+  .sp-face-full { display: none; }
+  .sp-face-compact { display: inline; }
+  .sp-mode, .sp-status-progress { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-needs-card > .sp-slot { animation: none; border-style: solid; border-color: var(--ct-accent); }
+}

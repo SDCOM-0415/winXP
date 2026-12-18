@@ -1,45 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-	<head>
-		<meta charset="UTF-8">
-		<title>蜘蛛纸牌</title>
-		<style>
-			html,body{background-color:black;height:100%;padding:0;margin:0;overflow:hidden;touch-action:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-			#content{position:fixed;height:100%;width:100%;margin:0;padding:0;z-index:99}
-			.pleasewait{position:fixed;width:64px;height:64px;left:0;right:0;top:0;bottom:0;margin:auto auto;border:0;z-index:9}
-			.lds-spinner{color:white;display:inline-block;position:relative;width:64px;height:64px}
-			.lds-spinner div{transform-origin:32px 32px;animation:lds-spinner 1.2s linear infinite}
-			.lds-spinner div:after{content:" ";display:block;position:absolute;top:3px;left:29px;width:5px;height:14px;border-radius:20%;background:white}
-			.lds-spinner div:nth-child(1){transform:rotate(0deg);animation-delay:-1.1s}
-			.lds-spinner div:nth-child(2){transform:rotate(30deg);animation-delay:-1s}
-			.lds-spinner div:nth-child(3){transform:rotate(60deg);animation-delay:-0.9s}
-			.lds-spinner div:nth-child(4){transform:rotate(90deg);animation-delay:-0.8s}
-			.lds-spinner div:nth-child(5){transform:rotate(120deg);animation-delay:-0.7s}
-			.lds-spinner div:nth-child(6){transform:rotate(150deg);animation-delay:-0.6s}
-			.lds-spinner div:nth-child(7){transform:rotate(180deg);animation-delay:-0.5s}
-			.lds-spinner div:nth-child(8){transform:rotate(210deg);animation-delay:-0.4s}
-			.lds-spinner div:nth-child(9){transform:rotate(240deg);animation-delay:-0.3s}
-			.lds-spinner div:nth-child(10){transform:rotate(270deg);animation-delay:-0.2s}
-			.lds-spinner div:nth-child(11){transform:rotate(300deg);animation-delay:-0.1s}
-			.lds-spinner div:nth-child(12){transform:rotate(330deg);animation-delay:0s}
-			@keyframes lds-spinner{0%{opacity:1}100%{opacity:0}}
-		</style>
-	<style>
-html,body{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
-*,*::before,*::after{cursor:inherit}
-a,a *,button,button *,input[type=button],input[type=submit],input[type=reset],[role=button]{cursor:url('/res/ui/cursors/link.png') 4 0,url('/res/ui/cursors/link.cur'),pointer}
-input[type=text],input[type=password],input[type=number],textarea,[contenteditable=true]{cursor:url('/res/ui/cursors/beam.png') 4 9,url('/res/ui/cursors/beam.cur'),text}
-select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
-/* Phaser 在按钮进入和离开时重设画布的行内光标，只替换这两种原生状态。 */
-#content canvas[style*="cursor: default;"] { cursor: inherit !important; }
-#content canvas[style*="cursor: pointer;"] {
-    cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer) !important;
-}
-</style>
+<head>
+  <meta charset="utf-8">
+  <title>蜘蛛纸牌</title>
+  <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1" data-card-table-styles>
+  <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
+  <link rel="stylesheet" href="./spider.css?v=3.3.1">
 </head>
-	<body>
-		<div class="pleasewait" id="loading"><div class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
-		<div id="content" oncontextmenu="return false;"></div>
-		<script src="SpiderGame.js"></script>
-	</body>
+<body class="xp-card-game">
+  <nav class="xp-card-menubar" aria-label="菜单栏">
+    <details>
+      <summary>游戏(<u>G</u>)</summary>
+      <div class="xp-card-menu">
+        <button data-action="new">新游戏(N)... <kbd>F2</kbd></button>
+        <button data-action="same">重新开始(R)</button>
+        <hr>
+        <button data-action="undo" disabled>撤销(U) <kbd>Ctrl+Z</kbd></button>
+        <button data-action="deal-row">发下一行(D) <kbd>D</kbd></button>
+        <button data-action="hint">提示(H) <kbd>M</kbd></button>
+      </div>
+    </details>
+    <details>
+      <summary>帮助(<u>H</u>)</summary>
+      <div class="xp-card-menu">
+        <button data-action="help">玩法说明 <kbd>F1</kbd></button>
+        <button data-action="about">关于蜘蛛纸牌</button>
+      </div>
+    </details>
+    <span class="sp-mode"></span>
+  </nav>
+  <main class="sp-felt xp-card-surface" aria-label="蜘蛛纸牌">
+    <div class="sp-tableau"></div>
+    <div class="sp-bottom">
+      <div class="sp-done-area" role="img" aria-label="尚未收齐任何一组牌">
+        <span class="sp-done-slot" aria-hidden="true"></span>
+      </div>
+      <div class="sp-pile sp-stock" data-pile-id="s">
+        <button class="sp-slot" data-ct-target aria-label="没有剩余的牌"><span class="sp-stock-empty" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </main>
+  <footer class="xp-card-status">
+    <span class="sp-message" role="status">正在发牌…</span>
+    <span class="sp-status-progress"></span>
+    <span class="sp-status-score"></span>
+    <span class="sp-status-moves"></span>
+  </footer>
+  <dialog id="new" aria-labelledby="new-title">
+    <h2 id="new-title">蜘蛛纸牌 - 新游戏</h2>
+    <form id="difficulty">
+      <fieldset>
+        <legend>请选择游戏难度：</legend>
+        <label><input type="radio" name="suits" value="1" checked> 初级：一种花色（黑桃）</label>
+        <label><input type="radio" name="suits" value="2"> 中级：两种花色（黑桃、红桃）</label>
+        <label><input type="radio" name="suits" value="4"> 高级：四种花色</label>
+      </fieldset>
+      <div class="buttons"><button type="submit" autofocus>确定</button><button type="button" data-action="close">取消</button></div>
+    </form>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">蜘蛛纸牌 - 玩法说明</h2>
+    <p>将同一花色的牌从 K 到 A 排列成一组后会自动移走。收齐八组即可获胜。</p>
+    <p>可以把牌放在点数大一级的牌上，也可以放入空列。一次移动多张牌时，必须是同花顺。每列至少有一张牌时，单击右下角的牌叠可发下一行。</p>
+    <p>拖动或依次单击起点和终点来移牌。双击或按 Shift+Enter 自动移牌。方向键移动焦点，空格或 Enter 选择，Esc 取消。</p>
+    <p>起始 500 分，移牌、发下一行或撤销每次扣 1 分，收齐一组加 100 分。</p>
+    <div class="buttons"><button data-action="close" autofocus>确定</button></div>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">关于蜘蛛纸牌</h2>
+    <p>本游戏使用 Stillplay 的纸牌绘图、动画及游戏规则，采用 MIT 许可证。</p>
+    <div class="buttons"><button data-action="close" autofocus>确定</button></div>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title">蜘蛛纸牌</h2>
+    <p id="result-message"></p>
+    <div class="buttons">
+      <button data-action="new" autofocus>新游戏</button>
+      <button data-action="same">重新开始</button>
+      <button data-action="close">返回牌桌</button>
+    </div>
+  </dialog>
+  <dialog id="error" aria-labelledby="error-title">
+    <h2 id="error-title">蜘蛛纸牌</h2>
+    <p>无法加载游戏。请检查网络连接，并确认浏览器支持 WebAssembly。</p>
+    <div class="buttons"><button id="retry" autofocus>重试</button></div>
+  </dialog>
+  <script type="module">
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.getElementById('retry').onclick = () => location.reload();
+    import('./spider-ui.js?v=3.3.1').then(module => module.mountSpider()).catch(error => {
+      console.error('蜘蛛纸牌加载失败', error);
+      document.getElementById('error').showModal();
+    });
+  </script>
+</body>
 </html>
