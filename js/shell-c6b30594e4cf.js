@@ -40,10 +40,6 @@ export class Shell {
     _submenuInsert;
     _fastlogon = !1;
     _availablePfpsForUserAccounts = ["airplane.bmp", "astronaut.bmp", "ball.bmp", "beach.bmp", "butterfly.bmp", "car.bmp", "cat.bmp", "chess.bmp", "dirt_bike.bmp", "dog.bmp", "drip.bmp", "duck.bmp", "fish.bmp", "frog.bmp", "guest.bmp", "guitar.bmp", "horses.bmp", "kick.bmp", "lift-off.bmp", "palm_tree.bmp", "pink_flower.bmp", "red_flower.bmp", "skater.bmp", "snowflake.bmp"];
-    _isDraggingSelectionBox = !1;
-    _selectionBox = null;
-    _selectionStartX = 0;
-    _selectionStartY = 0;
     constructor() {
         this.startmenuContents = ""
     }
@@ -133,7 +129,7 @@ export class Shell {
             const e = document.createElement("scene_shell");
             e.style.display = "none", e.innerHTML = "<taskbar><taskarea></taskarea></taskbar>", this._systemDesktop.appendChild(e)
         }
-        this._selectionBox = document.getElementById("selection-rectangle"), await this.populateLogonScreen(), (null == localStorage.getItem("bootDelay") || "4000" === localStorage.getItem("bootDelay")) && localStorage.setItem("bootDelay", "1000"), "true" == localStorage.getItem("devMode") && (localStorage.setItem("bootDelay", "0"), this._fastlogon = !0), dm.addEventListener("fileChanged", e => {
+        await this.populateLogonScreen(), (null == localStorage.getItem("bootDelay") || "4000" === localStorage.getItem("bootDelay")) && localStorage.setItem("bootDelay", "1000"), "true" == localStorage.getItem("devMode") && (localStorage.setItem("bootDelay", "0"), this._fastlogon = !0), dm.addEventListener("fileChanged", e => {
             const n = DiskManager.USER_PROFILES_BASE_PATH + "/All Users/Start Menu",
                 s = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu/Programs`,
                 t = this._currentUser ? `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Start Menu` : null;
@@ -356,44 +352,22 @@ export class Shell {
     }
     createWindowManagerLinks(e, n, s) {
         window.initializeScreensaver?.();
-        if (window.wm._desktop = e, window.wm._windowspace = e.querySelector("scene_windowspace"), window.wm._taskholder = n.querySelector("taskarea"), window.wm._startButton = n.querySelector("startbtn"), window.wm._startMenu = s, window.wm._taskholder.addEventListener("click", e => {
-                e.target === window.wm._taskholder && wm.defocusAllWindows()
-            }), e.addEventListener("click", n => {
-                (n.target === e || n.target.matches("scene_iconspace")) && (window.wm.defocusAllWindows(), e.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")))
-            }), window.explorer.addDropHandlers(e, `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Desktop`), e.addEventListener("contextmenu", n => {
-                (n.target === e || n.target.matches("scene_iconspace")) && (n.preventDefault(), n.stopPropagation(), this._showDesktopContextMenu(n))
-            }), this._selectionBox) {
-            const n = n => {
-                    if (n.target !== e && n.target !== e.querySelector("scene_iconspace")) return;
-                    n.preventDefault(), e.appendChild(this._selectionBox), this._isDraggingSelectionBox = !0, this._selectionBox.style.display = "block";
-                    const a = e.getBoundingClientRect(),
-                        i = parseFloat(document.body.style.zoom || 100) / 100,
-                        o = n.clientX / i,
-                        l = n.clientY / i;
-                    this._selectionStartX = o - a.left, this._selectionStartY = l - a.top, this._selectionBox.style.left = `${this._selectionStartX}px`, this._selectionBox.style.top = `${this._selectionStartY}px`, this._selectionBox.style.width = "0px", this._selectionBox.style.height = "0px", document.addEventListener("pointermove", s), document.addEventListener("pointerup", t, {
-                        once: !0
-                    })
-                },
-                s = n => {
-                    if (!this._isDraggingSelectionBox) return;
-                    n.preventDefault();
-                    const s = e.getBoundingClientRect(),
-                        t = parseFloat(document.body.style.zoom || 100) / 100,
-                        a = n.clientX / t,
-                        i = n.clientY / t;
-                    let o = a - s.left,
-                        l = i - s.top,
-                        r = Math.min(o, this._selectionStartX),
-                        c = Math.min(l, this._selectionStartY),
-                        p = Math.abs(o - this._selectionStartX),
-                        d = Math.abs(l - this._selectionStartY);
-                    this._selectionBox.style.left = `${r}px`, this._selectionBox.style.top = `${c}px`, this._selectionBox.style.width = `${p}px`, this._selectionBox.style.height = `${d}px`
-                },
-                t = e => {
-                    this._isDraggingSelectionBox = !1, this._selectionBox.style.display = "none", document.removeEventListener("pointermove", s)
-                };
-            e.addEventListener("pointerdown", n)
-        }
+        wm._desktop = e;
+        wm._windowspace = e.querySelector("scene_windowspace");
+        wm._taskholder = n.querySelector("taskarea");
+        wm._startButton = n.querySelector("startbtn");
+        wm._startMenu = s;
+        wm._taskholder.addEventListener("click", event => {
+            if (event.target === wm._taskholder) wm.defocusAllWindows()
+        });
+        window.explorer.addDropHandlers(e);
+        e.addEventListener("contextmenu", event => {
+            if (event.target === e || event.target.matches("scene_iconspace")) {
+                event.preventDefault();
+                event.stopPropagation();
+                this._showDesktopContextMenu(event)
+            }
+        })
     }
     _showDesktopContextMenu(e) {
         window.explorer && "function" == typeof window.explorer._showDesktopContextMenu && window.explorer._showDesktopContextMenu(e)

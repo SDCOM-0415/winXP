@@ -305,7 +305,8 @@
                     const group = event.target.closest("li");
                     if (group?.matches(".submenuHolder, .submenuholder")) activateStartItem(startMenu, group, event);
                 } else startMenu.classList.contains("hidden") || wm.closeStartMenu();
-                const fsIcon = event.target.closest("fsicon"),
+                // 桌面与资源管理器自行维护多选；保留控制面板等其他列表的单选。
+                const fsIcon = !event.target.closest("scene_iconspace, app.explorer fscontents") && event.target.closest("fsicon"),
                     entryItem = event.target.closest("entry");
                 fsIcon || entryItem ? (newSelect && newSelect.classList.remove("selected"), newSelect = fsIcon || entryItem, newSelect.classList.add("selected"), fsIcon && newSelect.querySelector("img") && document.documentElement.style.setProperty("--icon-mask", `url('${newSelect.querySelector("img").src}')`)) : newSelect && event.target.contains(newSelect) && (newSelect.classList.remove("selected"), newSelect = null);
                 const appMenuItem = event.target.closest("ul.appmenus > li");

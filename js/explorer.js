@@ -508,29 +508,168 @@ export class Explorer {
         for (const img of win.querySelectorAll("appnavigation img[src], sidebarcontents img[src], fscontents img[src]"))
             setFileIcon(img, img.getAttribute("src"))
     }
-    // 桌面和资源管理器共用指针拖动；外部文件的 HTML 拖放仍交给 hostbridge。
+    // 桌面和每个资源管理器的选区相互独立。指针与键盘共用同一选区，
+    // 不在 click 时清空选区：拖动、右键和框选后浏览器仍可能派发 click。
+    _anchors = new WeakMap();
     addDropHandlers(desktop) {
         desktop.addEventListener("pointerdown", this._beginIconDrag, true);
-        desktop.addEventListener("keydown", this._deleteDesktopSelection)
+        document.addEventListener("keydown", this._fileSelectionKey)
     }
-    _deleteDesktopSelection = async event => {
-        if (event.key !== "Delete" || event.defaultPrevented || event.repeat || event.isComposing ||
-            event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
-        const desktop = event.currentTarget, icon = event.target;
-        // 只处理当前桌面上获得焦点的项目；不能误删其他窗口后面仍保留选中样式的图标。
-        if (desktop !== wm._desktop || !shell._currentUser || icon !== document.activeElement ||
-            !icon.matches('scene_iconspace > fsicon.selected[data-is-system="false"]') ||
-            desktop.querySelector("app:not(.inactive, .minimized), app.dialog, startmenu:not(.hidden)") ||
-            document.querySelector("contextmenu.visible, scene_overlay:not(.inactive), .xp-dialog-mask")) return;
-        const path = icon.dataset.filePath;
-        if (!path || dm.dirname(path) !== `${DiskManager.USER_PROFILES_BASE_PATH}/${shell._currentUser}/Desktop`) return;
-        event.preventDefault();
-        await this._handleDelete(path);
-        // 取消后允许直接再按 Delete；切换窗口或刷新桌面后不能抢回焦点。
-        if (desktop === wm._desktop && icon.isConnected && icon.classList.contains("selected") &&
-            document.activeElement === document.body && !desktop.querySelector("app:not(.inactive, .minimized)"))
-            icon.focus({preventScroll: true})
+    _selectionPaths(container, editableOnly = false) {
+        const icons = [...container.querySelectorAll("fsicon.selected")];
+        if (editableOnly && !icons.every(icon => this._canRecycle(icon))) return [];
+        return icons.map(icon => icon.dataset.filePath)
+    }
+    _canRecycle(icon) {
+        const path = icon.dataset.filePath, bin = DiskManager.RECYCLE_BIN_PATH, base = DiskManager.USER_PROFILES_BASE_PATH;
+        const directory = icon.closest("scene_iconspace") ? base + "/" + shell._currentUser + "/Desktop" :
+            icon.closest("app.explorer")?.explorerWindowInstance?.pwd;
+        // 虚拟入口、只读光盘、回收站、用户配置根目录不能当成普通可写文件。
+        return icon.dataset.isSystem !== "true" && /^[CD]:\/.+/.test(path) && dm.dirname(path) === directory &&
+            !path.startsWith(bin + "/") && ![bin, base, base + "/Default User", base + "/All Users", base + "/" + shell._currentUser,
+                "C:/WINDOWS", "C:/Program Files"].some(item => item.toUpperCase() === path.toUpperCase())
+    }
+    _select(container, chosen, focus = null, anchor = focus) {
+        const selected = new Set(chosen);
+        for (const icon of container.querySelectorAll("fsicon.selected"))
+            if (!selected.has(icon)) icon.classList.remove("selected");
+        for (const icon of selected) if (!icon.classList.contains("selected")) {
+            icon.classList.add("selected");
+            // 不再共享最后一次点击的图片蒙版。
+            icon.style.setProperty("--icon-mask", "url(" + JSON.stringify(icon.querySelector("img").src) + ")")
+        }
+        if (focus) {
+            if (!focus.hasAttribute("tabindex")) focus.tabIndex = -1;
+            focus.focus({ preventScroll: true })
+        }
+        this._anchors.set(container, anchor);
+        container.closest("app.explorer")?.explorerWindowInstance?.updateSidebarTasks(selected.size > 0, chosen[0]?.dataset.filePath)
+    }
+    _selectRange(container, target) {
+        const icons = [...container.querySelectorAll("fsicon")];
+        const anchor = this._anchors.get(container);
+        // 桌面支持手动移动，以实际列、行排序；资源管理器按目录的显示顺序选择。
+        if (container.matches("scene_iconspace"))
+            icons.sort((a, b) => a.offsetLeft - b.offsetLeft || a.offsetTop - b.offsetTop);
+        const start = Math.max(0, icons.indexOf(anchor)), end = icons.indexOf(target);
+        this._select(container, icons.slice(Math.min(start, end), Math.max(start, end) + 1), target, icons[start])
+    }
+    _selectAll(container) {
+        const icons = [...container.querySelectorAll("fsicon")];
+        this._select(container, icons, icons[0] || container)
+    }
+    _moveSelection(container, event) {
+        const icons = [...container.querySelectorAll("fsicon")];
+        const current = icons.includes(event.target) ? event.target : container.querySelector("fsicon.selected");
+        let next = icons[0];
+        if (current) {
+            const horizontal = /Left|Right/.test(event.key), direction = /Left|Up/.test(event.key) ? -1 : 1;
+            const rect = current.getBoundingClientRect();
+            let best = Infinity;
+            next = current;
+            for (const icon of icons) {
+                const box = icon.getBoundingClientRect(), dx = box.left - rect.left, dy = box.top - rect.top;
+                const forward = direction * (horizontal ? dx : dy);
+                if (forward < 1) continue;
+                const distance = forward + 4 * Math.abs(horizontal ? dy : dx);
+                if (distance < best) {
+                    best = distance;
+                    next = icon
+                }
+            }
+        }
+        if (!next) return;
+        if (event.shiftKey && current) this._selectRange(container, next);
+        else this._select(container, [next], next);
+        if (container.matches("items")) next.scrollIntoView({ block: "nearest", inline: "nearest" })
+    }
+    _fileSelectionKey = async event => {
+        const desktop = wm._desktop;
+        if (!desktop?.getClientRects().length || !shell._currentUser || event.defaultPrevented || event.isComposing ||
+            event.altKey || event.target.isContentEditable || event.target !== document.activeElement ||
+            document.querySelector("contextmenu.visible, scene_overlay:not(.inactive), .xp-dialog-mask, scene_standby.active, #screensaver-active-container") ||
+            desktop.querySelector("startmenu:not(.hidden), .submenu.visible, app.wm-message-dialog")) return;
+        const active = desktop.querySelector("app:not(.inactive, .minimized)");
+        const owner = active?.explorerWindowInstance;
+        if (active && (!owner || owner._isReloading || wm.getOwnedMessage(active.id))) return;
+        const container = owner ? active.querySelector("fscontents > items") : desktop.querySelector("scene_iconspace");
+        if (!container || (event.target !== document.body && event.target !== container &&
+            !(event.target.matches("fsicon") && container.contains(event.target)))) return;
+        if (this._handleFileShortcut?.(event, container, owner)) return;
+        if (wm.primaryModifier(event) && !event.shiftKey && event.key.toLowerCase() === "a") {
+            event.preventDefault();
+            return this._selectAll(container)
+        }
+        if (event.ctrlKey || event.metaKey) return;
+        if (event.key.startsWith("Arrow")) {
+            event.preventDefault();
+            return this._moveSelection(container, event)
+        }
+        if (event.shiftKey || event.repeat || !event.target.matches("fsicon.selected")) return;
+        const icon = event.target;
+        if (event.key === "F2" && this._selectionPaths(container, true).length === 1) {
+            event.preventDefault();
+            return this._initiateRename(icon, icon.dataset.filePath, !owner)
+        }
+        if (wm.isDeleteKey(event) && this._selectionPaths(container, true).length === 1) {
+            event.preventDefault();
+            await this._handleDelete(icon.dataset.filePath, owner)
+        }
     };
+    _beginMarquee(down, surface, container) {
+        const desktop = wm._desktop, origin = desktop.getBoundingClientRect(), scale = origin.width / desktop.offsetWidth || 1;
+        const view = surface.getBoundingClientRect(), box = document.getElementById("selection-rectangle");
+        const previous = [...container.querySelectorAll("fsicon.selected")], anchor = this._anchors.get(container);
+        const keep = wm.primaryModifier(down) || down.shiftKey ? previous : [];
+        const icons = [...container.querySelectorAll("fsicon")];
+        this._select(container, keep, container, keep.length ? anchor : null);
+        if (!box || !icons.length || down.button !== 0) return;
+        const controller = new AbortController(), options = { capture: true, signal: controller.signal };
+        surface.setPointerCapture(down.pointerId);
+        let last = keep;
+        const update = event => {
+            if (event.pointerId !== down.pointerId) return;
+            const x = Math.max(view.left, Math.min(event.clientX, view.right));
+            const y = Math.max(view.top, Math.min(event.clientY, view.bottom));
+            const left = Math.min(x, down.clientX), right = Math.max(x, down.clientX),
+                top = Math.min(y, down.clientY), bottom = Math.max(y, down.clientY);
+            if (box.style.display === "none" && right - left <= 3 && bottom - top <= 3) return;
+            if (box.parentElement !== desktop) desktop.appendChild(box);
+            Object.assign(box.style, {
+                display: "block", left: (left - origin.left) / scale + "px", top: (top - origin.top) / scale + "px",
+                width: (right - left) / scale + "px", height: (bottom - top) / scale + "px"
+            });
+            // 命中判定和鼠标均使用视口坐标；只有绘制矩形时才换算桌面缩放。
+            const hit = icons.filter(icon => {
+                if (!container.contains(icon)) return false;
+                const r = icon.getBoundingClientRect();
+                return r.left < right && r.right > left && r.top < bottom && r.bottom > top
+            });
+            const selected = [...new Set([...keep, ...hit])];
+            if (last.length !== selected.length || selected.some((icon, i) => last[i] !== icon)) {
+                this._select(container, selected, null, selected[0]);
+                last = selected
+            }
+        };
+        const finish = event => {
+            if (event.pointerId !== undefined && event.pointerId !== down.pointerId) return;
+            controller.abort();
+            if (surface.hasPointerCapture(down.pointerId)) surface.releasePointerCapture(down.pointerId);
+            const commit = event.type === "pointerup";
+            if (commit) update(event);
+            box.style.display = "none";
+            if (!container.isConnected || desktop !== wm._desktop) return;
+            const result = (commit ? last : previous).filter(icon => container.contains(icon));
+            const focus = result.at(-1);
+            this._select(container, result, document.activeElement === container ? focus : null, commit ? result[0] : anchor)
+        };
+        document.addEventListener("pointermove", update, options);
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+            document.addEventListener(type, finish, options);
+        document.addEventListener("keydown", event => { if (event.key === "Escape") finish(event) }, options);
+        window.addEventListener("blur", finish, options);
+        window.addEventListener("shellUserSwitched", finish, options)
+    }
     _iconDragHit({ clientX, clientY }) {
         const hit = document.elementFromPoint(clientX, clientY);
         if (!hit?.matches("app.explorer .iframe-focus-overlay")) return hit;
@@ -540,23 +679,40 @@ export class Explorer {
     }
     _beginIconDrag = down => {
         const desktop = down.currentTarget;
-        if (desktop !== wm._desktop || down.button !== 0 || !down.isPrimary || down.target.isContentEditable) return;
-        const icon = this._iconDragHit(down)?.closest("scene_iconspace > fsicon, app.explorer fscontents > items > fsicon");
-        if (!icon) return;
-        const onDesktop = !!icon.closest("scene_iconspace"),
-            path = icon.dataset.filePath,
-            binSelector = 'scene_iconspace > fsicon[data-file-path="RECYCLE_BIN_VIRTUAL"]',
-            bin = DiskManager.RECYCLE_BIN_PATH,
-            canRecycle = icon.dataset.isSystem !== "true" && /^[A-Z]:\/.+/.test(path) && path !== bin && !path.startsWith(bin + "/");
-        if (!onDesktop && !canRecycle) return;
-        down.preventDefault(); // 避免浏览器接管图标图片的拖动。
-        if (onDesktop) {
-            if (!down.ctrlKey) desktop.querySelectorAll("scene_iconspace fsicon.selected").forEach(item => item.classList.remove("selected"));
-            icon.classList.add("selected");
-            wm.defocusAllWindows();
-            icon.tabIndex = -1;
-            icon.focus({preventScroll: true})
+        if (desktop !== wm._desktop || ![0, 2].includes(down.button) || !down.isPrimary || down.target.isContentEditable) return;
+        const hit = this._iconDragHit(down);
+        if (!hit || hit.isContentEditable) return;
+        const surface = hit.closest("app.explorer fscontents, scene_iconspace") || (hit === desktop ? desktop : null);
+        if (!surface) return;
+        const owner = surface.closest("app.explorer")?.explorerWindowInstance;
+        if (owner && (owner._isReloading || wm.getOwnedMessage(owner.hWnd))) return;
+        const onDesktop = !owner;
+        const container = onDesktop ? desktop.querySelector("scene_iconspace") : surface.querySelector("items");
+        if (!container || !desktop.contains(container)) return;
+        const icon = hit.closest("fsicon");
+        if (!icon && hit !== surface && !container.contains(hit)) return;
+        // 保留滚动条原有拖动行为。
+        if (owner && hit === surface) {
+            const rect = surface.getBoundingClientRect(), scale = rect.width / surface.offsetWidth;
+            if ((down.clientX - rect.left) / scale >= surface.clientWidth ||
+                (down.clientY - rect.top) / scale >= surface.clientHeight) return
         }
+        down.preventDefault();
+        if (onDesktop) wm.defocusAllWindows();
+        else if (owner.window.classList.contains("inactive")) wm.focusWindow(owner.hWnd);
+        if (!icon) return this._beginMarquee(down, surface, container);
+        const selected = [...container.querySelectorAll("fsicon.selected")];
+        const already = selected.includes(icon);
+        if (down.button === 0 && wm.primaryModifier(down)) {
+            const chosen = already ? selected.filter(item => item !== icon) : [...selected, icon];
+            this._select(container, chosen, already ? chosen.at(-1) || container : icon);
+            if (already) return
+        } else if (down.button === 0 && down.shiftKey) this._selectRange(container, icon);
+        else this._select(container, already ? selected : [icon], icon);
+        if (down.button !== 0) return;
+        const path = icon.dataset.filePath,
+            binSelector = 'scene_iconspace > fsicon[data-file-path="RECYCLE_BIN_VIRTUAL"]',
+            canRecycle = this._canRecycle(icon) && this._selectionPaths(container, true).length === 1;
         icon.setPointerCapture(down.pointerId);
         const bounds = desktop.getBoundingClientRect(),
             scale = bounds.width / desktop.offsetWidth || 1,
@@ -601,17 +757,20 @@ export class Explorer {
             cancel();
             if (!icon.isConnected || desktop !== wm._desktop) return;
             if (!ghost) {
-                // 捕获后 click 的目标总是 fsicon，只有按下时才能区分图像和文件名。
-                if (!onDesktop && down.target.matches("icontitle"))
-                    icon.closest("app.explorer")?.explorerWindowInstance?._requestLabelRename(icon, down);
+                // 拖动前保留组；只有确实单击松手才收为单项，且不触发重命名。
+                if (already && selected.length > 1 && !wm.primaryModifier(down) && !down.shiftKey)
+                    this._select(container, [icon], icon);
+                if (owner && already && selected.length === 1 && hit.closest("icontitle"))
+                    owner._requestLabelRename(icon, down);
+                if (owner) owner._lastItemClick = event.timeStamp;
                 return
             }
-            const hit = this._iconDragHit(event);
-            if (recycleTarget(hit)) {
+            const drop = this._iconDragHit(event);
+            if (recycleTarget(drop)) {
                 if (canRecycle) this._handleDelete(path, icon.closest("app.explorer")?.explorerWindowInstance);
                 return
             }
-            if (!onDesktop || !hit || (hit !== desktop && !hit.closest("scene_iconspace"))) return;
+            if (!onDesktop || !drop || (drop !== desktop && !drop.closest("scene_iconspace"))) return;
             const settings = this._getDesktopSettings();
             if (settings.autoArrange) return;
             let x = Math.max(0, icon.offsetLeft + (event.clientX - down.clientX) / scale),
@@ -1249,7 +1408,7 @@ export class Explorer {
                 e.preventDefault();
                 d(e);
                 const icon = n.closest("fsicon.selected");
-                if (icon?.closest("app.explorer:not(.inactive, .minimized)")) icon.focus({preventScroll: true})
+                if (icon?.closest("app.explorer:not(.inactive, .minimized), scene_iconspace")) icon.focus({preventScroll: true})
             },
             p = e => {
                 e.target !== n && d()
@@ -2280,33 +2439,10 @@ class ExplorerWindow {
             e.preventDefault(), e.stopPropagation(), this.explorer._showFolderBackgroundContextMenu(e, this.pwd, this)
         });
         const items = this.window.querySelector("fscontents > items");
-        items.addEventListener("click", event => {
-            if (event.target.isContentEditable) return;
-            const icon = event.target.closest("fsicon");
-            this._lastItemClick = event.timeStamp;
-            items.querySelectorAll("fsicon.selected").forEach(item => item.classList.remove("selected"));
-            if (icon) {
-                icon.classList.add("selected");
-                if (icon.dataset.isSystem !== "true") icon.tabIndex = -1;
-                icon.focus({preventScroll: true})
-            }
-            this.updateSidebarTasks(!!icon, icon?.dataset.filePath)
-        });
+        this.window.querySelector('[data-action="select-all"]').onclick = () => this.explorer._selectAll(items);
         items.addEventListener("dblclick", event => {
             if (event.target.isContentEditable) event.stopPropagation()
         }, true);
-        items.addEventListener("keydown", async event => {
-            const icon = event.target;
-            if ((event.key !== "Delete" && event.key !== "F2") || event.defaultPrevented || event.repeat ||
-                event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-                !this._canEditSelection(icon)) return;
-            event.preventDefault();
-            if (event.key === "F2") return this.explorer._initiateRename(icon, icon.dataset.filePath);
-            await this.explorer._handleDelete(icon.dataset.filePath, this);
-            // 取消后可以再次 Delete，但不抢其他窗口的焦点。
-            if (icon.isConnected && icon.classList.contains("selected") && document.activeElement === document.body &&
-                this.window?.matches(":not(.inactive, .minimized)")) icon.focus({preventScroll: true})
-        });
         this.updateSidebarTasks(false)
     }
     _canEditSelection(icon) {
@@ -2314,9 +2450,7 @@ class ExplorerWindow {
             icon !== document.activeElement || !icon.matches("items > fsicon.selected") ||
             icon.dataset.isSystem === "true" || wm.getOwnedMessage(this.hWnd) ||
             document.querySelector("contextmenu.visible, startmenu:not(.hidden), scene_overlay:not(.inactive), .xp-dialog-mask")) return false;
-        const path = icon.dataset.filePath, bin = DiskManager.RECYCLE_BIN_PATH;
-        // C、D 是可写磁盘；光盘、虚拟入口和已回收的项目不能用此快捷键操作。
-        return /^[CD]:\/.+/.test(path) && path !== bin && !path.startsWith(bin + "/") && dm.dirname(path) === this.pwd
+        return this.explorer._selectionPaths(icon.parentElement, true).length === 1
     }
     _requestLabelRename(icon, down) {
         const delay = 500;
@@ -2596,7 +2730,6 @@ class ExplorerWindow {
             item.oncontextmenu = event => {
                 event.preventDefault();
                 event.stopPropagation();
-                item.click();
                 this.explorer._showItemContextMenu(event, entry.path, item)
             };
             contents.appendChild(item)
