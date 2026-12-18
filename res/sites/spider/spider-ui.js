@@ -67,6 +67,7 @@ export async function mountSpider() {
   let runs = []; // completed runs, in order: { suit, uids (king first), column }
   let shown = new Map(); // uid → faceUp, as last drawn
   let needsCardTimer = 0;
+  let opening = null;
 
   const host = document.body;
   const $ = selector => host.querySelector(selector);
@@ -133,7 +134,7 @@ export async function mountSpider() {
     canDrop: (from, to) => from.pile[0] === 't' && to[0] === 't' && engine.canMove(Number(from.pile.slice(1)), Number(to.slice(1)), from.count),
     drop: (from, to) => performMove(Number(from.pile.slice(1)), Number(to.slice(1)), from.count),
     activate(pile, index) {
-      if (pile === 's') { dealRow(); return; }
+      if (pile === 's') { action('deal-row'); return; }
       if (pile[0] === 'r') announce(`已收齐 ${runs.length} 组。`);
       else if (index < 0) announce('任何单张牌或同花顺都可以移到空列。');
       else if (!engine.state().columns[Number(pile.slice(1))][index]?.faceUp) announce('移走压在上面的牌即可翻开这张牌。');
@@ -388,7 +389,9 @@ export async function mountSpider() {
     faces = readFaces(engine);
     renderChrome(state);
     announce('双击可自动移牌。按 M 获取提示。');
-    return dealOut(piles(state), { from: 's', order: dealOrder(state), stagger: 18 });
+    opening = dealOut(piles(state), { from: 's', order: dealOrder(state), stagger: 18 })
+      .finally(() => { opening = null; });
+    return opening;
   }
 
   function undo() {
@@ -422,9 +425,13 @@ export async function mountSpider() {
   function closeMenus(except) {
     for (const menu of host.querySelectorAll('details[open]')) if (menu !== except) menu.open = false;
   }
-  function action(name) {
+  async function action(name) {
     closeMenus();
     $('dialog[open]')?.close();
+    // 重玩会先收拢旧牌。如果在此时补牌，稍后的开局快照会把新牌覆盖掉。
+    if (['same', 'deal-row', 'undo', 'hint'].includes(name)) {
+      while (opening) await opening;
+    }
     if (name === 'new') {
       $('#difficulty').elements.suits.value = String(settings.suits);
       $('#new').showModal();
@@ -441,11 +448,12 @@ export async function mountSpider() {
     else closeMenus(event.target.closest('details'));
   });
   window.addEventListener('blur', () => closeMenus());
-  $('#difficulty').addEventListener('submit', event => {
+  $('#difficulty').addEventListener('submit', async event => {
     event.preventDefault();
     const suits = Number(event.target.elements.suits.value);
     if (!SUIT_CHOICES.includes(suits)) return;
     $('#new').close();
+    while (opening) await opening;
     settings.suits = suits;
     writeJSON(SETTINGS_KEY, settings);
     start(engine.newGame({ seed: randomDeal(), suits }));
