@@ -12,7 +12,10 @@
 
 ## 缓存版本
 
-- 统一推送前升一次缓存版本 patch 并全同步（`?v=` 引用、动态加载、import 链、iframe 页面、Service Worker、`CURRENT_APP_VERSION`），不要每个 commit 都升版本。
+- **唯一版本源是 `js/index.js` 的 `self.CURRENT_APP_VERSION`**。整批代码统一推送前仅改这一行升一次 patch；不要每个 commit 都升版本，禁止全仓批量替换、写死资源版本、手改 SW 缓存名或生成带版本号的副本。
+- 动态资源使用 `window.CURRENT_APP_VERSION` 组装 `?v=`；静态 HTML 的受管资源放在 `<template>…</template><script>xpAssets()</script>` 内，子页面先引入 `/js/frame.js`。新增静态 ES 模块依赖保留相对路径，并在 `js/index.js` 的 import map 列表登记目标文件。CSS 中需要刷新版本的图片使用入口设置的完整 URL 变量。
+- `sw.js` 用 `importScripts("/js/index.js")` 读取同一个版本，保留 `updateViaCache: "none"` 让浏览器能检测到仅入口改变的更新。只清理项目旧静态缓存，禁止借升级清除 IndexedDB、虚拟磁盘或用户设置。
+- 提交前运行 `node --test tools/test-cache-version.mjs`。缓存逻辑变更时在同一站点用旧版建立缓存及测试文件，切换新版并刷新，核对 BIOS、资源请求、SW 缓存和文件内容；再仅改入口版本重复验证。
 - 不改 TinyMCE 内部版本号。
 - 纯文档改动不升缓存版本。
 
