@@ -1708,6 +1708,25 @@ export class Explorer {
             })
         }
     }
+    _myComputerMenuItems() {
+        // “我的电脑”是虚拟根目录，不对它执行普通文件的删除、重命名等命令。
+        const open = () => this.open("");
+        return [
+            { label: "打开", default: true, action: open },
+            { label: "资源管理器", action: open },
+            { label: "搜索...", disabled: true },
+            { label: "管理", disabled: true },
+            { type: "divider" },
+            { label: "映射网络驱动器...", disabled: true },
+            { label: "断开网络驱动器...", disabled: true },
+            { type: "divider" },
+            { label: "创建快捷方式", disabled: true },
+            { label: "删除", disabled: true },
+            { label: "重命名", disabled: true },
+            { type: "divider" },
+            { label: "属性", action: () => this._showProperties("MY_COMPUTER_VIRTUAL") }
+        ]
+    }
     async _showItemContextMenu(e, t, i, n = !1) {
         wm._desktop.querySelectorAll("contextmenu.visible:not(.taskbar-menu)").forEach(e => e.remove());
         const o = document.createElement("contextmenu");
@@ -1741,10 +1760,10 @@ export class Explorer {
                     disabled: ![...container.querySelectorAll("fsicon.selected")].some(icon => this._canRecycle(icon)) },
                 { label: "重命名", disabled: true }
             ]
-        } else if (l && (t === "MY_COMPUTER_VIRTUAL" || r?.pwd === "")) {
-            // 桌面的“我的电脑”不是 VFS 文件，打开时与双击一样进入虚拟根目录。
-            const open = t === "MY_COMPUTER_VIRTUAL" ? () => this.open("") : i.ondblclick;
-            m = [{ label: "打开", default: true, action: open },
+        } else if (l && t === "MY_COMPUTER_VIRTUAL") {
+            m = this._myComputerMenuItems()
+        } else if (l && r?.pwd === "") {
+            m = [{ label: "打开", default: true, action: i.ondblclick },
                  { type: "divider" },
                  { label: "属性", action: () => this._showProperties(t) }]
         } else if (d) m = [{
@@ -2122,7 +2141,13 @@ export class Explorer {
         const o = document.createElement("li");
         if ("divider" === t.type) o.className = "divider";
         else {
-            if (t.id && (o.id = t.id), t.disabled && o.classList.add("disabled"), t.default && (o.style.fontWeight = "bold"), t.checked) {
+            if (t.id) o.id = t.id;
+            if (t.disabled) {
+                o.classList.add("disabled");
+                o.setAttribute("aria-disabled", "true")
+            }
+            if (t.default) o.style.fontWeight = "bold";
+            if (t.checked) {
                 const e = document.createElement("div");
                 e.style.gridColumn = "1", e.style.gridRow = "1", e.style.display = "flex", e.style.alignItems = "center", e.style.justifyContent = "center", e.style.fontSize = "radio" === t.checkType ? "14px" : "12px", e.innerHTML = "radio" === t.checkType ? "&#x2022;" : "&#x2713;", o.appendChild(e)
             } else if (t.icon) {
