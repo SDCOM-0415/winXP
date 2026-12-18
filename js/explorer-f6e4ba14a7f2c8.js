@@ -1378,7 +1378,7 @@ export class Explorer {
         const n = e.querySelector("icontitle"),
             o = n.textContent,
             s = dm.basename(t);
-        n.style.pointerEvents = "auto", n.contentEditable = !0, n.textContent = s, n.focus();
+        n.style.pointerEvents = "auto", n.spellcheck = !1, n.contentEditable = !0, n.textContent = s, n.focus();
         const a = window.getSelection(),
             l = document.createRange();
         let r = s.length;

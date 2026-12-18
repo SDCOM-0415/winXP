@@ -63,24 +63,6 @@ scene_iconspace fsicon icontitle:not([contenteditable=true]) {
     text-shadow: 0 0 3px #0009, 1px 2px 2px #000b
 }
 
-scene_iconspace fsicon icontitle[contenteditable=true] {
-    -webkit-line-clamp: unset !important;
-    overflow: auto;
-    overflow-wrap: anywhere;
-    scrollbar-width: none;
-    white-space: normal;
-    background-color: #fff;
-    color: #000;
-    border: 1px solid #000;
-    z-index: 9999;
-    text-shadow: none;
-    user-select: text;
-    width: auto;
-    min-width: 60px;
-    max-width: 100%;
-    padding: 1px 2px
-}
-
 /* 选中时已在标题上绘制 XP 虚线框，不叠加浏览器的整块焦点框。 */
 scene_iconspace fsicon.selected:focus {
     outline: none
@@ -458,4 +440,53 @@ appcontentholder.explorer.computer-root .sidebargroup ul li {
 appcontentholder.explorer.computer-root .navbuttons li[name^="go-"].disabled {
     filter: grayscale(1);
     opacity: .7
+}
+
+/* 桌面与资源管理器共用文件名编辑框；高亮只属于选中的文字，不染色扩展名。 */
+scene_iconspace fsicon icontitle[contenteditable=true],
+appcontentholder.explorer fscontents[class] fsicon icontitle[contenteditable=true] {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 60px;
+    max-width: 100%;
+    height: auto;
+    max-height: 34px;
+    line-height: 15px;
+    padding: 1px 2px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    scrollbar-width: none;
+    white-space: pre-wrap;
+    text-align: left;
+    text-shadow: none;
+    text-overflow: clip;
+    background: #fff;
+    color: #000;
+    border: 1px solid #000;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    caret-color: #000;
+    -webkit-user-select: text;
+    user-select: text;
+    z-index: 1
+}
+
+scene_iconspace fsicon icontitle[contenteditable=true] {
+    margin: 0 auto
+}
+
+appcontentholder.explorer fscontents.listview fsicon icontitle[contenteditable=true] {
+    display: inline-block;
+    white-space: pre;
+    max-width: calc(100% - 20px);
+    line-height: 14px
+}
+
+fsicon icontitle[contenteditable=true]::selection {
+    background-color: #0b61ff;
+    color: #fff;
+    text-shadow: none
 }
