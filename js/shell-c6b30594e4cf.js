@@ -375,79 +375,127 @@ export class Shell {
     _showDesktopContextMenu(e) {
         window.explorer && "function" == typeof window.explorer._showDesktopContextMenu && window.explorer._showDesktopContextMenu(e)
     }
-    async _addMenuItemFromNode(e, n) {
-        if (e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`)) return null;
-        const s = e.name.includes(".") && e.name.toLowerCase().endsWith(".lnk") ? e.name.substring(0, e.name.lastIndexOf(".")) : e.name;
-        let t = this._programInsert.cloneNode(!0);
-        t.querySelector("span").innerText = s, t.onclick = null;
-        let a = "res/icons/tray/default.png";
-        const i = await window.ExplorerWindow.determineIconName(e);
-        if (a = i.isVfsObjectUrl ? i.src : i.src.replace("res/icons/", "res/icons/tray/"), t.querySelector("img").src = a, "folder" === e.type) {
-            t.classList.add("submenuHolder");
-            let n = this._submenuInsert.cloneNode(!0);
-            t.appendChild(n);
-            const s = (await dm.list(e.id)).filter(e => !(e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
-            if (0 === s.length) {
-                let e = document.createElement("li");
-                e.classList.add("empty"), e.innerHTML = '<a><img src="res/icons/tray/empty.png">(空)</a>', n.appendChild(e)
-            } else
-                for (const e of s) await this._addMenuItemFromNode(e, n)
-        } else if ("file" === e.type) {
-            const n = e.name.split(".").pop().toLowerCase();
-            let s = e.id;
-            if ("lnk" === n) try {
-                let n = e.content instanceof Blob ? await e.content.text() : e.content,
-                    t = null;
-                if ("string" == typeof n && n.trim()) {
-                    let e = null;
-                    try {
-                        e = JSON.parse(n)
-                    } catch (e) {}
-                    e && e.target ? t = e.target : (n.trim().startsWith("C:/") || n.trim().startsWith("D:/") || n.trim().startsWith("E:/")) && (t = n.trim())
-                }
-                t && (s = t)
-            } catch (e) {}
-            localStorage.getItem(`user_${this._currentUser}_launchedApp_${s}`) || t.classList.add("new"), t.addEventListener("click", async a => {
-                a.preventDefault(), a.stopPropagation(), localStorage.setItem(`user_${this._currentUser}_launchedApp_${s}`, "true"), t.classList.contains("new") && t.classList.remove("new"), await window.explorer._handleItemDoubleClick(e.id, e.type, n, null, null, e), wm.closeStartMenu()
-            })
+    // 更新标志仍在而 IndexedDB 被清理时，安装流程可能不会重建 All Users。
+    // 只读使用随系统分发的开始菜单，不重装 C 盘或写回用户删掉的快捷方式。
+    async _stockStartMenu(path) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3000);
+        try {
+            const response = await fetch("res/data/drive_c_system.json", { signal: controller.signal });
+            if (!response.ok) return [];
+            const disk = await response.json();
+            const source = disk.contents["Documents and Settings"].contents["All Users"].contents["Start Menu"];
+            const entries = (dir, parent) => Object.entries(dir.contents).map(([name, node]) => {
+                const id = dm.join(parent, name);
+                const folder = node.type === "directory";
+                return {
+                    id, name, type: folder ? "folder" : "file", stockMenu: true,
+                    metadata: { ...node.metadata, icon: node.icon || node.metadata?.icon },
+                    content: folder ? null : typeof node.contents === "string" ? node.contents : JSON.stringify(node.contents),
+                    children: folder ? entries(node, id) : null
+                };
+            });
+            return entries(source, path);
+        } catch (error) {
+            console.warn("无法读取内置开始菜单。", error);
+            return [];
+        } finally {
+            clearTimeout(timeout);
         }
-        return n.appendChild(t), t
     }
-    async setupStartMenuItems(e) {
-        if (await dm.ready(), !e) return;
-        e.innerHTML = "";
-        const n = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu`,
-            s = `${DiskManager.USER_PROFILES_BASE_PATH}/${this._currentUser}/Start Menu`;
-        let t = 0;
-        const a = async (e, n = null, s) => {
-                try {
-                    const a = (await dm.list(e)).filter(e => !(n && (Array.isArray(n) ? n : [n]).some(x => e.name.toLowerCase() === x.toLowerCase()) && "folder" === e.type || e.metadata && e.metadata.hidden && "true" !== localStorage.getItem(`user_${this._currentUser}.showHiddenContents`))).sort((e, n) => "folder" === e.type && "folder" !== n.type ? -1 : "folder" !== e.type && "folder" === n.type ? 1 : e.name.toLowerCase().localeCompare(n.name.toLowerCase()));
-                    for (const e of a) await this._addMenuItemFromNode(e, s), t++;
-                    return a.length > 0
-                } catch (e) {
-                    return !1
+    async _fillProgramGroup(list, entries, user) {
+        const showHidden = localStorage.getItem(`user_${user}.showHiddenContents`) === "true";
+        const visible = entries.filter(node => showHidden || !node.metadata?.hidden);
+        visible.sort((a, b) => Number(b.type === "folder") - Number(a.type === "folder")
+            || a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+        // 在原位置并行构造；一个坏链接或子目录不能让后续程序一起消失。
+        const items = await Promise.all(visible.map(node => this._programMenuItem(node, user).catch(error => {
+            console.warn("未能显示开始菜单项。", error);
+            return null;
+        })));
+        list.append(...items.filter(Boolean));
+    }
+    async _programMenuItem(node, user) {
+        const item = this._programInsert.cloneNode(true);
+        item.querySelector("span").textContent = node.name.replace(/\.lnk$/i, "");
+        const img = item.querySelector("img");
+        img.onerror = () => {
+            img.onerror = null;
+            img.src = "res/icons/tray/defaultapp.png";
+        };
+        const icon = await window.ExplorerWindow.determineIconName(node);
+        img.src = icon.isVfsObjectUrl ? icon.src : icon.src.replace("res/icons/", "res/icons/tray/");
+        if (node.type === "folder") {
+            item.classList.add("submenuHolder");
+            const group = item.appendChild(this._submenuInsert.cloneNode(true));
+            const entries = node.stockMenu ? node.children : await dm.list(node.id).catch(() => []);
+            await this._fillProgramGroup(group, entries, user);
+            if (!group.children.length) group.innerHTML = '<li class="empty"><a><img src="res/icons/tray/empty.png">(空)</a></li>';
+        } else if (node.type === "file") {
+            const ext = node.name.split(".").pop().toLowerCase();
+            let target = node.id;
+            if (ext === "lnk") {
+                const text = node.content instanceof Blob ? await node.content.text() : node.content;
+                if (typeof text === "string" && text.trim()) {
+                    let link;
+                    try { link = JSON.parse(text); } catch {}
+                    if (typeof node.content === "string" && typeof link?.action === "string") {
+                        item.dataset.launchAppId = apps.shortcutId?.(link.action) || "";
+                    }
+                    if (link?.action === "app:tbd") item.classList.add("disabled");
+                    if (link?.target) target = link.target;
+                    else if (/^[CDE]:\//.test(text.trim())) target = text.trim();
                 }
-            },
-            i = document.createDocumentFragment();
-        // Start Menu 根下的 Programs 是所有程序本体容器 (其内容在下方展开), 列表时排除避免顶部多出英文 Programs 文件夹
-        await a(n, ["程序", "Programs"], i), await a(s, ["程序", "Programs"], i);
-        let o = !1;
-        if (t > 0 && i.children.length > 0) {
-            let e = document.createElement("li");
-            e.classList.add("divider"), i.appendChild(e), o = !0
+            }
+            const launchedKey = `user_${user}_launchedApp_${target}`;
+            if (!localStorage.getItem(launchedKey)) item.classList.add("new");
+            item.addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (item.classList.contains("disabled")) return;
+                // Safari 冷启动模块时不要等磁盘读取、动态导入和窗口初始化结束才收起菜单。
+                wm.closeStartMenu();
+                item.classList.remove("new");
+                localStorage.setItem(launchedKey, "true");
+                window.explorer._handleItemDoubleClick(node.id, node.type, ext, null, null, node);
+            });
         }
-        if (await a(`${n}/Programs`, null, i), await a(`${s}/Programs`, null, i), 0 === i.children.length || 1 === i.children.length && i.firstElementChild.classList.contains("empty")) e.innerHTML = '<li class="empty"><a><img src="res/icons/tray/empty.png">(空)</a></li>';
-        else {
-            const n = i.lastElementChild;
-            n && n.classList.contains("divider") && i.children.length === t + (o ? 1 : 0) && n.remove(), 1 === i.children.length && i.firstElementChild.classList.contains("divider") && i.firstElementChild.remove(), e.appendChild(i)
+        return item;
+    }
+    async setupStartMenuItems(list, user = this._currentUser) {
+        if (!list) return;
+        await dm.ready();
+        const common = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Start Menu`;
+        const personal = `${DiskManager.USER_PROFILES_BASE_PATH}/${user}/Start Menu`;
+        const read = async path => {
+            const root = await dm.list(path).catch(() => []);
+            if (path === common && !root.length && !await dm.open(path).catch(() => null)) {
+                return this._stockStartMenu(path);
+            }
+            return root;
+        };
+        const roots = await Promise.all([read(common), read(personal)]);
+        const isPrograms = node => node.type === "folder" && /^(Programs|程序)$/i.test(node.name);
+        const pinned = document.createDocumentFragment();
+        const programs = document.createDocumentFragment();
+        for (const root of roots) {
+            await this._fillProgramGroup(pinned, root.filter(node => !isPrograms(node)), user);
+            for (const dir of root.filter(isPrograms)) {
+                const entries = dir.stockMenu ? dir.children : await dm.list(dir.id).catch(() => []);
+                await this._fillProgramGroup(programs, entries, user);
+            }
         }
+        if (pinned.children.length && programs.children.length) {
+            pinned.appendChild(document.createElement("li")).className = "divider";
+        }
+        list.replaceChildren(pinned, programs);
+        if (!list.children.length) list.innerHTML = '<li class="empty"><a><img src="res/icons/tray/empty.png">(空)</a></li>';
     }
     async setupStartMenu(e) {
         const n = this._origin.querySelector(`scene_desktop#${CSS.escape(e)}`);
         if (!n) return null;
-        const s = n.querySelector("startmenu");
+        const revision = n._startMenuRevision = (n._startMenuRevision || 0) + 1;
         let t;
-        s && s.remove();
         const a = `user_${e}`,
             i = localStorage.getItem(`${a}.userTheme`);
         let o = "true" === localStorage.getItem(`${a}.classicStart`);
@@ -478,7 +526,7 @@ export class Shell {
                 apps.load("run").then(e => {
                     e && e.start()
                 }), wm.closeStartMenu()
-            }, await this.setupStartMenuItems(t.querySelector(`#${l}`))
+            }, await this.setupStartMenuItems(t.querySelector(`#${l}`), e)
         } else {
             t = this._startmenuInsert.cloneNode(!0);
             const n = t.querySelector("userbar");
@@ -523,10 +571,18 @@ export class Shell {
                 apps.load("tbd").then(e => {
                     e && e.start()
                 }), wm.closeStartMenu()
-            }, await this.setupStartMenuItems(t.querySelector(`#${l}`))
+            }, await this.setupStartMenuItems(t.querySelector(`#${l}`), e)
         }
+        // 只提交最新一次重建，避免同时到达的磁盘事件在同一桌面留下两份菜单。
+        const previous = n.querySelector("startmenu");
+        if (!n.isConnected || revision !== n._startMenuRevision) return previous;
         const r = n.querySelector("scene_shell");
-        return r && r.appendChild(t), window.wm._desktop && window.wm._desktop.id === e && (window.wm._startMenu = t), t
+        if (previous) {
+            if (wm._desktop === n) wm.closeStartMenu();
+            previous.replaceWith(t);
+        } else r?.appendChild(t);
+        if (wm._desktop === n) wm._startMenu = t;
+        return t
     }
     // 隐藏中的桌面不会立即请求 CSS 背景；趁登录动画和图标初始化先解码，慢网不阻塞登录。
     _prepareWallpaper(src) {
