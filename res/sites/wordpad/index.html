@@ -64,7 +64,104 @@
             font-family: msPixelTahoma, Tahoma, sans-serif;
         }
         body .tox :is(.tox-button, .tox-dialog__title, .tox-statusbar) { font-family: inherit; }
-        body .tox .tox-toolbar__group { border: 1px solid #bbb; }
+        /* 两排 XP 小工具栏：只改写字板内的外观，不改变按钮语义或命令。 */
+        body .tox .tox-editor-header {
+            padding: 0;
+            box-shadow: none;
+            border-bottom: 1px solid #aca899;
+        }
+        body .tox :is(.tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar) {
+            background: #ece9d8;
+        }
+        body .tox .tox-toolbar {
+            padding: 1px 3px;
+            border-top: 1px solid #fff;
+            border-bottom: 1px solid #d6d2c2;
+            min-height: 25px;
+        }
+        body .tox .tox-toolbar__group {
+            padding: 0 3px;
+            margin: 0;
+            border: none;
+            gap: 0;
+        }
+        body .tox .tox-toolbar__group + .tox-toolbar__group {
+            border-left: 1px solid #aca899;
+            box-shadow: inset 1px 0 #fff;
+        }
+        body .tox .tox-toolbar__group :is(.tox-tbtn, .tox-split-button) {
+            box-sizing: border-box;
+            height: 23px;
+            margin: 0;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            background: transparent;
+            color: #000;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn { width: 24px; }
+        body .tox .tox-toolbar__group .tox-split-button__main { width: 22px; height: 21px; }
+        body .tox .tox-toolbar__group .tox-split-button__chevron { width: 11px; height: 21px; }
+        body .tox .tox-toolbar__group .tox-split-button__chevron svg { width: 7px; }
+        body .tox .tox-toolbar__group .tox-tbtn:enabled:not(.tox-tbtn--disabled):hover,
+        body .tox .tox-toolbar__group .tox-split-button:hover {
+            border-color: #316ac5;
+            background: #c1d2ee;
+        }
+        body .tox .tox-toolbar__group :is(.tox-tbtn--enabled, .tox-tbtn[aria-pressed="true"], .tox-tbtn:active, .tox-split-button--enabled) {
+            border-color: #316ac5;
+            background: #97b4e2;
+            box-shadow: inset 1px 1px #799bcc;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--disabled svg {
+            filter: grayscale(1);
+            opacity: .45;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke,
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke:enabled:hover {
+            width: 148px;
+            height: 21px;
+            border: 1px solid #7f9db9;
+            border-radius: 0;
+            background: #fff;
+            margin-right: 4px;
+            padding: 0 1px 0 4px;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke + .tox-tbtn--bespoke { width: 56px; }
+        body .tox .tox-toolbar__group .tox-tbtn__select-label {
+            flex: 1 1 auto;
+            min-width: 0;
+            width: auto;
+            text-align: left;
+            font: 11px msPixelTahoma, Tahoma, SimSun, sans-serif;
+            color: #000;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke .tox-tbtn__select-chevron {
+            flex: 0 0 15px;
+            width: 15px;
+            height: 17px;
+            margin: 0;
+            color: #284b82;
+            background: linear-gradient(to right, #ddeaff, #b7cdfb);
+            border-radius: 2px;
+            box-shadow: inset 0 0 0 1px #a6bbdf, inset 2px 2px #f1f6ff;
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke:hover .tox-tbtn__select-chevron {
+            background: linear-gradient(to right, #e7f3ff, #c2e2fc);
+        }
+        body .tox .tox-toolbar__group .tox-tbtn--bespoke .tox-tbtn__select-chevron svg {
+            width: 7px;
+            margin: auto;
+            fill: #284b82;
+        }
+        body .tox .tox-edit-area {
+            border: 1px solid;
+            border-color: #808080 #fff #fff #808080;
+        }
+        body .tox.tox-tinymce .tox-edit-area::before {
+            border: none;
+            border-radius: 0;
+        }
         /* 编辑器皮肤会把整个工具栏重置成 auto；只恢复可操作控件，保留禁用和调整大小提示。 */
         .tox :is(button, .tox-tbtn, .tox-collection__item):not(:disabled, [aria-disabled="true"], .tox-tbtn--disabled, .tox-collection__item--state-disabled) {
             cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
@@ -397,6 +494,35 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     "or": "或"
         });
 
+        // 使用本地小图标替换编辑器默认的 24px 线框图，不修改 TinyMCE 发行包。
+        function registerWordpadIcons(editor) {
+            const paper = '<path fill="#fff" stroke="#486185" d="M2.5 1.5h7l3 3v10h-10z"/><path fill="#bcd9fa" stroke="#486185" d="M9.5 1.5v3h3"/><path fill="#d6e9ff" d="M3 12h9v2H3z"/>';
+            const icons = {
+                'new-document': paper,
+                browse: '<path fill="#ffda70" stroke="#916228" d="M1.5 3.5h5l1 2h5v8h-11z"/><path fill="#fff0a2" stroke="#916228" d="M1.5 13.5l3-6h11l-3 6z"/><path stroke="#e8b34f" d="M4 12h8M5 10h8"/><path fill="#338336" d="M8 2h4V0l4 3-4 3V4H8z"/>',
+                save: '<path fill="#4479c4" stroke="#223f6f" d="M1.5 1.5h11l2 2v11h-13z"/><path fill="#adc9ec" d="M2 2h1v12H2z"/><path fill="#e5ecf4" stroke="#234c80" d="M4.5 1.5h7v5h-7z"/><path fill="#304967" d="M9 2h2v4H9z"/><path fill="#fff" d="M4 9h8v5H4z"/><path fill="#d65e41" d="M4 9h8v1H4z"/><path stroke="#a2bccc" d="M5 11.5h6"/>',
+                print: '<path fill="#fff" stroke="#344558" d="M3.5 1.5h9v6h-9z"/><path fill="#a9bdce" stroke="#344558" d="M1.5 5.5h13v6h-13z"/><path stroke="#ebf3ff" d="M2 6.5h12"/><path fill="#4da521" d="M11 7h2v2h-2z"/><path fill="#fff" stroke="#344558" d="M4.5 9.5h7v5h-7z"/><path stroke="#7096c4" d="M6 11.5h4m-4 1h4"/>',
+                preview: paper + '<path stroke="#274a8a" stroke-width="3" d="M10 10l5 5"/><circle cx="8" cy="8" r="3.8" fill="#a3d9f9" stroke="#244768"/><path stroke="#fff" d="M6 8l2-2"/>',
+                search: '<path fill="#374b63" d="M3 2h3v2h4V2h3l3 8v4H9V7H7v7H0v-4z"/><path fill="#6e8dae" d="M3 4h3v4H2zm7 0h3l1 4h-4z"/><path fill="#b3d8ff" d="M1 10h5v3H1zm9 0h5v3h-5z"/><path fill="#fff" d="M1 10h2v2H1zm9 0h2v2h-2z"/>',
+                cut: '<path fill="#9099a4" stroke="#52627b" d="M4 1l6 9-1 1zM13 1l-6 10-1-1z"/><g stroke="#174798" stroke-width="1.6" fill="none"><circle cx="4.5" cy="12.5" r="2.2"/><circle cx="11.5" cy="12.5" r="2.2"/></g>',
+                copy: '<path fill="white" stroke="#3e5281" d="M1.5 1.5h8v10h-8z"/><path stroke="#86b1cf" d="M3 4.5h5M3 6.5h5M3 8.5h5"/><path fill="white" stroke="#3e5281" d="M6.5 4.5h8v10h-8z"/><path stroke="#366bbb" d="M8 7.5h5m-5 2h5m-5 2h5"/>',
+                paste: '<path fill="#f6ce6b" stroke="#815115" d="M1.5 2.5h11v11h-11z"/><path fill="#ddd" stroke="#596b80" d="M4.5 1.5h5v3h-5z"/><path fill="white" stroke="#3e5281" d="M6.5 5.5h8v9h-8z"/><path stroke="#5186ca" d="M8 8.5h5m-5 2h5m-5 2h5"/>',
+                undo: '<path fill="#5899dd" stroke="#1d4e9d" d="M1 7l5-5v3c6-1 9 3 8 9-2-4-4-6-8-5v3z"/>',
+                'insert-time': '<circle cx="8" cy="8" r="7" fill="#e8f6ff" stroke="#2a5b8b"/><path stroke="#4b8ccd" d="M8 2v2m0 8v2M2 8h2m8 0h2"/><path fill="none" stroke="#1c2733" d="M8 4v4h3"/><path stroke="#d04c31" d="M8 8l-3 3"/>',
+                'text-color': '<path fill="#111" fill-rule="evenodd" d="M2 11h2L7 2h2l3 9h2v1H9v-1h1L9 8H6l-1 3h1v1H2zM6.5 7h2L7.5 4z"/><path class="tox-icon-text-color__color" d="M1 13h14v3H1z"/>',
+                bold: '<path fill="#151515" fill-rule="evenodd" d="M3 2h6c5 0 5 5 2 5.5C15 9 14 14 9 14H3v-1h1V3H3zm4 1v4h1c3 0 3-4 0-4zm0 5v5h1c3.5 0 3.5-5 0-5z"/>',
+                italic: '<path fill="#151515" d="M6 2h7v1h-2L7 13h2v1H2v-1h2L8 3H6z"/>',
+                underline: '<path fill="#151515" d="M2 1h5v1H6v6c0 4 5 4 5 0V2h-1V1h4v1h-1v6c0 6-10 6-10 0V2H2zM2 14h12v1H2z"/>',
+                'unordered-list': '<path fill="#1753a4" d="M1 2h3v3H1zm0 5h3v3H1zm0 5h3v3H1z"/><path stroke="#111" stroke-width="2" d="M6 3h9M6 8h9M6 13h9"/>'
+            };
+            for (const [alignment, inset] of [['left', 1], ['center', 4], ['right', 7]]) {
+                icons['align-' + alignment] = '<path stroke="#111" d="M1 2.5h14M1 6.5h14M1 10.5h14M' + inset + ' 4.5h8m-8 4h8m-8 4h8"/>';
+            }
+            for (const [name, shape] of Object.entries(icons)) {
+                editor.ui.registry.addIcon(name, '<svg focusable="false" width="16" height="16" viewBox="0 0 16 16">' + shape + '</svg>');
+            }
+        }
+
         window.tinymce?.init({
             selector: '#wordpad-editor',
             language: 'zh-CN',
@@ -436,6 +562,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                 reportStartup();
             },
             setup: function(editor) {
+                registerWordpadIcons(editor);
                 editor.on('SkinLoadError ThemeLoadError ModelLoadError IconsLoadError', failStartup);
                 editor.on('SkinLoaded', function() {
                     skinLoaded = true;
