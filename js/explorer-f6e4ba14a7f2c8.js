@@ -319,6 +319,8 @@ export class Explorer {
                 other: Object.keys(this.appDisplayInfo)
             }
         }, this._setupGlobalEventHandlers(), this._setupAppHandlers(), window.addEventListener("shellUserSwitched", () => {
+            this._fileUndo = null;
+            this._setClipboard([]);
             shell._currentUser && this.setupDesktop()
         }), window.addEventListener("usersUpdated", () => {
             shell._currentUser && this.setupDesktop()
@@ -331,6 +333,7 @@ export class Explorer {
     }
     _setupGlobalEventHandlers() {
         dm.addEventListener("fileChanged", e => {
+            this._fileUndo = null;
             if (document.querySelectorAll("app.explorer").forEach(t => {
                     const i = t.explorerWindowInstance;
                     if (i && i.hWnd && wm._windows[i.hWnd]) {
@@ -1201,37 +1204,106 @@ export class Explorer {
             i = new ExplorerWindow(t, this.itemTemplate, this, e);
         return wm._windows[i.hWnd] && (wm._windows[i.hWnd].explorerWindowInstance = i), i
     }
-    _setClipboard(e, t = "copy") {
-        this.clipboard = {
-            path: e,
-            operation: t,
-            name: dm.basename(e)
-        }, document.dispatchEvent(new CustomEvent("clipboardUpdated", {
-            detail: this.clipboard
-        }))
+    _handleFileShortcut(event, container, owner) {
+        // 只由活动的图标视图调用。文字编辑（包括重命名）不走虚拟文件剪贴板。
+        if (!wm.primaryModifier(event) || event.altKey || event.shiftKey || event.isComposing) return false;
+        const key = event.key.toLowerCase();
+        if (!["c", "x", "v", "z"].includes(key)) return false;
+        event.preventDefault();
+        if (!event.repeat) this._fileCommand(key, container, owner);
+        return true
     }
-    async _handlePaste(e, t) {
-        if (!this.clipboard ?.path) return;
+    _fileCommand(key, container, owner) {
+        if (this._fileBusy) return;
+        if (key === "z") this._undoFiles(owner);
+        else if (key === "v") {
+            const folder = owner ? owner.pwd : `C:/Documents and Settings/${shell._currentUser}/Desktop`;
+            this._handlePaste(folder, owner)
+        } else {
+            const paths = this._selectionPaths(container, true);
+            if (paths.length) this._setClipboard(paths, key === "x" ? "cut" : "copy");
+            else if (container.querySelector("fsicon.selected")) {
+                this._setClipboard([]);
+                xpAlert("选区中包含受保护的项目。请仅选择可操作的文件或文件夹。", key === "x" ? "剪切" : "复制", "info")
+            }
+        }
+    }
+    _setClipboard(selection, operation = "copy") {
+        const paths = Array.isArray(selection) ? selection.slice() : [selection];
+        this.clipboard = paths.length ? { paths, operation, user: shell._currentUser } : null;
+        document.dispatchEvent(new CustomEvent("clipboardUpdated", { detail: this.clipboard }))
+    }
+    _canPaste(folder) {
+        const bin = DiskManager.RECYCLE_BIN_PATH;
+        return this.clipboard?.user === shell._currentUser && /^[CD]:\//.test(folder) &&
+            folder !== bin && !folder.startsWith(bin + "/")
+    }
+    async _handlePaste(folder, owner) {
+        if (this._fileBusy || !this._canPaste(folder)) return;
+        const clip = this.clipboard, desktop = wm._desktop;
+        const cut = clip.operation === "cut", completed = [];
+        this._fileBusy = true;
         document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
-        const i = this.clipboard.path,
-            n = this.clipboard.operation;
-        var o;
-        o = `正在粘贴"${this.clipboard.name}"...`, t ?.showLoadingOverlay ?.(o);
         try {
-            "copy" === n ? await dm.copy(i, e) : "cut" === n && (await dm.move(i, e), this.clipboard = null, document.dispatchEvent(new CustomEvent("clipboardUpdated", {
-                detail: null
-            })))
-        } catch (e) {
-            dialogHandler.spawnDialog({
-                title: "粘贴错误",
-                text: e.message,
-                icon: "error",
-                buttons: [
-                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
-                ]
-            })
+            owner?.showLoadingOverlay?.(`正在粘贴 ${clip.paths.length} 个项目...`);
+            for (const path of clip.paths) {
+                if (desktop !== wm._desktop || clip.user !== shell._currentUser) break;
+                const destination = cut ? await dm.move(path, folder) : await dm.copy(path, folder);
+                completed.push(destination)
+            }
+        } catch (error) {
+            if (desktop === wm._desktop) xpAlert(error.message, "粘贴错误", "error")
         } finally {
-            t ?.hideLoadingOverlay ?.(), document.body.style.cursor = ""
+            this._fileBusy = false;
+            document.body.style.cursor = "";
+            if (owner?.window) owner.hideLoadingOverlay?.();
+            // 中途失败时只保留尚未移动的部分，不再移动已成功的项目。
+            if (cut && clip === this.clipboard) this._setClipboard(clip.paths.slice(completed.length), "cut");
+            if (completed.length === clip.paths.length && (!cut || completed.every((path, i) =>
+                path !== clip.paths[i] && dm.basename(path) === dm.basename(clip.paths[i]))))
+                this._rememberFileUndo(clip.operation, completed, desktop, clip.paths)
+        }
+    }
+    // 仅保留本桌面最近一步可逆操作。新的文件变化、切换用户或重载均作废。
+    _rememberFileUndo(operation, paths, desktop, originals = []) {
+        if (desktop !== wm._desktop || !paths.length) return;
+        const versions = Promise.all(paths.map(async path => {
+            const node = await dm.open(path);
+            return node && { created: node.createdAt, modified: node.modifiedAt, type: node.type }
+        })).catch(() => null);
+        this._fileUndo = { operation, paths, desktop, originals, versions }
+    }
+    async _undoFiles(owner) {
+        const undo = this._fileUndo;
+        if (!undo || undo.desktop !== wm._desktop || this._fileBusy) return;
+        const { operation, paths, originals, desktop } = undo;
+        this._fileBusy = true;
+        try {
+            if (operation === "copy" && !await xpConfirm(`要将刚复制的 ${paths.length} 个项目放入回收站吗？`,
+                "确认撤销复制", { center: true, parentHWnd: owner?.hWnd })) return;
+            const versions = await undo.versions;
+            // 同名项目可能已被其他标签页替换。先校验整组，不覆盖原位，也不永久删除。
+            for (const [i, path] of paths.entries()) {
+                if (undo !== this._fileUndo || desktop !== wm._desktop) return;
+                const node = await dm.open(path), version = versions?.[i];
+                if (!node || !version || version.created !== node.createdAt ||
+                    version.modified !== node.modifiedAt || version.type !== node.type ||
+                    (operation === "cut" && (await dm.open(originals[i]) ||
+                        (await dm.open(dm.dirname(originals[i])))?.type !== "folder")))
+                    throw new Error("文件或原位置已发生变化，无法撤销。")
+            }
+            if (undo !== this._fileUndo || desktop !== wm._desktop) return;
+            this._fileUndo = null;
+            for (const [i, path] of paths.entries()) {
+                if (desktop !== wm._desktop) break;
+                if (operation === "delete") await dm.restoreFromRecycleBin(path);
+                else if (operation === "cut") await dm.move(path, dm.dirname(originals[i]));
+                else if (operation === "copy") await dm.moveToRecycleBin(path)
+            }
+        } catch (error) {
+            if (desktop === wm._desktop) xpAlert(error.message, "无法撤销", "error")
+        } finally {
+            this._fileBusy = false
         }
     }
     _refreshAfterUpload(t, i) {
@@ -2424,6 +2496,25 @@ class ExplorerWindow {
             item.onclick = () => this.changeFileView(item.dataset.viewAction)
         });
         this.window.querySelector('[data-action="refresh-view"]').onclick = () => this.reload();
+        // 编辑菜单和快捷键调用同一批文件命令；展开时从当前选区刷新可用状态。
+        const edit = this.window.querySelector('[data-action="undo"]').parentElement;
+        const commands = { "cut-selected": "x", "copy-selected": "c", "paste-clipboard": "v", undo: "z" };
+        edit.parentElement.addEventListener("click", event => {
+            if (edit.contains(event.target)) return;
+            const selected = this.explorer._selectionPaths(items, true).length;
+            for (const [action, key] of Object.entries(commands)) {
+                const item = edit.querySelector(`[data-action="${action}"]`);
+                const allowed = key === "z" ? this.explorer._fileUndo?.desktop === wm._desktop :
+                    key === "v" ? this.explorer._canPaste(this.pwd) : selected;
+                item.classList.toggle("disabled", !allowed || this._isReloading || !!this.explorer._fileBusy)
+            }
+        });
+        for (const [action, key] of Object.entries(commands)) {
+            const item = edit.querySelector(`[data-action="${action}"]`);
+            item.onclick = () => {
+                if (!item.classList.contains("disabled")) this.explorer._fileCommand(key, items, this)
+            }
+        }
         const e = this.window.querySelector("#explorer-addressbar-combo"),
             t = e.querySelector("#explorer-addressbar-text");
         e.onclick = i => {
