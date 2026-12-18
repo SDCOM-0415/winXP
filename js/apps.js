@@ -82,6 +82,13 @@
         await run();
     }
 
+    // 命令别名由“运行”、CMD 和 START 共用，不把来自输入框的字符串拼成脚本。
+    const commandAliases = new Map([
+        ["mmsys.cpl", "soundprops"],
+        ["msmsgs", "msnmsgr"], ["msmsgs.exe", "msnmsgr"],
+        ["msimn", "outlook"], ["msimn.exe", "outlook"]
+    ]);
+    const resolveCommand = name => commandAliases.get(name.toLowerCase()) || name;
     const loadingApps = new Map();
     let activeLoads = 0;
 
@@ -145,7 +152,7 @@
 
     window.apps = {
         runBuiltinAction,
-        hasAppModule: id => bundledApps.has(id),
+        hasAppModule: id => typeof id === "string" && bundledApps.has(resolveCommand(id)),
         _loadedApps: {},
         manifestCache: null,
         setup: function() {
@@ -163,6 +170,7 @@
         },
         load: async function(appNameOrPath, appOptions = null) {
             if (typeof appNameOrPath !== "string") return null;
+            appNameOrPath = resolveCommand(appNameOrPath);
             // CMD、START 和“运行”使用相同的系统工具模块名。
             if (/^(?:winver|charmap|cleanmgr|dfrg)(?:\.exe)?$/i.test(appNameOrPath)) {
                 appNameOrPath = appNameOrPath.toLowerCase().replace(/\.exe$/, "");
@@ -194,6 +202,7 @@
             }
         },
         defaultAction: {
+            ...Object.fromEntries([...commandAliases.keys()].map(alias => [alias, null])),
             accessprops: null,
             calc: null,
             charmap: null,
