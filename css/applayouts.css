@@ -158,6 +158,38 @@ app appcontents .iexplore appnavigation.iexplorenav ul.navbuttons li {
     padding: 9px 3px 12px 0
 }
 
+app .ie-compatibility {
+    padding: 5px;
+    line-height: 1.5
+}
+
+app .ie-compatibility p,
+app .ie-compatibility ul {
+    margin: 0;
+    padding: 0
+}
+
+app .ie-compatibility hr {
+    margin: 10px 0
+}
+
+/* 由主题的 wincheckbox 绘制外观，保留原输入控件的键盘操作。 */
+app .ie-compatibility input[type=checkbox] {
+    visibility: visible;
+    opacity: 0;
+    position: absolute;
+    margin: 0
+}
+
+app .ie-compatibility input:focus-visible ~ span {
+    outline: 1px dotted currentColor
+}
+
+winbutton.ie-notice-ok:focus {
+    outline: 1px dotted currentColor;
+    outline-offset: -4px
+}
+
 app.iexplore webview {
     height: inherit
 }

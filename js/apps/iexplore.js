@@ -22,7 +22,7 @@ export default (function() {
             const r = this._template.content.firstElementChild.cloneNode(!0),
                 a = wm.createNewWindow("iexplore", r),
                 s = wm._windows[a],
-                l = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Qooqle 搜索</title>\n<style>\n    body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background-color: #fff; font-family: "MS Gothic", SimSun, monospace; }\n    .main-content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 10px; }\n    .content-wrapper { text-align: center; width: 100%; }\n    #search-form { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; padding: 10px; border-top: 1px solid #c0c0c0; }\n    #search-form div { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }\n    .info-footer { display: flex; flex-direction: row; justify-content: center; }\n    .info-footer p { margin: 15px; font-size: 10px; }\n    form input[type="text"] { width: 400px; height: 22px; border: 2px solid; border-top-color: #808080; border-left-color: #808080; border-right-color: #d0d0d0; border-bottom-color: #d0d0d0; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; background-color: #ffffff; padding: 2px 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; }\n    form input[type="submit"], form button { background-color: #c0c0c0; border: 2px solid; border-top-color: #ffffff; border-left-color: #ffffff; border-right-color: #808080; border-bottom-color: #808080; padding: 2px 10px; margin: 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; color: #000000; cursor: var(--xp-cursor-pointer, pointer); text-align: center; height: 28px; }\n    form input[type="submit"]:hover, form button:hover { border-top-color: #808080; border-left-color: #808080; border-right-color: #ffffff; border-bottom-color: #ffffff; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; }\n    .footer-container { flex-shrink: 0; padding: 10px; width: 100%; box-sizing: border-box; }\n    @media (max-width: 600px) {\n        .content-wrapper img { width: 150px; }\n        #search-form input[type="text"] { width: 90%; max-width: 380px; }\n        .info-footer { flex-direction: column; align-items: center; margin-top: 1rem; }\n        .info-footer p { margin: 2px; }\n    }\n</style>\n</head>\n<body>\n    <div class="main-content">\n        <div class="content-wrapper">\n            <img src="${window.location.origin}/res/sites/iexplore/logo.png" alt="Qooqle" width="200px">\n            <form id="search-form">\n                <input required maxlength="256" name="q" placeholder="搜索" type="text">\n                <div>\n                    <input type="submit" value="Qooqle 搜索">\n                    <button type="button" id="lucky-button">手气不错</button>\n                </div>\n            </form>\n            <div class="info-footer"><p>©2002 Qooqle</p><p>搜索 6,767,676,767 个网页</p></div>\n        </div>\n    </div>\n    <div class="footer-container"></div>\n    <script>\n        document.getElementById('search-form').addEventListener('submit', (e) => {\n            e.preventDefault();\n            const q = document.querySelector('input[name="q"]').value;\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'search', query: q }, window.location.origin);\n            } else {\n                window.location.href = 'https://www.qooqle.com/search?q=' + encodeURIComponent(q);\n            }\n        });\n        document.getElementById('lucky-button').addEventListener('click', () => {\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'lucky' }, window.location.origin);\n            } else {\n                window.location.href = 'https://quenq.com';\n            }\n        });\n        document.querySelector('input[name="q"]').focus();\n    <\/script>\n</body>\n</html>`,
+                l = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Qooqle 搜索</title>\n<style>\n    body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background-color: #fff; font-family: "MS Gothic", SimSun, monospace; }\n    .main-content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 10px; }\n    .content-wrapper { text-align: center; width: 100%; }\n    #search-form { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; padding: 10px; border-top: 1px solid #c0c0c0; }\n    #search-form div { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }\n    .info-footer { display: flex; flex-direction: row; justify-content: center; }\n    .info-footer p { margin: 15px; font-size: 10px; }\n    form input[type="text"] { width: 400px; height: 22px; border: 2px solid; border-top-color: #808080; border-left-color: #808080; border-right-color: #d0d0d0; border-bottom-color: #d0d0d0; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; background-color: #ffffff; padding: 2px 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; }\n    form input[type="submit"], form button { background-color: #c0c0c0; border: 2px solid; border-top-color: #ffffff; border-left-color: #ffffff; border-right-color: #808080; border-bottom-color: #808080; padding: 2px 10px; margin: 5px; font-family: "MS Gothic", SimSun, monospace; font-size: 12px; color: #000000; cursor: var(--xp-cursor-pointer, pointer); text-align: center; height: 28px; }\n    form input[type="submit"]:hover, form button:hover { border-top-color: #808080; border-left-color: #808080; border-right-color: #ffffff; border-bottom-color: #ffffff; box-shadow: inset 1px 1px #404040, inset -1px -1px #ffffff; }\n    .footer-container { flex-shrink: 0; padding: 10px; width: 100%; box-sizing: border-box; }\n    @media (max-width: 600px) {\n        .content-wrapper img { width: 150px; }\n        #search-form input[type="text"] { width: 90%; max-width: 380px; }\n        .info-footer { flex-direction: column; align-items: center; margin-top: 1rem; }\n        .info-footer p { margin: 2px; }\n    }\n</style>\n</head>\n<body>\n    <div class="main-content">\n        <div class="content-wrapper">\n            <img src="${window.location.origin}/res/sites/iexplore/logo.png" alt="Qooqle" width="200px">\n            <form id="search-form">\n                <input required maxlength="256" name="q" placeholder="搜索" type="text">\n                <div>\n                    <input type="submit" value="Qooqle 搜索">\n                    <button type="button" id="lucky-button">手气不错</button>\n                </div>\n            </form>\n            <div class="info-footer"><p>©2002 Qooqle</p><p>搜索 6,767,676,767 个网页</p></div>\n        </div>\n    </div>\n    <div class="footer-container"></div>\n    <script>\n        document.getElementById('search-form').addEventListener('submit', (e) => {\n            e.preventDefault();\n            const q = document.querySelector('input[name="q"]').value;\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'search', query: q }, window.location.origin);\n            } else {\n                window.location.href = 'https://www.qooqle.com/search?q=' + encodeURIComponent(q);\n            }\n        });\n        document.getElementById('lucky-button').addEventListener('click', () => {\n            if (window.self !== window.parent) {\n                window.parent.postMessage({ action: 'lucky' }, window.location.origin);\n            } else {\n                window.location.href = 'https://quenq.com';\n            }\n        });\n        if (!window.frameElement?.closest('app.inactive')) document.querySelector('input[name="q"]').focus();\n    <\/script>\n</body>\n</html>`,
                 // 仅将固定的内置主页建为同源 Blob，外部地址仍由浏览器按原来源加载。
                 d = URL.createObjectURL(new Blob([l], { type: "text/html;charset=utf-8" })),
                 p = s.querySelector("appnavigation"),
@@ -232,19 +232,37 @@ export default (function() {
                 })), T(!0), B(o || t || "about:home"),
                 function() {
                     if ("true" === localStorage.getItem("hideXFrameNotice")) return;
-                    const n = '<p>有些网站出于安全考虑不允许嵌入。如果页面无法显示，请复制地址，在常用浏览器的新标签页打开。</p><label><input type="checkbox" id="dont-show-xframe-checkbox"> 不再显示此消息</label>';
-                    dialogHandler.spawnDialog({
+                    const noticeId = dialogHandler.spawnDialog({
                         title: "兼容性提示",
-                        text: n,
+                        parentHWnd: a,
+                        windowSize: [360, "auto"],
+                        text: `<form class="ie-compatibility">
+                            <p>部分网站不允许嵌入显示。若网页无法打开，请复制网址，在浏览器的新标签页中访问。</p>
+                            <hr>
+                            <ul><li><label><input type="checkbox" name="hideXFrameNotice"><span>不再显示此消息</span></label></li></ul>
+                        </form>`,
                         icon: "info",
-                        buttons: [
-                            ["确定", e => {
-                                const n = e.target.closest("app"),
-                                    t = n.querySelector("#dont-show-xframe-checkbox");
-                                t && t.checked && localStorage.setItem("hideXFrameNotice", "true"), wm.closeWindow(n.id)
-                            }]
-                        ]
-                    })
+                        buttons: [["确定", () => {
+                            if (check.checked) localStorage.setItem("hideXFrameNotice", "true");
+                            wm.closeWindow(noticeId);
+                        }, "ie-notice-ok"]]
+                    });
+                    const notice = wm._windows[noticeId];
+                    const check = notice.querySelector('input[name="hideXFrameNotice"]');
+                    // 后加主题标记，让 label 和空格键原生切换一次，不再叠加窗口管理器的手动切换。
+                    check.after(document.createElement("wincheckbox"));
+                    const ok = notice.querySelector(".dialogbuttons winbutton");
+                    ok.tabIndex = 0;
+                    ok.setAttribute("role", "button");
+                    ok.focus();
+                    notice.addEventListener("keydown", event => {
+                        if (event.isComposing || event.defaultPrevented) return;
+                        if (event.key === "Tab") (event.target === ok ? check : ok).focus();
+                        else if (event.key === "Escape") wm.closeWindow(noticeId);
+                        else if (event.key === "Enter" || (event.key === " " && event.target === ok)) ok.click();
+                        else return;
+                        event.preventDefault();
+                    });
                 }(), a
         }
     };
