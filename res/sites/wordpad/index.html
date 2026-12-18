@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>写字板</title>
-    <script src="../tinymce/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="../tinymce/tinymce.min.js?v=3.2.45" referrerpolicy="origin"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
         .tox.tox-tinymce { 
@@ -19,8 +19,21 @@
             flex-direction: column;
             overflow: hidden;
         }
+        /* XP 外观放在写字板内，升级时整套替换上游皮肤即可。 */
+        @font-face {
+            font-family: msPixelTahoma;
+            src: url('../../fonts/Tahoma%208pt%2011-2.ttf') format('truetype');
+        }
+        body .tox {
+            cursor: var(--xp-cursor-default, inherit);
+            --tox-private-background-color: #ece9d8;
+            --tox-private-dialog-background-color: #ece9d8;
+            --tox-private-statusbar-background-color: #ece9d8;
+            font-family: msPixelTahoma, Tahoma, sans-serif;
+        }
+        body .tox :is(.tox-button, .tox-dialog__title, .tox-statusbar) { font-family: inherit; }
+        body .tox .tox-toolbar__group { border: 1px solid #bbb; }
         /* 编辑器皮肤会把整个工具栏重置成 auto；只恢复可操作控件，保留禁用和调整大小提示。 */
-        body .tox { cursor: var(--xp-cursor-default, inherit); }
         .tox :is(button, .tox-tbtn, .tox-collection__item):not(:disabled, [aria-disabled="true"], .tox-tbtn--disabled, .tox-collection__item--state-disabled) {
             cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
         }
@@ -49,8 +62,8 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
         let currentVFSPath = null;
         let editorIsReady = false;
 
-        // TinyMCE 自带 langs/ 为空、无中文语言包：用 addI18n 覆盖默认(en)文案汉化工具栏/对话框，不改 TinyMCE 本体。
-        tinymce.addI18n('en', {
+        // TinyMCE 自带 langs/ 为空、无中文语言包：注册项目中文文案并沿用本地中文帮助资源，不改 TinyMCE 本体。
+        tinymce.addI18n('zh-CN', {
                     "New document": "新建",
                     "Save": "保存",
                     "Print...": "打印",
@@ -66,6 +79,8 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     "Undo": "撤消",
                     "Redo": "恢复",
                     "Insert date/time": "插入日期/时间",
+                    "Insert date/time menu": "插入日期/时间菜单",
+                    "Text color menu": "字体颜色菜单",
                     "Date/time": "日期/时间",
                     "Fonts": "字体",
                     "Font {0}": "字体 {0}",
@@ -321,21 +336,34 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     "View": "查看",
                     "Format": "格式",
                     "Tools": "工具",
-                    "Help": "帮助"
+                    "Help": "帮助",
+                    "Handy Shortcuts": "常用快捷键",
+                    "Keyboard Navigation": "键盘导航",
+                    "Plugins": "插件",
+                    "Plugins installed ({0}):": "已安装的插件（{0}）：",
+                    "Version": "版本",
+                    "You are using {0}": "你正在使用 {0}",
+                    "Action": "操作",
+                    "Shortcut": "快捷键",
+                    "or": "或"
         });
 
         tinymce.init({
             selector: '#wordpad-editor',
+            language: 'zh-CN',
+            cache_suffix: '?v=3.2.45',
             plugins: 'preview searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount quickbars emoticons help importcss',
             theme: 'silver', 
             menubar: false,
             toolbar: [
-                'newdocument xpopen save | print preview | find | cut copy paste undo | insertdatetime', 
+                'newdocument xpopen save | print preview | searchreplace | cut copy paste undo | insertdatetime',
                 'fontfamily fontsize | bold italic underline | forecolor | alignleft aligncenter alignright | bullist'
             ],
             toolbar_mode: 'floating',
             license_key: 'gpl', 
             save_onsavecallback: function (editor) {
+                // 保存插件会提前清除脏标记；只有父窗口实际写入文件后才算保存成功。
+                editor.setDirty(true);
                 if (parentOriginForPostMessage) {
                     window.parent.postMessage({ xpWordpadAction: 'requestSaveFromIframe' }, parentOriginForPostMessage);
                 }
@@ -379,18 +407,15 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                         }
                     }
                 });
-                editor.shortcuts.add('ctrl+s', '保存文档', function(e) {
-                    e.preventDefault(); 
-                    editor.execCommand('mceSave'); 
+                editor.shortcuts.add('ctrl+s', '保存文档', function() {
+                    editor.execCommand('mceSave');
                 });
-                editor.shortcuts.add('ctrl+n', '新建文档', function(e) {
-                    e.preventDefault();
+                editor.shortcuts.add('ctrl+n', '新建文档', function() {
                     if (parentOriginForPostMessage) {
                         window.parent.postMessage({ xpWordpadAction: 'requestNewFromIframe' }, parentOriginForPostMessage);
                     }
                 });
-                editor.shortcuts.add('ctrl+o', '打开文档', function(e) {
-                    e.preventDefault();
+                editor.shortcuts.add('ctrl+o', '打开文档', function() {
                     if (parentOriginForPostMessage) {
                         window.parent.postMessage({ xpWordpadAction: 'requestOpenFromIframe' }, parentOriginForPostMessage);
                     }
