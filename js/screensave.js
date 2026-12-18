@@ -1,8 +1,8 @@
 const pages = {
-    winxp: "res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.43",
-    "3d-pipes": "res/screensavers/pipes/index.html?v=3.2.43",
-    "3d-text": "res/screensavers/3dtext/index.html?v=3.2.43",
-    starfield: "res/screensavers/starfield/index.html?v=3.2.43"
+    winxp: "res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.44",
+    "3d-pipes": "res/screensavers/pipes/index.html?v=3.2.44",
+    "3d-text": "res/screensavers/3dtext/index.html?v=3.2.44",
+    starfield: "res/screensavers/starfield/index.html?v=3.2.44"
 };
 
 export function readScreensaverSettings() {

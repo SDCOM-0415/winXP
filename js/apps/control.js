@@ -50,7 +50,7 @@ export default (function () {
       const contentFrame = selfWindow.querySelector("fscontents items");
       cplItems.forEach(([appName, icon, label, openFolder]) => {
         const itemData = this._itemTemplate.content.firstElementChild.cloneNode(true);
-        itemData.querySelector("img").src = `res/icons/${icon}.png?v=3.2.43`;
+        itemData.querySelector("img").src = `res/icons/${icon}.png?v=3.2.44`;
         itemData.querySelector("icontitle").textContent = label;
         itemData.addEventListener("dblclick", () => {
           if (openFolder) openFolder();
