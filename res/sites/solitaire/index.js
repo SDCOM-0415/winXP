@@ -1,11 +1,13 @@
 // Klondike adapted from Stillplay (MIT). See README.md and ../stillplay/LICENSE.
+import { chooseVerifiedDeal, isVerifiedDeal } from './verified-deals.js';
 import { createSolitaire } from './solitaire-core.js';
 import { createCardTable } from '../stillplay/card-table.js';
 import { cardName } from '../stillplay/cards.js';
 
 const SETTINGS_KEY = 'stillplay-solitaire-options';
+const LAST_DEAL_KEY = 'stillplay-solitaire-last-random';
 const BANK_KEY = 'stillplay-solitaire-bank';
-const DEFAULTS = { draw: 3, scoring: 'standard', timed: true, cumulative: false, autoFlip: true, autoPlay: false };
+const DEFAULTS = { draw: 3, scoring: 'standard', timed: true, cumulative: false, autoFlip: true, autoPlay: false, verifiedOnly: false };
 const FOUNDATIONS = ['h0', 'h1', 'h2', 'h3'];
 const COLUMNS = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
 
@@ -24,13 +26,15 @@ function loadSettings() {
   const settings = { ...DEFAULTS };
   if (saved.draw === 1 || saved.draw === 3) settings.draw = saved.draw;
   if (['standard', 'vegas', 'none'].includes(saved.scoring)) settings.scoring = saved.scoring;
-  for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay']) if (typeof saved[key] === 'boolean') settings[key] = saved[key];
+  for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay', 'verifiedOnly']) if (typeof saved[key] === 'boolean') settings[key] = saved[key];
   return settings;
 }
-function randomDeal() {
+function randomDeal(exclude) {
   const values = new Uint32Array(1);
   crypto.getRandomValues(values);
-  return values[0] % 1000000 + 1;
+  const skip = Number.isInteger(exclude) && exclude >= 1 && exclude <= 1000000;
+  const seed = values[0] % (skip ? 999999 : 1000000) + 1;
+  return skip && seed >= exclude ? seed + 1 : seed;
 }
 
 function pileLabel(id) {
@@ -57,7 +61,15 @@ function makePile(id) {
 export async function mountSolitaire(host) {
   const settings = loadSettings();
   const requestedDeal = Number(new URLSearchParams(location.search).get('deal'));
-  const seed = validDeal(requestedDeal) ? requestedDeal : randomDeal();
+  function nextRandomDeal(previous = readJSON(LAST_DEAL_KEY, 0)) {
+    const seed = settings.verifiedOnly
+      ? chooseVerifiedDeal(settings.draw, settings.scoring, previous)
+      : randomDeal(previous);
+    writeJSON(LAST_DEAL_KEY, seed);
+    return seed;
+  }
+  const explicit = validDeal(requestedDeal);
+  const seed = explicit ? requestedDeal : nextRandomDeal();
   const engine = await createSolitaire({ seed, ...settings });
   let started = null;
   let finishedSeconds = null;
@@ -291,7 +303,13 @@ export async function mountSolitaire(host) {
     showDialog('win');
   }
 
-  function newGame(seed = randomDeal()) {
+  function dealMessage(state, markVerified = settings.verifiedOnly) {
+    return markVerified && isVerifiedDeal(state.seed, state.draw, state.scoring)
+      ? '已发牌（保证可解），祝您好运！'
+      : '已发牌，祝您好运！';
+  }
+
+  function newGame(seed = nextRandomDeal(engine.state().seed)) {
     stopRunning();
     closeMenus();
     table.clearCascade();
@@ -301,7 +319,7 @@ export async function mountSolitaire(host) {
     resetClock();
     wonReported = false;
 
-    announce('已发牌，祝您好运！');
+    announce(dealMessage(state));
     renderChrome(state);
     opening = table.deal(pileState(state), { from: 's', order: dealOrder(state), stagger: 26 })
       .finally(() => { opening = null; });
@@ -367,7 +385,7 @@ export async function mountSolitaire(host) {
       const form = dialog.querySelector('form');
       form.elements.draw.value = String(settings.draw);
       form.elements.scoring.value = settings.scoring;
-      for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay']) form.elements[key].checked = settings[key];
+      for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay', 'verifiedOnly']) form.elements[key].checked = settings[key];
     }
     dialog.showModal();
     if (name === 'deal') dialog.querySelector('input').select();
@@ -410,13 +428,17 @@ export async function mountSolitaire(host) {
         cumulative: form.elements.cumulative.checked,
         autoFlip: form.elements.autoFlip.checked,
         autoPlay: form.elements.autoPlay.checked,
+        verifiedOnly: form.elements.verifiedOnly.checked,
       };
-      const redeal = next.draw !== settings.draw || next.scoring !== settings.scoring || next.autoFlip !== settings.autoFlip;
+      const rulesChanged = next.draw !== settings.draw || next.scoring !== settings.scoring;
+      const verifiedRedeal = next.verifiedOnly && (!settings.verifiedOnly || rulesChanged);
+      const redeal = rulesChanged || next.autoFlip !== settings.autoFlip;
       if (!next.cumulative) writeJSON(BANK_KEY, 0);
       Object.assign(settings, next);
       writeJSON(SETTINGS_KEY, settings);
       form.closest('dialog').close();
-      if (redeal) newGame(engine.state().seed);
+      if (verifiedRedeal) newGame();
+      else if (redeal) newGame(engine.state().seed);
       else { bankStart = settings.cumulative && settings.scoring === 'vegas' ? bankStart : 0; renderChrome(); }
     }
   }
@@ -469,7 +491,7 @@ export async function mountSolitaire(host) {
   document.addEventListener('keydown', keydown);
   window.addEventListener('blur', () => closeMenus());
   renderChrome();
-  announce('拖动纸牌或单击选择，双击归位。');
   const initial = engine.state();
+  announce(settings.verifiedOnly ? dealMessage(initial) : '拖动纸牌或单击选择，双击归位。');
   await table.deal(pileState(initial), { from: 's', order: dealOrder(initial), stagger: 26 });
 }

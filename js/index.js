@@ -15,6 +15,7 @@ if (typeof document !== "undefined") {
             "/js/shell.js", "/js/explorer.js", "/js/screensave.js", "/js/StateSnapper.js",
             "/js/deskSelect.js", "/js/systemTool.js", "/js/appOptions.js",
             "/res/sites/stillplay/card-table.js", "/res/sites/stillplay/cards.js",
+            "/res/sites/solitaire/verified-deals.js", "/res/sites/solitaire/deal-pools.js",
             ...["freecell", "hearts", "solitaire", "spider"].map(id => `/res/sites/${id}/${id}-core.js`)
         ];
         const imports = {};
