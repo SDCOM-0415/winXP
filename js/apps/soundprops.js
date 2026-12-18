@@ -1,3 +1,5 @@
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.48";
+
 export default (function () {
   let e = null,
     n = { activeSchemeName: "", schemes: {} },
@@ -95,6 +97,8 @@ export default (function () {
         a.appendChild(e),
         (a.value = s));
     }
+    // 程序事件切换时只刷新下拉框，不能触发另存方案的 change 事件。
+    a.dispatchEvent(new Event("input"));
     e.querySelector("#play-sound-btn").disabled = !s;
     const i = n.querySelector("img");
     i && (i.style.visibility = s ? "visible" : "hidden");
@@ -127,7 +131,7 @@ export default (function () {
   function r(n, o) {
     return new Promise((s) => {
       const a = document.createElement("div");
-      a.innerHTML = `\n                <appcontentholder class="dialogsrv-32" style="padding: 15px;">\n                    <p style="margin-top:0;">将此声音方案另存为：</p>\n                    <input type="text" id="scheme-name-input" value="${o}" style="width: calc(100% - 10px); margin-bottom: 10px;">\n                    <btncontainer class="right">\n                        <winbutton id="prompt-ok" class="default"><btnopt>确定</btnopt></winbutton>\n                        <winbutton id="prompt-cancel"><btnopt>取消</btnopt></winbutton>\n                    </btncontainer>\n                </appcontentholder>`;
+      a.innerHTML = `\n                <appcontentholder class="dialogsrv-32" style="padding: 15px;">\n                    <p style="margin-top:0;">将此声音方案另存为：</p>\n                    <input type="text" id="scheme-name-input" style="width: calc(100% - 10px); margin-bottom: 10px;">\n                    <btncontainer class="right">\n                        <winbutton id="prompt-ok" class="default"><btnopt>确定</btnopt></winbutton>\n                        <winbutton id="prompt-cancel"><btnopt>取消</btnopt></winbutton>\n                    </btncontainer>\n                </appcontentholder>`;
       const i = wm.createNewWindow("soundSchemePrompt", a.firstElementChild, {
         parent: e.id,
         skipIteratedPosition: !0,
@@ -138,9 +142,11 @@ export default (function () {
         wm.removeIcon(i));
       const l = wm._windows[i],
         d = l.querySelector("#scheme-name-input");
-      (d.focus(), d.select());
-      const c = (e) => {
-        (wm.closeWindow(i), s(e));
+      (d.value = o, d.focus(), d.select());
+      l.addEventListener("wm:windowClosed", () => s(null), { once: true });
+      const c = (value) => {
+        s(value);
+        wm.closeWindow(i);
       };
       ((l.querySelector("#prompt-ok").onclick = () => {
         const e = d.value.trim();
@@ -240,12 +246,163 @@ export default (function () {
       (n = JSON.parse(JSON.stringify(t))),
       d());
   }
+  function setupAudioPages(win) {
+    const audio = document.getElementById("sound_system");
+    const slider = win.querySelector("#system-volume");
+    const mute = win.querySelector("#mute-system");
+    const syncVolume = () => {
+      slider.value = Math.round(audio.volume * 100);
+      mute.checked = audio.muted;
+    };
+    if (audio) {
+      syncVolume();
+      audio.addEventListener("volumechange", syncVolume);
+      slider.oninput = () => {
+        audio.volume = Number(slider.value) / 100;
+        if (audio.volume > 0) audio.muted = false;
+      };
+      slider.onchange = () => shell.playSystemSound("ding");
+      mute.onchange = () => { audio.muted = mute.checked; };
+    } else {
+      mute.disabled = slider.disabled = true;
+    }
+    win.addEventListener("wm:windowClosed", () => {
+      audio?.removeEventListener("volumechange", syncVolume);
+      win.querySelector("#sound-preview-player")?.pause();
+    }, { once: true });
+    win.querySelector("#volume-control").onclick = async () => (await apps.load("sndvol32"))?.start();
+
+    // 设备由宿主浏览器管理；只读取已公开的名称，不申请录音权限，也不持久化设备信息。
+    async function showDevices() {
+      let devices = [];
+      try {
+        devices = await navigator.mediaDevices?.enumerateDevices() ?? [];
+      } catch { /* 无权限时仍可使用系统默认设备。 */ }
+      if (!win.isConnected) return;
+      const outputs = devices.filter(item => item.kind === "audiooutput" && item.label);
+      const inputs = devices.filter(item => item.kind === "audioinput" && item.label);
+      for (const label of win.querySelectorAll("[data-device-type]")) {
+        const entries = label.dataset.deviceType === "audioinput" ? inputs : outputs;
+        label.textContent = entries.find(item => item.deviceId === "default")?.label || "由浏览器管理";
+      }
+      const list = win.querySelector("#audio-devices");
+      list.replaceChildren();
+      for (const item of [...outputs, ...inputs]) {
+        const row = document.createElement("li");
+        row.textContent = (item.kind === "audiooutput" ? "播放：" : "录音：") + item.label;
+        list.appendChild(row);
+      }
+      if (!list.childElementCount) list.textContent = "浏览器未提供可显示的音频设备名称。";
+    }
+    for (const key of ["audio", "voice", "hardware"]) {
+      win.querySelector("tabholder #" + key).addEventListener("click", showDevices);
+    }
+  }
   return {
     _template: null,
     setup: async function () {
       ((this._template = document.createElement("template")),
         (this._template.innerHTML =
-          '\n        <appcontentholder class="soundprops-cpl">\n            <style>\n                .soundprops-cpl .program-events-list { border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); height: 140px; overflow-y: auto; padding: 3px; }\n                .soundprops-cpl .program-events-list ul { list-style: none; padding: 0; margin: 0; }\n                .soundprops-cpl .program-events-list li { display: flex; align-items: center; padding: 1px 3px; cursor: var(--xp-cursor-default, default); }\n                .soundprops-cpl .program-events-list li.group { font-weight: bold; }\n                .soundprops-cpl .program-events-list li.event { padding-left: 20px; }\n                .soundprops-cpl .program-events-list li.selected { background-color: var(--selected-bg, #316AC5); color: var(--selected-text, white); }\n                .soundprops-cpl .program-events-list li img { width: 16px; height: 16px; margin-right: 5px; }\n                .soundprops-cpl .sound-preview-area { display: flex; align-items: center; gap: 5px; }\n                .soundprops-cpl #play-sound-btn { font-family: \'Webdings\', \'Segoe UI Symbol\'; font-size: 16px; width: 30px; height: 21px; padding: 0; }\n            </style>\n            <tab_ui class="nomargin">\n                <tabholder>\n                    <ul class="tabs">\n                        <li id="volume" class="disabled">音量</li>\n                        <li id="sounds" class="selected">声音</li>\n                        <li id="audio" class="disabled">音频</li>\n                        <li id="voice" class="disabled">语声</li>\n                        <li id="hardware" class="disabled">硬件</li>\n                    </ul>\n                </tabholder>\n                <tabcontent id="tab_sounds" class="selected">\n                    <p>声音方案是应用于 Windows 和程序事件的一组声音。您可以选择现有的方案，也可以保存您修改过的方案。</p>\n                    <div style="margin-bottom: 10px;">\n                        <label for="sound-scheme-select">声音方案：</label><br>\n                        <div style="display:flex; gap: 5px;">\n                            <select id="sound-scheme-select" style="flex-grow:1; height:21px;"></select>\n                            <winbutton id="save-scheme-btn" class="disabled"><btnopt>另存为...</btnopt></winbutton>\n                            <winbutton id="delete-scheme-btn" class="disabled"><btnopt>删除</btnopt></winbutton>\n                        </div>\n                    </div>\n                    <p>要更改声音，请单击以下列表中的程序事件，然后选择要应用的声音。您可以将更改另存为新的声音方案。</p>\n                    <label>程序事件：</label>\n                    <div class="program-events-list" id="program-events-list-container">\n                        <ul>\n                            <li class="group"><img src="res/icons/defaultapp.png">Windows</li>\n                        </ul>\n                    </div>\n                    <div class="sound-assignment-area" style="margin-top: 10px;">\n                        <label for="sounds-dropdown">声音：</label>\n                        <div class="sound-preview-area">\n                            <select id="sounds-dropdown" style="flex-grow:1; height:21px;"></select>\n                            <button id="play-sound-btn" title="播放声音" disabled>4</button> \n                            <winbutton id="browse-sound-btn"><btnopt>浏览...</btnopt></winbutton>\n                        </div>\n                    </div>\n                    <audio id="sound-preview-player" style="display:none;"></audio>\n                </tabcontent>\n            </tab_ui>\n            <btncontainer class="right">\n                <winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="cancel"><btnopt>取消</btnopt></winbutton>\n                <winbutton id="apply" class="disabled"><btnopt>应用</btnopt></winbutton>\n            </btncontainer>\n        </appcontentholder>\n    '));
+          `
+        <appcontentholder class="soundprops-cpl">
+            <style>
+                .soundprops-cpl .program-events-list { border: 1px solid var(--input-border-color, #7F9DB9); background-color: var(--input-bg, white); height: 140px; overflow-y: auto; padding: 3px; }
+                .soundprops-cpl .program-events-list ul { list-style: none; padding: 0; margin: 0; }
+                .soundprops-cpl .program-events-list li { display: flex; align-items: center; padding: 1px 3px; cursor: var(--xp-cursor-default, default); }
+                .soundprops-cpl .program-events-list li.group { font-weight: bold; }
+                .soundprops-cpl .program-events-list li.event { padding-left: 20px; }
+                .soundprops-cpl .program-events-list li.selected { background-color: var(--selected-bg, #316AC5); color: var(--selected-text, white); }
+                .soundprops-cpl .program-events-list li img { width: 16px; height: 16px; margin-right: 5px; }
+                .soundprops-cpl .sound-preview-area { display: flex; align-items: center; gap: 5px; }
+                .soundprops-cpl #play-sound-btn { font-size: 12px; width: 30px; height: 21px; padding: 0; }
+                .soundprops-cpl grouper { margin-top: 18px; }
+                .soundprops-cpl [data-device-type] { overflow-wrap:anywhere; }
+                .soundprops-cpl #audio-devices { padding:4px; list-style:none; background:var(--contentColor); color:var(--contentText); border:1px solid #7f9db9; min-height:130px; max-height:190px; overflow:auto; }
+                .soundprops-cpl #audio-devices li { padding: 3px 2px; overflow-wrap:anywhere; }
+            </style>
+            <tab_ui class="nomargin">
+                <tabholder>
+                    <ul class="tabs">
+                        <li id="volume">音量</li>
+                        <li id="sounds" class="selected">声音</li>
+                        <li id="audio">音频</li>
+                        <li id="voice">语声</li>
+                        <li id="hardware">硬件</li>
+                    </ul>
+                </tabholder>
+                <tabcontent id="tab_volume">
+                    <grouper>
+                        <grouperHeading>设备音量</grouperHeading>
+                        <p><label for="system-volume">系统声音：</label></p>
+                        <input type="range" id="system-volume" class="xp-range" min="0" max="100">
+                        <div style="display:flex; justify-content:space-between"><span>低</span><span>高</span></div>
+                        <p><label><input type="checkbox" id="mute-system" class="xp-check"> 静音</label></p>
+                        <winbutton id="volume-control"><btnopt>高级...</btnopt></winbutton>
+                    </grouper>
+                    <p>音量更改立即生效，和任务栏中的音量控制同步。</p>
+                </tabcontent>
+                <tabcontent id="tab_audio">
+                    <grouper>
+                        <grouperHeading>声音播放</grouperHeading>
+                        <p>默认设备：</p><p data-device-type="audiooutput"></p>
+                    </grouper>
+                    <grouper>
+                        <grouperHeading>录音</grouperHeading>
+                        <p>默认设备：</p><p data-device-type="audioinput"></p>
+                    </grouper>
+                    <p>要更换默认音频设备，请在计算机的声音设置中操作。</p>
+                </tabcontent>
+                <tabcontent id="tab_voice">
+                    <grouper>
+                        <grouperHeading>语声播放</grouperHeading>
+                        <p>默认设备：<span data-device-type="audiooutput"></span></p>
+                    </grouper>
+                    <grouper>
+                        <grouperHeading>语声录制</grouperHeading>
+                        <p>默认设备：<span data-device-type="audioinput"></span></p>
+                        <p>麦克风权限由浏览器管理。查看此页不会启动录音。</p>
+                    </grouper>
+                </tabcontent>
+                <tabcontent id="tab_hardware">
+                    <p>声音和音频设备：</p>
+                    <ul id="audio-devices"></ul>
+                    <p>此处只列出浏览器允许显示的设备。驱动程序由操作系统管理。</p>
+                </tabcontent>
+                <tabcontent id="tab_sounds" class="selected">
+                    <p>声音方案是应用于 Windows 和程序事件的一组声音。您可以选择现有的方案，也可以保存您修改过的方案。</p>
+                    <div style="margin-bottom: 10px;">
+                        <label for="sound-scheme-select">声音方案：</label><br>
+                        <div style="display:flex; gap: 5px;">
+                            <select id="sound-scheme-select" style="flex:1; min-width:0; height:21px;"></select>
+                            <winbutton id="save-scheme-btn" class="disabled"><btnopt>另存为...</btnopt></winbutton>
+                            <winbutton id="delete-scheme-btn" class="disabled"><btnopt>删除</btnopt></winbutton>
+                        </div>
+                    </div>
+                    <p>要更改声音，请单击以下列表中的程序事件，然后选择要应用的声音。您可以将更改另存为新的声音方案。</p>
+                    <label>程序事件：</label>
+                    <div class="program-events-list" id="program-events-list-container">
+                        <ul>
+                            <li class="group"><img src="res/icons/defaultapp.png">Windows</li>
+                        </ul>
+                    </div>
+                    <div class="sound-assignment-area" style="margin-top: 10px;">
+                        <label for="sounds-dropdown">声音：</label>
+                        <div class="sound-preview-area">
+                            <select id="sounds-dropdown" style="flex:1; min-width:0; height:21px;"></select>
+                            <button id="play-sound-btn" title="播放声音" disabled>▶</button>
+                            <winbutton id="browse-sound-btn"><btnopt>浏览...</btnopt></winbutton>
+                        </div>
+                    </div>
+                    <audio id="sound-preview-player" style="display:none;"></audio>
+                </tabcontent>
+            </tab_ui>
+            <btncontainer class="right">
+                <winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton>
+                <winbutton id="cancel"><btnopt>取消</btnopt></winbutton>
+                <winbutton id="apply" class="disabled"><btnopt>应用</btnopt></winbutton>
+            </btncontainer>
+        </appcontentholder>
+    `));
     },
     start: function () {
       var c = this._template.content.firstElementChild.cloneNode(!0),
@@ -256,7 +413,8 @@ export default (function () {
         wm.setCaption(r, "声音和音频设备 属性"),
         wm.setSize(r, 395, 460),
         wm.setDialog(r),
-        wm.setupTabs(r),
+        setupDisplaySelectors(e),
+        setupAudioPages(e),
         shell._currentUser
           ? ((async function () {
               const c = a();
@@ -264,7 +422,7 @@ export default (function () {
               const r = JSON.parse(localStorage.getItem(c.schemes) || "{}"),
                 p = localStorage.getItem(c.activeScheme) || "Windows Default";
               ((n = {
-                activeSchemeName: p,
+                activeSchemeName: Object.hasOwn(r, p) ? p : "Windows Default",
                 schemes: { ...r, "Windows Default": s },
               }),
                 (t = JSON.parse(JSON.stringify(n))),
