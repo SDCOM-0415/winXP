@@ -1741,9 +1741,10 @@ export class Explorer {
                     disabled: ![...container.querySelectorAll("fsicon.selected")].some(icon => this._canRecycle(icon)) },
                 { label: "重命名", disabled: true }
             ]
-        } else if (r && r.pwd === "" && l) {
-            // “我的电脑”的入口不能像真实文件那样剪切、删除或重命名。
-            m = [{ label: "打开", default: true, action: i.ondblclick },
+        } else if (l && (t === "MY_COMPUTER_VIRTUAL" || r?.pwd === "")) {
+            // 桌面的“我的电脑”不是 VFS 文件，打开时与双击一样进入虚拟根目录。
+            const open = t === "MY_COMPUTER_VIRTUAL" ? () => this.open("") : i.ondblclick;
+            m = [{ label: "打开", default: true, action: open },
                  { type: "divider" },
                  { label: "属性", action: () => this._showProperties(t) }]
         } else if (d) m = [{
