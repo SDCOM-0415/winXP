@@ -158,6 +158,37 @@ app appcontents .iexplore appnavigation.iexplorenav ul.navbuttons li {
     padding: 9px 3px 12px 0
 }
 
+app .app-options tab_ui.nomargin {
+    margin-bottom: 8px;
+    height: auto
+}
+
+app .app-options tab_ui tabcontent {
+    height: auto
+}
+
+app .app-options form ul {
+    padding: 0;
+    margin: 0
+}
+
+app .app-options .home-address {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0
+}
+
+app .app-options .home-address input {
+    flex: 1;
+    min-width: 0
+}
+
+app .app-options [role=alert] {
+    color: #a00;
+    margin-bottom: 6px
+}
+
 app .ie-compatibility {
     padding: 5px;
     line-height: 1.5
@@ -174,6 +205,7 @@ app .ie-compatibility hr {
 }
 
 /* 由主题的 wincheckbox 绘制外观，保留原输入控件的键盘操作。 */
+app .app-options form li label input[type=checkbox],
 app .ie-compatibility input[type=checkbox] {
     visibility: visible;
     opacity: 0;
@@ -181,10 +213,12 @@ app .ie-compatibility input[type=checkbox] {
     margin: 0
 }
 
+app .app-options input:focus-visible ~ span,
 app .ie-compatibility input:focus-visible ~ span {
     outline: 1px dotted currentColor
 }
 
+app .app-options winbutton:focus-visible,
 winbutton.ie-notice-ok:focus {
     outline: 1px dotted currentColor;
     outline-offset: -4px

@@ -1,6 +1,21 @@
+import { openAppOptions } from "../appOptions.js?v=3.2.48";
+
 export default (function() {
     const searchEndpoint = "https://so.qq.com/isearch?query=",
         n = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/;
+    const defaultHome = "https://www.qooqle.com";
+    function validHomepage(value) {
+        const address = (value || "").trim();
+        if (/^about:blank$/i.test(address)) return "about:blank";
+        if (/^about:home$/i.test(address)) return defaultHome;
+        try {
+            const url = new URL(address);
+            if (/^https?:$/.test(url.protocol) && !url.username && !url.password && url.origin !== location.origin) {
+                return url.href;
+            }
+        } catch {}
+        return null;
+    }
     // 只有本地构造的元宝搜索拥有真实来源；用单独的文档策略限制其重定向，
     // 避免给普通网页、虚拟磁盘或跳回本站的内容同时开放脚本和同源能力。
     function searchHost(url) {
@@ -25,7 +40,7 @@ export default (function() {
     return {
         _template: null,
         async setup() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="iexplore">\n            <appnavigation class="rich">\n                <ul class="appmenus">\n                    <li>文件(F)\n                        <ul class="submenu">\n                            <li data-action="new-window">新建窗口(N)</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">关闭(C)</li>\n                        </ul>\n                    </li>\n                    <li>编辑(E)</li><li>查看(V)</li><li>收藏(A)</li><li>工具(T)</li>\n                    <li>帮助(H)\n                        <ul class="submenu">\n                            <li data-action="contents">内容和索引(H)</li>\n                            <li data-action="tip">每日提示(T)</li>\n                            <li data-action="netscape">适用于 Netscape 用户(N)</li>\n                            <li class="divider"></li>\n                            <li data-action="support">联机支持(S)</li>\n                            <li data-action="feedback">发送反馈(F)</li>\n                            <li class="divider"></li>\n                            <li data-action="about">关于 Internet Explorer(A)</li>\n                        </ul>\n                    </li>\n                </ul>\n                <navflag></navflag>\n                <ul class="navbuttons">\n                    <li name="go-previous" title="后退" disabled><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                    <li name="go-next" title="前进" disabled><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                    <li name="stopload" title="停止" disabled><img src="res/ui/nav/stop.png"></li>\n                    <li name="reload" title="刷新"><img src="res/ui/nav/refresh.png"></li>\n                    <li name="home" title="主页"><img src="res/ui/nav/home.png"></li>\n                    <li class="divider"></li>\n                    <li title="搜索"><img src="res/ui/nav/search.png">搜索</li>\n                    <li title="收藏夹"><img src="res/ui/nav/favorites.png">收藏夹</li>\n                    <li name="history" title="历史记录"><img src="res/ui/nav/up.png"></li>\n                </ul>\n                <ul class="addressbar">\n                    <li>地址(D)</li>\n                    <li><img src="res/icons/tray/webpage.png"><input type="text" id="addressBar" name="addressBar" placeholder="搜索或输入网址" style="width: calc(100% - 128px);"></li>\n                    <li name="go-button" title="转到" style="cursor: url(\'/res/ui/cursors/link.png\') 4 0, url(\'/res/ui/cursors/link.cur\'), pointer;"><img src="res/ui/nav/go.png">转到</li>\n                </ul>\n            </appnavigation>\n            <div id="webview-container" style="width: 100%; height: 100%; position: relative; border-top: 1px solid var(--border-dark); border-left: 1px solid var(--border-dark); box-shadow: inset 1px 1px var(--border-light);">\n            </div>\n            <statusbar id="ie-statusbar">\n                <div class="statusbar-panel status-icon"><img src="res/icons/tray/webpage.png"></div>\n                <div class="statusbar-panel status-text">完成</div>\n                <div class="statusbar-panel status-progress-container" style="display: none; padding: 2px 5px; flex-grow: 1; align-items: center;">\n                    <progress value="0" max="100"></progress>\n                </div>\n                <div class="statusbar-panel status-zone">\n                    <img src="res/icons/tray/world.png">\n                    <span>Internet</span>\n                </div>\n                <div class="grabber"></div>\n            </statusbar>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="iexplore">\n            <appnavigation class="rich">\n                <ul class="appmenus">\n                    <li>文件(F)\n                        <ul class="submenu">\n                            <li data-action="new-window">新建窗口(N)</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">关闭(C)</li>\n                        </ul>\n                    </li>\n                    <li>编辑(E)</li><li>查看(V)</li><li>收藏(A)</li><li>工具(T)<ul class="submenu"><li data-action="internet-options">Internet 选项(O)...</li></ul></li>\n                    <li>帮助(H)\n                        <ul class="submenu">\n                            <li data-action="contents">内容和索引(H)</li>\n                            <li data-action="tip">每日提示(T)</li>\n                            <li data-action="netscape">适用于 Netscape 用户(N)</li>\n                            <li class="divider"></li>\n                            <li data-action="support">联机支持(S)</li>\n                            <li data-action="feedback">发送反馈(F)</li>\n                            <li class="divider"></li>\n                            <li data-action="about">关于 Internet Explorer(A)</li>\n                        </ul>\n                    </li>\n                </ul>\n                <navflag></navflag>\n                <ul class="navbuttons">\n                    <li name="go-previous" title="后退" disabled><img src="res/ui/nav/back.png">后退 <pointer>▼</pointer></li>\n                    <li name="go-next" title="前进" disabled><img src="res/ui/nav/forward.png"> <pointer>▼</pointer></li>\n                    <li name="stopload" title="停止" disabled><img src="res/ui/nav/stop.png"></li>\n                    <li name="reload" title="刷新"><img src="res/ui/nav/refresh.png"></li>\n                    <li name="home" title="主页"><img src="res/ui/nav/home.png"></li>\n                    <li class="divider"></li>\n                    <li title="搜索"><img src="res/ui/nav/search.png">搜索</li>\n                    <li title="收藏夹"><img src="res/ui/nav/favorites.png">收藏夹</li>\n                    <li name="history" title="历史记录"><img src="res/ui/nav/up.png"></li>\n                </ul>\n                <ul class="addressbar">\n                    <li>地址(D)</li>\n                    <li><img src="res/icons/tray/webpage.png"><input type="text" id="addressBar" name="addressBar" placeholder="搜索或输入网址" style="width: calc(100% - 128px);"></li>\n                    <li name="go-button" title="转到" style="cursor: url(\'/res/ui/cursors/link.png\') 4 0, url(\'/res/ui/cursors/link.cur\'), pointer;"><img src="res/ui/nav/go.png">转到</li>\n                </ul>\n            </appnavigation>\n            <div id="webview-container" style="width: 100%; height: 100%; position: relative; border-top: 1px solid var(--border-dark); border-left: 1px solid var(--border-dark); box-shadow: inset 1px 1px var(--border-light);">\n            </div>\n            <statusbar id="ie-statusbar">\n                <div class="statusbar-panel status-icon"><img src="res/icons/tray/webpage.png"></div>\n                <div class="statusbar-panel status-text">完成</div>\n                <div class="statusbar-panel status-progress-container" style="display: none; padding: 2px 5px; flex-grow: 1; align-items: center;">\n                    <progress value="0" max="100"></progress>\n                </div>\n                <div class="statusbar-panel status-zone">\n                    <img src="res/icons/tray/world.png">\n                    <span>Internet</span>\n                </div>\n                <div class="grabber"></div>\n            </statusbar>\n        </appcontentholder>\n    '
         },
         async start({
             filePath: t = null,
@@ -194,12 +209,67 @@ export default (function() {
                     if (url.origin === location.origin) return P(url.href, address);
                     return P(url.href, address, "web");
                 };
+            const homeKey = `user_${shell._currentUser}.ieHome`;
+            const homepage = () => validHomepage(localStorage.getItem(homeKey)) || defaultHome;
+            s.querySelector('[data-action="internet-options"]').onclick = () => openAppOptions(a, {
+                title: "Internet 选项",
+                content: `
+                    <grouper>
+                        <grouperHeading>主页</grouperHeading>
+                        <div>可以更改用作主页的网页。</div>
+                        <label class="home-address">地址(R): <input type="text" name="homepage"></label>
+                        <div role="alert" hidden>请使用 http://、https:// 网址或 about:blank。</div>
+                        <div style="text-align:right">
+                            <winbutton data-page="current"><btnopt>使用当前页(C)</btnopt></winbutton>
+                            <winbutton data-page="default"><btnopt>使用默认页(D)</btnopt></winbutton>
+                            <winbutton data-page="blank"><btnopt>使用空白页(B)</btnopt></winbutton>
+                        </div>
+                    </grouper>
+                    <grouper>
+                        <grouperHeading>浏览</grouperHeading>
+                        <form><ul><li><label><input type="checkbox" name="showNotice"><span>启动时显示网页兼容性提示</span></label></li></ul></form>
+                    </grouper>`,
+                init(holder, change) {
+                    const home = holder.querySelector('[name="homepage"]');
+                    home.value = homepage();
+                    home.oninput = () => holder.querySelector('[role="alert"]').hidden = true;
+                    holder.querySelector('[name="showNotice"]').checked = localStorage.getItem("hideXFrameNotice") !== "true";
+                    const pages = { current: validHomepage($[z]?.displayUrl), default: defaultHome, blank: "about:blank" };
+                    for (const button of holder.querySelectorAll("[data-page]")) {
+                        const url = pages[button.dataset.page];
+                        if (!url) {
+                            button.classList.add("disabled");
+                            button.tabIndex = -1;
+                            button.setAttribute("aria-disabled", "true");
+                            continue;
+                        }
+                        button.onclick = () => {
+                            home.value = url;
+                            home.oninput();
+                            change();
+                        };
+                    }
+                },
+                save(holder) {
+                    const home = holder.querySelector('[name="homepage"]');
+                    const url = validHomepage(home.value);
+                    if (!url) {
+                        holder.querySelector('[role="alert"]').hidden = false;
+                        home.focus();
+                        home.select();
+                        return false;
+                    }
+                    localStorage.setItem(homeKey, url);
+                    localStorage.setItem("hideXFrameNotice", String(!holder.querySelector('[name="showNotice"]').checked));
+                    return true;
+                }
+            });
             wm.setIcon(a, "iexplore.png"), wm.setCaption(a, "Internet Explorer"), wm.setSize(a, i.windowWidth || 800, i.windowHeight || 600), wm.setIFrameApp(a), q.onclick = () => B(f.value), f.onkeydown = e => {
                 if (e.key === "Enter" && !e.isComposing) {
                     e.preventDefault();
                     B(f.value);
                 }
-            }, x.onclick = k.onclick = () => B("about:home"), I.onclick = () => {
+            }, x.onclick = () => B(homepage()), k.onclick = () => B("about:home"), I.onclick = () => {
                 apps.load("tbd").then(e => {
                     e && e.start()
                 })
@@ -250,7 +320,7 @@ export default (function() {
                     dialogTitle: "Internet Explorer",
                     appIconPath: "iexplore.png",
                     headerIconPath: "res/icons/iexplore.png"
-                })), T(!0), B(o || t || "about:home"),
+                })), T(!0), B(o || t || homepage()),
                 function() {
                     if ("true" === localStorage.getItem("hideXFrameNotice")) return;
                     const noticeId = dialogHandler.spawnDialog({
