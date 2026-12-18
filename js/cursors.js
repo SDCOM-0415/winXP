@@ -30,6 +30,31 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
+    // WebKit 若发现光标图像越过可视区，会跳过这个候选；即使是 17×24
+    // 的 XP 箭头，也无法覆盖任务栏底部。只在原图放不下时尝试向内
+    // 的镜像，热点随箭头尖端翻转。仍然使用原生 cursor，不接管鼠标事件。
+    const taskbarArrow = new Image();
+    let edgeArrows = "";
+    taskbarArrow.onload = () => {
+        const width = taskbarArrow.naturalWidth, height = taskbarArrow.naturalHeight;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const variants = [];
+        for (const [flipX, flipY] of [[false, true], [true, false], [true, true]]) {
+            ctx.setTransform(flipX ? -1 : 1, 0, 0, flipY ? -1 : 1, flipX ? width : 0, flipY ? height : 0);
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(taskbarArrow, 0, 0);
+            variants.push(`url("${canvas.toDataURL()}") ${flipX ? width - 1 : 0} ${flipY ? height - 1 : 0}`);
+        }
+        edgeArrows = ", " + variants.join(", ");
+        const style = document.getElementById("cursor-scheme-style");
+        if (style && current === "xp") style.textContent = cssForScheme(current);
+    };
+    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.47";
+
     function cssForScheme(scheme, embedded = false) {
         if (!Object.hasOwn(schemes, scheme)) scheme = "xp";
         const scale = schemes[scheme].size / 24;
@@ -47,10 +72,10 @@
         if (!embedded) {
             // XP 原图仅裁去右、下透明边，热点仍为 (0, 0)；矢量箭头尖端相对裁剪框为 (1, 1)。
             const arrow = scheme === "xp"
-                ? `url("${base}taskbar.png?v=3.2.47") 0 0`
+                ? `url("${taskbarArrow.src}") 0 0${edgeArrows}`
                 : `${svgCursor("taskbar", scheme)} 1 1`;
             vars += `
-taskbar, taskbar * { cursor: ${arrow}, var(--xp-cursor-default); }`;
+scene_shell > taskbar, scene_shell > taskbar * { cursor: ${arrow}, var(--xp-cursor-default) !important; }`;
             if (scheme === "xp") return vars;
         }
 
