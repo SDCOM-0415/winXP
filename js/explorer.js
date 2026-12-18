@@ -629,13 +629,17 @@ export class Explorer {
             event.preventDefault();
             return this._moveSelection(container, event)
         }
-        if (event.shiftKey || event.repeat || !event.target.matches("fsicon.selected")) return;
-        const icon = event.target;
-        if (event.key === "F2" && this._selectionPaths(container, true).length === 1) {
+        if (event.shiftKey || event.repeat) return;
+        const focused = event.target.matches("fsicon.selected");
+        if (event.key === "F2" && focused && this._selectionPaths(container, true).length === 1) {
             event.preventDefault();
-            return this._initiateRename(icon, icon.dataset.filePath, !owner)
+            return this._initiateRename(event.target, event.target.dataset.filePath, !owner)
         }
         if (wm.isDeleteKey(event)) {
+            // 收起文件菜单后焦点可能退回 body 或列表。仅当前回收站窗口可沿用其可见选区；
+            // 其他窗口、桌面、编辑框和菜单仍遵循原焦点限制，永久删除仍须确认。
+            if (!focused && !(owner?._isRecycleBin() && (event.target === document.body || event.target === container)
+                && container.querySelector("fsicon.selected"))) return;
             event.preventDefault();
             await this._handleDelete(container, owner)
         }
