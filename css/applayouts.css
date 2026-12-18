@@ -297,6 +297,66 @@ app.ss3dtext-settings select {
     display: none
 }
 
+/* 这些表单保留原生输入的键盘和标签行为，只替换控件外观。 */
+app :is(input[type=checkbox].xp-check, input[type=radio].xp-radio) {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    visibility: visible;
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    margin: 0 4px 0 0;
+    vertical-align: -2px;
+    border: 1px solid #1c5180;
+    border-radius: 0;
+    background: linear-gradient(135deg, #e0e3db, #fff 65%);
+    color: #21a121;
+}
+app input[type=radio].xp-radio { border-radius: 50%; }
+app :is(.xp-check, .xp-radio):hover:not(:disabled) {
+    box-shadow: inset 0 0 0 2px #f9bc58;
+}
+app :is(.xp-check, .xp-radio):focus-visible,
+app input[type=range].xp-range:focus-visible {
+    outline: 1px dotted var(--bodyText);
+    outline-offset: 2px;
+}
+app :is(input.xp-check, input.xp-radio):checked::before {
+    content: "";
+    display: block;
+    background-color: currentColor;
+}
+app input.xp-check:checked::before {
+    width: 9px;
+    height: 8px;
+    clip-path: polygon(0 52%, 20% 32%, 40% 61%, 85% 5%, 100% 23%, 39% 100%);
+}
+app input.xp-radio:checked::before { width: 5px; height: 5px; border-radius: 50%; }
+body.classic app :is(input.xp-check, input.xp-radio) {
+    border-color: var(--3dDarkShade) var(--3dHighlight) var(--3dHighlight) var(--3dDarkShade);
+    background: var(--contentColor);
+    box-shadow: var(--insetBSLowerDark);
+    color: var(--contentText);
+}
+app :is(input.xp-check, input.xp-radio):disabled {
+    border-color: var(--3dLightShade);
+    background: var(--mainColor);
+    color: var(--inactiveBodyText);
+}
+app input[type=range].xp-range {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+}
+@media (forced-colors: active) {
+    app :is(input[type=checkbox].xp-check, input[type=radio].xp-radio) {
+        appearance: auto;
+    }
+    app :is(input.xp-check, input.xp-radio):checked::before { content: none; }
+}
+
 app combobox.desk-combo {
     display: inline-flex;
     box-sizing: border-box;
