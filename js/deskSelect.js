@@ -10,30 +10,42 @@ const names = {
   selectColorDepth: "颜色质量",
 };
 
-export function setupDisplaySelectors(win) {
-  win.querySelectorAll("select").forEach((select, index) => {
+const decorated = new WeakSet();
+let nextListbox = 0;
+
+export function setupDisplaySelectors(win, scope = win) {
+  const cleanups = [];
+  scope.querySelectorAll("select").forEach(select => {
+    if (decorated.has(select) || select.multiple || select.size > 1) return;
+    decorated.add(select);
+    const lifetime = new AbortController();
+    const wasHidden = select.hidden;
+    const wasAriaHidden = select.getAttribute("aria-hidden");
     const combo = document.createElement("combobox");
     const value = document.createElement("bdi");
     const list = document.createElement("div");
     const label = select.labels[0];
-    const name = names[select.id || select.name] || label?.textContent.replace(/[:：]\s*$/, "");
+    const name = select.getAttribute("aria-label") || names[select.id || select.name]
+      || label?.textContent.trim().replace(/[:：]\s*$/, "") || select.title || "选项";
     combo.className = "desk-combo";
     combo.style.cssText = select.style.cssText;
     combo.setAttribute("role", "combobox");
     combo.setAttribute("aria-label", name);
     combo.setAttribute("aria-expanded", "false");
     combo.append(value);
-    list.id = win.id + "-options-" + index;
+    list.id = `xp-listbox-${++nextListbox}`;
     list.className = "desk-options";
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", name);
     list.hidden = true;
     combo.setAttribute("aria-controls", list.id);
     select.hidden = true;
+    select.setAttribute("aria-hidden", "true");
     select.after(combo);
     win.append(list); // 不受 tabcontent 滚动区裁切，随所属窗口销毁。
 
     let active, listeners;
+    const optionDisabled = option => !option || option.disabled || !!option.closest("optgroup[disabled]");
     function close() {
       listeners?.abort();
       list.hidden = true;
@@ -47,7 +59,7 @@ export function setupDisplaySelectors(win) {
       value.textContent = select.selectedOptions[0]?.label || "";
     }
     function commit(i) {
-      if (!select.options[i] || select.options[i].disabled || select.disabled) return;
+      if (optionDisabled(select.options[i]) || select.disabled) return;
       close();
       if (i === select.selectedIndex) return;
       select.selectedIndex = i;
@@ -56,7 +68,7 @@ export function setupDisplaySelectors(win) {
     }
     function highlight(i) {
       const item = list.children[i];
-      if (!item || select.options[i].disabled) return;
+      if (!item || optionDisabled(select.options[i])) return;
       list.children[active]?.classList.remove("active");
       active = i;
       item.classList.add("active");
@@ -66,7 +78,7 @@ export function setupDisplaySelectors(win) {
         list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
     }
     function open() {
-      if (select.disabled || !select.length) return;
+      if (select.disabled || !select.length || !combo.offsetWidth) return;
       combo.focus({ preventScroll: true });
       list.replaceChildren();
       for (const option of select.options) {
@@ -74,7 +86,7 @@ export function setupDisplaySelectors(win) {
         item.id = list.id + "-" + option.index;
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", String(option.selected));
-        item.setAttribute("aria-disabled", String(option.disabled));
+        item.setAttribute("aria-disabled", String(optionDisabled(option)));
         item.textContent = option.label;
         item.onmousemove = () => highlight(option.index);
         item.onclick = () => commit(option.index);
@@ -84,15 +96,17 @@ export function setupDisplaySelectors(win) {
       list.hidden = false;
       // 屏幕坐标含桌面缩放；列表相对于所属窗口定位，空间不足则向上展开。
       const rect = combo.getBoundingClientRect();
-      const scale = rect.width / combo.offsetWidth;
+      const scale = rect.width / combo.offsetWidth || 1;
       Object.assign(list.style, { top: "0", left: "0", width: combo.offsetWidth + "px", maxHeight: "" });
       const origin = list.getBoundingClientRect();
-      const below = (wm._desktop.querySelector("taskbar")?.getBoundingClientRect().top ?? innerHeight) - rect.bottom;
+      const below = (window.wm?._desktop?.querySelector("taskbar")?.getBoundingClientRect().top ?? innerHeight) - rect.bottom;
       const above = below < origin.height && rect.top > below;
-      list.style.maxHeight = Math.min(216, (above ? rect.top : below) / scale) + "px";
+      list.style.maxHeight = Math.max(22, Math.min(216, (above ? rect.top : below) / scale)) + "px";
       list.style.left = (rect.left - origin.left) / scale + "px";
       list.style.top = ((above ? rect.top - list.getBoundingClientRect().height : rect.bottom) - origin.top) / scale + "px";
-      highlight(select.selectedIndex);
+      active = -1;
+      const firstEnabled = Array.from(select.options).findIndex(option => !optionDisabled(option));
+      highlight(optionDisabled(select.options[select.selectedIndex]) ? firstEnabled : select.selectedIndex);
 
       listeners = new AbortController();
       const { signal } = listeners;
@@ -125,18 +139,38 @@ export function setupDisplaySelectors(win) {
       }
       const step = key === "ArrowUp" || key === "End" ? -1 : 1;
       let i = list.hidden ? select.selectedIndex : active;
+      if (i === -1 && step < 0) i = select.length;
       if (key === "Home") i = -1;
       if (key === "End") i = select.length;
-      do { i += step; } while (select.options[i]?.disabled);
+      do { i += step; } while (select.options[i] && optionDisabled(select.options[i]));
       if (list.hidden) commit(i);
       else highlight(i);
     };
-    if (label) label.onclick = () => combo.focus();
+    if (label) label.addEventListener("click", event => {
+      if (select.disabled) return;
+      event.preventDefault();
+      combo.focus();
+    }, { signal: lifetime.signal });
     // 主题切换会重建「窗口和按钮」及「色彩方案」的选项。
     const observer = new MutationObserver(sync);
-    observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "selected"] });
-    win.addEventListener("wm:windowClosed", () => { close(); observer.disconnect(); }, { once: true });
-    select.addEventListener("change", sync);
+    observer.observe(select, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["disabled", "selected", "label"] });
+    function dispose() {
+      if (lifetime.signal.aborted) return;
+      lifetime.abort();
+      close();
+      observer.disconnect();
+      list.remove();
+      combo.remove();
+      decorated.delete(select);
+      select.hidden = wasHidden;
+      if (wasAriaHidden === null) select.removeAttribute("aria-hidden");
+      else select.setAttribute("aria-hidden", wasAriaHidden);
+    }
+    win.addEventListener("wm:windowClosed", dispose, { once: true, signal: lifetime.signal });
+    select.addEventListener("input", sync, { signal: lifetime.signal });
+    select.addEventListener("change", sync, { signal: lifetime.signal });
+    cleanups.push(dispose);
     sync();
   });
+  return () => cleanups.forEach(dispose => dispose());
 }
