@@ -209,6 +209,8 @@ export class Shell {
         await Promise.all(["我的文档", "Desktop", "Start Menu"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
         await Promise.all(["我的文档/图片收藏", "我的文档/我的音乐", "我的文档/我的视频", "Start Menu/Programs"].map(dir => dm.mkdir(`${profile}/${dir}`).catch(() => {})));
         const docs = `${profile}/我的文档`;
+        const pictures = `${docs}/图片收藏`;
+        const samples = `${base}/All Users/Shared Pictures/Sample Pictures`;
         const mediaDirs = new Map([["My Pictures", "图片收藏"], ["My Music", "我的音乐"], ["My Videos", "我的视频"]]);
         // 旧用户目录只在同盘迁移：同名文件夹递归合并，其余节点由 move 在一个事务内
         // 避让重名、写入目标并删除源。失败项留在原处，绝不递归删除未搬完的目录。
@@ -242,6 +244,8 @@ export class Shell {
             await Promise.all((await dm.list(from).catch(() => [])).map(item => {
                 const alias = item.type === "folder" && aliases?.get(item.name);
                 if (alias) return mergeDir(item.id, dm.join(to, alias));
+                // 旧英文模板中的图片快捷方式也走下面的一次性补种，避免登录时复活。
+                if (to === pictures && /^(Sample Pictures|Shared Pictures)\.lnk$/i.test(item.name)) return;
                 if (!existing.has(item.name)) return dm.copy(item.id, to).catch(() => {});
             }));
         };
@@ -351,7 +355,28 @@ export class Shell {
         };
         await reseed("C:/WINDOWS/system32/oobe/images/title.wma", "res/audio/title.mp3");
         for (const [name, file] of [["Blue Hills.jpg", "bluehills.jpg"], ["Sunset.jpg", "sunset.jpg"], ["Water Lilies.jpg", "waterlilies.jpg"], ["Winter.jpg", "winter.jpg"]]) {
-            await reseed(`C:/Documents and Settings/All Users/Shared Pictures/Sample Pictures/${name}`, `res/pictures/${file}`);
+            await reseed(`${samples}/${name}`, `res/pictures/${file}`);
+        }
+        // 旧档案先创建了空的“图片收藏”，模板合并会跳过同名目录。只补快捷方式，
+        // 不复制共享图片，也不覆盖已使用的目录或用户主动删除的入口。
+        const sampleKey = `user_${username}.samplePicturesShortcutSeeded331`;
+        if (!localStorage.getItem(sampleKey)) {
+            try {
+                if (!(await dm.list(pictures)).length) {
+                    const removed = (await dm.list(DiskManager.RECYCLE_BIN_PATH)).some(item => {
+                        const path = item.metadata?.originalPath;
+                        return path === docs || path === pictures || path?.startsWith(pictures + "/");
+                    });
+                    if (!removed) {
+                        if (!(await dm.list(samples)).some(item => item.type === "file" && /\.jpg$/i.test(item.name))) return;
+                        const link = `${pictures}/Sample Pictures.lnk`;
+                        if (!await dm.open(link)) await dm.writeFile(link, samples, { metadata: { icon: "folder.png" }, suppressEvents: true });
+                    }
+                }
+                localStorage.setItem(sampleKey, "true");
+            } catch (error) {
+                console.warn("示例图片快捷方式未能初始化。", error);
+            }
         }
     }
     createWindowManagerLinks(e, n, s) {

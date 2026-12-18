@@ -3096,6 +3096,11 @@ class ExplorerWindow {
                     const a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.3.0` : o.src;
                     setFileIcon(i.querySelector("img"), a), e.metadata && e.metadata.hidden && n && (i.style.opacity = "0.7");
                     let r = e.name;
+                    if (path.endsWith("/我的文档/图片收藏")) {
+                        const shared = `${DiskManager.USER_PROFILES_BASE_PATH}/All Users/Shared Pictures`;
+                        if (r === "Sample Pictures.lnk" && e.content === shared + "/Sample Pictures") r = "示例图片.lnk";
+                        if (r === "Shared Pictures.lnk" && e.content === shared) r = "共享图片.lnk";
+                    }
                     const d = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";
                     if ("file" === e.type && !s && this.explorer.icons[d]) {
                         const e = r.lastIndexOf(".");
