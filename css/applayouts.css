@@ -221,6 +221,7 @@ app .systemprops #tab_advanced.selected {
 app .systemprops #tab_advanced > grouper {
     display: grid;
     grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
     align-items: center;
     column-gap: 12px;
     flex: 1 0 auto;
@@ -240,6 +241,10 @@ app .systemprops #tab_advanced grouperHeading {
 
 app .systemprops #tab_advanced winbutton {
     min-width: 86px
+}
+
+app .systemprops #tab_advanced winbutton btnopt {
+    line-height: 15px
 }
 
 app .systemprops #tab_advanced > winbutton {
