@@ -323,8 +323,12 @@ export async function mountSolitaire(host) {
   }
   function hint() {
     const suggestion = engine.hint();
+    if (!suggestion) {
+      table.showHint(null, null);
+      announce('当前未找到可推进的走法，可以撤消或重新发牌。');
+      return false;
+    }
     const state = engine.state();
-    if (!suggestion) { announce('没有可用提示，请撤消或重新发牌。'); return false; }
     if (suggestion.action === 'draw' || suggestion.action === 'recycle') {
       table.showHint({ pile: 's', index: Math.max(0, state.stock.length - 1), count: 1 }, null);
       announce(suggestion.action === 'draw' ? '试试翻发牌堆。' : '试试把废牌放回发牌堆。');
