@@ -30,41 +30,47 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
-    // 绝不翻转箭头。macOS 视口边缘放不下原生光标时，在任务栏上按原热点
-    // 显示同一张图片，溢出部分由视口裁去；其他位置和指针方案仍用原生 cursor。
+    // 菜单常被复制到桌面或弹在 iframe 内，不依赖原父元素的 cursor。
+    // 使用裁掉透明留白的 XP 原图，热点不变；自定义方案仍走用户设置。
+    const menus = "contextmenu, startmenu, .appmenus, .submenu, xp-popup, .desk-options, .desk-combo, :where(#tray-volume-popup, #menubar), .menus, .menu-popup, .tox-menu, .tox-collection, [role=menu], [role=menubar], [role=listbox]";
+    // macOS 弹出菜单及任务栏贴边时，即使计算样式正确也可能回退系统箭头。
+    // 只在已定位、无滚动裁切的弹层内复用原图兜底，不改变命中测试。
+    const popups = "contextmenu.visible, .appmenus .submenu, startmenu .submenu, xp-popup";
     const taskbarArrow = new Image();
     taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.49";
-    let edgeBar = null;
+    let arrowHost = null;
     function clearEdgeArrow() {
-        if (!edgeBar) return;
-        edgeBar.removeAttribute("data-xp-edge-arrow");
-        edgeBar.style.removeProperty("--xp-edge-position");
-        edgeBar = null;
+        if (!arrowHost) return;
+        arrowHost.removeAttribute("data-xp-edge-arrow");
+        arrowHost.style.removeProperty("--xp-edge-position");
+        arrowHost = null;
     }
     function updateEdgeArrow(event) {
         const { naturalWidth: width, naturalHeight: height } = taskbarArrow;
-        if (current !== "xp" || event.pointerType !== "mouse" || !width
-            || event.clientX + width <= innerWidth && event.clientY + height <= innerHeight) return clearEdgeArrow();
-        const bar = event.target.closest?.("scene_shell > taskbar");
-        if (bar !== edgeBar) clearEdgeArrow();
-        if (!bar) return;
-        const rect = bar.getBoundingClientRect();
+        if (current !== "xp" || event.pointerType !== "mouse" || !width) return clearEdgeArrow();
+        const edge = event.clientX + width > innerWidth || event.clientY + height > innerHeight;
+        const host = event.target.closest?.(edge ? popups + ", scene_shell > taskbar" : popups);
+        if (host !== arrowHost) clearEdgeArrow();
+        if (!host) return;
+        const rect = host.getBoundingClientRect();
         if (!rect.width || !rect.height) return clearEdgeArrow();
-        // 桌面可缩放，按任务栏局部坐标定位，图片大小仍与原生光标一致。
-        const sx = bar.offsetWidth / rect.width, sy = bar.offsetHeight / rect.height;
-        const x = (event.clientX - rect.left) * sx - bar.clientLeft;
-        const y = (event.clientY - rect.top) * sy - bar.clientTop;
-        bar.style.setProperty("--xp-edge-position", `translate(${x}px, ${y}px) scale(${sx}, ${sy})`);
-        if (!edgeBar) {
-            edgeBar = bar;
-            bar.setAttribute("data-xp-edge-arrow", "");
+        // 按弹层局部坐标定位；桌面缩放时，图片大小仍与原生光标一致。
+        // WebKit 的菜单宽度可能带小数，offsetWidth 取整误差不能当作缩放。
+        const sx = Math.round(rect.width) === host.offsetWidth ? 1 : host.offsetWidth / rect.width;
+        const sy = Math.round(rect.height) === host.offsetHeight ? 1 : host.offsetHeight / rect.height;
+        const x = (event.clientX - rect.left) * sx - host.clientLeft;
+        const y = (event.clientY - rect.top) * sy - host.clientTop;
+        host.style.setProperty("--xp-edge-position", `translate(${x}px, ${y}px) scale(${sx}, ${sy})`);
+        if (!arrowHost) {
+            arrowHost = host;
+            host.setAttribute("data-xp-edge-arrow", "");
         }
     }
     if (/^mac/i.test(navigator.userAgentData?.platform || "") || /^mac/i.test(navigator.platform)) {
         document.addEventListener("pointermove", updateEdgeArrow, true);
         document.addEventListener("pointerover", updateEdgeArrow, true);
         document.addEventListener("pointerout", event => {
-            if (edgeBar && !edgeBar.contains(event.relatedTarget)) clearEdgeArrow();
+            if (arrowHost && !arrowHost.contains(event.relatedTarget)) clearEdgeArrow();
         }, true);
         for (const name of ["pointercancel", "dragstart", "contextmenu", "visibilitychange"]) {
             document.addEventListener(name, clearEdgeArrow, true);
@@ -87,18 +93,21 @@
             --xp-cursor-pointer: ${cursor("link", "pointer", 4, 0, 12, 2)};
             --xp-cursor-text: ${cursor("beam", "text", 4, 9, 12, 12)};
         }`;
+        const arrow = scheme === "xp"
+            ? `url("${taskbarArrow.src}") 0 0`
+            : `${svgCursor("taskbar", scheme)} 1 1`;
+        vars += `
+:is(${menus}), :is(${menus}) :not(input, textarea, [contenteditable=true]) {
+    cursor: ${arrow}, var(--xp-cursor-default) !important;
+}`;
         if (!embedded) {
-            // XP 原图仅裁去右、下透明边，热点仍为 (0, 0)；矢量箭头尖端相对裁剪框为 (1, 1)。
-            const arrow = scheme === "xp"
-                ? `url("${taskbarArrow.src}") 0 0`
-                : `${svgCursor("taskbar", scheme)} 1 1`;
             vars += `
 scene_shell > taskbar, scene_shell > taskbar * { cursor: ${arrow}, var(--xp-cursor-default) !important; }`;
             if (scheme === "xp") return vars + `
 @media not (forced-colors: active) {
-    scene_shell > taskbar[data-xp-edge-arrow]:hover,
-    scene_shell > taskbar[data-xp-edge-arrow]:hover * { cursor: none !important; }
-    scene_shell > taskbar[data-xp-edge-arrow]:hover::after {
+    :is(scene_shell > taskbar, ${popups})[data-xp-edge-arrow]:hover,
+    :is(scene_shell > taskbar, ${popups})[data-xp-edge-arrow]:hover * { cursor: none !important; }
+    :is(scene_shell > taskbar, ${popups})[data-xp-edge-arrow]:hover::after {
         content: url("${taskbarArrow.src}"); position: absolute; left: 0; top: 0;
         transform: var(--xp-edge-position); transform-origin: 0 0; line-height: 0;
         pointer-events: none; z-index: 2147483647;
