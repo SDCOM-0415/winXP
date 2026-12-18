@@ -92,6 +92,11 @@ appcontentholder.explorer sidebarcontents .sidebargroup li img {
     height: 16px
 }
 
+/* 控制面板也复用资源管理器的内容模板，仅移除文件窗口的整项焦点框。 */
+app.explorer fscontents fsicon.selected:focus {
+    outline: none
+}
+
 appcontentholder fscontents.thumbview fsicon {
     position: relative;
     text-align: center;
