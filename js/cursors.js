@@ -30,30 +30,48 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
-    // WebKit 若发现光标图像越过可视区，会跳过这个候选；即使是 17×24
-    // 的 XP 箭头，也无法覆盖任务栏底部。只在原图放不下时尝试向内
-    // 的镜像，热点随箭头尖端翻转。仍然使用原生 cursor，不接管鼠标事件。
+    // 绝不翻转箭头。macOS 视口边缘放不下原生光标时，在任务栏上按原热点
+    // 显示同一张图片，溢出部分由视口裁去；其他位置和指针方案仍用原生 cursor。
     const taskbarArrow = new Image();
-    let edgeArrows = "";
-    taskbarArrow.onload = () => {
-        const width = taskbarArrow.naturalWidth, height = taskbarArrow.naturalHeight;
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        const variants = [];
-        for (const [flipX, flipY] of [[false, true], [true, false], [true, true]]) {
-            ctx.setTransform(flipX ? -1 : 1, 0, 0, flipY ? -1 : 1, flipX ? width : 0, flipY ? height : 0);
-            ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(taskbarArrow, 0, 0);
-            variants.push(`url("${canvas.toDataURL()}") ${flipX ? width - 1 : 0} ${flipY ? height - 1 : 0}`);
-        }
-        edgeArrows = ", " + variants.join(", ");
-        const style = document.getElementById("cursor-scheme-style");
-        if (style && current === "xp") style.textContent = cssForScheme(current);
-    };
     taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.48";
+    let edgeBar = null;
+    function clearEdgeArrow() {
+        if (!edgeBar) return;
+        edgeBar.removeAttribute("data-xp-edge-arrow");
+        edgeBar.style.removeProperty("--xp-edge-position");
+        edgeBar = null;
+    }
+    function updateEdgeArrow(event) {
+        const { naturalWidth: width, naturalHeight: height } = taskbarArrow;
+        if (current !== "xp" || event.pointerType !== "mouse" || !width
+            || event.clientX + width <= innerWidth && event.clientY + height <= innerHeight) return clearEdgeArrow();
+        const bar = event.target.closest?.("scene_shell > taskbar");
+        if (bar !== edgeBar) clearEdgeArrow();
+        if (!bar) return;
+        const rect = bar.getBoundingClientRect();
+        if (!rect.width || !rect.height) return clearEdgeArrow();
+        // 桌面可缩放，按任务栏局部坐标定位，图片大小仍与原生光标一致。
+        const sx = bar.offsetWidth / rect.width, sy = bar.offsetHeight / rect.height;
+        const x = (event.clientX - rect.left) * sx - bar.clientLeft;
+        const y = (event.clientY - rect.top) * sy - bar.clientTop;
+        bar.style.setProperty("--xp-edge-position", `translate(${x}px, ${y}px) scale(${sx}, ${sy})`);
+        if (!edgeBar) {
+            edgeBar = bar;
+            bar.setAttribute("data-xp-edge-arrow", "");
+        }
+    }
+    if (/^mac/i.test(navigator.userAgentData?.platform || "") || /^mac/i.test(navigator.platform)) {
+        document.addEventListener("pointermove", updateEdgeArrow, true);
+        document.addEventListener("pointerover", updateEdgeArrow, true);
+        document.addEventListener("pointerout", event => {
+            if (edgeBar && !edgeBar.contains(event.relatedTarget)) clearEdgeArrow();
+        }, true);
+        for (const name of ["pointercancel", "dragstart", "contextmenu", "visibilitychange"]) {
+            document.addEventListener(name, clearEdgeArrow, true);
+        }
+        window.addEventListener("blur", clearEdgeArrow);
+        window.addEventListener("resize", clearEdgeArrow);
+    }
 
     function cssForScheme(scheme, embedded = false) {
         if (!Object.hasOwn(schemes, scheme)) scheme = "xp";
@@ -72,11 +90,20 @@
         if (!embedded) {
             // XP 原图仅裁去右、下透明边，热点仍为 (0, 0)；矢量箭头尖端相对裁剪框为 (1, 1)。
             const arrow = scheme === "xp"
-                ? `url("${taskbarArrow.src}") 0 0${edgeArrows}`
+                ? `url("${taskbarArrow.src}") 0 0`
                 : `${svgCursor("taskbar", scheme)} 1 1`;
             vars += `
 scene_shell > taskbar, scene_shell > taskbar * { cursor: ${arrow}, var(--xp-cursor-default) !important; }`;
-            if (scheme === "xp") return vars;
+            if (scheme === "xp") return vars + `
+@media not (forced-colors: active) {
+    scene_shell > taskbar[data-xp-edge-arrow]:hover,
+    scene_shell > taskbar[data-xp-edge-arrow]:hover * { cursor: none !important; }
+    scene_shell > taskbar[data-xp-edge-arrow]:hover::after {
+        content: url("${taskbarArrow.src}"); position: absolute; left: 0; top: 0;
+        transform: var(--xp-edge-position); transform-origin: 0 0; line-height: 0;
+        pointer-events: none; z-index: 2147483647;
+    }
+}`;
         }
 
         // 默认方案使用低优先级规则，保留应用自己的绘图光标、拖动光标和 cursor:none。
@@ -131,6 +158,7 @@ scene_shell > taskbar, scene_shell > taskbar * { cursor: ${arrow}, var(--xp-curs
         },
         applyScheme: function (scheme, user) {
             if (!Object.hasOwn(schemes, scheme)) scheme = "xp";
+            clearEdgeArrow();
             current = scheme;
             const u = user || (window.shell && shell._currentUser);
             if (u) localStorage.setItem(`user_${u}.cursorScheme`, scheme);
