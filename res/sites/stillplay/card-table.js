@@ -19,6 +19,7 @@
  *     drop(from, toPileId)          → boolean                apply it, then call table.sync()
  *     activate(pileId, index)       → void                   tap or Enter that is not a pick
  *                                                            (stock, empty slot); index -1 = empty pile
+ *     activateOnTap: true          让红心大战单击或回车直接出牌，拖放不变。
  *     autoMove(pileId, index)       → boolean                double-click / double-tap / Shift+Enter
  *     cardLabel(card, faceUp, pileId, index) → string        accessible name (sensible default)
  *     decorate(element, info)       → void                   add game classes/data attributes to a card
@@ -137,6 +138,7 @@ export function createCardTable(root, options = {}) {
     canDrop: () => false,
     drop: () => false,
     activate: () => {},
+    activateOnTap: false,
     autoMove: () => false,
     decorate: null,
     announce: null,
@@ -187,9 +189,9 @@ export function createCardTable(root, options = {}) {
     return faces.get(card);
   };
   const pileLabel = (id) => piles.get(id)?.label ?? id;
-  const entryLabel = (entry) => entry.faceUp ? cardName(entry.card) : 'a face-down card';
-  function defaultCardLabel(card, faceUp, pileId, index) {
-    return faceUp ? `${cardName(card)}, ${pileLabel(pileId)}` : `Face-down card, ${pileLabel(pileId)}${index >= 0 ? '' : ''}`;
+  const entryLabel = (entry) => entry.faceUp ? cardName(entry.card) : '背面朝上的牌';
+  function defaultCardLabel(card, faceUp, pileId) {
+    return `${faceUp ? cardName(card) : "背面朝上的牌"}，${pileLabel(pileId)}`;
   }
   const cardLabel = opts.cardLabel ?? defaultCardLabel;
 
@@ -592,13 +594,13 @@ export function createCardTable(root, options = {}) {
     updateDropHighlight();
     if (!quiet && next) {
       const lead = piles.get(next.pile).entries[next.index];
-      say(opts.messages.pick?.(next) ?? `${cardName(lead.card)}${next.count > 1 ? ` and ${next.count - 1} more` : ''} picked up. Choose where to put ${next.count > 1 ? 'them' : 'it'}.`);
+      say(opts.messages.pick?.(next) ?? `已拿起${cardName(lead.card)}${next.count > 1 ? `等 ${next.count} 张牌` : ""}，请选择放置位置。`);
     }
   }
   function cancelHeld() {
     if (!held) return;
     setHeld(null, true);
-    say(opts.messages.cancel?.() ?? 'Put back.');
+    say(opts.messages.cancel?.() ?? '牌已放回。');
   }
   function tryDrop(from, toPile) {
     if (from.pile !== toPile && opts.canDrop(from, toPile)) {
@@ -615,7 +617,7 @@ export function createCardTable(root, options = {}) {
     emit('invalid', 80);
     const lead = piles.get(from.pile)?.entries[from.index];
     if (lead) shake(from.pile, from.index);
-    say(opts.messages.illegal?.(from, toPile) ?? `${lead ? cardName(lead.card) : 'That card'} can’t go on ${pileLabel(toPile)}.`);
+    say(opts.messages.illegal?.(from, toPile) ?? `${lead ? cardName(lead.card) : '这张牌'}不能放到${pileLabel(toPile)}。`);
   }
   function shake(pileId, index) {
     if (reduced()) return;
@@ -685,6 +687,10 @@ export function createCardTable(root, options = {}) {
     const pile = piles.get(pileId);
     if (!pile) return;
     const entry = index >= 0 ? pile.entries[index] : null;
+    if (opts.activateOnTap && !held) {
+      opts.activate(pileId, entry ? index : -1);
+      return;
+    }
     if (held) {
       if (held.pile === pileId) {
         const count = entry ? pickCount(pileId, index) : 0;
@@ -881,7 +887,7 @@ export function createCardTable(root, options = {}) {
     if (commit && current.target && tryDrop(current.from, current.target)) return;
     if (commit) {
       emit('invalid', 80);
-      say(opts.messages.illegal?.(current.from, current.target) ?? 'That card goes back where it was.');
+      say(opts.messages.illegal?.(current.from, current.target) ?? '牌已弹回原位。');
     }
     // Snap back with a little spring.
     for (const entry of current.entries) {
@@ -1015,7 +1021,7 @@ export function createCardTable(root, options = {}) {
       await Promise.all([...new Set(queue.map((item) => item.entry.card))].map(async (card) => sprites.set(card, await sprite(card, cardW, cardH, scale))));
     } catch { canvas.remove(); return false; }
     if (!canvas.isConnected) return false;
-    say('Every card is home. Press any key or tap to skip the celebration.');
+    say('牌已全部归位。按键或单击可跳过庆祝动画。');
     return new Promise((done) => {
       const unit = cardW / 70;
       const gravity = 0.36 * unit;
