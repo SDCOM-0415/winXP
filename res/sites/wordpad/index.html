@@ -3,39 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <title>写字板</title>
-    <!-- 只在打开写字板之后请求编辑器资源，不占用桌面启动带宽。 -->
+    <!-- 只有实际打开写字板时才加载插件；插件包缺失时 TinyMCE 自动逐个请求。 -->
     <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.2.48">
+    <link rel="preload" as="script" href="plugins.min.js?v=3.2.48">
     <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.48">
     <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.48">
     <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.48">
     <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.48">
     <script>
         // 只加载工具栏、右键、键盘、自动完成和文档解析实际使用的插件。
-        // 在核心脚本解析之前开始下载，避免模型 → 插件 → 编辑区样式的串行等待。
+        // 更改列表后运行 node tools/build-wordpad-plugins.mjs。
         const editorPlugins = 'save preview searchreplace insertdatetime advlist lists autolink autosave image link table quickbars charmap emoticons help fullscreen media anchor';
         const editorVersion = '?v=3.2.48';
         const scrollbarStyle = '/css/luna/scrollbars.css';
-        function preload(url, type) {
+        // 编辑区位于内层 iframe，预取样式但不应用到外层工具栏。
+        for (const url of ['../tinymce/skins/ui/oxide/content.min.css', '../tinymce/skins/content/default/content.min.css', scrollbarStyle]) {
             const link = document.createElement('link');
-            if (type === 'style') {
-                // 样式由内层 iframe 使用，不能应用到工具栏所在的文档。
-                link.rel = 'stylesheet';
-                link.media = 'not all';
-            } else {
-                link.rel = 'preload';
-                link.as = 'script';
-            }
+            link.rel = 'stylesheet';
+            link.media = 'not all';
             link.href = url + editorVersion;
             document.head.appendChild(link);
         }
-        preload('../tinymce/skins/ui/oxide/content.min.css', 'style');
-        preload('../tinymce/skins/content/default/content.min.css', 'style');
-        preload(scrollbarStyle, 'style');
-        for (const plugin of editorPlugins.split(' ')) {
-            preload('../tinymce/plugins/' + plugin + '/plugin.min.js', 'script');
-        }
     </script>
     <script src="../tinymce/tinymce.min.js?v=3.2.48" referrerpolicy="origin"></script>
+    <script src="plugins.min.js?v=3.2.48"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
         .tox.tox-tinymce { 
@@ -532,6 +523,16 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
             }
         }
 
+        // 预注册的插件不再经过脚本加载器；表情和中文帮助仍从各自的原目录加载。
+        // 只标记已注册项，插件包缺失或不完整时由 TinyMCE 按默认路径补加载。
+        if (window.tinymce) {
+            for (const name of editorPlugins.split(' ')) {
+                if (tinymce.PluginManager.get(name)) {
+                    tinymce.PluginManager.urls[name] = tinymce.baseURL + '/plugins/' + name;
+                }
+            }
+        }
+
         window.tinymce?.init({
             selector: '#wordpad-editor',
             language: 'zh-CN',
@@ -726,6 +727,9 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     break;
             }
         });
+        if (window.parent !== window && window.location.origin !== 'null') {
+            window.parent.postMessage({ xpWordpadAction: 'iframeListening' }, window.location.origin);
+        }
     </script>
 </body>
 </html>

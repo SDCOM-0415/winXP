@@ -47,8 +47,14 @@ export default (function () {
       const e = i.data;
       if (e && e.xpWordpadAction)
         switch (e.xpWordpadAction) {
+          case "iframeListening":
+            // 文档已安装消息监听即可握手，不必等候非关键资源触发 window.load。
+            if (!this._iframeReadyForInit) this.sendMessageToIframe({ xpWordpadAction: "init", parentOrigin: t });
+            break;
           case "iframeAckInit":
-            this._iframeReadyForInit = !0;
+            if (this._iframeReadyForInit) return;
+            this._iframeReadyForInit = true;
+            this._showLoading("正在初始化写字板工具栏和编辑区…");
             break;
           case "editorLoadError":
             this._showLoadError("写字板编辑器加载失败。请检查网络连接后重试。");
@@ -116,25 +122,32 @@ export default (function () {
         status.textContent = message;
         retry.hidden = false;
       };
+      // 每个阶段仅在真实进展时重新计时。慢连接不销毁文档，重试由用户决定。
+      this._showLoading = (message) => {
+        clearTimeout(this._loadTimer);
+        retry.hidden = true;
+        status.setAttribute("role", "status");
+        status.textContent = message;
+        this._loadTimer = setTimeout(() => {
+          this._showLoadError("写字板加载时间较长，请继续等待或重试。");
+        }, 25000);
+      };
       const load = () => {
         if (this._editorReady || !this._hWnd) return;
         this._iframe?.remove();
         this._iframeReadyForInit = false;
-        retry.hidden = true;
-        status.setAttribute("role", "status");
-        status.textContent = "正在加载写字板…";
+        this._showLoading("正在加载写字板…");
         const frame = this._iframe = document.createElement("iframe");
         frame.name = "wordpadFrame";
         frame.title = "写字板";
         frame.style.cssText = "grid-area:1/1; width:100%; height:100%; border:none; visibility:hidden";
         frame.onload = () => {
-          if (frame !== this._iframe || this._editorReady) return;
+          if (frame !== this._iframe || this._editorReady || this._iframeReadyForInit) return;
           this.sendMessageToIframe({ xpWordpadAction: "init", parentOrigin: t });
         };
-        // 慢连接可以继续完成初始化，只在用户选择重试时替换尚未就绪的 iframe。
-        this._loadTimer = setTimeout(() => {
-          this._showLoadError("写字板加载时间较长，请继续等待或重试。");
-        }, 25000);
+        frame.onerror = () => {
+          if (frame === this._iframe) this._showLoadError("无法打开写字板。请检查网络连接后重试。");
+        };
         frame.src = "res/sites/wordpad/index.html?v=3.2.48";
         area.appendChild(frame);
       };
