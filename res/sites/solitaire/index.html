@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="lib/layout.css" rel="stylesheet" type="text/css">
+    <link href="lib/layout.css?v=3.2.49" rel="stylesheet" type="text/css">
     <link href="lib/windows-98.css" rel="stylesheet" type="text/css">
     <link href="solitaire.css" rel="stylesheet" type="text/css">
     <script src="../../../js/xpdialog.js?v=3.2.49"></script>
@@ -13,10 +13,10 @@
         html, body {
             cursor: var(--xp-cursor-default, url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default);
         }
-        .menus, .menu-popup, .os-window, .os-window .window-titlebar, .os-window .window-title {
-            cursor: inherit;
+        .menus, .menus *, .menu-popup, .menu-popup * {
+            cursor: var(--xp-cursor-default, inherit);
         }
-        button, .menu-button, .menu-item, .card--front, .deck__pile {
+        button, .card--front, .deck__pile {
             cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
         }
     </style>
