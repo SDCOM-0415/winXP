@@ -3,11 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <title>写字板</title>
-    <!-- 与编辑器核心并行下载必需的主题、模型和皮肤，仍由 TinyMCE 按原顺序初始化。 -->
+    <!-- 只在打开写字板之后请求编辑器资源，不占用桌面启动带宽。 -->
+    <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.2.47">
     <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.47">
     <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.47">
     <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.47">
     <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.47">
+    <script>
+        // 只加载工具栏、右键、键盘、自动完成和文档解析实际使用的插件。
+        // 在核心脚本解析之前开始下载，避免模型 → 插件 → 编辑区样式的串行等待。
+        const editorPlugins = 'save preview searchreplace insertdatetime advlist lists autolink autosave image link table quickbars charmap emoticons help fullscreen media anchor';
+        const editorVersion = '?v=3.2.47';
+        const scrollbarStyle = '/css/luna/scrollbars.css';
+        function preload(url, type) {
+            const link = document.createElement('link');
+            if (type === 'style') {
+                // 样式由内层 iframe 使用，不能应用到工具栏所在的文档。
+                link.rel = 'stylesheet';
+                link.media = 'not all';
+            } else {
+                link.rel = 'preload';
+                link.as = 'script';
+            }
+            link.href = url + editorVersion;
+            document.head.appendChild(link);
+        }
+        preload('../tinymce/skins/ui/oxide/content.min.css', 'style');
+        preload('../tinymce/skins/content/default/content.min.css', 'style');
+        preload(scrollbarStyle, 'style');
+        for (const plugin of editorPlugins.split(' ')) {
+            preload('../tinymce/plugins/' + plugin + '/plugin.min.js', 'script');
+        }
+    </script>
     <script src="../tinymce/tinymce.min.js?v=3.2.47" referrerpolicy="origin"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
@@ -373,10 +400,11 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
         window.tinymce?.init({
             selector: '#wordpad-editor',
             language: 'zh-CN',
-            cache_suffix: '?v=3.2.47',
-            plugins: 'preview searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount quickbars emoticons help importcss',
+            cache_suffix: editorVersion,
+            plugins: editorPlugins,
             theme: 'silver', 
             menubar: false,
+            statusbar: false,
             toolbar: [
                 'xpnew xpopen save | print preview | searchreplace | cut copy paste undo | insertdatetime',
                 'fontfamily fontsize | bold italic underline | forecolor | alignleft aligncenter alignright | bullist'
@@ -399,7 +427,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
             branding: false,
             // 编辑区是独立 iframe，不能继承外层的 Luna 样式。
             body_class: 'xp-scroll',
-            content_css: ['default', '/css/luna/scrollbars.css'],
+            content_css: ['default', scrollbarStyle],
             content_style: 'html { height: 100%; overflow: hidden; } body { font-family: "Times New Roman", Times, serif; font-size: 12pt; background-color: #FFFFFF; color: #000000; margin: 0; padding: 8px; height: 100%; box-sizing: border-box; overflow-y: scroll !important; } p { margin-top: 0; margin-bottom: 1em; }',
             init_instance_callback: function(editor) {
                 if (!editor.getBody()?.isContentEditable || !editor.hasPlugin('save', true)) return failStartup();
