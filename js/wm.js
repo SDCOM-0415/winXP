@@ -122,7 +122,11 @@
         const top = bar.top <= bounds.top ? bar.bottom : bounds.top;
         const bottom = bar.top > bounds.top ? bar.top : bounds.bottom;
         const rect = submenu.getBoundingClientRect();
-        const left = rect.right <= bounds.right ? rect.left : item.getBoundingClientRect().left - rect.width;
+        // 双栏开始菜单的首层以整张菜单为锚，不遮住「我的电脑」等右栏入口。
+        // 窄屏只向内移动放下列表所需的距离；经典单栏和后续各层仍紧随父项。
+        const left = item.parentElement.id === "allapps"
+            ? Math.min(item.closest("startmenu").getBoundingClientRect().right, bounds.right - rect.width)
+            : rect.right <= bounds.right ? rect.left : item.getBoundingClientRect().left - rect.width;
         const dx = Math.max(bounds.left, left) - rect.left;
         const dy = Math.max(top - rect.top, Math.min(0, bottom - rect.bottom));
         const zoom = bounds.width / desktop.offsetWidth || 1;
@@ -161,7 +165,8 @@
         };
         if (event?.type === "mousemove" && previous && from && headingToSubmenu(previous, from, startPointer)) {
             menu.classList.add("aiming");
-            startMenuTimer = setTimeout(activate, 130);
+            // 穿过右栏前往「所有程序」比同列斜移更远；停在右栏仍可选中其命令。
+            startMenuTimer = setTimeout(activate, previous.parentElement.id === "allapps" ? 300 : 130);
         } else activate();
     }
 
