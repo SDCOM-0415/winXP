@@ -812,15 +812,13 @@ scene_overlay.inactive {
 
 scene_desktop.fadetogray,
 scene_logon.fadetogray {
-    animation: 5s linear 1s 1 normal forwards fadeToGray
+    filter: grayscale(1)
 }
 
-@keyframes fadeToGray {
-    0% {
-        filter: saturate(1)
-    }
-    100% {
-        filter: saturate(.08)
+@media (prefers-reduced-motion: no-preference) {
+    scene_desktop.fadetogray,
+    scene_logon.fadetogray {
+        transition: filter .3s ease-out
     }
 }
 
@@ -831,6 +829,34 @@ actionbox {
     border: 1px solid #000;
     display: block;
     margin: 0 auto
+}
+
+actionbox#shutdown {
+    width: min(368px, calc(100% - 16px));
+    height: 222px
+}
+
+actionbox#shutdown #btncontain {
+    justify-content: space-around
+}
+
+actionbox#shutdown #btncontain powerbtn {
+    width: 80px;
+    cursor: var(--xp-cursor-pointer, pointer)
+}
+
+actionbox#shutdown #btncontain powerbtn softbutton,
+actionbox#shutdown #btncontain powerbtn softbutton img {
+    width: 38px;
+    height: 38px
+}
+
+actionbox#shutdown #btncontain powerbtn span {
+    font-size: 14px
+}
+
+actionbox#shutdown footing {
+    width: 100%
 }
 
 actionbox.inactive {
