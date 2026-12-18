@@ -16,16 +16,53 @@
         return true;
     }
 
-    async function onTaskManagerShortcut(event) {
-        if (event.key !== "Escape" || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.isComposing) return;
+    const mac = /^mac/i.test(navigator.userAgentData?.platform || "") || /^mac/i.test(navigator.platform);
+    // 不改写 DOM 事件：输入框、可编辑文字及应用自己的编辑器保留浏览器原生撤销和剪贴板。
+    function primaryModifier(event) {
+        return event.ctrlKey && !event.metaKey || mac && event.metaKey && !event.ctrlKey;
+    }
+    function isDeleteKey(event) {
+        return !event.isComposing && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+            && (event.key === "Delete" || mac && event.key === "Backspace");
+    }
+
+    // 等单独按下的 Win 键释放再打开开始菜单；组合键不能先展开菜单再执行命令。
+    let pendingStart = null;
+    function cancelStart() { pendingStart = null; }
+    function onWinRelease(event) {
+        if (event.key !== "Meta") return;
+        const desktop = pendingStart;
+        cancelStart();
+        if (!isActiveDesktop(desktop) || !hasShortcutFocus(event.currentTarget, desktop)) return;
+        event.preventDefault();
+        wm.toggleStartMenu();
+    }
+    async function onShellShortcut(event) {
+        const key = event.key.toLowerCase();
+        if (key !== "meta") cancelStart();
+        if (event.defaultPrevented || event.isComposing || event.altKey) return;
+        const taskManager = key === "escape" && event.ctrlKey && event.shiftKey && !event.metaKey;
+        const win = !mac && event.metaKey && !event.ctrlKey && !event.shiftKey;
+        if (!taskManager && !(win && ["meta", "e", "r", "d"].includes(key))) return;
         const desktop = wm._desktop;
         if (!isActiveDesktop(desktop) || !hasShortcutFocus(event.currentTarget, desktop)) return;
         event.preventDefault();
         event.stopPropagation();
         if (event.repeat) return;
+        if (key === "meta") {
+            pendingStart = desktop;
+            return;
+        }
+        wm.closeStartMenu();
+        document.querySelector("contextmenu.visible")?.remove();
+        if (key === "d") return wm.minimizeAllWindows();
+        if (key === "e") return window.explorer?.open("");
+        if (key === "r") {
+            const run = await apps.load("run");
+            if (isActiveDesktop(desktop)) return run?.start();
+            return;
+        }
         try {
-            wm.closeStartMenu();
-            document.querySelector("contextmenu.visible")?.remove();
             // 和任务栏共用单实例逻辑；已有窗口会被还原并置前，此时 load 返回 null。
             const app = await apps.load("taskmgr");
             if (!isActiveDesktop(desktop)) return;
@@ -45,13 +82,16 @@
     function bindAppFrame(frame) {
         if (frame.ownerDocument === document && !frame.closest("app")) return;
         const doc = frame.contentDocument;
-        if (doc) bindTaskManagerShortcut(doc);
+        if (doc) bindShellShortcut(doc);
     }
     function onAppFrameLoad(event) {
         if (event.target.localName === "iframe") bindAppFrame(event.target);
     }
-    function bindTaskManagerShortcut(doc) {
-        doc.defaultView.addEventListener("keydown", onTaskManagerShortcut, true);
+    function bindShellShortcut(doc) {
+        doc.defaultView.addEventListener("keydown", onShellShortcut, true);
+        doc.defaultView.addEventListener("keyup", onWinRelease, true);
+        doc.defaultView.addEventListener("blur", cancelStart);
+        doc.addEventListener("pointerdown", cancelStart, true);
         doc.addEventListener("load", onAppFrameLoad, true);
         doc.querySelectorAll("iframe").forEach(bindAppFrame);
     }
@@ -245,10 +285,8 @@
         },
         setupStartButtonAndGlobalClicks = function() {
             let prevSelect, newSelect, prevMenu, newMenu, contextTarget, contextSpawn;
-            bindTaskManagerShortcut(document);
-            document.addEventListener("keydown", function(t) {
-                t.metaKey && "e" === t.key.toLowerCase() ? (t.preventDefault(), window.explorer && window.explorer.open("")) : t.metaKey && "r" === t.key.toLowerCase() ? (t.preventDefault(), window.apps && apps.load("run").then(t => t.start())) : t.metaKey && (t.preventDefault(), wm.toggleStartMenu())
-            }), document.addEventListener("click", function(event) {
+            bindShellShortcut(document);
+            document.addEventListener("click", function(event) {
                 const activeDesktop = wm._desktop,
                     startBtn = activeDesktop ? activeDesktop.querySelector("startbtn") : wm._startButton,
                     startMenu = activeDesktop ? activeDesktop.querySelector("startmenu") : wm._startMenu;
@@ -335,7 +373,10 @@
         const t = window.shell ?._currentUser || "Administrator";
         return `\n        <div style="display: flex; flex-direction: column; height: 100%; font-family: Tahoma, Arial, sans-serif; font-size: 11px; background-color: var(--dialog-bg, #ECE9D8); color: var(--text-color, black);">\n            <div style="padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <span style="margin-right: 5px;">查找范围：</span>\n                <div class="file-dialog-path-combobox" style="flex-grow: 1; display: flex; align-items: center; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white; padding: 1px 2px; height: 21px;">\n                    <img class="file-dialog-path-icon" src="res/icons/tray/mycomputer.png" style="width: 16px; height: 16px; margin-right: 4px;">\n                    <span class="file-dialog-path-text" style="flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">我的电脑</span>\n                </div>\n                <button class="file-dialog-up" title="向上一级" style="margin-left: 6px; width: 23px; height: 21px; border: 1px solid var(--button-border, #003C74); background-color: var(--button-bg, #ECE9D8); padding: 0;"><img src="res/ui/nav/up.png" style="width:16px; height:16px;"></button>\n            </div>\n            <div style="display: flex; flex-grow: 1; overflow: hidden; border-top: 1px solid var(--border-dark, #808080);">\n                <div class="file-dialog-places-bar" style="width: 120px; background-color: var(--places-bar-bg, #EBF3FD); border-right: 1px solid var(--border-dark, #808080); padding-top: 10px; overflow-y: auto;">\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/Desktop" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/desktop.png" style="width:32px; height:32px; margin-right:8px;"><span>桌面</span></div>\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/我的文档" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/mydocuments.png" style="width:32px; height:32px; margin-right:8px;"><span>我的文档</span></div>\n                    <div class="place-item" data-path-target="" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/mycomputer.png" style="width:32px; height:32px; margin-right:8px;"><span>我的电脑</span></div>\n                </div>\n                <div class="file-dialog-item-view" style="flex-grow: 1; background-color: white; overflow-y: auto; padding: 5px; border: 1px inset var(--input-inset-border, #808080);">\n                </div>\n            </div>\n            <div style="padding: 8px 12px; border-top: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <div style="display: flex; align-items: center; margin-bottom: 5px;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件名：</span>\n                    <input type="text" class="file-dialog-filename-input" style="flex-grow: 1; height: 21px; border: 1px solid var(--input-border-color, #7F9DB9); padding: 1px 2px;">\n                </div>\n                <div style="display: flex; align-items: center;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件类型：</span>\n                    <select class="file-dialog-type-filter" style="flex-grow: 1; height: 21px; width: 100px; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white;">\n                        <option value="*.*">所有文件 (*.*)</option>\n                    </select>\n                </div>\n            </div>\n            <div style="padding: 8px 12px; text-align: right; border-top: 1px solid var(--border-dark, #808080); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <winbutton class="file-dialog-action-btn default" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>打开</btnopt></winbutton>\n                <winbutton class="file-dialog-cancel-btn" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `
     };
+    const shownDesktops = new WeakMap();
     window.wm = {
+        primaryModifier,
+        isDeleteKey,
         _windows: {},
         _windowStack: [],
         _windowspace: null,
@@ -628,9 +669,39 @@
             }, 250), this._taskButtons[t].classList.remove("active"), this._taskButtons[t].classList.add("inactive"), this._taskButtons[t].classList.add("minimized")
         },
         minimizeAllWindows: function() {
-            this._windowspace && this._windowspace.querySelectorAll("app").forEach(t => {
-                this.minimizeWindow(t.id)
-            })
+            // 显示桌面与快速启动共用快照。只恢复本次收起的窗口，不打扰已最小化的窗口。
+            const desktop = this._desktop;
+            if (!isActiveDesktop(desktop)) return;
+            const visible = this._windowStack.map(id => this._windows[id]).filter(win =>
+                win && desktop.contains(win) && !win.matches(".minimized") &&
+                !this._taskButtons[win.id]?.classList.contains("minimized") && win.getClientRects().length);
+            // 无任务按钮的对话框及其所有者不能被单独藏到桌面后面。
+            if (visible.some(win => !this._taskButtons[win.id] || win.matches(".wm-message-dialog"))) return;
+            if (visible.length) {
+                const active = visible.find(win => !win.classList.contains("inactive"));
+                shownDesktops.set(desktop, { windows: visible, active, focus: document.activeElement });
+                this.defocusAllWindows();
+                for (const win of visible) {
+                    const task = this._taskButtons[win.id];
+                    win.classList.add("minimized", "inactive");
+                    task.classList.remove("active");
+                    task.classList.add("minimized", "inactive");
+                }
+                if (active?.contains(document.activeElement)) document.activeElement.blur();
+                return;
+            }
+            const saved = shownDesktops.get(desktop);
+            if (!saved) return;
+            shownDesktops.delete(desktop);
+            const restored = saved.windows.filter(win => desktop.contains(win) && this._taskButtons[win.id]);
+            for (const win of restored) {
+                win.classList.remove("minimized");
+                this._taskButtons[win.id].classList.remove("minimized", "inactive");
+            }
+            const active = restored.includes(saved.active) ? saved.active : restored.at(-1);
+            if (!active) return;
+            this.focusWindow(active.id);
+            if (active.contains(saved.focus)) saved.focus.focus({ preventScroll: true });
         },
         toggleMaximizeWindow: function(t) {
             const e = this._windows[t];

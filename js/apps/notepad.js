@@ -263,8 +263,8 @@ export default (function() {
                 }
             };
             u.addEventListener("keydown", event => {
-                if (event.defaultPrevented || event.isComposing || !event.ctrlKey ||
-                    event.shiftKey || event.altKey || event.metaKey || event.key.toLowerCase() !== "s" ||
+                if (event.defaultPrevented || event.isComposing || !wm.primaryModifier(event) ||
+                    event.shiftKey || event.altKey || event.key.toLowerCase() !== "s" ||
                     u.matches(".inactive, .minimized")) return;
                 event.preventDefault();
                 event.stopPropagation();
