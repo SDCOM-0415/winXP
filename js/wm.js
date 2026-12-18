@@ -375,11 +375,8 @@
         },
         setupTaskButton = function(t) {
             t.dataset.windowId && (wm._taskButtons[t.dataset.windowId] = t, t.onclick = function(e) {
-                if (t.classList.contains("active")) {
-                    wm.minimizeWindow(this.dataset.windowId);
-                    const t = wm._windowStack.filter(t => wm._windows[t] && !wm._windows[t].classList.contains("minimized"));
-                    t.length > 0 && wm.focusWindow(t[t.length - 1])
-                } else wm.focusWindow(this.dataset.windowId)
+                if (t.classList.contains("active")) wm.minimizeWindow(this.dataset.windowId);
+                else wm.focusWindow(this.dataset.windowId)
             })
         },
         setupTaskbarButtons = function() {
@@ -390,6 +387,23 @@
         return `\n        <div style="display: flex; flex-direction: column; height: 100%; font-family: Tahoma, Arial, sans-serif; font-size: 11px; background-color: var(--dialog-bg, #ECE9D8); color: var(--text-color, black);">\n            <div style="padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <span style="margin-right: 5px;">查找范围：</span>\n                <div class="file-dialog-path-combobox" style="flex-grow: 1; display: flex; align-items: center; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white; padding: 1px 2px; height: 21px;">\n                    <img class="file-dialog-path-icon" src="res/icons/tray/mycomputer.png" style="width: 16px; height: 16px; margin-right: 4px;">\n                    <span class="file-dialog-path-text" style="flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">我的电脑</span>\n                </div>\n                <button class="file-dialog-up" title="向上一级" style="margin-left: 6px; width: 23px; height: 21px; border: 1px solid var(--button-border, #003C74); background-color: var(--button-bg, #ECE9D8); padding: 0;"><img src="res/ui/nav/up.png" style="width:16px; height:16px;"></button>\n            </div>\n            <div style="display: flex; flex-grow: 1; overflow: hidden; border-top: 1px solid var(--border-dark, #808080);">\n                <div class="file-dialog-places-bar" style="width: 120px; background-color: var(--places-bar-bg, #EBF3FD); border-right: 1px solid var(--border-dark, #808080); padding-top: 10px; overflow-y: auto;">\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/Desktop" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/desktop.png" style="width:32px; height:32px; margin-right:8px;"><span>桌面</span></div>\n                    <div class="place-item" data-path-target="C:/Documents and Settings/${t}/我的文档" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/mydocuments.png" style="width:32px; height:32px; margin-right:8px;"><span>我的文档</span></div>\n                    <div class="place-item" data-path-target="" style="padding: 5px 8px; display:flex; align-items:center; cursor:var(--xp-cursor-default, default);"><img src="res/icons/tray/mycomputer.png" style="width:32px; height:32px; margin-right:8px;"><span>我的电脑</span></div>\n                </div>\n                <div class="file-dialog-item-view" style="flex-grow: 1; background-color: white; overflow-y: auto; padding: 5px; border: 1px inset var(--input-inset-border, #808080);">\n                </div>\n            </div>\n            <div style="padding: 8px 12px; border-top: 1px solid var(--border-light, #FFF); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <div style="display: flex; align-items: center; margin-bottom: 5px;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件名：</span>\n                    <input type="text" class="file-dialog-filename-input" style="flex-grow: 1; height: 21px; border: 1px solid var(--input-border-color, #7F9DB9); padding: 1px 2px;">\n                </div>\n                <div style="display: flex; align-items: center;">\n                    <span style="width: 70px; text-align: right; margin-right: 5px;">文件类型：</span>\n                    <select class="file-dialog-type-filter" style="flex-grow: 1; height: 21px; width: 100px; border: 1px solid var(--input-border-color, #7F9DB9); background-color: white;">\n                        <option value="*.*">所有文件 (*.*)</option>\n                    </select>\n                </div>\n            </div>\n            <div style="padding: 8px 12px; text-align: right; border-top: 1px solid var(--border-dark, #808080); background-color: var(--dialog-header-bg, #F5F4F0);">\n                <winbutton class="file-dialog-action-btn default" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>打开</btnopt></winbutton>\n                <winbutton class="file-dialog-cancel-btn" style="min-width: 75px; height: 23px; margin-left: 6px;"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `
     };
     const shownDesktops = new WeakMap();
+    const minimizing = new WeakMap();
+    function stopMinimize(win) {
+        if (!minimizing.has(win)) return;
+        clearTimeout(minimizing.get(win));
+        minimizing.delete(win);
+        win.querySelector("appanimator")?.classList.remove("animating");
+    }
+
+    // 最小化动画尚未播完时，该窗口也已退出前台。不能重新激活它或其他用户的窗口。
+    function focusNextWindow() {
+        for (let i = wm._windowStack.length - 1; i >= 0; i--) {
+            const win = wm._windows[wm._windowStack[i]];
+            if (!win || !wm._desktop?.contains(win) || win.classList.contains("minimized") || minimizing.has(win)) continue;
+            wm.focusWindow(win.id);
+            return;
+        }
+    }
     window.wm = {
         primaryModifier,
         isDeleteKey,
@@ -673,16 +687,27 @@
             })
         },
         minimizeWindow: function(t) {
-            if (!this._windows[t] || !this._taskButtons[t] || !this._desktop) return;
+            const win = this._windows[t], task = this._taskButtons[t];
+            if (!win || !task || !this._desktop || win.matches(".minimized") || minimizing.has(win)) return;
+            const owned = this.getOwnedMessage(t);
+            if (owned) return this.focusWindow(owned.id);
             let e = this._desktop.getBoundingClientRect(),
                 n = this._windows[t].querySelector("appanimator"),
                 i = document.querySelector(":root"),
                 s = this._windows[t].getBoundingClientRect();
             i.style.setProperty("--srcWidth", s.width - 2 * parseInt(getComputedStyle(this._windows[t]).paddingLeft) + "px"), i.style.setProperty("--srcTop", s.top - e.top + "px"), i.style.setProperty("--srcLeft", s.left - e.left + "px");
             let o = this._taskButtons[t].getBoundingClientRect();
-            i.style.setProperty("--destWidth", `${o.width}px`), i.style.setProperty("--destTop", o.top - e.top + "px"), i.style.setProperty("--destLeft", o.left - e.left + "px"), n && n.classList.add("animating"), setTimeout(() => {
-                this._windows[t].classList.add("minimized"), n && n.classList.remove("animating")
-            }, 250), this._taskButtons[t].classList.remove("active"), this._taskButtons[t].classList.add("inactive"), this._taskButtons[t].classList.add("minimized")
+            i.style.setProperty("--destWidth", `${o.width}px`), i.style.setProperty("--destTop", o.top - e.top + "px"), i.style.setProperty("--destLeft", o.left - e.left + "px");
+            const active = task.classList.contains("active");
+            task.classList.remove("active");
+            task.classList.add("inactive", "minimized");
+            win.classList.add("inactive");
+            n?.classList.add("animating");
+            minimizing.set(win, setTimeout(() => {
+                win.classList.add("minimized");
+                stopMinimize(win);
+            }, 250));
+            if (active) focusNextWindow();
         },
         minimizeAllWindows: function() {
             // 显示桌面与快速启动共用快照。只恢复本次收起的窗口，不打扰已最小化的窗口。
@@ -722,6 +747,9 @@
         toggleMaximizeWindow: function(t) {
             const e = this._windows[t];
             if (!e || e.classList.contains("noresize") || e.classList.contains("dialogbox")) return;
+            const owned = this.getOwnedMessage(t);
+            if (owned) return this.focusWindow(owned.id);
+            if (e.classList.contains("inactive")) this.focusWindow(t);
             const n = e.querySelector("appanimator"),
                 i = document.querySelector(":root"),
                 s = this._desktop.getBoundingClientRect();
@@ -739,12 +767,12 @@
             shell.playSystemSound("ding");
             const e = this._windows[t];
             if (!e) return;
+            stopMinimize(e);
             e.dispatchEvent(new CustomEvent("wm:windowClosed", {
                 bubbles: !1,
                 cancelable: !1
             })), this._desktop && this._desktop.querySelectorAll(`[parent='${t}']`).forEach(t => this.closeWindow(t.id)), e.remove(), delete this._windows[t], this._windowStack = this._windowStack.filter(e => e !== t), this._taskButtons[t] && (this._taskButtons[t].remove(), delete this._taskButtons[t]);
-            const n = this._windowStack.filter(t => this._windows[t] && !this._windows[t].classList.contains("minimized"));
-            n.length > 0 && this.focusWindow(n[n.length - 1])
+            focusNextWindow()
         },
         setDialog: function(t) {
             this._windows[t] && (this._windows[t].classList.add("dialogbox"), this._taskButtons[t] && this._taskButtons[t].classList.add("dialogbox"))
@@ -872,19 +900,29 @@
             if (owned) return this.focusWindow(owned.id);
             const e = this._windows[t];
             if (!e || !this._windowStack.includes(t)) return;
-            let n = this._windowStack.indexOf(t);
-            this._windowStack.splice(n, 1), this._windowStack.push(t), this._windowStack.forEach((t, e) => {
-                if (this._windows[t]) {
-                    this._windows[t].style.zIndex = this.windowLayer(this._windows[t], e + 1);
-                    const n = this._windows[t].querySelector(".iframe-focus-overlay");
-                    n && (n.style.display = "block"), this._windows[t].classList.add("inactive"), this._taskButtons[t] && this._taskButtons[t].classList.remove("active")
-                }
-            }), e.classList.remove("inactive");
+            // 动画结束前再次点击任务栏时撤销旧回调，避免把刚恢复的前台窗口再藏起来。
+            stopMinimize(e);
+            this._windowStack.splice(this._windowStack.indexOf(t), 1);
+            this._windowStack.push(t);
+            this._windowStack.forEach((id, index) => {
+                const win = this._windows[id];
+                if (!win) return;
+                win.style.zIndex = this.windowLayer(win, index + 1);
+                // 目标不需要经历 inactive → active；避免 WebKit 对整个 iframe 及内容反复重排。
+                if (win === e || win.classList.contains("inactive")) return;
+                const overlay = win.querySelector(".iframe-focus-overlay");
+                if (overlay) overlay.style.display = "block";
+                win.classList.add("inactive");
+                this._taskButtons[id]?.classList.remove("active");
+            });
+            e.classList.remove("inactive");
             const i = e.querySelector(".iframe-focus-overlay");
             i && (i.style.display = "none");
             const s = this._taskButtons[t];
-            if (s && (s.classList.add("active"), e.classList.contains("minimized"))) {
-                e.classList.remove("minimized"), s.classList.remove("minimized"), s.classList.remove("inactive");
+            s?.classList.remove("minimized", "inactive");
+            s?.classList.add("active");
+            if (s && e.classList.contains("minimized")) {
+                e.classList.remove("minimized");
                 const t = e.querySelector("appanimator"),
                     n = document.querySelector(":root"),
                     i = s.getBoundingClientRect(),
