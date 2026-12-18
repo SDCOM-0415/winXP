@@ -1531,20 +1531,31 @@ export class Explorer {
             };
         n.addEventListener("blur", d), n.addEventListener("keydown", c), document.addEventListener("pointerdown", p, !0)
     }
+    _canPermanentlyDelete(icon, owner) {
+        const path = icon.dataset.filePath, bin = DiskManager.RECYCLE_BIN_PATH;
+        // 只接受回收站当前窗口的直属项目，不放宽剪切、复制、重命名共用的 _canRecycle。
+        return owner?._isRecycleBin() && icon.closest("app.explorer") === owner.window &&
+            icon.dataset.isSystem !== "true" && path?.startsWith(bin + "/") && dm.dirname(path) === bin
+    }
     async _handleDelete(container, owner) {
         if (this._fileBusy || !container?.isConnected) return;
         const desktop = wm._desktop, selected = [...container.querySelectorAll("fsicon.selected")];
-        const icons = selected.filter(icon => this._canRecycle(icon));
-        if (!icons.length) return;
+        const permanent = owner?._isRecycleBin();
+        const eligible = icon => permanent ? this._canPermanentlyDelete(icon, owner) : this._canRecycle(icon);
+        const icons = selected.filter(eligible);
+        if (!icons.length || (permanent && icons.length !== selected.length)) return;
         const paths = icons.map(icon => icon.dataset.filePath);
         const skipped = selected.length - paths.length;
         const target = selected.length === 1 ? "“" + dm.basename(paths[0]) + "”" : "这 " + paths.length + " 个项目";
-        const message = "确定要将" + target + "放入回收站吗？" + (skipped ? "（另有 " + skipped + " 个受保护项目将保留。）" : "");
+        const title = permanent ? "确认永久删除" : "确认删除文件";
+        const message = permanent ? "确定要永久删除" + target + "吗？此操作无法撤销。" :
+            "确定要将" + target + "放入回收站吗？" + (skipped ? "（另有 " + skipped + " 个受保护项目将保留。）" : "");
         const focus = selected.includes(document.activeElement) ? document.activeElement : icons[0];
         const recycled = [];
+        let deleted = 0;
         this._fileBusy = true;
         try {
-            const yes = await xpConfirm(message, "确认删除文件", { center: true, parentHWnd: owner?.hWnd });
+            const yes = await xpConfirm(message, title, { center: true, parentHWnd: owner?.hWnd });
             if (desktop !== wm._desktop || !container.isConnected) return;
             if (!yes) {
                 // 取消后保留整组选区，且不抢走其他前台应用的焦点。
@@ -1553,23 +1564,31 @@ export class Explorer {
                     focus.focus({ preventScroll: true });
                 return
             }
-            // 提示期间可能刷新、切换目录或改变选区。先复核全部，再按快照串行回收，
+            // 提示期间可能刷新、切换目录或改变选区。先复核全部，再按快照串行处理，
             // 不能在第一项触发 fileChanged 并重绘视图后重新查找选区。
             const versions = await Promise.all(paths.map(async path => this._fileVersion(await dm.open(path))));
             if (desktop !== wm._desktop || !container.isConnected) return;
             if (selected.length !== container.querySelectorAll("fsicon.selected").length ||
                 selected.some(icon => !container.contains(icon) || !icon.classList.contains("selected")) ||
                 icons.some((icon, i) => !versions[i] || versions[i] !== icon.fileVersion ||
-                    icon.dataset.filePath !== paths[i] || !this._canRecycle(icon)))
-                return xpAlert("所选项目已更改，请重新选择。", "确认删除文件", "info");
+                    icon.dataset.filePath !== paths[i] || !eligible(icon)))
+                return xpAlert("所选项目已更改，请重新选择。", title, "info");
             document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
-            owner?.showLoadingOverlay("正在将" + target + "放入回收站...");
-            for (const path of paths) {
+            owner?.showLoadingOverlay(permanent ? "正在永久删除" + target + "..." : "正在将" + target + "放入回收站...");
+            for (const [i, path] of paths.entries()) {
                 if (desktop !== wm._desktop) break;
-                recycled.push(await dm.moveToRecycleBin(path))
+                if (permanent) {
+                    // 前一项可能耗时较长，不能永久删除期间被同名替换的后续项目。
+                    if (i && this._fileVersion(await dm.open(path)) !== versions[i])
+                        throw new Error("所选项目已更改，请重新选择。");
+                    if (desktop !== wm._desktop || !container.isConnected || !owner._isRecycleBin()) break;
+                    await dm.permanentDelete(path);
+                    deleted++
+                } else recycled.push(await dm.moveToRecycleBin(path))
             }
         } catch (error) {
-            const progress = recycled.length ? "已将 " + recycled.length + " 个项目放入回收站。" : "";
+            const progress = deleted ? "已永久删除 " + deleted + " 个项目。" :
+                recycled.length ? "已将 " + recycled.length + " 个项目放入回收站。" : "";
             xpAlert(progress + error.message, "错误", "error")
         } finally {
             this._fileBusy = false;
@@ -1704,8 +1723,11 @@ export class Explorer {
         const copyable = this._copySelectionPaths(container);
         const u = paths.length === 1 && "file" === a ? await dm.open(t) : null;
         if (paths.length > 1 && d) {
-            // 多选不新增永久删除入口，避免把回收误当成不可逆操作。
-            m = [{ label: "还原", default: true, action: () => r._restoreRecycleItems(paths) }]
+            m = [
+                { label: "还原", default: true, action: () => r._restoreRecycleItems(paths) },
+                { type: "divider" },
+                { label: "删除", action: () => this._handleDelete(container, r) }
+            ]
         } else if (paths.length > 1 && (!r || r.pwd)) {
             m = [
                 { label: "剪切", action: () => this._setClipboard(editable, "cut"), disabled: !editable.length },
@@ -1749,30 +1771,7 @@ export class Explorer {
             type: "divider"
         }, {
             label: "删除",
-            action: () => dialogHandler.spawnDialog({
-                title: "确认删除文件",
-                center: true,
-                parentHWnd: r?.hWnd,
-                text: `确定要永久删除"${dm.basename(t)}"吗？`,
-                icon: "question",
-                buttons: [
-                    ["是", async e => {
-                        wm.closeWindow(e.target.closest("app").id), r && r.showLoadingOverlay(`正在删除"${dm.basename(t)}"...`), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
-                        try {
-                            await dm.permanentDelete(t)
-                        } catch (e) {
-                            dialogHandler.spawnDialog({
-                                title: "删除错误",
-                                text: e.message,
-                                icon: "error"
-                            })
-                        } finally {
-                            r && r.hideLoadingOverlay(), document.body.style.cursor = ""
-                        }
-                    }],
-                    ["否", e => wm.closeWindow(e.target.closest("app").id)]
-                ]
-            })
+            action: () => this._handleDelete(container, r)
         }, {
             label: "重命名",
             disabled: !0
@@ -2692,8 +2691,10 @@ class ExplorerWindow {
         const items = this.window.querySelector("fscontents > items");
         const selection = [...items.querySelectorAll("fsicon.selected")];
         const first = selection[0], count = selection.length;
-        const canDelete = selection.some(icon => this.explorer._canRecycle(icon));
-        const canRename = count === 1 && canDelete;
+        const canRecycle = selection.some(icon => this.explorer._canRecycle(icon));
+        const canDelete = this._isRecycleBin() ? count > 0 &&
+            selection.every(icon => this.explorer._canPermanentlyDelete(icon, this)) : canRecycle;
+        const canRename = count === 1 && canRecycle;
         const restore = this.window.querySelector("#sidebar-restoreitem");
         restore.classList.toggle("disabled", !this._isRecycleBin() || !count);
         restore.lastChild.textContent = count > 1 ? "还原所选项目" : "还原此项目";
