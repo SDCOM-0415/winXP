@@ -53,7 +53,7 @@
         const style = document.getElementById("cursor-scheme-style");
         if (style && current === "xp") style.textContent = cssForScheme(current);
     };
-    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.47";
+    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.48";
 
     function cssForScheme(scheme, embedded = false) {
         if (!Object.hasOwn(schemes, scheme)) scheme = "xp";

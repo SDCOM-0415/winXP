@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <title>写字板</title>
     <!-- 只在打开写字板之后请求编辑器资源，不占用桌面启动带宽。 -->
-    <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.2.47">
-    <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.47">
-    <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.47">
-    <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.47">
-    <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.47">
+    <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.2.48">
+    <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.48">
+    <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.48">
+    <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.48">
+    <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.48">
     <script>
         // 只加载工具栏、右键、键盘、自动完成和文档解析实际使用的插件。
         // 在核心脚本解析之前开始下载，避免模型 → 插件 → 编辑区样式的串行等待。
         const editorPlugins = 'save preview searchreplace insertdatetime advlist lists autolink autosave image link table quickbars charmap emoticons help fullscreen media anchor';
-        const editorVersion = '?v=3.2.47';
+        const editorVersion = '?v=3.2.48';
         const scrollbarStyle = '/css/luna/scrollbars.css';
         function preload(url, type) {
             const link = document.createElement('link');
@@ -35,7 +35,7 @@
             preload('../tinymce/plugins/' + plugin + '/plugin.min.js', 'script');
         }
     </script>
-    <script src="../tinymce/tinymce.min.js?v=3.2.47" referrerpolicy="origin"></script>
+    <script src="../tinymce/tinymce.min.js?v=3.2.48" referrerpolicy="origin"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
         .tox.tox-tinymce { 
