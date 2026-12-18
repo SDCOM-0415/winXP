@@ -237,6 +237,116 @@ export default (function() {
             const a = n(t);
             a && ("in" === e ? a.currentZoomLevel += 10 : "out" === e ? a.currentZoomLevel -= 10 : a.currentZoomLevel = 100, a.currentZoomLevel < 10 && (a.currentZoomLevel = 10), a.currentZoomLevel > 500 && (a.currentZoomLevel = 500), a.textfield.style.zoom = `${a.currentZoomLevel}%`)
         };
+    // 字体对话框是三个始终展开的 XP 列表，保留可编辑的名称和自定义字号。
+    function showFontDialog(parent) {
+        const state = n(parent);
+        if (!state) return;
+        const panel = document.createElement("div");
+        panel.className = "notepad-font-dialog";
+        panel.innerHTML = `
+            <div class="font-fields"></div>
+            <fieldset><legend>示例</legend><div class="font-sample">AaBbYyZz</div></fieldset>
+            <div class="font-buttons">
+                <winbutton class="default"><btnopt>确定</btnopt></winbutton>
+                <winbutton><btnopt>取消</btnopt></winbutton>
+            </div>`;
+        const handle = wm.createNewWindow("notepadFontDialog", panel, {parent, skipIteratedPosition: true});
+        wm.setCaption(handle, "字体");
+        wm.setDialog(handle);
+        wm.removeIcon(handle);
+
+        function field(name, title, values, initial) {
+            const id = handle + "-font-" + name;
+            const column = document.createElement("div");
+            column.innerHTML = `
+                <label for="${id}">${title}：</label>
+                <input type="text" autocomplete="off" id="${id}">
+                <div class="xp-scroll" role="listbox" tabindex="0" aria-label="${title}"></div>`;
+            panel.querySelector(".font-fields").appendChild(column);
+            const input = column.querySelector("input");
+            const list = column.querySelector('[role="listbox"]');
+            input.value = initial;
+            const options = values.map((value, index) => {
+                const row = document.createElement("div");
+                row.setAttribute("role", "option");
+                row.id = id + "-" + index;
+                row.textContent = value;
+                row.onclick = () => {
+                    list.focus({preventScroll: true});
+                    select(index);
+                };
+                list.appendChild(row);
+                return row;
+            });
+            let selected = -1;
+            function sync() {
+                selected = values.findIndex(value => value.toLowerCase() === input.value.trim().toLowerCase());
+                options.forEach((row, index) => row.setAttribute("aria-selected", index === selected));
+                if (selected === -1) return list.removeAttribute("aria-activedescendant");
+                const row = options[selected];
+                list.setAttribute("aria-activedescendant", row.id);
+                row.scrollIntoView({block: "nearest"});
+            }
+            function select(index) {
+                input.value = values[index];
+                sync();
+                preview();
+            }
+            input.oninput = () => { sync(); preview(); };
+            column.onkeydown = event => {
+                if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+                let index;
+                if (event.key === "ArrowDown") index = Math.min(values.length - 1, selected + 1);
+                else if (event.key === "ArrowUp") index = Math.max(0, selected - 1);
+                else if (event.target === list && event.key === "Home") index = 0;
+                else if (event.target === list && event.key === "End") index = values.length - 1;
+                else return;
+                event.preventDefault();
+                select(index);
+            };
+            sync();
+            return input;
+        }
+
+        const bold = state.currentFontWeight === "bold";
+        const italic = state.currentFontStyle === "italic";
+        const family = field("family", "字体", [...new Set(t.map(item => item.name))], state.currentFontFamily);
+        const style = field("style", "字形", ["常规", "斜体", "粗体", "粗斜体"],
+            bold ? (italic ? "粗斜体" : "粗体") : (italic ? "斜体" : "常规"));
+        const size = field("size", "大小", "8 9 10 11 12 14 16 18 20 22 24 26 28 36 48 72".split(" "), parseInt(state.currentFontSize));
+        const sample = panel.querySelector(".font-sample");
+        function preview() {
+            sample.style.fontFamily = family.value.trim() || "Lucida Console";
+            sample.style.fontWeight = /bold|粗/i.test(style.value) ? "bold" : "normal";
+            sample.style.fontStyle = /italic|斜/i.test(style.value) ? "italic" : "normal";
+            sample.style.fontSize = (Number(size.value) > 0 ? Number(size.value) : 14) + "px";
+        }
+        const [ok, cancel] = panel.querySelectorAll("winbutton");
+        ok.onclick = () => {
+            state.currentFontFamily = family.value.trim() || "Lucida Console";
+            state.currentFontWeight = sample.style.fontWeight;
+            state.currentFontStyle = sample.style.fontStyle;
+            state.currentFontSize = sample.style.fontSize;
+            e(state);
+            localStorage.setItem("notepadDefaultFontFamily", state.currentFontFamily);
+            localStorage.setItem("notepadDefaultFontWeight", state.currentFontWeight);
+            localStorage.setItem("notepadDefaultFontStyle", state.currentFontStyle);
+            localStorage.setItem("notepadDefaultFontSize", state.currentFontSize);
+            wm.closeWindow(handle);
+        };
+        cancel.onclick = () => wm.closeWindow(handle);
+        panel.onkeydown = event => {
+            if (event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            (event.key === "Enter" ? ok : cancel).click();
+        };
+        preview();
+        wm.setSize(handle, "auto", "auto");
+        family.focus({preventScroll: true});
+        family.select();
+    }
+
     return {
         _template: null,
         setup: async function() {
@@ -381,50 +491,7 @@ export default (function() {
                         };
                         break;
                     case "font":
-                        o.onclick = () => (async a => {
-                            const i = n(a);
-                            if (!i) return;
-                            const o = document.createElement("div");
-                            var l, s, d, r;
-                            o.innerHTML = (l = i.currentFontFamily, s = i.currentFontStyle, d = i.currentFontWeight, r = parseInt(i.currentFontSize), `\n        <div style="padding: 15px; font-family: Tahoma, sans-serif; font-size: 11px; width:420px;">\n            <div style="display: flex; margin-bottom: 10px;">\n                <div style="margin-right: 10px; width: 170px;">\n                    <label for="notepad-font-family">字体：</label><br>\n                    <input type="text" id="notepad-font-family-input" list="notepad-font-family-list" value="${l}" style="width:100%; margin-bottom:5px;">\n                    <datalist id="notepad-font-family-list">\n                        ${[...new Set(t.map(t=>t.name))].map(t=>`<option value="${t}">`).join("")}\n                    </datalist>\n                    <select id="notepad-font-family-select" size="4" style="width:100%; height: 80px;">\n                        ${[...new Set(t.map(t=>t.name))].map(t=>`<option>${t}</option>`).join("")}\n                    </select>\n                </div>\n                <div style="margin-right: 10px; width: 110px;">\n                    <label for="notepad-font-style">字形：</label><br>\n                    <input type="text" id="notepad-font-style-input" list="notepad-font-style-list" value="${"bold"===d&&"italic"===s?"粗斜体":"bold"===d?"粗体":"italic"===s?"斜体":"常规"}" style="width:100%; margin-bottom:5px;">\n                    <datalist id="notepad-font-style-list">\n                        <option value="常规">\n                        <option value="斜体">\n                        <option value="粗体">\n                        <option value="粗斜体">\n                    </datalist>\n                    <select id="notepad-font-style-select" size="4" style="width:100%; height: 80px;">\n                        <option>常规</option>\n                        <option>斜体</option>\n                        <option>粗体</option>\n                        <option>粗斜体</option>\n                    </select>\n                </div>\n                <div style="width: 70px;">\n                    <label for="notepad-font-size">大小：</label><br>\n                    <input type="text" id="notepad-font-size-input" list="notepad-font-size-list" value="${r}" style="width:100%; margin-bottom:5px;">\n                    <datalist id="notepad-font-size-list">\n                        ${[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72].map(t=>`<option value="${t}">`).join("")}\n                    </datalist>\n                    <select id="notepad-font-size-select" size="4" style="width:100%; height: 80px;">\n                        ${[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72].map(t=>`<option>${t}</option>`).join("")}\n                    </select>\n                </div>\n            </div>\n            <fieldset style="margin-bottom: 10px; padding: 10px;">\n                <legend>示例</legend>\n                <div id="notepad-font-sample" style="height: 50px; overflow: hidden; background-color: white; text-align: center; line-height: 50px; font-size:16px;">AaBbYyZz</div>\n            </fieldset>\n            <div style="text-align: right; margin-top: 15px;">\n                <winbutton id="notepad-font-ok" class="default" style="margin-right: 5px;"><btnopt>确定</btnopt></winbutton>\n                <winbutton id="notepad-font-cancel"><btnopt>取消</btnopt></winbutton>\n            </div>\n        </div>\n    `);
-                            const c = wm.createNewWindow("notepadFontDialog", o, {
-                                parent: a,
-                                skipIteratedPosition: !0
-                            });
-                            wm.setCaption(c, "字体"), wm.setSize(c, "auto", "auto"), wm.setDialog(c), wm.removeIcon(c);
-                            const p = o.querySelector("#notepad-font-family-input"),
-                                m = o.querySelector("#notepad-font-family-select"),
-                                u = o.querySelector("#notepad-font-style-input"),
-                                w = o.querySelector("#notepad-font-style-select"),
-                                f = o.querySelector("#notepad-font-size-input"),
-                                g = o.querySelector("#notepad-font-size-select"),
-                                y = o.querySelector("#notepad-font-sample"),
-                                b = () => {
-                                    let t = "normal",
-                                        e = "normal";
-                                    const n = u.value.toLowerCase();
-                                    (n.includes("bold") || n.includes("粗")) && (t = "bold"), (n.includes("italic") || n.includes("斜")) && (e = "italic"), y.style.fontFamily = p.value || "Lucida Console", y.style.fontSize = (f.value || "14") + "px", y.style.fontWeight = t, y.style.fontStyle = e
-                                };
-                            m.value = i.currentFontFamily, "bold" === i.currentFontWeight && "italic" === i.currentFontStyle ? w.value = "粗斜体" : "bold" === i.currentFontWeight ? w.value = "粗体" : "italic" === i.currentFontStyle ? w.value = "斜体" : w.value = "常规", g.value = parseInt(i.currentFontSize).toString(), p.value = m.value, u.value = w.value, f.value = g.value, b(), p.oninput = b, u.oninput = b, f.oninput = b, p.onchange = () => {
-                                m.value = p.value, b()
-                            }, u.onchange = () => {
-                                w.value = u.value, b()
-                            }, f.onchange = () => {
-                                g.value = f.value, b()
-                            }, m.onchange = () => {
-                                p.value = m.value, b()
-                            }, w.onchange = () => {
-                                u.value = w.value, b()
-                            }, g.onchange = () => {
-                                f.value = g.value, b()
-                            }, o.querySelector("#notepad-font-ok").onclick = () => {
-                                i.currentFontFamily = p.value || "Lucida Console";
-                                const t = u.value.toLowerCase();
-                                i.currentFontWeight = t.includes("bold") || t.includes("粗") ? "bold" : "normal", i.currentFontStyle = t.includes("italic") || t.includes("斜") ? "italic" : "normal", i.currentFontSize = (f.value || "14") + "px", e(i), localStorage.setItem("notepadDefaultFontFamily", i.currentFontFamily), localStorage.setItem("notepadDefaultFontSize", i.currentFontSize), localStorage.setItem("notepadDefaultFontStyle", i.currentFontStyle), localStorage.setItem("notepadDefaultFontWeight", i.currentFontWeight), wm.closeWindow(c)
-                            }, o.querySelector("#notepad-font-cancel").onclick = () => {
-                                wm.closeWindow(c)
-                            }
-                        })(m);
+                        o.onclick = () => showFontDialog(m);
                         break;
                     case "zoom-in":
                         o.onclick = () => {

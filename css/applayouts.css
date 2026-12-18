@@ -3,6 +3,63 @@ app appcontents appcontentholder.notepad div[name=contentinput] {
     overflow-y: auto
 }
 
+.notepad-font-dialog {
+    width: 392px;
+    padding: 12px;
+}
+.notepad-font-dialog .font-fields {
+    display: grid;
+    grid-template-columns: 182px 116px 74px;
+    gap: 10px;
+}
+.notepad-font-dialog .font-fields input,
+.notepad-font-dialog [role=listbox] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 3px;
+}
+.notepad-font-dialog [role=listbox] {
+    height: 88px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    border: 1px solid #7f9db9;
+    background: white;
+    color: black;
+    outline: none;
+}
+.notepad-font-dialog [role=option] {
+    line-height: 17px;
+    padding: 0 3px;
+    white-space: nowrap;
+}
+.notepad-font-dialog [aria-selected=true] {
+    background: #316ac5;
+    color: white;
+}
+.notepad-font-dialog [role=listbox]:focus [aria-selected=true] {
+    outline: 1px dotted white;
+    outline-offset: -1px;
+}
+.notepad-font-dialog fieldset {
+    margin: 10px 0;
+    padding: 8px;
+}
+.notepad-font-dialog .font-sample {
+    overflow: hidden;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    white-space: nowrap;
+    background: white;
+    color: black;
+}
+.notepad-font-dialog .font-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
 app appcontents .imgviewer imagewrapper {
     height: calc(100% - 38px);
     width: calc(100% - 2px);
