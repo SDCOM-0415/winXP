@@ -232,6 +232,12 @@ app.iexplore .status-progress-container {
     padding: 2px
 }
 
+app.iexplore statusbar a {
+    margin: 0 8px;
+    color: #0000c0;
+    white-space: nowrap
+}
+
 app.iexplore .status-zone {
     min-width: 100px;
     justify-content: center
