@@ -1,3 +1,5 @@
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.48";
+
 export default {
   _template: null,
   setup: async function () {
@@ -29,7 +31,7 @@ export default {
                     <grouper>
                         <grouperHeading>方案</grouperHeading>
                         <div style="margin:6px 0;">选择一组指针外观。更改后单击“确定”或“应用”，设置会保存并在下次登录时恢复。</div>
-                        <select id="cursorScheme" style="width:240px;"></select>
+                        <select id="cursorScheme" aria-label="指针方案" style="width:240px;"></select>
                         <div id="cursorPreview" style="margin-top:10px; border:1px solid #7f9db9; background:#fff; padding:10px; min-height:64px;">
                             <div style="margin-bottom:6px;">预览（将鼠标移到下面区域）：</div>
                             <span id="cursorPreviewNormal" style="display:inline-block; border:1px solid #aca899; padding:6px 14px; margin-right:8px;">正常选择</span>
@@ -77,6 +79,7 @@ export default {
       }
     }
     select.value = saved;
+    setupDisplaySelectors(win);
     select.onchange = () => applyBtn.classList.toggle("disabled", select.value === saved);
     const apply = () => {
       if (!handler) return;
