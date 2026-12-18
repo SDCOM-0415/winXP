@@ -93,3 +93,23 @@ test('死局证明：节点、时间预算不足或快照不完整均不判负',
     assert.equal(prove({ ...state, stock: state.stock.slice(1) }), 'unknown');
     assert.equal(prove(state), 'lost');
 });
+
+test('死局证明：已验证的牌局也可能因错过拉斯维加斯废牌而失败，撤消可恢复', async () => {
+    const game = await createSolitaire({ seed: 506156, draw: 1, scoring: 'vegas' });
+    play(game, 'draw', 'draw', ['w', 't1'], ['t3', 't1'], 'draw', 'draw', 'draw',
+        ['w', 'h0'], 'draw', 'draw', ['w', 'h0'], 'draw', ['w', 't6'], 'draw', 'draw');
+    const before = game.state();
+    assert.ok(game.canMove('w', 'h1'));
+    assert.ok(game.draw()); // Once this card is buried, Vegas draw-one cannot recycle.
+    assert.equal(prove(game.state()), 'lost');
+    assert.ok(game.undo());
+    assert.deepEqual(game.state(), before);
+    play(game, ['w', 'h1']);
+    for (let i = 0; i < 320 && game.state().status !== 'won'; i++) {
+        const move = game.hint();
+        assert.ok(move);
+        if (move.action === 'move') play(game, [move.from, move.to, move.count]);
+        else play(game, move.action);
+    }
+    assert.equal(game.state().status, 'won');
+});
