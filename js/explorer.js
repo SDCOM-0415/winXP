@@ -824,6 +824,11 @@ export class Explorer {
                 })) : y.addEventListener("contextmenu", e => {
                     e.preventDefault(), e.stopPropagation(), this._showItemContextMenu(e, n, y, !0)
                 });
+                // 外层负责两行截断，内层保留文件名本身的逐行选区。
+                const label = document.createElement("span");
+                label.className = "desktop-label";
+                label.append(y.querySelector("icontitle"));
+                y.append(label);
                 g.appendChild(y)
             };
         f("我的电脑", "res/icons/mycomputer.png?v=3.2.43", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.43", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
