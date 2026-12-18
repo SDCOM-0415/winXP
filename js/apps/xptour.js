@@ -23,14 +23,16 @@ export default {
                 const n = wm.createNewWindow("xptour-animated", t.firstElementChild),
                     e = wm._windows[n];
                 wm.setIcon(n, "xptour.png"), wm.setCaption(n, "Windows XP 之旅 - 动画版"), wm.setSize(n, "fullscreen"), e && e.classList.add("xptour-animated-fullscreen");
-                const o = t => {
-                    t.source === e.querySelector("iframe") ?.contentWindow && t.data && "xptour_finished" === t.data.action && (wm.closeWindow(n), window.removeEventListener("message", o))
+                const frame = e.querySelector("iframe");
+                const onFinish = event => {
+                    if (event.origin !== window.location.origin || !frame.isConnected ||
+                        !event.source || event.source !== frame.contentWindow) return;
+                    if (event.data?.action === "xptour_finished") wm.closeWindow(n);
                 };
-                window.addEventListener("message", o), e.addEventListener("wm:windowClosed", () => {
-                    window.removeEventListener("message", o)
-                }, {
-                    once: !0
-                })
+                window.addEventListener("message", onFinish);
+                e.addEventListener("wm:windowClosed", () => {
+                    window.removeEventListener("message", onFinish);
+                }, { once: true });
             } else "html" === t && apps.load("iexplore").then(t => {
                 t && t.start && t.start({
                     contents: "C:/WINDOWS/Help/Tours/htmlTour/default.htm"

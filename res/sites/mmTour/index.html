@@ -47,7 +47,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
 
                 if (command.toLowerCase() === "quit") {
                     console.log("Quit command handled. Posting message to close the tour window.");
-                    window.parent.postMessage({ action: 'xptour_finished' }, '*');
+                    window.parent.postMessage({ action: 'xptour_finished' }, window.location.origin);
                     return true;
                 }
                 
