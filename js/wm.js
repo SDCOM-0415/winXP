@@ -155,7 +155,8 @@
         const outside = [...menu.querySelectorAll(".expanded")].filter(el => !el.contains(item));
         const previous = outside.find(el => el.matches("li"));
         const activate = () => {
-            if (!menu.isConnected || menu.classList.contains("hidden")) return;
+            // 从程序组移入独立右键弹层时，不要收起它下方的菜单链。
+            if (!menu.isConnected || menu.classList.contains("hidden") || wm._desktop?.querySelector("contextmenu.start-context")) return;
             if (menu.classList.contains("aiming")) menu.classList.remove("aiming");
             outside.forEach(el => el.classList.remove("expanded"));
             if (!item?.matches(".submenuHolder, .submenuholder") || item.classList.contains("expanded")) return;
@@ -306,6 +307,9 @@
         setupStartButtonAndGlobalClicks = function() {
             let prevSelect, newSelect, prevMenu, newMenu, contextTarget, contextSpawn;
             bindShellShortcut(document);
+            document.addEventListener("contextmenu", event => {
+                if (!wm.isStartMenuHidden() && !event.target.closest("startmenu, contextmenu.start-context")) wm.closeStartMenu();
+            }, true);
             document.addEventListener("click", function(event) {
                 const activeDesktop = wm._desktop,
                     startBtn = activeDesktop ? activeDesktop.querySelector("startbtn") : wm._startButton,
@@ -978,6 +982,7 @@
             const e = t.querySelector("startbtn"),
                 n = t.querySelector("startmenu");
             e?.classList.remove("active");
+            t.querySelector("contextmenu.start-context")?.remove();
             if (n) {
                 activateStartItem(n, null);
                 n.classList.add("hidden");

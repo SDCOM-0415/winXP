@@ -724,11 +724,22 @@ export class Shell {
         event.preventDefault();
         event.stopPropagation();
         document.querySelector("contextmenu.visible")?.remove();
-        wm.closeStartMenu();
+        // 开始菜单中的右键菜单是附属弹层，执行命令时才关闭父菜单。
+        // 取消弹层、点分隔线或禁用项都应保留原来的程序组。
+        const inStart = !!event.target.closest("startmenu");
         const menu = document.createElement("contextmenu");
         menu.className = "visible file-menu";
+        if (inStart) {
+            menu.classList.add("start-context");
+            menu.addEventListener("click", e => e.stopPropagation());
+        } else wm.closeStartMenu();
         const list = menu.appendChild(document.createElement("ul"));
-        for (const item of items) window.explorer._addMenuItemToUl(list, item, menu, null);
+        for (const item of items) {
+            const command = inStart && item.action ? {
+                ...item, action: () => { wm.closeStartMenu(); item.action(); }
+            } : item;
+            window.explorer._addMenuItemToUl(list, command, menu, null);
+        }
         window.explorer._positionContextMenu(event, menu, wm._desktop);
     }
     toggleTrayVolume(icon, event) {
