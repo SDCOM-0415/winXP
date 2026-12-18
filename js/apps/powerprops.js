@@ -1,3 +1,5 @@
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.43";
+
 export default {
   _template: null,
   setup: async function () {
@@ -69,7 +71,7 @@ export default {
     wm.removeIcon(hWnd);
     wm.setCaption(hWnd, "电源选项 属性");
     wm.setDialog(hWnd);
-    wm.setupTabs(hWnd);
+    setupDisplaySelectors(win);
     const hw = window.__rebornHw;
     if (hw) {
       hw.watchBattery((battery) => {

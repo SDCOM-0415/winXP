@@ -211,7 +211,8 @@ app.iexplore .status-zone img {
     margin-right: 4px
 }
 
-/* 显示属性：沿用当前主题的组合框、列表高亮和滚动箭头。 */
+/* 属性页：沿用当前主题的组合框、列表高亮和滚动箭头。 */
+app.powerprops select[hidden],
 app.desk-cpl select,
 app.ss3dtext-settings select {
     display: none

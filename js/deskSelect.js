@@ -1,5 +1,6 @@
-// 保留 select 作为显示属性的唯一数据源，弹层和键盘交互都在 XP 窗口内完成。
+// 保留 select 作为属性页的唯一数据源，弹层和键盘交互都在 XP 窗口内完成。
 const names = {
+  powerScheme: "电源使用方案",
   themeSelector: "主题",
   wpmode: "位置",
   selectScreensaver: "屏幕保护程序",
