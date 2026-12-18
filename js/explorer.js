@@ -520,14 +520,17 @@ export class Explorer {
         if (editableOnly && !icons.every(icon => this._canRecycle(icon))) return [];
         return icons.map(icon => icon.dataset.filePath)
     }
+    _fileVersion(node) {
+        return node && [node.type, node.createdAt, node.modifiedAt].join(":")
+    }
     _canRecycle(icon) {
         const path = icon.dataset.filePath, bin = DiskManager.RECYCLE_BIN_PATH, base = DiskManager.USER_PROFILES_BASE_PATH;
         const directory = icon.closest("scene_iconspace") ? base + "/" + shell._currentUser + "/Desktop" :
             icon.closest("app.explorer")?.explorerWindowInstance?.pwd;
         // 虚拟入口、只读光盘、回收站、用户配置根目录不能当成普通可写文件。
         return icon.dataset.isSystem !== "true" && /^[CD]:\/.+/.test(path) && dm.dirname(path) === directory &&
-            !path.startsWith(bin + "/") && ![bin, base, base + "/Default User", base + "/All Users", base + "/" + shell._currentUser,
-                "C:/WINDOWS", "C:/Program Files"].some(item => item.toUpperCase() === path.toUpperCase())
+            directory !== base && !path.startsWith(bin + "/") && ![bin, base, "C:/WINDOWS", "C:/Program Files", "C:/BOOT.INI"]
+                .some(item => item.toUpperCase() === path.toUpperCase())
     }
     _select(container, chosen, focus = null, anchor = focus) {
         const selected = new Set(chosen);
@@ -543,7 +546,7 @@ export class Explorer {
             focus.focus({ preventScroll: true })
         }
         this._anchors.set(container, anchor);
-        container.closest("app.explorer")?.explorerWindowInstance?.updateSidebarTasks(selected.size > 0, chosen[0]?.dataset.filePath)
+        container.closest("app.explorer")?.explorerWindowInstance?.updateSidebarTasks()
     }
     _selectRange(container, target) {
         const icons = [...container.querySelectorAll("fsicon")];
@@ -577,6 +580,9 @@ export class Explorer {
                     next = icon
                 }
             }
+            // 平铺、图标、缩略图按行排列，列表按列排列；到行/列尾继续下一行/列。
+            if (next === current && container.matches("items") && horizontal !== container.parentElement.matches(".listview"))
+                next = icons[icons.indexOf(current) + direction] || current
         }
         if (!next) return;
         if (event.shiftKey && current) this._selectRange(container, next);
@@ -585,6 +591,12 @@ export class Explorer {
     }
     _fileSelectionKey = async event => {
         const desktop = wm._desktop;
+        if (event.key === "Escape" && !event.isComposing && this._fileMenu && desktop?.contains(this._fileMenu)) {
+            event.preventDefault();
+            this._fileMenu.remove();
+            this._fileMenu = null;
+            return
+        }
         if (!desktop?.getClientRects().length || !shell._currentUser || event.defaultPrevented || event.isComposing ||
             event.altKey || event.target.isContentEditable || event.target !== document.activeElement ||
             document.querySelector("contextmenu.visible, scene_overlay:not(.inactive), .xp-dialog-mask, scene_standby.active, #screensaver-active-container") ||
@@ -611,9 +623,9 @@ export class Explorer {
             event.preventDefault();
             return this._initiateRename(icon, icon.dataset.filePath, !owner)
         }
-        if (wm.isDeleteKey(event) && this._selectionPaths(container, true).length === 1) {
+        if (wm.isDeleteKey(event)) {
             event.preventDefault();
-            await this._handleDelete(icon.dataset.filePath, owner)
+            await this._handleDelete(container, owner)
         }
     };
     _beginMarquee(down, surface, container) {
@@ -710,9 +722,9 @@ export class Explorer {
         } else if (down.button === 0 && down.shiftKey) this._selectRange(container, icon);
         else this._select(container, already ? selected : [icon], icon);
         if (down.button !== 0) return;
-        const path = icon.dataset.filePath,
-            binSelector = 'scene_iconspace > fsicon[data-file-path="RECYCLE_BIN_VIRTUAL"]',
-            canRecycle = this._canRecycle(icon) && this._selectionPaths(container, true).length === 1;
+        const binSelector = 'scene_iconspace > fsicon[data-file-path="RECYCLE_BIN_VIRTUAL"]',
+            group = [...container.querySelectorAll("fsicon.selected")],
+            canRecycle = group.some(item => this._canRecycle(item));
         icon.setPointerCapture(down.pointerId);
         const bounds = desktop.getBoundingClientRect(),
             scale = bounds.width / desktop.offsetWidth || 1,
@@ -738,9 +750,17 @@ export class Explorer {
             if (!icon.isConnected || !(event.buttons & 1)) return cancel();
             if (!ghost) {
                 if (Math.max(Math.abs(event.clientX - down.clientX), Math.abs(event.clientY - down.clientY)) <= 3) return;
-                ghost = new Image();
-                ghost.src = icon.querySelector("img").src;
-                ghost.style.cssText = "position:absolute;width:32px;height:32px;pointer-events:none;opacity:.55;z-index:999999";
+                ghost = document.createElement("div");
+                ghost.style.cssText = "position:absolute;width:32px;height:32px;pointer-events:none;opacity:.65;z-index:999999";
+                const image = new Image(32, 32);
+                image.src = icon.querySelector("img").src;
+                ghost.append(image);
+                if (group.length > 1) {
+                    const count = document.createElement("span");
+                    count.style.cssText = "position:absolute;right:-6px;bottom:-2px;padding:0 3px;background:#316ac5;color:white;border:1px solid white";
+                    count.textContent = group.length;
+                    ghost.append(count)
+                }
                 desktop.appendChild(ghost)
             }
             ghost.style.left = (event.clientX - bounds.left) / scale - 16 + "px";
@@ -767,7 +787,9 @@ export class Explorer {
             }
             const drop = this._iconDragHit(event);
             if (recycleTarget(drop)) {
-                if (canRecycle) this._handleDelete(path, icon.closest("app.explorer")?.explorerWindowInstance);
+                if (canRecycle && group.length === container.querySelectorAll("fsicon.selected").length &&
+                    group.every(item => container.contains(item) && item.classList.contains("selected")))
+                    this._handleDelete(container, owner);
                 return
             }
             if (!onDesktop || !drop || (drop !== desktop && !drop.closest("scene_iconspace"))) return;
@@ -781,11 +803,18 @@ export class Explorer {
                 y = top + Math.max(0, Math.round((y - top) / this._gridSize.h)) * this._gridSize.h
             }
             // 松在图标边缘外时，网格吸附也不能让源图标盖住回收站。
-            const recycleIcon = desktop.querySelector(binSelector);
-            if (recycleIcon && icon !== recycleIcon && x === recycleIcon.offsetLeft && y === recycleIcon.offsetTop) return;
-            icon.style.left = x + "px";
-            icon.style.top = y + "px";
-            this._saveIconPosition(path, x, y)
+            const grid = this._desktopGrid(container);
+            const destinations = group.map(item => ({ item, x: x + item.offsetLeft - icon.offsetLeft, y: y + item.offsetTop - icon.offsetTop }));
+            const others = [...container.querySelectorAll("fsicon:not(.selected)")];
+            if (destinations.some(pos => pos.x < 0 || pos.y < grid.workTop ||
+                pos.x + this._gridSize.w > grid.width || pos.y + this._gridSize.h > grid.bottom ||
+                others.some(item => Math.abs(item.offsetLeft - pos.x) < this._gridSize.w &&
+                    Math.abs(item.offsetTop - pos.y) < this._gridSize.h))) return;
+            for (const pos of destinations) {
+                pos.item.style.left = pos.x + "px";
+                pos.item.style.top = pos.y + "px";
+                this._saveIconPosition(pos.item.dataset.filePath, pos.x, pos.y)
+            }
         }, options);
         for (const name of ["pointercancel", "lostpointercapture"]) {
             document.addEventListener(name, event => { if (event.pointerId === down.pointerId) cancel() }, options)
@@ -829,6 +858,7 @@ export class Explorer {
                 label.className = "desktop-label";
                 label.append(y.querySelector("icontitle"));
                 y.append(label);
+                y.fileVersion = this._fileVersion(b);
                 g.appendChild(y)
             };
         f("我的电脑", "res/icons/mycomputer.png?v=3.2.43", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.43", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
@@ -1420,23 +1450,51 @@ export class Explorer {
             };
         n.addEventListener("blur", d), n.addEventListener("keydown", c), document.addEventListener("pointerdown", p, !0)
     }
-    async _handleDelete(path, owner) {
-        if (["MY_COMPUTER_VIRTUAL", "RECYCLE_BIN_VIRTUAL"].includes(path))
-            return xpAlert("系统项目不能移到回收站。", "错误", "error");
-        const name = dm.basename(path), desktop = wm._desktop;
-        if (!await xpConfirm(`确定要将“${name}”放入回收站吗？`, "确认删除文件", {
-            center: true,
-            parentHWnd: owner?.hWnd
-        }) || desktop !== wm._desktop) return;
-        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+    async _handleDelete(container, owner) {
+        if (this._fileBusy || !container?.isConnected) return;
+        const desktop = wm._desktop, selected = [...container.querySelectorAll("fsicon.selected")];
+        const icons = selected.filter(icon => this._canRecycle(icon));
+        if (!icons.length) return;
+        const paths = icons.map(icon => icon.dataset.filePath);
+        const skipped = selected.length - paths.length;
+        const target = selected.length === 1 ? "“" + dm.basename(paths[0]) + "”" : "这 " + paths.length + " 个项目";
+        const message = "确定要将" + target + "放入回收站吗？" + (skipped ? "（另有 " + skipped + " 个受保护项目将保留。）" : "");
+        const focus = selected.includes(document.activeElement) ? document.activeElement : icons[0];
+        const recycled = [];
+        this._fileBusy = true;
         try {
-            owner?.showLoadingOverlay?.(`正在将“${name}”放入回收站...`);
-            await dm.moveToRecycleBin(path)
+            const yes = await xpConfirm(message, "确认删除文件", { center: true, parentHWnd: owner?.hWnd });
+            if (desktop !== wm._desktop || !container.isConnected) return;
+            if (!yes) {
+                // 取消后保留整组选区，且不抢走其他前台应用的焦点。
+                const active = desktop.querySelector("app:not(.inactive, .minimized)");
+                if (document.activeElement === document.body && (!active || active === owner?.window) && container.contains(focus))
+                    focus.focus({ preventScroll: true });
+                return
+            }
+            // 提示期间可能刷新、切换目录或改变选区。先复核全部，再按快照串行回收，
+            // 不能在第一项触发 fileChanged 并重绘视图后重新查找选区。
+            const versions = await Promise.all(paths.map(async path => this._fileVersion(await dm.open(path))));
+            if (desktop !== wm._desktop || !container.isConnected) return;
+            if (selected.length !== container.querySelectorAll("fsicon.selected").length ||
+                selected.some(icon => !container.contains(icon) || !icon.classList.contains("selected")) ||
+                icons.some((icon, i) => !versions[i] || versions[i] !== icon.fileVersion ||
+                    icon.dataset.filePath !== paths[i] || !this._canRecycle(icon)))
+                return xpAlert("所选项目已更改，请重新选择。", "确认删除文件", "info");
+            document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+            owner?.showLoadingOverlay("正在将" + target + "放入回收站...");
+            for (const path of paths) {
+                if (desktop !== wm._desktop) break;
+                recycled.push(await dm.moveToRecycleBin(path))
+            }
         } catch (error) {
-            xpAlert(error.message, "错误", "error")
+            const progress = recycled.length ? "已将 " + recycled.length + " 个项目放入回收站。" : "";
+            xpAlert(progress + error.message, "错误", "error")
         } finally {
-            owner?.hideLoadingOverlay?.();
-            document.body.style.cursor = ""
+            this._fileBusy = false;
+            if (owner?.window) owner.hideLoadingOverlay();
+            document.body.style.cursor = "";
+            if (recycled.length) this._rememberFileUndo?.("delete", recycled, desktop)
         }
     }
     async _showOpenWithDialog(e, t, i = null) {
@@ -1558,8 +1616,24 @@ export class Explorer {
             c = "file" === a ? dm.basename(t).split(".").pop().toLowerCase() : "",
             p = ["jpg", "jpeg", "png", "gif", "bmp"].includes(c);
         let m;
-        const u = "file" === a ? await dm.open(t) : null;
-        if (r && r.pwd === "" && l) {
+        const container = i.closest("items, scene_iconspace");
+        if (!i.classList.contains("selected")) this._select(container, [i], i);
+        const paths = this._selectionPaths(container);
+        const editable = this._selectionPaths(container, true);
+        const u = paths.length === 1 && "file" === a ? await dm.open(t) : null;
+        if (paths.length > 1 && d) {
+            // 多选不新增永久删除入口，避免把回收误当成不可逆操作。
+            m = [{ label: "还原", default: true, action: () => r._restoreRecycleItems(paths) }]
+        } else if (paths.length > 1 && (!r || r.pwd)) {
+            m = [
+                { label: "剪切", action: () => this._setClipboard(editable, "cut"), disabled: !editable.length },
+                { label: "复制", action: () => this._setClipboard(editable, "copy"), disabled: !editable.length },
+                { type: "divider" },
+                { label: "删除", action: () => this._handleDelete(container, r),
+                    disabled: ![...container.querySelectorAll("fsicon.selected")].some(icon => this._canRecycle(icon)) },
+                { label: "重命名", disabled: true }
+            ]
+        } else if (r && r.pwd === "" && l) {
             // “我的电脑”的入口不能像真实文件那样剪切、删除或重命名。
             m = [{ label: "打开", default: true, action: i.ondblclick },
                  { type: "divider" },
@@ -1732,22 +1806,22 @@ export class Explorer {
                 type: "divider"
             }), m.push({
                 label: "剪切",
-                action: () => this._setClipboard(t, "cut"),
-                disabled: l
+                action: () => this._setClipboard(editable, "cut"),
+                disabled: !editable.length
             }, {
                 label: "复制",
-                action: () => this._setClipboard(t, "copy"),
+                action: () => this._setClipboard(paths, "copy"),
                 disabled: l
             }, {
                 type: "divider"
             }, {
                 label: "删除",
-                action: () => this._handleDelete(t, r),
-                disabled: l
+                action: () => this._handleDelete(container, r),
+                disabled: !editable.length
             }, {
                 label: "重命名",
                 action: () => this._initiateRename(i, t, n),
-                disabled: l
+                disabled: !editable.length
             }, {
                 type: "divider"
             }, {
@@ -2029,6 +2103,7 @@ export class Explorer {
         const y = o || e.clientY + rect.height > bottom ? e.clientY - rect.height : e.clientY;
         t.style.left = (Math.max(0, x) - origin.left) / n + "px";
         t.style.top = (Math.max(top, y) - origin.top) / n + "px";
+        this._fileMenu = t;
         if (fileMenu) this._bindContextSubmenus(t);
         const h = e => {
             t.contains(e.target) || (t.remove(), document.removeEventListener("click", h, !0), document.removeEventListener("contextmenu", h, !0))
@@ -2384,14 +2459,13 @@ class ExplorerWindow {
         this.window.querySelector("#sidebar-newfolder").onclick = () => create("new-folder");
         this.window.querySelector("#sidebar-newtext").onclick = () => create("new-txt");
         this.window.querySelector("#sidebar-desktop").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/Desktop`), this.window.querySelector("#sidebar-mydocuments").onclick = () => this.navigate(`C:/Documents and Settings/${shell._currentUser}/我的文档`), this.window.querySelector("#sidebar-mycomputer").onclick = () => this.navigate(""), this.window.querySelector("#sidebar-parentfolder").onclick = () => this.goUp(), this.window.querySelector("#sidebar-renameitem").onclick = () => {
-            const e = this.window.querySelector("fsicon.selected");
-            e && this.pwd && this.explorer._initiateRename(e, e.dataset.filePath)
+            const paths = this.explorer._selectionPaths(items, true);
+            if (paths.length === 1) this.explorer._initiateRename(items.querySelector("fsicon.selected"), paths[0])
         }, this.window.querySelector("#sidebar-deleteitem").onclick = () => {
-            const e = this.window.querySelector("fsicon.selected");
-            e && this.pwd && this.explorer._handleDelete(e.dataset.filePath, this)
+            this.explorer._handleDelete(items, this)
         }, this.window.querySelector("#sidebar-restoreitem").onclick = async () => {
-            const e = this.window.querySelector("fsicon.selected");
-            e && await this._restoreRecycleItems([e.dataset.filePath])
+            const paths = this.explorer._selectionPaths(items);
+            if (this._isRecycleBin() && paths.length) await this._restoreRecycleItems(paths)
         }, this.window.querySelector("#sidebar-restoreall").onclick = async () => {
             const e = await dm.list(DiskManager.RECYCLE_BIN_PATH);
             e.length ? await this._restoreRecycleItems(e.map(e => e.id)) : dialogHandler.spawnDialog({
@@ -2444,11 +2518,15 @@ class ExplorerWindow {
             e.preventDefault(), e.stopPropagation(), this.explorer._showFolderBackgroundContextMenu(e, this.pwd, this)
         });
         const items = this.window.querySelector("fscontents > items");
+        items.tabIndex = -1;
+        items.focus({ preventScroll: true });
+        this.window.querySelector('[data-action="rename-selected"]').onclick = this.window.querySelector("#sidebar-renameitem").onclick;
+        this.window.querySelector('[data-action="delete-selected"]').onclick = this.window.querySelector("#sidebar-deleteitem").onclick;
         this.window.querySelector('[data-action="select-all"]').onclick = () => this.explorer._selectAll(items);
         items.addEventListener("dblclick", event => {
             if (event.target.isContentEditable) event.stopPropagation()
         }, true);
-        this.updateSidebarTasks(false)
+        this.updateSidebarTasks()
     }
     _canEditSelection(icon) {
         if (!this.pwd || this._isReloading || !this.window?.matches(":not(.inactive, .minimized)") ||
@@ -2508,28 +2586,41 @@ class ExplorerWindow {
         }
         t && (t.textContent = e ? "回收站任务" : "文件和文件夹任务"), n && (n.style.display = e ? "none" : ""), o && (o.style.display = e ? "none" : ""), s && (s.style.display = e ? "" : "none"), a && (a.style.display = e ? "" : "none"), l && (l.style.display = e ? "" : "none")
     }
-    updateSidebarTasks(e, t = null) {
-        const i = this.window.querySelector("#sidebar-renameitem"),
-            n = this.window.querySelector("#sidebar-deleteitem"),
-            o = this.window.querySelector("#sidebar-details-list .name"),
-            s = this.window.querySelector("#sidebar-details-list .type"),
-            a = this.window.querySelector("#sidebar-details-list .modified"),
-            l = this.window.querySelector(".sidebargroup.details"),
-            r = t ?.endsWith("_VIRTUAL");
-        const c = this.window.querySelector("#sidebar-restoreitem");
-        if (this.pwd === "") {
-            const item = e && this.window.querySelector("fsicon.selected");
-            i.classList.add("disabled");
-            n.classList.add("disabled");
-            o.textContent = item ? item.querySelector("icontitle").textContent : "我的电脑";
-            s.textContent = item ? item.dataset.detailType : "";
-            a.textContent = "";
+    updateSidebarTasks() {
+        const items = this.window.querySelector("fscontents > items");
+        const selection = [...items.querySelectorAll("fsicon.selected")];
+        const first = selection[0], count = selection.length;
+        const canDelete = selection.some(icon => this.explorer._canRecycle(icon));
+        const canRename = count === 1 && canDelete;
+        const restore = this.window.querySelector("#sidebar-restoreitem");
+        restore.classList.toggle("disabled", !this._isRecycleBin() || !count);
+        restore.lastChild.textContent = count > 1 ? "还原所选项目" : "还原此项目";
+        this.window.querySelector("#sidebar-renameitem").classList.toggle("disabled", !canRename);
+        this.window.querySelector("#sidebar-deleteitem").classList.toggle("disabled", !canDelete);
+        this.window.querySelector('[data-action="rename-selected"]').classList.toggle("disabled", !canRename);
+        this.window.querySelector('[data-action="delete-selected"]').classList.toggle("disabled", !canDelete);
+
+        const details = this.window.querySelector(".sidebargroup.details");
+        const name = details.querySelector(".name"), type = details.querySelector(".type"), modified = details.querySelector(".modified");
+        name.textContent = type.textContent = modified.textContent = "";
+        details.classList.toggle("collapsed", !count && this.pwd !== "");
+        if (count > 1) {
+            name.textContent = "已选择 " + count + " 个项目";
             return
         }
-        c && c.classList.toggle("disabled", !(e && t && !r && this._isRecycleBin())), e && t && !r ? (i.classList.remove("disabled"), n.classList.remove("disabled"), dm.open(t).then(e => {
-            if (this.window?.querySelector("fsicon.selected")?.dataset.filePath !== t) return;
-            e && (o && (o.textContent = e.name || "未知"), s && (s.textContent = e.type ? ("folder" === e.type ? "文件夹" : "文件") : "未知"), a && (a.textContent = `修改时间：${new Date(e.modifiedAt).toLocaleDateString()}`), l && l.classList.remove("collapsed"))
-        })) : (i.classList.add("disabled"), n.classList.add("disabled"), o && (o.textContent = ""), s && (s.textContent = ""), a && (a.textContent = ""), l && l.classList.add("collapsed"))
+        if (this.pwd === "") {
+            name.textContent = first?.querySelector("icontitle").textContent || "我的电脑";
+            type.textContent = first?.dataset.detailType || "";
+            return
+        }
+        if (!first) return;
+        dm.open(first.dataset.filePath).then(node => {
+            if (!node || !first.isConnected || !first.classList.contains("selected") ||
+                items.querySelectorAll("fsicon.selected").length !== 1) return;
+            name.textContent = node.name || "未知";
+            type.textContent = node.type === "folder" ? "文件夹" : "文件";
+            modified.textContent = "修改时间：" + new Date(node.modifiedAt).toLocaleDateString()
+        })
     }
     showLoadingOverlay(e = "正在加载...") {
         const t = this.window.querySelector(".loading-overlay-explorer");
@@ -2765,7 +2856,7 @@ class ExplorerWindow {
             this._computerGroup("硬盘驱动器", drives.filter(drive => !drive.removable)),
             this._computerGroup("可移动存储设备", drives.filter(drive => drive.removable))
         );
-        this.updateSidebarTasks(false);
+        this.updateSidebarTasks();
         this.hideLoadingOverlay();
         document.body.style.cursor = ""
     }
@@ -2794,7 +2885,7 @@ class ExplorerWindow {
                 this.showLoadingOverlay(`正在加载"${this.pwd}"...`);
                 const e = this.window.querySelector("items");
                 if (!e) return this.hideLoadingOverlay(), this._isReloading = !1, void(this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0)));
-                e.innerHTML = "", this.updateSidebarTasks(!1);
+                e.innerHTML = "", this.updateSidebarTasks();
                 const t = await dm.list(this.pwd),
                     i = shell._currentUser ? `user_${shell._currentUser}.showHiddenContents` : "showHiddenContents",
                     n = "true" === localStorage.getItem(i),
@@ -2806,6 +2897,7 @@ class ExplorerWindow {
                     const t = e.id;
                     let i = this.itemTemplate.content.firstElementChild.cloneNode(!0);
                     i.dataset.filePath = t, i.dataset.itemType = e.type;
+                    i.fileVersion = this.explorer._fileVersion(e);
                     const o = await ExplorerWindow.determineIconName(e),
                         a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.43` : o.src;
                     setFileIcon(i.querySelector("img"), a), e.metadata && e.metadata.hidden && n && (i.style.opacity = "0.7");
