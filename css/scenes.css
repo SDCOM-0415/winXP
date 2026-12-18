@@ -545,6 +545,18 @@ startmenu.aiming li.new:hover:not(.expanded) {
     background-color: #fbe7b5 !important
 }
 
+/* 开始菜单中保留未实现项目的位置，不以悬停高亮冒充可用命令。 */
+startmenu links li.disabled,
+startmenu links li.disabled:hover {
+    color: #808080 !important;
+    background-color: transparent !important;
+}
+
+startmenu links li.disabled img {
+    opacity: .5;
+    filter: grayscale(1)
+}
+
 app,
 contextmenu {
     display: none
