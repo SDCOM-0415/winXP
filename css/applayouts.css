@@ -215,6 +215,21 @@ app appcontents .iexplore appnavigation.iexplorenav ul.navbuttons li {
     padding: 9px 3px 12px 0
 }
 
+/* 保留尚未提供的菜单命令，鼠标悬停时也不显示为可执行项。 */
+app:is(.iexplore, .outlook, .wmp) appnavigation ul.appmenus li[aria-disabled="true"] {
+    color: var(--inactiveBodyText);
+    background: transparent;
+    border-color: transparent
+}
+
+app.iexplore appnavigation ul.navbuttons li[aria-disabled="true"] {
+    color: var(--inactiveBodyText)
+}
+
+app.iexplore appnavigation ul.navbuttons li[aria-disabled="true"] img {
+    opacity: .55
+}
+
 app .app-options tab_ui.nomargin {
     margin-bottom: 8px;
     height: auto
