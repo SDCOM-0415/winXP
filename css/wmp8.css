@@ -489,17 +489,26 @@ app.wmp wmpmainframe #topmetal fnbutton#playlist {
     background-position-x: 34px
 }
 
-app.wmp wmpmainframe #topright #playlistselector {
+app.wmp wmpmainframe #topright #playlistselector + .desk-combo {
     width: 173px;
     right: 34px;
     top: 7px;
     z-index: 1
 }
 
-app.wmp.maximized wmpmainframe #topright #playlistselector,
-app.wmp:not(.framehidden) wmpmainframe #topright #playlistselector {
+app.wmp.maximized wmpmainframe #topright #playlistselector + .desk-combo,
+app.wmp:not(.framehidden) wmpmainframe #topright #playlistselector + .desk-combo {
     width: 200px;
     right: 7px
+}
+
+app.wmp wmpmainframe #topright .desk-combo bdi {
+    position: static
+}
+
+/* 无标题栏时 app 本身不可见；列表挂在 app 下，和播放器主体一样单独显示。 */
+app.wmp.framehidden:not(.minimized) > .desk-options:not([hidden]) {
+    visibility: visible
 }
 
 app.wmp wmpmainframe #topright #windowcontrols {
