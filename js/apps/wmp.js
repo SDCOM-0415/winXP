@@ -63,12 +63,7 @@ export default (function() {
             if (!r.isConnected) return;
             if (!loaded) {
                 wm.closeWindow(d);
-                dialogHandler.spawnDialog({
-                    title: "Windows Media Player",
-                    icon: "error",
-                    text: "无法加载播放器外观。请检查网络连接后重新打开播放器。",
-                    buttons: [["确定", e => wm.closeWindow(e.target.closest("app").id)]]
-                });
+                xpAlert("无法加载播放器外观。请检查网络连接后重新打开播放器。", "Windows Media Player", "error");
                 return
             }
             const m = r.querySelector("wmpcolorifier"),
