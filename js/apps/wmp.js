@@ -136,6 +136,10 @@ export default (function() {
                 r.querySelector("#nav #nowplaying").focus()
             });
             un(!1);
+            // 无边框外观会连同普通窗口的激活遮罩一起隐藏，直接在可见播放器上接收激活。
+            r.querySelector("wmpmainframe").addEventListener("pointerdown", () => {
+                if (r.classList.contains("inactive")) wm.focusWindow(d);
+            }, true);
             const Nn = () => wm.closeWindow(c.hWnd);
             C.addEventListener("pointerup", Nn);
             if (X) X.onclick = Nn;
