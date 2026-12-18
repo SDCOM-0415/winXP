@@ -135,8 +135,8 @@
     return overlayDialog(opts);
   }
 
-  window.xpAlert = function (text, title, icon, onOpen) {
-    return show({ text: text, title: title, icon: icon || "info", onOpen: onOpen, buttons: [{ label: "确定", value: true, default: true }] });
+  window.xpAlert = function (text, title, icon, onOpen, parentHWnd) {
+    return show({ text: text, title: title, icon: icon || "info", onOpen: onOpen, parentHWnd: parentHWnd, buttons: [{ label: "确定", value: true, default: true }] });
   };
   window.xpConfirm = function (text, title, options) {
     return show({

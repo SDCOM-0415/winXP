@@ -2583,32 +2583,55 @@ class ExplorerWindow {
         }
         const e = this.window.querySelector("#explorer-addressbar-combo"),
             t = e.querySelector("#explorer-addressbar-text");
-        e.onclick = i => {
-            if ("IMG" === i.target.tagName || i.target === t.parentElement) {
-                if (e.querySelector("input")) return;
-                const i = document.createElement("input");
-                i.type = "text", i.value = this.pwd || "我的电脑", Object.assign(i.style, {
-                    width: "calc(100% - 20px)",
-                    border: "none",
-                    outline: "none",
-                    backgroundColor: "var(--input-bg, white)",
-                    color: "var(--input-text, black)",
-                    fontFamily: "inherit",
-                    fontSize: "inherit"
-                }), t.style.display = "none", e.appendChild(i), i.focus(), i.select();
-                const n = () => {
-                        e.contains(i) && e.removeChild(i), t.textContent = this._displayPath() || "我的电脑", t.style.display = "", i.removeEventListener("blur", o), i.removeEventListener("keypress", s)
-                    },
-                    o = () => setTimeout(n, 100),
-                    s = e => {
-                        "Enter" === e.key && (this.navigate(i.value), i.blur())
-                    };
-                i.addEventListener("blur", o), i.addEventListener("keypress", s)
+        const go = this.window.querySelector("#explorer-go-btn");
+        let submitting = false;
+        const submit = async () => {
+            if (submitting || wm.getOwnedMessage(this.hWnd)) return;
+            const input = e.querySelector("input");
+            const path = input ? input.value.trim() : this.pwd;
+            submitting = true;
+            input?.blur();
+            try {
+                await this.navigate(path === "我的电脑" ? "" : path === "回收站" ? DiskManager.RECYCLE_BIN_PATH : path)
+            } finally {
+                submitting = false
             }
-        }, this.window.querySelector("#explorer-go-btn").onclick = () => {
-            const i = e.querySelector("input"),
-                n = i ? i.value : t ? t.textContent : this.pwd;
-            this.navigate("我的电脑" === n ? "" : "回收站" === n ? DiskManager.RECYCLE_BIN_PATH : n)
+        };
+        // 单击“转到”时保留编辑框直到 click，避免长按或慢帧导致 blur 提前丢弃地址。
+        go.addEventListener("mousedown", event => {
+            if (event.button === 0 && e.querySelector("input")) event.preventDefault()
+        });
+        go.onclick = submit;
+        e.onclick = () => {
+            if (e.querySelector("input")) return;
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = this._displayPath() || "我的电脑";
+            Object.assign(input.style, {
+                width: "calc(100% - 20px)",
+                border: "none",
+                outline: "none",
+                backgroundColor: "var(--input-bg, white)",
+                color: "var(--input-text, black)",
+                fontFamily: "inherit",
+                fontSize: "inherit"
+            });
+            input.onblur = () => {
+                input.remove();
+                t.textContent = this._displayPath() || "我的电脑";
+                t.style.display = ""
+            };
+            input.onkeydown = event => {
+                if (event.isComposing || event.key !== "Enter" && event.key !== "Escape") return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.key === "Escape") input.blur();
+                else if (!event.repeat) submit()
+            };
+            t.style.display = "none";
+            e.appendChild(input);
+            input.focus();
+            input.select()
         };
         const create = action => {
             if (this.pwd && !this._isRecycleBin()) this.explorer._handleNewItem(action, this.pwd, this)
@@ -2911,32 +2934,26 @@ class ExplorerWindow {
         await dm.ready();
         if (navigation !== this._navigationId || !this.window) return;
         this.showLoadingOverlay("正在加载...");
-        this.window.querySelector("[name=go-up]").classList.remove("disabled");
-        const {
-            fullPath: i
-        } = dm._normalizeAndSplitPath(e), n = await dm.open(i);
+        // 无效格式、未挂载的盘符或不存在的多级目录，统一只为输入地址报错一次。
+        const n = await dm.open(e).catch(() => null);
         if (navigation !== this._navigationId || !this.window) return;
         if (!n) {
-            dialogHandler.spawnDialog({
-                title: "错误",
-                text: `Windows 找不到 '${e}'。请检查拼写是否正确。`,
-                icon: "error",
-                buttons: [
-                    ["确定", e => wm.closeWindow(e.target.closest("app").id)]
-                ]
-            }), this.hideLoadingOverlay(), document.body.style.cursor = "";
-            const t = dm.dirname(i);
-            return void(t && t !== i && "C:/" !== t && "D:/" !== t && "E:/" !== t ? this.navigate(t, {
-                modifyHistory: !1
-            }) : this.navigateRoot({
-                modifyHistory: !1
-            }))
+            this.hideLoadingOverlay();
+            document.body.style.cursor = "";
+            // 不再递归尝试每一级父目录，保留原视图和历史。新窗没有旧视图才回到“我的电脑”。
+            if (!this.pwd && !this.window.querySelector("fscontents > items").childElementCount)
+                this.navigateRoot({ modifyHistory: false });
+            if (!wm.getOwnedMessage(this.hWnd))
+                return xpAlert(`Windows 找不到 '${e}'。请检查拼写是否正确。`, "错误", "error", null, this.hWnd);
+            return
         }
+        const i = n.id;
         if ("file" === n.type) {
             this.hideLoadingOverlay(), document.body.style.cursor = "";
             const e = n.name.includes(".") ? n.name.substring(n.name.lastIndexOf(".") + 1).toLowerCase() : "";
             return void this.explorer._handleItemDoubleClick(i, n.type, e, null, this, n)
         }
+        this.window.querySelector("[name=go-up]").classList.remove("disabled");
         t && void 0 !== this.pwd && this.pwd !== i && this.historyPush(this.pwd), this.pwd = i;
         const o = await ExplorerWindow.determineIconName(n);
         if (navigation !== this._navigationId || !this.window) return;
