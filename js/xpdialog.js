@@ -140,7 +140,7 @@
   };
   window.xpConfirm = function (text, title, options) {
     return show({
-      text: text, title: title, icon: "question",
+      text: text, title: title, icon: "warning",
       center: options?.center, parentHWnd: options?.parentHWnd,
       buttons: [{ label: "是", value: true, default: true }, { label: "否", value: false }]
     });

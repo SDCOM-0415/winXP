@@ -564,12 +564,12 @@
                     const o = dm._normalizeAndSplitPath(i.currentPath || n.initialPath || "C:/").drive,
                         a = dm.join(i.currentPath || `${o}:/`, s.value.trim()),
                         l = await dm.open(a);
-                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : xpAlert(`找不到文件：${s.value.trim()}`, "打开", "warning")
+                    l && "file" === l.type ? (i.promiseResolve(l.id), wm.closeWindow(e)) : l && "folder" === l.type ? (i.currentPath = l.id, this._renderFileDialogItems(t, i.currentPath)) : xpAlert(`找不到文件：${s.value.trim()}`, "打开", "error")
                 } else xpAlert("请选择一个文件。", "打开", "warning");
                 else if ("save" === i.mode) {
                     let t = s.value.trim();
                     if (!t) return void xpAlert("请输入文件名。", "另存为", "warning");
-                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void xpAlert("文件名包含无效字符。", "另存为", "warning");
+                    if (t.match(/[\\\/:\*\?"<>\|]/g)) return void xpAlert("文件名包含无效字符。", "另存为", "error");
                     const o = a.value.split(",")[0].trim();
                     if ("*" !== o && "*.*" !== o && !t.toLowerCase().endsWith(`.${o}`)) {
                         const e = t.match(/\.([a-zA-Z0-9]+)$/);
@@ -580,7 +580,7 @@
                     await dm.open(c) ? dialogHandler.spawnDialog({
                         title: "确认另存为",
                         text: `"${t}" 已存在。\n是否要替换它？`,
-                        icon: "question",
+                        icon: "warning",
                         parentHWnd: e,
                         buttons: [
                             ["是", t => {

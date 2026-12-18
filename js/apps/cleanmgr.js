@@ -90,7 +90,7 @@ export default {
                 if (!confirmed || !view.isConnected) return;
                 // 确认期间可能发生还原、移入同名文件等操作，此时重新选择。
                 const current = selected(await readBin());
-                const changed = () => xpAlert("回收站内容已更改，已停止清理。请重新选择剩余项目。", "磁盘清理");
+                const changed = () => xpAlert("回收站内容已更改，已停止清理。请重新选择剩余项目。", "磁盘清理", "error");
                 if (!view.isConnected) return;
                 if (current.length !== targets.length || current.some((item, i) => !sameEntry(item, targets[i]))) return changed();
                 for (const item of targets) {

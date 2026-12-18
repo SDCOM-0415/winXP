@@ -1266,7 +1266,7 @@ export class Explorer {
             if (paths.length) this._setClipboard(paths, key === "x" ? "cut" : "copy");
             else if (container.querySelector("fsicon.selected")) {
                 this._setClipboard([]);
-                xpAlert("选区中包含受保护的项目。请仅选择可操作的文件或文件夹。", key === "x" ? "剪切" : "复制", "info")
+                xpAlert("选区中包含受保护的项目。请仅选择可操作的文件或文件夹。", key === "x" ? "剪切" : "复制", "error")
             }
         }
     }
@@ -1376,7 +1376,7 @@ export class Explorer {
         });
         if (!accepted.length) {
             dialogHandler.spawnDialog({
-                icon: "warning",
+                icon: "error",
                 title: "无法复制",
                 text: "以下文件未复制：<br>" + skipped.join("<br>"),
                 buttons: [["确定", e => wm.closeWindow(e.target.closest("app").id)]]
@@ -1434,7 +1434,7 @@ export class Explorer {
             this._refreshAfterUpload(t, i);
             wm._windows[progressWnd] && wm.closeWindow(progressWnd);
             dialogHandler.spawnDialog({
-                icon: "info",
+                icon: skipped.length ? "warning" : "info",
                 title: "复制完成",
                 text: `已将 ${done} 个文件复制到 ${destName}。` + (skipped.length ? "<br><br>以下文件未复制：<br>" + skipped.join("<br>") : ""),
                 buttons: [["确定", e => wm.closeWindow(e.target.closest("app").id)]]
@@ -1605,7 +1605,7 @@ export class Explorer {
                 selected.some(icon => !container.contains(icon) || !icon.classList.contains("selected")) ||
                 icons.some((icon, i) => !versions[i] || versions[i] !== icon.fileVersion ||
                     icon.dataset.filePath !== paths[i] || !eligible(icon)))
-                return xpAlert("所选项目已更改，请重新选择。", title, "info");
+                return xpAlert("所选项目已更改，请重新选择。", title, "error");
             document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
             owner?.showLoadingOverlay(permanent ? "正在永久删除" + target + "..." : "正在将" + target + "放入回收站...");
             for (const [i, path] of paths.entries()) {
@@ -1996,7 +1996,7 @@ export class Explorer {
                     title: "确认操作",
                     center: true,
                     text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
-                    icon: "question",
+                    icon: "warning",
                     buttons: [
                         ["是", async e => {
                             wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
@@ -2058,7 +2058,7 @@ export class Explorer {
                     center: true,
                     parentHWnd: i?.hWnd,
                     text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
-                    icon: "question",
+                    icon: "warning",
                     buttons: [
                         ["是", async e => {
                             wm.closeWindow(e.target.closest("app").id), document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i && i.showLoadingOverlay("正在清空回收站...");
@@ -2670,7 +2670,7 @@ class ExplorerWindow {
                 center: true,
                 parentHWnd: this.hWnd,
                 text: `确定要永久删除回收站中的全部 ${e.count} 个项目吗？`,
-                icon: "question",
+                icon: "warning",
                 buttons: [
                     ["是", async e => {
                         wm.closeWindow(e.target.closest("app").id), this.showLoadingOverlay("正在清空回收站...");
