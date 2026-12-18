@@ -47,7 +47,7 @@
         if (!embedded) {
             // XP 原图仅裁去右、下透明边，热点仍为 (0, 0)；矢量箭头尖端相对裁剪框为 (1, 1)。
             const arrow = scheme === "xp"
-                ? `url("${base}taskbar.png?v=3.2.44") 0 0`
+                ? `url("${base}taskbar.png?v=3.2.45") 0 0`
                 : `${svgCursor("taskbar", scheme)} 1 1`;
             vars += `
 taskbar, taskbar * { cursor: ${arrow}, var(--xp-cursor-default); }`;
