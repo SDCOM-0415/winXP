@@ -1,7 +1,7 @@
 import { openAppOptions } from "../appOptions.js?v=3.3.0";
 
 export default (function() {
-    const e = {
+    const messages = {
         email1: {
             from: "Alex Carter <alex.carter@timetraveler.net>",
             subject: "Reborn XP 满满的 2002 年氛围！",
@@ -123,11 +123,142 @@ export default (function() {
             body: "嘿，《黑客帝国2：重装上阵》的预告片刚在网上发布！用我的 56k 下载了好久，但值了。想这周末在 AIM 上一起看吗？<br><br>- Steve"
         }
     };
+    // 此处只有内置的本地示例邮件，不连接外部邮箱。
+    const mailbox = new EventTarget();
+    const folders = { inbox: "收件箱", sent: "已发送邮件", deleted: "已删除邮件", drafts: "草稿" };
+    function deletedIds(key) {
+        try {
+            const ids = JSON.parse(localStorage.getItem(key));
+            if (Array.isArray(ids)) return new Set(ids.filter(id => Object.hasOwn(messages, id)));
+        } catch {}
+        return new Set();
+    }
     return {
         _template: null,
         _firstLaunch: true,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n<appcontentholder class="outlook-container" style="padding: 0px !important;">\n    <style>\n    .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }\n    .outlook-container [hidden] { display: none !important; }\n                .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }\n    .outlook-main-content { display: flex; flex: 1; min-height: 0; overflow: hidden; }\n    .outlook-left-pane { overflow: auto; width: 200px; min-width: 150px; flex-shrink: 0; display: flex; flex-direction: column; padding: 10px; }\n    .outlook-left-pane .folder-list, .outlook-left-pane .contact-list { list-style: none; margin: 0; padding: 0; }\n    .outlook-left-pane .folder-list li, .outlook-left-pane .contact-list li { padding: 3px 5px; cursor: var(--xp-cursor-default, default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-left-pane .folder-list li:hover, .outlook-left-pane .contact-list li:hover { background-color: #e0e0e0; }\n    .outlook-left-pane .folder-list li.active { background-color: #316ac5; color: white; }\n    .outlook-right-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: auto; padding: 10px; }\n    .outlook-container grouper { box-sizing: border-box; }\n                .outlook-right-pane > grouper { display: flex; flex-direction: column; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-list-grouper { min-height: 100px; flex-shrink: 0; margin-bottom: 15px; }\n    .outlook-right-pane > .outlook-email-preview-grouper { flex: 1; min-height: 110px; }\n    .outlook-right-pane > .outlook-email-list-grouper scrollbox { flex-grow: 1; max-height: 100px; overflow-y: auto; }\n    .outlook-right-pane > .outlook-email-preview-grouper scrollbox { flex: 1; min-height: 0; overflow: auto; }\n    .outlook-container.no-preview .outlook-email-list-grouper { flex: 1; }\n                .outlook-container.no-preview .outlook-email-list-grouper scrollbox { min-height: 0; max-height: none; flex: 1; }\n                .outlook-email-list-grouper ul { list-style: none; margin: 0; padding: 0; }\n    .outlook-email-list-grouper li { padding: 3px 5px; border-bottom: 1px solid #e0e0e0; cursor: var(--xp-cursor-default, default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .outlook-email-list-grouper li:hover { background-color: #f0f0f0; }\n    .outlook-email-list-grouper li.active { background-color: #316ac5; color: white; }\n    .outlook-email-preview-content { \n        padding: 5px; \n        font-size: 12px; \n        font-family: Tahoma, sans-serif; /* Changed to Tahoma */\n    }\n    .outlook-email-preview-content h3 { margin-top: 0; font-size: 1.1em; }\n    .outlook-info-section { flex-shrink: 0; display: flex; gap: 5px; }\n    .outlook-info-section > grouper { flex: 1; min-width: 0; }\n    .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }\n    .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }\n</style>\n    \n    <appnavigation>\n        <ul class="appmenus">\n            <li>文件\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true"><span>新建</span></li>\n                    <li class="disabled" aria-disabled="true"><span>打开</span></li>\n                    <li class="disabled" aria-disabled="true"><span>保存</span></li>\n                    <li class="divider"></li>\n                    <li data-action="outlook-exit"><span>退出</span></li>\n                </ul>\n            </li>\n            <li>编辑\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true"><span>剪切</span></li>\n                    <li class="disabled" aria-disabled="true"><span>复制</span></li>\n                    <li class="disabled" aria-disabled="true"><span>粘贴</span></li>\n                </ul>\n            </li>\n            <li>查看\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true"><span>显示所有邮件</span></li>\n                    <li data-action="outlook-layout"><span>布局...</span></li>\n                </ul>\n            </li>\n            <li>工具\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true">发送和接收(S)</li>\n                    <li class="disabled" aria-disabled="true">全部同步(Y)</li>\n                    <li class="divider"></li>\n                    <li data-action="outlook-address"><span>通讯簿...</span></li>\n                    <li class="disabled" aria-disabled="true">将发件人添加到通讯簿(D)</li>\n                    <li class="disabled" aria-disabled="true">邮件规则(R)</li>\n                    <li class="divider"></li>\n                    <li class="disabled" aria-disabled="true">帐户(A)...</li>\n                    <li class="divider"></li>\n                    <li data-action="outlook-options"><span>选项(O)...</span></li>\n                </ul>\n            </li>\n            <li>邮件\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true"><span>新邮件</span></li>\n                    <li class="disabled" aria-disabled="true"><span>答复</span></li>\n                    <li class="disabled" aria-disabled="true"><span>转发</span></li>\n                </ul>\n            </li>\n            <li>帮助\n                <ul class="submenu">\n                    <li class="disabled" aria-disabled="true"><span>帮助主题</span></li>\n                    <li class="divider"></li>\n                    <li data-action="about"><span>关于 Outlook Express</span></li>\n                </ul>\n            </li>\n        </ul>\n        <navflag></navflag>\n    </appnavigation>\n\n    <div class="outlook-toolbar">\n        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>创建邮件</btnopt></winbutton><winbutton role="button" class="disabled" aria-disabled="true"><btnopt>答复</btnopt></winbutton><winbutton role="button" class="disabled" aria-disabled="true"><btnopt>全部答复</btnopt></winbutton><winbutton role="button" class="disabled" aria-disabled="true"><btnopt>转发</btnopt></winbutton><winbutton role="button" class="disabled" aria-disabled="true"><btnopt>打印</btnopt></winbutton><winbutton role="button" class="disabled" aria-disabled="true"><btnopt>删除</btnopt></winbutton><winbutton data-action="outlook-address"><btnopt>地址</btnopt></winbutton>\n    </div>\n    <div class="outlook-main-content">\n        <div class="outlook-left-pane xp-scroll">\n            <grouper><grouperHeading>文件夹</grouperHeading><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  收件箱</li><li data-folder="sent">  已发送邮件</li><li data-folder="deleted">  已删除邮件 (7)</li><li data-folder="drafts">  草稿</li></ul></grouper>\n            <br>\n            <grouper><grouperHeading>联系人</grouperHeading><ul class="contact-list" id="outlookContactList"><li>Alex Carter</li><li>Sarah Lee</li><li>Jenna Brooks</li><li>Mike Thompson</li></ul></grouper>\n        </div>\n        <div class="outlook-right-pane xp-scroll">\n            <grouper class="outlook-email-list-grouper"><grouperHeading id="emailListHeader">收件箱</grouperHeading><scrollbox class="xp-scroll"><ul id="outlookEmailListUL"></ul></scrollbox></grouper>\n            <grouper class="outlook-email-preview-grouper"><grouperHeading id="emailPreviewHeader">预览</grouperHeading><scrollbox class="xp-scroll"><div class="outlook-email-preview-content" id="outlookEmailPreviewContent"><p>选择一封邮件进行阅读。</p></div></scrollbox></grouper>\n            <div class="outlook-info-section">\n                <grouper><grouperHeading>Microsoft Outlook Express</grouperHeading><p>满足您所有消息传递需求的解决方案</p><ul><li>电子邮件和新闻组</li><li>多个账户和标识</li><li>HTML 邮件支持</li><li>通讯簿和目录服务</li></ul></grouper>\n                <grouper><grouperHeading>InfoBeat</grouperHeading><p>不再需要浏览、搜索和筛选！InfoBeat 会将个性化新闻直接发送到您的电子邮箱。现在就添加您的 Outlook Express 账户吧！</p></grouper>\n            </div>\n        </div>\n    </div>\n</appcontentholder>\n    '
+            this._template = document.createElement("template");
+            this._template.innerHTML = `
+<appcontentholder class="outlook-container" style="padding: 0px !important;">
+    <style>
+    .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    .outlook-container [hidden] { display: none !important; }
+    .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }
+    .outlook-container winbutton:focus-visible btnopt { outline: 1px dotted currentColor; }
+    .outlook-container winbutton[aria-disabled="true"] { pointer-events: none; }
+    .outlook-main-content { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    .outlook-left-pane { overflow: auto; width: 200px; min-width: 150px; flex-shrink: 0; display: flex; flex-direction: column; padding: 10px; }
+    .outlook-left-pane .folder-list, .outlook-left-pane .contact-list { list-style: none; margin: 0; padding: 0; }
+    .outlook-left-pane .folder-list li, .outlook-left-pane .contact-list li { padding: 3px 5px; cursor: var(--xp-cursor-default, default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .outlook-left-pane .folder-list li:hover, .outlook-left-pane .contact-list li:hover { background-color: #e0e0e0; }
+    .outlook-left-pane .folder-list li.active { background-color: #316ac5; color: white; }
+    .outlook-right-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: auto; padding: 10px; }
+    .outlook-container grouper { box-sizing: border-box; }
+    .outlook-right-pane > grouper { display: flex; flex-direction: column; margin-bottom: 15px; }
+    .outlook-right-pane > .outlook-email-list-grouper { min-height: 100px; flex-shrink: 0; margin-bottom: 15px; }
+    .outlook-right-pane > .outlook-email-preview-grouper { flex: 1; min-height: 110px; }
+    .outlook-right-pane > .outlook-email-list-grouper scrollbox { flex-grow: 1; max-height: 100px; overflow-y: auto; }
+    .outlook-right-pane > .outlook-email-preview-grouper scrollbox { flex: 1; min-height: 0; overflow: auto; }
+    .outlook-container.no-preview .outlook-email-list-grouper { flex: 1; }
+                .outlook-container.no-preview .outlook-email-list-grouper scrollbox { min-height: 0; max-height: none; flex: 1; }
+    .outlook-email-list-grouper ul { list-style: none; margin: 0; padding: 0; }
+    .outlook-email-list-grouper li { padding: 3px 5px; border-bottom: 1px solid #e0e0e0; cursor: var(--xp-cursor-default, default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .outlook-email-list-grouper li:hover { background-color: #f0f0f0; }
+    .outlook-email-list-grouper li.active { background-color: #316ac5; color: white; }
+    .outlook-email-preview-content {
+        padding: 5px;
+        font-size: 12px;
+        font-family: Tahoma, sans-serif; /* Changed to Tahoma */
+    }
+    .outlook-email-preview-content h3 { margin-top: 0; font-size: 1.1em; }
+    .outlook-info-section { flex-shrink: 0; display: flex; gap: 5px; }
+    .outlook-info-section > grouper { flex: 1; min-width: 0; }
+    .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }
+    .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }
+</style>
+
+    <appnavigation>
+        <ul class="appmenus">
+            <li>文件
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true"><span>新建</span></li>
+                    <li class="disabled" aria-disabled="true"><span>打开</span></li>
+                    <li class="disabled" aria-disabled="true"><span>保存</span></li>
+                    <li class="divider"></li>
+                    <li data-action="outlook-exit"><span>退出</span></li>
+                </ul>
+            </li>
+            <li>编辑
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true"><span>剪切</span></li>
+                    <li class="disabled" aria-disabled="true"><span>复制</span></li>
+                    <li class="disabled" aria-disabled="true"><span>粘贴</span></li>
+                </ul>
+            </li>
+            <li>查看
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true"><span>显示所有邮件</span></li>
+                    <li data-action="outlook-layout"><span>布局...</span></li>
+                </ul>
+            </li>
+            <li>工具
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true">发送和接收(S)</li>
+                    <li class="disabled" aria-disabled="true">全部同步(Y)</li>
+                    <li class="divider"></li>
+                    <li data-action="outlook-address"><span>通讯簿...</span></li>
+                    <li class="disabled" aria-disabled="true">将发件人添加到通讯簿(D)</li>
+                    <li class="disabled" aria-disabled="true">邮件规则(R)</li>
+                    <li class="divider"></li>
+                    <li class="disabled" aria-disabled="true">帐户(A)...</li>
+                    <li class="divider"></li>
+                    <li data-action="outlook-options"><span>选项(O)...</span></li>
+                </ul>
+            </li>
+            <li>邮件
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true"><span>新邮件</span></li>
+                    <li class="disabled" aria-disabled="true"><span>答复</span></li>
+                    <li class="disabled" aria-disabled="true"><span>转发</span></li>
+                </ul>
+            </li>
+            <li>帮助
+                <ul class="submenu">
+                    <li class="disabled" aria-disabled="true"><span>帮助主题</span></li>
+                    <li class="divider"></li>
+                    <li data-action="about"><span>关于 Outlook Express</span></li>
+                </ul>
+            </li>
+        </ul>
+        <navflag></navflag>
+    </appnavigation>
+
+    <div class="outlook-toolbar">
+        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>创建邮件</btnopt></winbutton>
+        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>答复</btnopt></winbutton>
+        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>全部答复</btnopt></winbutton>
+        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>转发</btnopt></winbutton>
+        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>打印</btnopt></winbutton>
+        <winbutton role="button" tabindex="0" data-action="outlook-move"><btnopt>删除</btnopt></winbutton>
+        <winbutton role="button" tabindex="0" data-action="outlook-address" title="打开通讯簿"><btnopt>地址</btnopt></winbutton>
+        <winbutton role="button" tabindex="0" data-action="outlook-preview" title="显示或隐藏邮件预览窗格"><btnopt>预览</btnopt></winbutton>
+    </div>
+    <div class="outlook-main-content">
+        <div class="outlook-left-pane xp-scroll">
+            <grouper><grouperHeading>文件夹</grouperHeading><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  收件箱</li><li data-folder="sent">  已发送邮件</li><li data-folder="deleted">  已删除邮件</li><li data-folder="drafts">  草稿</li></ul></grouper>
+            <br>
+            <grouper><grouperHeading>联系人</grouperHeading><ul class="contact-list" id="outlookContactList"><li>Alex Carter</li><li>Sarah Lee</li><li>Jenna Brooks</li><li>Mike Thompson</li></ul></grouper>
+        </div>
+        <div class="outlook-right-pane xp-scroll">
+            <grouper class="outlook-email-list-grouper"><grouperHeading id="emailListHeader">收件箱</grouperHeading><scrollbox class="xp-scroll"><ul id="outlookEmailListUL"></ul></scrollbox></grouper>
+            <grouper class="outlook-email-preview-grouper"><grouperHeading id="emailPreviewHeader">预览</grouperHeading><scrollbox class="xp-scroll"><div class="outlook-email-preview-content" id="outlookEmailPreviewContent"><p>选择一封邮件进行阅读。</p></div></scrollbox></grouper>
+            <div class="outlook-info-section">
+                <grouper><grouperHeading>Microsoft Outlook Express</grouperHeading><p>满足您所有消息传递需求的解决方案</p><ul><li>电子邮件和新闻组</li><li>多个账户和标识</li><li>HTML 邮件支持</li><li>通讯簿和目录服务</li></ul></grouper>
+                <grouper><grouperHeading>InfoBeat</grouperHeading><p>不再需要浏览、搜索和筛选！InfoBeat 会将个性化新闻直接发送到您的电子邮箱。现在就添加您的 Outlook Express 账户吧！</p></grouper>
+            </div>
+        </div>
+    </div>
+</appcontentholder>`;
         },
         start: async function() {
             var o = this._template.content.firstElementChild.cloneNode(!0),
@@ -147,12 +278,13 @@ export default (function() {
                     setTimeout(hide, 500);
                 }
             }
-            const n = o.querySelector("#outlookFolderTree"),
-                i = o.querySelector("#outlookEmailListUL"),
-                a = o.querySelector("#outlookEmailPreviewContent"),
-                l = o.querySelector("#emailPreviewHeader"),
-                r = o.querySelector("#emailListHeader");
-
+            const tree = o.querySelector("#outlookFolderTree");
+            const list = o.querySelector("#outlookEmailListUL");
+            const preview = o.querySelector("#outlookEmailPreviewContent");
+            const previewTitle = o.querySelector("#emailPreviewHeader");
+            const heading = o.querySelector("#emailListHeader");
+            const moveButton = o.querySelector('[data-action="outlook-move"]');
+            const previewButton = o.querySelector('[data-action="outlook-preview"]');
             const preferences = `user_${shell._currentUser}.outlook.`;
             const contacts = o.querySelector("#outlookContactList");
             const panes = {
@@ -165,8 +297,19 @@ export default (function() {
                     pane.hidden = localStorage.getItem(preferences + name) === "false";
                 }
                 o.classList.toggle("no-preview", panes.preview.hidden);
+                previewButton.setAttribute("aria-pressed", String(!panes.preview.hidden));
             }
             showPanes();
+            previewButton.onclick = () => {
+                localStorage.setItem(preferences + "preview", String(panes.preview.hidden));
+                showPanes();
+            };
+            o.addEventListener("keydown", event => {
+                const button = event.target.closest('winbutton[role="button"]');
+                if (!button || button.classList.contains("disabled") || !["Enter", " "].includes(event.key)) return;
+                event.preventDefault();
+                if (!event.repeat) button.click();
+            });
             const options = () => openAppOptions(t, {
                 title: "选项",
                 unavailableTabs: ["阅读", "回执", "发送", "撰写", "签名", "拼写检查", "安全", "连接", "维护"],
@@ -215,23 +358,80 @@ export default (function() {
                 };
             }
 
-            function s(o) {
-                i.innerHTML = "";
-                const t = String(o || "Inbox");
-                r.textContent = ({ inbox: "收件箱", sent: "已发送邮件", deleted: "已删除邮件", drafts: "草稿" })[t.toLowerCase()] || t, Object.keys(e).forEach(o => {
-                    const n = e[o],
-                        a = document.createElement("li");
-                    a.dataset.emailId = o, a.textContent = `发件人：${n.from.split("<")[0].trim()} - ${n.subject}`, "email1" === o && "inbox" === t.toLowerCase() && a.classList.add("active"), i.appendChild(a)
-                });
-                const n = i.querySelector(".active");
-                n ? u(n.dataset.emailId) : i.firstChild ? (i.firstChild.classList.add("active"), u(i.firstChild.dataset.emailId)) : u(null)
+            const deletedKey = preferences + "deletedSamples";
+            let currentFolder = "inbox";
+            let selectedId = null;
+            function selectMessage(id) {
+                selectedId = id;
+                const message = messages[id];
+                for (const row of list.children) row.classList.toggle("active", row.dataset.emailId === id);
+                moveButton.classList.toggle("disabled", !message);
+                moveButton.setAttribute("aria-disabled", String(!message));
+                moveButton.tabIndex = message ? 0 : -1;
+                previewTitle.textContent = message ? "主题：" + message.subject : "预览";
+                preview.closest("scrollbox").scrollTop = 0;
+                if (!message) {
+                    preview.textContent = "没有可预览的邮件。";
+                    return;
+                }
+                preview.innerHTML = "<p><strong>发件人：</strong></p><p><strong>日期：</strong></p><hr><p></p>";
+                const [from, date, body] = preview.querySelectorAll("p");
+                from.append(message.from);
+                date.append(message.date);
+                body.style.whiteSpace = "pre-wrap";
+                body.textContent = message.body.replace(/<br>/gi, "\n");
             }
-
-            function u(o) {
-                if (!o || !e[o]) return l.textContent = "预览", void(a.innerHTML = "<p>选择一封邮件进行阅读。</p>");
-                const t = e[o];
-                l.textContent = `主题：${t.subject}`, a.innerHTML = `\n                    <p><strong>发件人：</strong>${t.from}</p>\n                    <p><strong>日期：</strong>${t.date}</p>\n                    <hr>\n                    <p>${t.body.replace(/\n/g,"<br>")}</p>\n                `
+            function renderMessages() {
+                const deleted = deletedIds(deletedKey);
+                tree.querySelector('[data-folder="deleted"]').textContent = "  已删除邮件" + (deleted.size ? ` (${deleted.size})` : "");
+                const inTrash = currentFolder === "deleted";
+                moveButton.querySelector("btnopt").textContent = inTrash ? "还原" : "删除";
+                moveButton.title = inTrash ? "移回收件箱" : "移到已删除邮件";
+                const ids = Object.keys(messages).filter(id =>
+                    inTrash ? deleted.has(id) : currentFolder === "inbox" && !deleted.has(id));
+                heading.textContent = folders[currentFolder];
+                list.replaceChildren(...ids.map(id => {
+                    const row = document.createElement("li");
+                    const message = messages[id];
+                    row.dataset.emailId = id;
+                    row.textContent = `发件人：${message.from.split("<")[0].trim()} - ${message.subject}`;
+                    return row;
+                }));
+                if (!ids.length) list.textContent = "此文件夹中没有邮件。";
+                selectMessage(ids.includes(selectedId) ? selectedId : ids[0] || null);
             }
+            moveButton.onclick = () => {
+                if (!selectedId) return;
+                const deleted = deletedIds(deletedKey);
+                if (currentFolder === "deleted") deleted.delete(selectedId);
+                else if (currentFolder === "inbox") deleted.add(selectedId);
+                else return;
+                try {
+                    localStorage.setItem(deletedKey, JSON.stringify([...deleted]));
+                } catch {
+                    xpAlert("无法保存本地邮件更改，请检查浏览器存储空间。", "Outlook Express", "error");
+                    return;
+                }
+                mailbox.dispatchEvent(new CustomEvent("change", { detail: deletedKey }));
+            };
+            const refresh = event => {
+                if (event.detail === deletedKey) renderMessages();
+            };
+            mailbox.addEventListener("change", refresh);
+            wm._windows[t].addEventListener("wm:windowClosed", () => mailbox.removeEventListener("change", refresh), { once: true });
+            tree.addEventListener("click", event => {
+                const folder = event.target.closest("[data-folder]");
+                if (!folder || currentFolder === folder.dataset.folder) return;
+                tree.querySelector(".active")?.classList.remove("active");
+                folder.classList.add("active");
+                currentFolder = folder.dataset.folder;
+                list.closest("scrollbox").scrollTop = 0;
+                renderMessages();
+            });
+            list.addEventListener("click", event => {
+                const row = event.target.closest("[data-email-id]");
+                if (row) selectMessage(row.dataset.emailId);
+            });
             o.querySelector('[data-action="about"]').addEventListener("click", () => {
                 apps.load("winver").then(e => {
                     e && "function" == typeof e.start && e.start({
@@ -241,21 +441,9 @@ export default (function() {
                         headerIconPath: "res/icons/outlook.png"
                     })
                 })
-            }), n.addEventListener("click", e => {
-                const o = e.target.closest("li");
-                if (o && o.dataset.folder) {
-                    const e = n.querySelector(".active");
-                    e && e.classList.remove("active"), o.classList.add("active"), s(o.dataset.folder)
-                }
-            }), i.addEventListener("click", e => {
-                const o = e.target.closest("li");
-                if (o && o.dataset.emailId) {
-                    const e = i.querySelector(".active");
-                    e && e.classList.remove("active"), o.classList.add("active"), u(o.dataset.emailId)
-                }
             });
-            const p = n.querySelector(".active");
-            return p && p.dataset.folder ? s(p.dataset.folder) : s("inbox"), t
+            renderMessages();
+            return t;
         }
     };
 })();
