@@ -2,7 +2,21 @@ import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.47";
 
 import { readScreensaverSettings, screensaverSource } from "../screensave.js?v=3.2.47";
 
-export default (function () {
+export default {
+    _template: null,
+    setup: async function () {
+      ((this._template = document.createElement("template")),
+        (this._template.innerHTML =
+          '\n        <appcontentholder class="displayprops">\n                        <tab_ui class="nomargin">\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="themes" class="selected">主题</li>\n                                    <li id="desktop">桌面</li>\n                                    <li id="screensaver">屏幕保护程序</li>\n                                    <li id="appearance">外观</li>\n                                    <li id="settings">设置</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_themes" class="selected">\n                                <span class="descriptor">主题是背景加上一组声音、图标和其他元素，可帮助您一键个性化您的计算机。</span>\n                                <span>主题:<br></span>\n                                <select name="themeSelector"></select>\n                                <winbutton class="disabled"><btnopt>另存为...</btnopt></winbutton>\n                                <winbutton class="disabled"><btnopt>删除...</btnopt></winbutton>\n                                <span>示例:<br></span>\n                                <iframe id="themespreview" class="previewcanvas" src="res/sites/displaypropsUI/themesSpoof.html?v=3.2.47">\n                                </iframe>\n                            </tabcontent>\n                            <tabcontent id="tab_desktop">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <div id="wppreview"></div>\n                                <span>背景:</span>\n                                <scrollbox id="wallpaperList"></scrollbox>\n                                <controls_right>\n                                    <winbutton id="browseCustomWallpaper"><btnopt>浏览...</btnopt></winbutton>\n                                    <span>位置:</span>\n                                    <select id="wpmode">\n                                        <option value="center">居中</option>\n                                        <option value="tile">平铺</option>\n                                        <option value="stretch" selected="selected">拉伸</option>\n                                    </select>\n                                    <span>颜色:</span>\n                                    <winbutton id="desktopBgColorBtn"><btnopt><input type="color" id="desktopBgColorPicker" style="opacity:0; width:0; height:0; position:absolute; pointer-events:none;"><span id="desktopBgColorPreview" style="display:inline-block; width:16px; height:12px; border:1px solid black; background-color:var(--desktop); margin-right:2px; vertical-align:middle;"></span><span>▼</span></btnopt></winbutton>\n                                </controls_right>\n                                <winbutton id="custombackdrop" class="disabled"><btnopt>自定义桌面...</btnopt>\n                            </tabcontent>\n                            <tabcontent id="tab_screensaver">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <iframe id="screensaverpreview" src="res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.47"></iframe>\n                                <grouper id="screensaver">\n                                    <grouperHeading>屏幕保护程序</grouperHeading>\n                                    <br id="topspacer">\n                                    <select id="selectScreensaver">\n                                        <option value="none">(无)</option>\n                                        <option value="blank">空白</option>\n                                        <option value="winxp">Windows XP</option>\n                                        <option value="3d-pipes">三维管道</option>\n                                        <option value="3d-text">三维文字</option>\n                                        <option value="starfield">星空</option>\n                                    </select>\n                                    <winbutton id="scrSettingsBtn"><btnopt>设置</btnopt></winbutton><winbutton id="scrPreview"><btnopt>预览</btnopt></winbutton><br>\n                                     等待:<input type="number" id="screensaverDelayInput" value="10" min="1" style="width: 40px; text-align: right;"> 分钟\n                                     <form style="margin-top: 5px;"><li><label for="onResumeLogonCheckbox">在恢复时使用密码保护<input class="welcomescreen" id="onResumeLogonCheckbox" type="checkbox"><wincheckbox></wincheckbox></label></li></form>\n                                </grouper>\n                                <grouper id="poweroptions">\n                                <grouperHeading>显示器电源</grouperHeading>\n                                <br>\n                                    <img src="res/ui/energystar_hicolor.png">\n                                    <span>要调整显示器的电源设置并节省能源，请单击“电源”。</span>\n                                    <winbutton id="powerBtn"><btnopt>电源...</btnopt></winbutton>\n                                    <br><br>\n                                </grouper>\n                            </tabcontent>\n                            <tabcontent id="tab_appearance">\n                                <iframe id="visualstylepreview" class="previewcanvas" src="res/sites/displaypropsUI/appearanceSpoof.html?v=3.2.47"></iframe>\n                                <span>窗口和按钮:</span>\n                                <select id="selectMainTheme">\n                                </select>\n                                <span>色彩方案:</span>\n                                <select id="selectColorScheme">\n                                </select>\n                                <span>字体大小:</span>\n                                <select id="selectFontsize" disabled="">\n                                    <option selected="selected">正常</option>\n                                    <option>大字体</option>\n                                    <option>特大字体</option>\n                                </select>\n                                <buttoncontainer>\n                                    <winbutton><btnopt>效果...</btnopt></winbutton>\n                                    <winbutton><btnopt>高级</btnopt></winbutton>\n                                </buttoncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_settings">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <img id="resolutionPreview" src="res/ui/resolutionsetting.png">\n                                <br>显示:\n                                <br><span id="monitorLine">即插即用监视器，位于 NVIDIA GeForce4 Ti 4600 上</span>\n                                <br><br>\n                                <container>\n                                    <grouper id="screenResContain">\n                                        <grouperHeading>屏幕分辨率</grouperHeading>\n                                        <input id="selectResolution" type="range" name="Screen resolution">\n                                        <br>\n                                        <span id="sliderResolutionValue">1024 x 768</span>\n                                        <br><span id="realResolution" style="font-size:11px;"></span>\n                                        <br>\n                                    </grouper>\n                                    <grouper id="colorContain">\n                                        <grouperHeading>颜色质量</grouperHeading>\n                                        <select id="selectColorDepth">\n                                            <option value="1">单色</option>\n                                            <option value="3">8 色</option>\n                                            <option value="3+">8 色（增强）</option>\n                                            <option value="4">16 色</option>\n                                            <option value="4+">16 色（增强）</option>\n                                            <option value="8">256 色</option>\n                                            <option value="8+">256 色（增强）</option>\n                                            <option value="16">中（16 位）</option>\n                                            <option value="default" selected="selected">最高（32 位）</option>\n                                        </select>\n                                        <colorstrip></colorstrip>\n                                    </grouper>\n                                </container>\n                            </tabcontent>\n                        </tab_ui>\n                        <btncontainer class="right"><winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="cancel"><btnopt>取消</btnopt></winbutton><winbutton id="apply" class="disabled"><btnopt>应用</btnopt></winbutton></buttoncontainer>\n                    </appcontentholder>\n    '),
+        localStorage.getItem("userPreferredZoom") &&
+          (document.body.style.zoom = `${localStorage.getItem("userPreferredZoom")}%`));
+    },
+    start: openDisplayProperties,
+};
+
+// 每个属性窗口各自持有上次已应用的值 (s) 和待应用的草稿 (a)。
+// 切换选项卡或等待预览页加载时，都不能修改真实桌面和用户配置。
+async function openDisplayProperties() {
   let e = [
     "640 x 480",
     "800 x 600",
@@ -27,128 +41,49 @@ export default (function () {
     luna: ["blue", "homestead", "metallic"],
     classic: ["winclassic", "winstandard"],
   };
-  async function r(e) {
-    if (!e || "none" === e || "null" === e) return null;
-    try {
-      const t = await dm.open(e);
-      if (
-        t &&
-        "file" === t.type &&
-        t.content instanceof Blob &&
-        t.content.type.startsWith("image/")
-      )
-        return URL.createObjectURL(t.content);
-    } catch (e) {}
-    return null;
+  function previewTheme(win, isThemePage) {
+    const frame = win.querySelector(isThemePage ? "#themespreview" : "#tab_appearance .previewcanvas");
+    const doc = frame?.contentDocument;
+    if (!doc?.querySelector("scene_desktop")) return;
+    const theme = a.mainTheme ?? s.mainTheme;
+    const scheme = a.colorScheme ?? s.colorScheme;
+    const data = themehandler.getThemesData()[theme];
+    if (!data) return;
+    doc.head.querySelectorAll("link.theme").forEach(link => link.remove());
+    const styles = ["controls", "modules"];
+    if (data.schemes[scheme]) styles.push(scheme);
+    for (const name of styles) {
+      const link = doc.createElement("link");
+      link.className = "theme";
+      link.rel = "stylesheet";
+      link.href = `../../../css/${data.cssFolder}/${name}.css?v=3.2.47`;
+      doc.head.append(link);
+    }
+    if (isThemePage) previewWallpaper(win);
   }
-  async function c(e, t, n, o) {
-    let s = o
-      ? e.querySelector("#themespreview")
-      : e.querySelector("#tab_appearance .previewcanvas");
-    if (s) {
-      await new Promise((e) => {
-        s.contentWindow &&
-        s.contentWindow.document &&
-        "complete" === s.contentWindow.document.readyState
-          ? e()
-          : ((s.onload = e), (s.onerror = e));
-      });
-      try {
-        let e = s.contentWindow.document;
-        if (!e) return;
-        let o = e.head;
-        o.querySelectorAll("link.theme").forEach((e) => e.remove());
-        const a = themehandler.getThemesData()[t];
-        if (!a) return;
-        let l = a.cssFolder,
-          i = [
-            `../../../css/${l}/controls.css`,
-            `../../../css/${l}/modules.css`,
-          ];
-        if (n && a.schemes[n]) {
-          const e = `../../../css/${l}/${n}.css`;
-          i.includes(e) || i.push(e);
-        }
-        i.forEach((t) => {
-          if (t && !t.endsWith("null.css") && !t.endsWith("undefined.css")) {
-            let n = o.appendChild(e.createElement("link"));
-            ((n.className = "theme"), (n.rel = "stylesheet"), (n.href = t));
-          }
-        });
-      } catch (e) {}
+
+  function previewWallpaper(win) {
+    const path = a.wallpaper ?? s.wallpaper;
+    const mode = a.wpMode ?? s.wpMode;
+    const color = a.desktopBgColor ?? s.desktopBgColor;
+    const empty = !path || path === "none" || path === "null";
+    const url = empty ? "" : /^[CDE]:\//.test(path)
+      ? dm.getVfsUrl(path) : `/res/background/${path}`;
+    const tile = mode === "tile";
+    const theme = win.querySelector("#themespreview").contentDocument?.querySelector("scene_desktop");
+    const monitor = win.querySelector("#wppreview");
+    for (const el of [monitor, theme]) {
+      if (!el) continue;
+      el.style.backgroundImage = empty ? "none" : `url("${url}")`;
+      el.style.backgroundColor = empty || mode !== "stretch" ? color : "transparent";
+      el.style.backgroundRepeat = tile ? "repeat" : "no-repeat";
+      el.style.backgroundPosition = tile ? "top left" : "center center";
+      const scaled = el === monitor && !path?.toLowerCase().endsWith(".bmp");
+      const size = mode === "stretch" ? "100% 100%" : scaled ? (tile ? "64px 64px" : "contain") : "auto";
+      el.style.setProperty("background-size", size, "important");
     }
   }
-  async function r(e) {
-    return e && "none" !== e && "null" !== e ? dm.getVfsUrl(e) : null;
-  }
-  async function p(e, t, n, o, s) {
-    let a = s
-      ? e.querySelector("#themespreview")
-      : e.querySelector("#tab_appearance .previewcanvas");
-    if (a) {
-      await new Promise((e) => {
-        a.contentWindow &&
-        a.contentWindow.document &&
-        "complete" === a.contentWindow.document.readyState
-          ? e()
-          : ((a.onload = e), (a.onerror = e));
-      });
-      try {
-        let e = a.contentWindow.document;
-        if (!e) return;
-        let s = e.querySelector("scene_desktop");
-        if (!s) return;
-        if (
-          ((s.style.backgroundImage = "none"),
-          t && "null" !== t && "none" !== t)
-        )
-          if (
-            t.startsWith("C:/") ||
-            t.startsWith("D:/") ||
-            t.startsWith("E:/")
-          ) {
-            const e = await r(t);
-            e
-              ? (s.style.backgroundImage = `url("${e}")`)
-              : (s.style.backgroundColor = o || "var(--desktop)");
-          } else s.style.backgroundImage = `url("../../background/${t}")`;
-        else s.style.backgroundColor = o || "var(--desktop)";
-        let l = "no-repeat",
-          i = "center center",
-          c = "100% 100%";
-        ((s.style.backgroundColor = "transparent"),
-          "center" === n
-            ? ((c = "auto"), (s.style.backgroundColor = o || "var(--desktop)"))
-            : "tile" === n && ((l = "repeat"), (i = "top left"), (c = "auto")),
-          (s.style.backgroundRepeat = l),
-          (s.style.backgroundPosition = i),
-          (s.style.backgroundSize = c));
-      } catch (e) {}
-    }
-  }
-  async function d(e) {
-    if (!shell._currentUser) return;
-    const t = `user_${shell._currentUser}`,
-      n = localStorage.getItem(`${t}.userTheme`) || "luna",
-      o =
-        localStorage.getItem(`${t}.userStyle`) ||
-        ("classic" === n ? "winclassic" : "blue");
-    let s =
-      localStorage.getItem(`${t}.userWallpaper`) ||
-      "stock-wallpapers/Bliss.jpg";
-    const a = localStorage.getItem(`${t}.customWallpaperPath`);
-    a && s === a && (s = a);
-    const l = localStorage.getItem(`${t}.userWallpaperMode`) || "stretch",
-      i = localStorage.getItem(`${t}.desktopBgColor`),
-      r = themehandler._currentThemeCSSDesktopColor,
-      d =
-        i ||
-        r ||
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--desktop")
-          .trim();
-    (await c(e, n, o, !0), await p(e, s, l, d, !0));
-  }
+
   function u(e, t, n) {
     const o = e.querySelector("#selectMainTheme"),
       s = e.querySelector("#selectColorScheme"),
@@ -172,32 +107,24 @@ export default (function () {
           : (s.value = availableSchemes[e][0]);
       } else ((s.disabled = !0), (s.innerHTML = ""));
     }
-    (Object.hasOwn(availableSchemes, t) || (t = "luna"),
-      (o.value = t),
-      (o.onchange = async () => {
-        (i(),
-          (a.mainTheme = o.value),
-          (a.colorScheme = s.value),
-          await c(e, a.mainTheme, a.colorScheme, !1),
-          await c(e, a.mainTheme, a.colorScheme, !0),
-          g(e));
-      }),
-      (s.onchange = async () => {
-        ((a.mainTheme = o.value),
-          (a.colorScheme = s.value),
-          await c(e, a.mainTheme, a.colorScheme, !1),
-          await c(e, a.mainTheme, a.colorScheme, !0),
-          g(e));
-      }),
-      i());
+    function selectStyle() {
+      a.mainTheme = o.value;
+      a.colorScheme = s.value;
+      g(e);
+      previewTheme(e, false);
+      previewTheme(e, true);
+    }
+    if (!Object.hasOwn(availableSchemes, t)) t = "luna";
+    o.value = t;
+    o.onchange = () => { i(); selectStyle(); };
+    s.onchange = selectStyle;
+    i();
   }
   async function m(e) {
     if (!shell._currentUser) return;
     const o = `user_${shell._currentUser}`;
     const saver = readScreensaverSettings();
-    ((a = {}),
-      (l = !1),
-      (s.wallpaper =
+    ((s.wallpaper =
         localStorage.getItem(`${o}.userWallpaper`) ||
         "stock-wallpapers/Bliss.jpg"),
       (s.wpMode = localStorage.getItem(`${o}.userWallpaperMode`) || "stretch"),
@@ -211,21 +138,18 @@ export default (function () {
         getComputedStyle(document.documentElement)
           .getPropertyValue("--desktop")
           .trim()),
-      (s.customWallpaperPath = localStorage.getItem(
-        `${o}.customWallpaperPath`,
-      )),
       (s.screensaverType = saver.type),
       (s.screensaverDelay = saver.delay),
       (s.screensaverText = saver.text),
       (s.screensaverOnResumeLogon = saver.onresume),
-      (s.zoom = localStorage.getItem("userPreferredZoom")),
+      (s.zoom = Number(localStorage.getItem("userPreferredZoom"))),
       (s.colorDepth = localStorage.getItem("colorDepth") || "default"),
       (e.querySelector("#desktopBgColorPreview").style.backgroundColor =
         s.desktopBgColor),
       (e.querySelector("#desktopBgColorPicker").value = s.desktopBgColor));
     const p = e.querySelector("#themespreview"),
       m = e.querySelector("#tab_appearance .previewcanvas"),
-      g = e.querySelector("#selectResolution"),
+      resolution = e.querySelector("#selectResolution"),
       f = e.querySelector("#selectColorDepth"),
       S = (e.querySelector("#crtfilter"), e.querySelector("#wpmode")),
       k = e.querySelector("#selectScreensaver"),
@@ -264,21 +188,12 @@ export default (function () {
       (x.value = Math.round(s.screensaverDelay / 6e4)),
       ($.checked = s.screensaverOnResumeLogon),
       y(e, s.screensaverType));
-    const C = (e, t) => {
-      e
-        ? e.contentWindow &&
-          e.contentWindow.document &&
-          "complete" === e.contentWindow.document.readyState
-          ? t()
-          : ((e.onload = t), (e.onerror = t))
-        : t();
-    };
-    (C(p, async () => await d(e)),
-      C(m, async () => {
-        const t = e.querySelector("#selectMainTheme"),
-          n = e.querySelector("#selectColorScheme");
-        await c(e, t.value, n.value, !1);
-      }));
+    // load 读取当时的草稿；不让慢 iframe 阻塞应用、覆盖后一次选择。
+    for (const frame of [p, m]) {
+      const refresh = () => previewTheme(e, frame === p);
+      frame.addEventListener("load", refresh);
+      refresh();
+    }
     let P = n;
     if (s.zoom) {
       const e = t.indexOf(parseInt(s.zoom));
@@ -292,12 +207,12 @@ export default (function () {
       });
       P = best;
     }
-    ((g.min = 0),
-      (g.max = 5),
+    ((resolution.min = 0),
+      (resolution.max = 5),
       P < 0 && (P = 0),
       P > 5 && (P = 5),
-      (g.value = P),
-      b(e, g),
+      (resolution.value = P),
+      b(e, resolution, false),
       (f.value = s.colorDepth));
     (function realDisplay() {
       const gpu = window.__rebornHw?.gpuName();
@@ -332,58 +247,15 @@ export default (function () {
         else if (depth === 8) f.value = "8";
       }
     })();
-    let B = s.wallpaper;
-    (s.customWallpaperPath &&
-      s.wallpaper === s.customWallpaperPath &&
-      (B = s.customWallpaperPath),
-      await w(e, B),
-      await h(e, B),
-      v(e));
-  }
-  async function h(e, t) {
-    let n = e.querySelector("#wppreview"),
-      o = e.querySelector("#wpmode");
-    a.wpMode = o.value;
-    const s = `user_${shell._currentUser}`,
-      l =
-        a.desktopBgColor ||
-        localStorage.getItem(`${s}.desktopBgColor`) ||
-        themehandler._currentThemeCSSDesktopColor ||
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--desktop")
-          .trim();
-    let i = "none";
-    if (t && "null" !== t && "none" !== t)
-      if (t.startsWith("C:/") || t.startsWith("D:/") || t.startsWith("E:/")) {
-        const e = await r(t);
-        (e && (i = `url("${e}")`), (a.wallpaper = t));
-      } else ((i = `url("./res/background/${t}")`), (a.wallpaper = t));
-    else a.wallpaper = "none";
-    let c = "no-repeat",
-      p = "center center",
-      d = "100% 100%",
-      u = "transparent";
-    const m = t && t.toLowerCase().endsWith(".bmp");
-    ("center" === a.wpMode
-      ? ((d = m ? "auto" : "contain"), (u = l))
-      : "tile" === a.wpMode &&
-        ((c = "repeat"),
-        (p = "top left"),
-        (d = m ? "auto" : "64px 64px"),
-        (u = l)),
-      (n.style.background = "none"),
-      (n.style.backgroundColor = u),
-      (n.style.backgroundImage = i),
-      (n.style.backgroundRepeat = c),
-      (n.style.backgroundPosition = p),
-      n.style.setProperty("background-size", d, "important"),
-      g(e));
+    await w(e, s.wallpaper);
+    previewWallpaper(e);
+    g(e);
   }
   async function w(e, t) {
     let n = e.querySelector("#tab_desktop scrollbox#wallpaperList");
     n.innerHTML = "";
     const o = `user_${shell._currentUser}`,
-      s = localStorage.getItem(`${o}.customWallpaperPath`),
+      s = /^[CDE]:\//.test(t) ? t : localStorage.getItem(`${o}.customWallpaperPath`),
       l = [...themehandler.getWallpapers()];
     if (s)
       try {
@@ -392,10 +264,8 @@ export default (function () {
           const e = dm.basename(s),
             t = l.findIndex((e) => e[2] === s && "vfs" === e[3]);
           -1 !== t ? (l[t][0] = e) : l.unshift([e, "imgviewer", s, "vfs"]);
-        } else localStorage.removeItem(`${o}.customWallpaperPath`);
-      } catch (e) {
-        localStorage.removeItem(`${o}.customWallpaperPath`);
-      }
+        }
+      } catch { /* 预览不可访问的文件时保留已应用设置。 */ }
     const i = l.findIndex((e) => null === e[2] && "None" === e[0]);
     if (-1 === i) l.unshift(["None", "no", null]);
     else if (i > 0 && (!s || l[0][2] !== s)) {
@@ -410,59 +280,50 @@ export default (function () {
           : "no" === o[1]
             ? "no.png"
             : o[1] + (o[1].includes(".") ? "" : ".png");
-      s.innerHTML = "None" === o[0] ? `<span style="display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;border:1px solid #7f7f7f;background:var(--desktop)"></span>（无）` : `<img src="res/icons/tray/${l}">${o[0]}`;
+      s.innerHTML = "None" === o[0] ? `<span style="display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;border:1px solid #7f7f7f;background:var(--desktop)"></span>（无）` : `<img src="res/icons/tray/${l}">`;
+      if (o[0] !== "None") s.append(o[0]);
       const i = null === o[2] ? "none" : o[2];
       (s.setAttribute("path", i),
         "vfs" === o[3] && s.setAttribute("data-path-type", "vfs"),
         i === t && s.classList.add("highlighted"),
-        s.addEventListener("click", async () => {
-          (e
-            .querySelectorAll(
-              "#tab_desktop scrollbox#wallpaperList li.highlighted",
-            )
-            .forEach((e) => e.classList.remove("highlighted")),
-            s.classList.add("highlighted"));
-          const t = s.getAttribute("path"),
-            n = e.querySelector("#wpmode"),
-            l = o[1];
-          ((n.value = "bmp" === l ? "tile" : "stretch"), await h(e, t));
-          const i = `user_${shell._currentUser}`,
-            r =
-              a.desktopBgColor ||
-              localStorage.getItem(`${i}.desktopBgColor`) ||
-              themehandler._currentThemeCSSDesktopColor ||
-              getComputedStyle(document.documentElement)
-                .getPropertyValue("--desktop")
-                .trim();
-          await p(e, t, n.value, r, !0);
-          /* 选中即换桌面背景并持久化（位置模式一并保存） */
-          await themehandler.changeWallpaper(t, n.value, r);
-          ((s.wallpaper = t), (s.wpMode = n.value));
+        s.addEventListener("click", () => {
+          if (s.classList.contains("highlighted")) return;
+          n.querySelector("li.highlighted")?.classList.remove("highlighted");
+          s.classList.add("highlighted");
+          a.wallpaper = i;
+          const mode = e.querySelector("#wpmode");
+          mode.value = o[1] === "bmp" ? "tile" : "stretch";
+          // 列表默认位置变化时也同步自绘下拉框及两张预览。
+          mode.dispatchEvent(new Event("change"));
         }),
         n.appendChild(s));
     });
   }
-  function b(n, o) {
+  function b(n, o, changed = true) {
     let s = n.querySelector("#sliderResolutionValue");
     const l = parseInt(o.value);
-    s && void 0 !== e[l] && ((s.innerHTML = e[l]), (a.zoom = t[l]), g(n));
+    if (!s || e[l] === undefined) return;
+    s.textContent = e[l];
+    if (changed) {
+      a.zoom = t[l];
+      g(n);
+    }
   }
   function g(e) {
-    ((l = !0), e.querySelector("#apply")?.classList.remove("disabled"));
-  }
-  function v(e) {
-    ((l = !1), e.querySelector("#apply")?.classList.add("disabled"));
+    l = Object.keys(a).some(key => s[key] !== a[key]);
+    e.querySelector("#apply").classList.toggle("disabled", !l);
   }
   async function f(e) {
     if (!l) return;
     const t = `user_${shell._currentUser}`,
-      n = { ...a };
+      n = Object.fromEntries(Object.entries(a).filter(([key, value]) => value !== s[key]));
     void 0 !== n.desktopBgColor &&
       localStorage.setItem(`${t}.desktopBgColor`, n.desktopBgColor);
     const o = void 0 !== n.wallpaper ? n.wallpaper : s.wallpaper,
       i = void 0 !== n.wpMode ? n.wpMode : s.wpMode;
-    if (n.mainTheme && n.colorScheme) await themehandler.changeTheme(n.mainTheme, n.colorScheme);
-    if (n.wallpaper !== undefined || n.wpMode !== undefined) {
+    if (n.mainTheme || n.colorScheme)
+      await themehandler.changeTheme(n.mainTheme ?? s.mainTheme, n.colorScheme ?? s.colorScheme);
+    if (n.wallpaper !== undefined || n.wpMode !== undefined || n.desktopBgColor !== undefined) {
       const r = !o || o === "none" || i === "center"
         ? n.desktopBgColor || s.desktopBgColor
         : themehandler._currentThemeCSSDesktopColor ||
@@ -489,7 +350,7 @@ export default (function () {
       window.initializeScreensaver && window.initializeScreensaver(),
       (s = { ...s, ...n }),
       (a = {}),
-      v(e));
+      g(e));
   }
   function y(win, type) {
     const preview = win.querySelector("#screensaverpreview");
@@ -551,77 +412,23 @@ export default (function () {
     };
     form.querySelector("#ss-3dtext-cancel").onclick = () => wm.closeWindow(id);
   }
-  return {
-    _template: null,
-    setup: async function () {
-      ((this._template = document.createElement("template")),
-        (this._template.innerHTML =
-          '\n        <appcontentholder class="displayprops">\n                        <tab_ui class="nomargin">\n                            <tabholder>\n                                <ul class="tabs">\n                                    <li id="themes" class="selected">主题</li>\n                                    <li id="desktop">桌面</li>\n                                    <li id="screensaver">屏幕保护程序</li>\n                                    <li id="appearance">外观</li>\n                                    <li id="settings">设置</li>\n                                </ul>\n                            </tabholder>\n                            <tabcontent id="tab_themes" class="selected">\n                                <span class="descriptor">主题是背景加上一组声音、图标和其他元素，可帮助您一键个性化您的计算机。</span>\n                                <span>主题:<br></span>\n                                <select name="themeSelector"></select>\n                                <winbutton class="disabled"><btnopt>另存为...</btnopt></winbutton>\n                                <winbutton class="disabled"><btnopt>删除...</btnopt></winbutton>\n                                <span>示例:<br></span>\n                                <iframe id="themespreview" class="previewcanvas" src="res/sites/displaypropsUI/themesSpoof.html?v=3.2.47">\n                                </iframe>\n                            </tabcontent>\n                            <tabcontent id="tab_desktop">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <div id="wppreview"></div>\n                                <span>背景:</span>\n                                <scrollbox id="wallpaperList"></scrollbox>\n                                <controls_right>\n                                    <winbutton id="browseCustomWallpaper"><btnopt>浏览...</btnopt></winbutton>\n                                    <span>位置:</span>\n                                    <select id="wpmode">\n                                        <option value="center">居中</option>\n                                        <option value="tile">平铺</option>\n                                        <option value="stretch" selected="selected">拉伸</option>\n                                    </select>\n                                    <span>颜色:</span>\n                                    <winbutton id="desktopBgColorBtn"><btnopt><input type="color" id="desktopBgColorPicker" style="opacity:0; width:0; height:0; position:absolute; pointer-events:none;"><span id="desktopBgColorPreview" style="display:inline-block; width:16px; height:12px; border:1px solid black; background-color:var(--desktop); margin-right:2px; vertical-align:middle;"></span><span>▼</span></btnopt></winbutton>\n                                </controls_right>\n                                <winbutton id="custombackdrop" class="disabled"><btnopt>自定义桌面...</btnopt>\n                            </tabcontent>\n                            <tabcontent id="tab_screensaver">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <iframe id="screensaverpreview" src="res/sites/displaypropsUI/screensaverSpoof.html?v=3.2.47"></iframe>\n                                <grouper id="screensaver">\n                                    <grouperHeading>屏幕保护程序</grouperHeading>\n                                    <br id="topspacer">\n                                    <select id="selectScreensaver">\n                                        <option value="none">(无)</option>\n                                        <option value="blank">空白</option>\n                                        <option value="winxp">Windows XP</option>\n                                        <option value="3d-pipes">三维管道</option>\n                                        <option value="3d-text">三维文字</option>\n                                        <option value="starfield">星空</option>\n                                    </select>\n                                    <winbutton id="scrSettingsBtn"><btnopt>设置</btnopt></winbutton><winbutton id="scrPreview"><btnopt>预览</btnopt></winbutton><br>\n                                     等待:<input type="number" id="screensaverDelayInput" value="10" min="1" style="width: 40px; text-align: right;"> 分钟\n                                     <form style="margin-top: 5px;"><li><label for="onResumeLogonCheckbox">在恢复时使用密码保护<input class="welcomescreen" id="onResumeLogonCheckbox" type="checkbox"><wincheckbox></wincheckbox></label></li></form>\n                                </grouper>\n                                <grouper id="poweroptions">\n                                <grouperHeading>显示器电源</grouperHeading>\n                                <br>\n                                    <img src="res/ui/energystar_hicolor.png">\n                                    <span>要调整显示器的电源设置并节省能源，请单击“电源”。</span>\n                                    <winbutton id="powerBtn"><btnopt>电源...</btnopt></winbutton>\n                                    <br><br>\n                                </grouper>\n                            </tabcontent>\n                            <tabcontent id="tab_appearance">\n                                <iframe id="visualstylepreview" class="previewcanvas" src="res/sites/displaypropsUI/appearanceSpoof.html?v=3.2.47"></iframe>\n                                <span>窗口和按钮:</span>\n                                <select id="selectMainTheme">\n                                </select>\n                                <span>色彩方案:</span>\n                                <select id="selectColorScheme">\n                                </select>\n                                <span>字体大小:</span>\n                                <select id="selectFontsize" disabled="">\n                                    <option selected="selected">正常</option>\n                                    <option>大字体</option>\n                                    <option>特大字体</option>\n                                </select>\n                                <buttoncontainer>\n                                    <winbutton><btnopt>效果...</btnopt></winbutton>\n                                    <winbutton><btnopt>高级</btnopt></winbutton>\n                                </buttoncontainer>\n                            </tabcontent>\n                            <tabcontent id="tab_settings">\n                                <img id="previewdisplay" src="res/ui/displaysettings.png">\n                                <img id="resolutionPreview" src="res/ui/resolutionsetting.png">\n                                <br>显示:\n                                <br><span id="monitorLine">即插即用监视器，位于 NVIDIA GeForce4 Ti 4600 上</span>\n                                <br><br>\n                                <container>\n                                    <grouper id="screenResContain">\n                                        <grouperHeading>屏幕分辨率</grouperHeading>\n                                        <input id="selectResolution" type="range" name="Screen resolution">\n                                        <br>\n                                        <span id="sliderResolutionValue">1024 x 768</span>\n                                        <br><span id="realResolution" style="font-size:11px;"></span>\n                                        <br>\n                                    </grouper>\n                                    <grouper id="colorContain">\n                                        <grouperHeading>颜色质量</grouperHeading>\n                                        <select id="selectColorDepth">\n                                            <option value="1">单色</option>\n                                            <option value="3">8 色</option>\n                                            <option value="3+">8 色（增强）</option>\n                                            <option value="4">16 色</option>\n                                            <option value="4+">16 色（增强）</option>\n                                            <option value="8">256 色</option>\n                                            <option value="8+">256 色（增强）</option>\n                                            <option value="16">中（16 位）</option>\n                                            <option value="default" selected="selected">最高（32 位）</option>\n                                        </select>\n                                        <colorstrip></colorstrip>\n                                    </grouper>\n                                </container>\n                            </tabcontent>\n                        </tab_ui>\n                        <btncontainer class="right"><winbutton id="ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="cancel"><btnopt>取消</btnopt></winbutton><winbutton id="apply" class="disabled"><btnopt>应用</btnopt></winbutton></buttoncontainer>\n                    </appcontentholder>\n    '),
-        localStorage.getItem("userPreferredZoom") &&
-          (document.body.style.zoom = `${localStorage.getItem("userPreferredZoom")}%`));
-    },
-    start: async function () {
-      var e = this._template.content.firstElementChild.cloneNode(!0),
+  {
+      const e = this._template.content.firstElementChild.cloneNode(!0),
         t = wm.createNewWindow("desk-cpl", e),
         n = wm._windows[t];
-      (n.classList.add("hashelp"),
+      (n.dataset.appName = "desk",
+        n.classList.add("hashelp"),
         wm.removeIcon(t),
         wm.setCaption(t, "显示 属性"),
         wm.setSize(t, 398, 423),
         wm.setDialog(t),
-        n.addEventListener(
-          "wm:windowClosed",
-          () => {
-            const e = n.querySelector("#wppreview");
-            e &&
-              e._currentObjectURL &&
-              (URL.revokeObjectURL(e._currentObjectURL),
-              delete e._currentObjectURL);
-            const t = n.querySelector("#themespreview");
-            t &&
-              t.contentWindow &&
-              t.contentWindow._currentDesktopObjectURL &&
-              (URL.revokeObjectURL(t.contentWindow._currentDesktopObjectURL),
-              delete t.contentWindow._currentDesktopObjectURL);
-            const o = n.querySelector("#visualstylepreview");
-            o &&
-              o.contentWindow &&
-              o.contentWindow._currentDesktopObjectURL &&
-              (URL.revokeObjectURL(o.contentWindow._currentDesktopObjectURL),
-              delete o.contentWindow._currentDesktopObjectURL);
-          },
-          { once: !0 },
-        ),
         await m(n),
         setupDisplaySelectors(n),
         wm.setupTabs(t),
         n.querySelector("#ok").addEventListener("click", async () => {
           (await f(n), wm.closeWindow(t));
         }),
-        n.querySelector("#cancel").addEventListener("click", async () => {
-          (await (async function (e) {
-            ((a = {}), (l = !1));
-            const t = e.querySelector("#wppreview");
-            t &&
-              t._currentObjectURL &&
-              (URL.revokeObjectURL(t._currentObjectURL),
-              delete t._currentObjectURL);
-            const n = e.querySelector("#themespreview");
-            n &&
-              n.contentWindow &&
-              n.contentWindow._currentDesktopObjectURL &&
-              (URL.revokeObjectURL(n.contentWindow._currentDesktopObjectURL),
-              delete n.contentWindow._currentDesktopObjectURL);
-            const o = e.querySelector("#visualstylepreview");
-            (o &&
-              o.contentWindow &&
-              o.contentWindow._currentDesktopObjectURL &&
-              (URL.revokeObjectURL(o.contentWindow._currentDesktopObjectURL),
-              delete o.contentWindow._currentDesktopObjectURL),
-              await m(e));
-          })(n),
-            wm.closeWindow(t));
-        }),
+        n.querySelector("#cancel").addEventListener("click", () => wm.closeWindow(t)),
         n.querySelector("#apply").addEventListener("click", async () => {
           await f(n);
         }));
@@ -643,20 +450,11 @@ export default (function () {
       const v = n.querySelector("#desktopBgColorBtn"),
         S = n.querySelector("#desktopBgColorPicker");
       (v.addEventListener("click", () => S.click()),
-        S.addEventListener("input", async () => {
-          const e = S.value;
-          ((n.querySelector("#desktopBgColorPreview").style.backgroundColor =
-            e),
-            (a.desktopBgColor = e),
-            g(n));
-          const t = n
-            .querySelector("#tab_desktop scrollbox#wallpaperList")
-            .querySelector("li.highlighted");
-          t && "none" === t.getAttribute("path") && (await h(n, "none"));
-          await p(n, a.wallpaper || s.wallpaper, a.wpMode || s.wpMode, e, !0);
-          const d = n.querySelector("#selectMainTheme").value,
-            u = n.querySelector("#selectColorScheme").value;
-          await c(n, d, u, !1);
+        S.addEventListener("input", () => {
+          n.querySelector("#desktopBgColorPreview").style.backgroundColor = S.value;
+          a.desktopBgColor = S.value;
+          g(n);
+          previewWallpaper(n);
         }),
         n
           .querySelector("#browseCustomWallpaper")
@@ -679,81 +477,37 @@ export default (function () {
                 { name: "所有文件", extensions: ["*.*"] },
               ],
             });
-            if (s) {
-              ((a.wallpaper = s),
-                (a.wpMode = n.querySelector("#wpmode").value),
-                await w(n, s),
-                await h(n, s));
-              const e = `user_${shell._currentUser}`,
-                t =
-                  a.desktopBgColor ||
-                  localStorage.getItem(`${e}.desktopBgColor`) ||
-                  themehandler._currentThemeCSSDesktopColor ||
-                  getComputedStyle(document.documentElement)
-                    .getPropertyValue("--desktop")
-                    .trim();
-              (await p(n, s, a.wpMode, t, !0), g(n));
-            }
+            if (!s || !n.isConnected) return;
+            a.wallpaper = s;
+            g(n);
+            previewWallpaper(n);
+            await w(n, s);
           }));
       let k = n.querySelector('select[name="themeSelector"]');
       return (
-        (k.onchange = async () => {
-          const e = k.value;
-          if (e.startsWith("builtin:")) {
-            const [, mainTheme, colorScheme] = e.split(":");
-            ((a.mainTheme = mainTheme),
-              (a.colorScheme = colorScheme));
-            const wp = a.wallpaper || s.wallpaper,
-              mode = a.wpMode || s.wpMode,
-              bg =
-                a.desktopBgColor ||
-                s.desktopBgColor ||
-                themehandler._currentThemeCSSDesktopColor;
-            (await c(n, mainTheme, colorScheme, !0),
-              await p(
-                n,
-                wp,
-                mode,
-                bg,
-                !0,
-              ),
-              u(n, mainTheme, colorScheme),
-              await c(n, mainTheme, colorScheme, !1),
-              g(n));
-            return;
-          }
-          if (e === "current") {
+        (k.onchange = () => {
+          if (k.value.startsWith("builtin:")) {
+            const [, mainTheme, colorScheme] = k.value.split(":");
+            a.mainTheme = mainTheme;
+            a.colorScheme = colorScheme;
+          } else if (k.value === "current") {
             delete a.mainTheme;
             delete a.colorScheme;
-            await d(n);
-            const [main, scheme] = themehandler.getTheme();
-            u(n, main, scheme);
-            await c(n, main, scheme, false);
           }
+          u(n, a.mainTheme ?? s.mainTheme, a.colorScheme ?? s.colorScheme);
+          g(n);
+          previewTheme(n, true);
+          previewTheme(n, false);
         }),
         (n.querySelector("#selectResolution").oninput = () =>
           b(n, n.querySelector("#selectResolution"))),
         (n.querySelector("#selectColorDepth").onchange = () => {
           ((a.colorDepth = n.querySelector("#selectColorDepth").value), g(n));
         }),
-        (n.querySelector("#wpmode").onchange = async () => {
+        (n.querySelector("#wpmode").onchange = () => {
           a.wpMode = n.querySelector("#wpmode").value;
-          const e = n
-              .querySelector("#tab_desktop scrollbox#wallpaperList")
-              .querySelector("li.highlighted"),
-            t = e ? e.getAttribute("path") : a.wallpaper || s.wallpaper;
-          await h(n, t);
-          const o = `user_${shell._currentUser}`,
-            l =
-              a.desktopBgColor ||
-              localStorage.getItem(`${o}.desktopBgColor`) ||
-              themehandler._currentThemeCSSDesktopColor ||
-              getComputedStyle(document.documentElement)
-                .getPropertyValue("--desktop")
-                .trim();
-          await p(n, t, a.wpMode, l, !0);
-          await themehandler.changeWallpaper(t, a.wpMode, l);
-          ((s.wallpaper = t), (s.wpMode = a.wpMode), g(n));
+          g(n);
+          previewWallpaper(n);
         }),
         (n.querySelector("#screensaverDelayInput").onchange = ({target}) => {
           const minutes = Math.round(target.valueAsNumber);
@@ -771,6 +525,5 @@ export default (function () {
         }),
         t
       );
-    },
-  };
-})();
+  }
+}
