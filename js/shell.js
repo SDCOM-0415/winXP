@@ -745,6 +745,9 @@ export class Shell {
     }
     async performActualLogoff(e) {
         document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", await this.playSystemSound("shutdown"), this.switchLogon(!0);
+        this._removeUserDesktop(e)
+    }
+    _removeUserDesktop(e) {
         const n = document.querySelector(`scene_desktop#${CSS.escape(e)}`);
         n && (n._currentWallpaperObjectURL && (URL.revokeObjectURL(n._currentWallpaperObjectURL), delete n._currentWallpaperObjectURL), n.remove());
         const s = this._logon.querySelector(`user#${CSS.escape(e)}`);
@@ -784,7 +787,7 @@ export class Shell {
     }
     async playSystemSound(e) {
         const n = document.getElementById("sound_system");
-        if (!n) return;
+        if (!n || (this._powerTransitionPending && e !== "shutdown")) return;
         const s = Object.keys(this._systemEventMap).find(n => this._systemEventMap[n].internalName === e);
         let t = "",
             a = "";
@@ -810,6 +813,11 @@ export class Shell {
             const e = await dm.open(a);
             e && "file" === e.type && (e.content instanceof Blob ? t = URL.createObjectURL(e.content) : "string" == typeof e.content && e.content && (t = e.content))
         } catch (e) {}
+        // 虚拟盘读取可能比关机过渡更慢，断电后不要补播声音。
+        if (document.documentElement.dataset.powerState === "SAFE_SHUTDOWN") {
+            if (t.startsWith("blob:")) URL.revokeObjectURL(t);
+            return
+        }
         if (s && !a) return; // 声音方案中设为无声
         t || (t = `res/sounds/${e}.wav`);
         const i = this._soundObjectURL;
@@ -855,19 +863,27 @@ export class Shell {
     shutdown() {
         return this._powerTransition(false)
     }
+    _powerOff() {
+        // ATX 断电仅保留到本页结束；刷新后正常进 BIOS，不改启动设置和虚拟磁盘。
+        document.documentElement.dataset.powerState = "SAFE_SHUTDOWN";
+        this._pendingSystemSound = null;
+        document.querySelectorAll("audio, video").forEach(media => media.pause());
+        Object.keys(window.wm?._windows || {}).forEach(id => window.wm.closeWindow(id));
+        for (const user of [...this._loggedOnUsers]) this._removeUserDesktop(user)
+    }
     async _powerTransition(restart, immediate = false) {
         if (this._powerTransitionPending) return;
         this._powerTransitionPending = true;
         const reload = () => {
-            if (restart) try {
+            try {
                 sessionStorage.setItem("rebornxp_reboot_to_bios", "1")
             } catch (e) {}
             window.location.reload()
         };
         // 蓝屏等强制复位不经过 Windows 关机界面。
         if (immediate) return reload();
-        // 与播放声音、注销操作解耦，避免资源读取失败或卡住时无法完成重启。
-        setTimeout(reload, 3000);
+        // 只有重新启动才刷新；关机和重启都不等待声音资源加载。
+        setTimeout(restart ? reload : () => this._powerOff(), 3000);
         window.wm?.closeOverlay?.();
         this._origin.querySelectorAll("scene_desktop, scene_logon, scene_bootscreen, scene_overlay").forEach(scene => {
             scene.style.display = "none"
@@ -881,11 +897,10 @@ export class Shell {
             screen.classList.add("active")
         }
         try {
-            // 注销本身会播放关机音；重启不切回登录页，直接等页面刷新。
-            if (restart || !this._loggedOnUsers.length) await this.playSystemSound("shutdown");
-            else for (const user of [...this._loggedOnUsers]) await this.performActualLogoff(user)
+            // 不调用普通注销：它会切回登录页，并为每位用户重复播放关机音。
+            await this.playSystemSound("shutdown")
         } catch (err) {
-            console.warn("关机音或注销失败，继续执行电源操作", err)
+            console.warn("关机音播放失败，继续执行电源操作", err)
         }
     }
     async _populateVFSForUpdate(onProgress) {

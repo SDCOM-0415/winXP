@@ -785,6 +785,16 @@ scene_screensaver img {
     left: 50%
 }
 
+/* 断电状态与可由键鼠唤醒的待机不同。遮掉整页，包括挂载在桌面外的浮层。 */
+html[data-power-state="SAFE_SHUTDOWN"] {
+    background: #000;
+    cursor: none !important
+}
+
+html[data-power-state="SAFE_SHUTDOWN"] body {
+    display: none !important
+}
+
 scene_overlay {
     display: flex;
     flex-wrap: wrap;
