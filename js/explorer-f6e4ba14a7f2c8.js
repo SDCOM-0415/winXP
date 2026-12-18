@@ -1,9 +1,9 @@
 import {
     DiskManager
-} from "./DiskManager.js?v=3.2.46";
+} from "./DiskManager.js?v=3.2.47";
 import {
     MimeTypeUtil
-} from "./MimeTypeUtil.js?v=3.2.46";
+} from "./MimeTypeUtil.js?v=3.2.47";
 
 // 直接内嵌现有的 res/icons/tray/defaultapp.png，网络不可用时占位图也能立即显示。
 const iconPlaceholder = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABhGlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw1AUhU9TpaIVh3YQcchQnSyIijhqFYpQIdQKrTqYvPQPmjQkKS6OgmvBwZ/FqoOLs64OroIg+APi5uak6CIl3pcUWsR44fE+zrvn8N59gNCoMM3qGgc03TbTyYSYza2KoVf0IYAwIgjIzDLmJCkF3/q6p16quzjP8u/7s/rVvMWAgEg8ywzTJt4gnt60Dc77xFFWklXic+Ixky5I/Mh1xeM3zkWXBZ4ZNTPpeeIosVjsYKWDWcnUiKeIY6qmU76Q9VjlvMVZq9RY6578heG8vrLMdVrDSGIRS5AgQkENZVRgI067ToqFNJ0nfPxDrl8il0KuMhg5FlCFBtn1g//B79lahckJLymcALpfHOdjBAjtAs2643wfO07zBAg+A1d6219tADOfpNfbWuwIGNgGLq7bmrIHXO4Ag0+GbMquFKQlFArA+xl9Uw6I3AK9a97cWuc4fQAyNKvUDXBwCIwWKXvd5909nXP7t6c1vx/ax3JqwPNUqAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB+ULAQwbI0d6NWkAAABmSURBVDjL7ZIxDoAwDAMvqA/Lz+r+LD8LQ4WgC1IpEgteMuVkJ4ZFmaRcARQAd59ejAgkdUCHzBmRLg7ulOmYGZk5TNB5A3cnIqZjDBFqrVPLrTUAttU3/oAXAOWo5ZMeABiQfKkdGtUh4UmhUCwAAAAASUVORK5CYII=";
@@ -14,7 +14,7 @@ function setFileIcon(img, src) {
     if (src.startsWith("res/icons/tray/")) fallback.push(src.replace("/tray/", "/"));
     else if (src.startsWith("res/icons/") && !src.slice("res/icons/".length).includes("/"))
         fallback.push(src.replace("res/icons/", "res/icons/tray/"));
-    const defaultIcon = "res/icons/default.png?v=3.2.46";
+    const defaultIcon = "res/icons/default.png?v=3.2.47";
     if (src !== defaultIcon && !fallback.includes(defaultIcon)) fallback.push(defaultIcon);
     img.onerror = () => {
         if (fallback.length) img.src = fallback.shift();
@@ -103,7 +103,7 @@ export class Explorer {
             const icon = new Image();
             icon.fetchPriority = desktop.length ? "high" : "low";
             icon.onload = icon.onerror = preloadNext;
-            icon.src = `res/icons/${desktop.shift() || folders.shift()}.png?v=3.2.46`
+            icon.src = `res/icons/${desktop.shift() || folders.shift()}.png?v=3.2.47`
         };
         preloadNext();
         preloadNext();
@@ -873,7 +873,7 @@ export class Explorer {
                 y.fileVersion = this._fileVersion(b);
                 g.appendChild(y)
             };
-        f("我的电脑", "res/icons/mycomputer.png?v=3.2.46", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.46", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
+        f("我的电脑", "res/icons/mycomputer.png?v=3.2.47", "MY_COMPUTER_VIRTUAL", "folder", () => this.open(""), !0), f("回收站", "res/icons/recycler-empty.png?v=3.2.47", "RECYCLE_BIN_VIRTUAL", "folder", () => this.open(DiskManager.RECYCLE_BIN_PATH), !0), await this.updateRecycleBinIconState();
         try {
             let e = await dm.open(n);
             if (!e || "folder" !== e.type) try {
@@ -999,9 +999,9 @@ export class Explorer {
         }
         try {
             const e = await dm.getRecycleBinStatus();
-            setFileIcon(this._recycleBinIconElement, "res/icons/" + (e.isEmpty ? "recycler-empty.png" : "recycler-full.png") + "?v=3.2.46")
+            setFileIcon(this._recycleBinIconElement, "res/icons/" + (e.isEmpty ? "recycler-empty.png" : "recycler-full.png") + "?v=3.2.47")
         } catch (e) {
-            setFileIcon(this._recycleBinIconElement, "res/icons/recycler-empty.png?v=3.2.46")
+            setFileIcon(this._recycleBinIconElement, "res/icons/recycler-empty.png?v=3.2.47")
         }
     }
     _updateContextMenuPasteStates() {
@@ -2199,7 +2199,7 @@ export class Explorer {
         });
         if ("RECYCLE_BIN_VIRTUAL" === e || e === DiskManager.RECYCLE_BIN_PATH) {
             const e = await dm.getRecycleBinStatus(),
-                t = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">常规</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="text-align:center; margin-bottom:15px; margin-top:10px;"><img src="res/icons/${e.isEmpty?"recycler-empty.png":"recycler-full.png"}?v=3.2.46" style="width:32px; height:32px; margin-bottom:5px;"><p style="font-weight:bold; margin:0;">回收站</p></div><hr><p>项目总数：${e.count}</p><p>回收您删除的文件和文件夹。</p><div style="text-align:center; margin-top:20px;"><winbutton id="empty-recycle-bin"><btnopt>清空回收站</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>取消</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>应用</btnopt></winbutton></btncontainer></appcontentholder>`,
+                t = `<appcontentholder class="properties-dialog"><tab_ui class="nomargin"><tabholder><ul class="tabs"><li id="general" class="selected">常规</li></ul></tabholder><tabcontent id="tab_general" class="selected"><div style="text-align:center; margin-bottom:15px; margin-top:10px;"><img src="res/icons/${e.isEmpty?"recycler-empty.png":"recycler-full.png"}?v=3.2.47" style="width:32px; height:32px; margin-bottom:5px;"><p style="font-weight:bold; margin:0;">回收站</p></div><hr><p>项目总数：${e.count}</p><p>回收您删除的文件和文件夹。</p><div style="text-align:center; margin-top:20px;"><winbutton id="empty-recycle-bin"><btnopt>清空回收站</btnopt></winbutton></div></tabcontent></tab_ui><btncontainer class="right"><winbutton id="prop-ok" class="default"><btnopt>确定</btnopt></winbutton><winbutton id="prop-cancel"><btnopt>取消</btnopt></winbutton><winbutton id="prop-apply" class="disabled"><btnopt>应用</btnopt></winbutton></btncontainer></appcontentholder>`,
                 i = document.createElement("template");
             i.innerHTML = t;
             const n = i.content.firstElementChild.cloneNode(!0),
@@ -2822,7 +2822,7 @@ class ExplorerWindow {
                 i = window.explorer.icons[t] || "default.png"
             } else i = window.explorer.icons[t] || "default.png", s = i
         }
-        o = n ? dm.getVfsUrl(i) : `res/icons/${i}?v=3.2.46`;
+        o = n ? dm.getVfsUrl(i) : `res/icons/${i}?v=3.2.47`;
         const a = {
             src: o,
             isVfsObjectUrl: n,
@@ -2876,7 +2876,7 @@ class ExplorerWindow {
         const o = await ExplorerWindow.determineIconName(n),
             s = this.window.querySelector("#explorer-addressbar-combo img"),
             a = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        s && setFileIcon(s, o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.46`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
+        s && setFileIcon(s, o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.47`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
         const l = this.window.querySelector("#sidebar-parentfolder"),
             r = this.pwd.substring(0, 1);
         if (this.pwd === `${r}:/`) {
@@ -2914,7 +2914,7 @@ class ExplorerWindow {
             item.dataset.itemType = "folder";
             item.dataset.isSystem = "true";
             item.dataset.detailType = entry.type;
-            setFileIcon(item.querySelector("img"), "res/icons/" + (small ? "tray/" : "") + entry.icon + "?v=3.2.46");
+            setFileIcon(item.querySelector("img"), "res/icons/" + (small ? "tray/" : "") + entry.icon + "?v=3.2.47");
             item.querySelector("icontitle").textContent = entry.label;
             if (entry.hidden) item.style.opacity = "0.7";
             item.tabIndex = 0;
@@ -3002,7 +3002,7 @@ class ExplorerWindow {
                     i.dataset.filePath = t, i.dataset.itemType = e.type;
                     i.fileVersion = this.explorer._fileVersion(e);
                     const o = await ExplorerWindow.determineIconName(e),
-                        a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.46` : o.src;
+                        a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.47` : o.src;
                     setFileIcon(i.querySelector("img"), a), e.metadata && e.metadata.hidden && n && (i.style.opacity = "0.7");
                     let r = e.name;
                     const d = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";

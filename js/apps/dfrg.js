@@ -1,4 +1,4 @@
-import { systemTool } from "../systemTool.js?v=3.2.46";
+import { systemTool } from "../systemTool.js?v=3.2.47";
 
 export default {
     async setup() {},

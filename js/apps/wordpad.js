@@ -135,7 +135,7 @@ export default (function () {
         this._loadTimer = setTimeout(() => {
           this._showLoadError("写字板加载时间较长，请继续等待或重试。");
         }, 25000);
-        frame.src = "res/sites/wordpad/index.html?v=3.2.46";
+        frame.src = "res/sites/wordpad/index.html?v=3.2.47";
         area.appendChild(frame);
       };
       retry.onclick = load;
