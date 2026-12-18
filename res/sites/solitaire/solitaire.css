@@ -1,135 +1,117 @@
+:root {
+  --xp-cursor-default: url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default;
+  --xp-cursor-pointer: url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer;
+}
+body, button, .sol-slot { cursor: var(--xp-cursor-default); }
+body { user-select: none; -webkit-user-select: none; }
+button, input { font: inherit; color: inherit; }
+.xp-card-menu button span { float: right; margin-left: 1em; }
+.xp-card-menu hr { margin: 3px 1px; border: none; border-top: 1px solid #aca899; }
+.xp-card-menubar :focus-visible { outline: 1px dotted #333; outline-offset: -2px; }
 
-html,
-body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
+.sol-felt {
+  --gap: clamp(4px, 1.8vw, 24px);
+  --ct-radius: 4px;
+  --ct-shadow: 1px 1px 0 #003e00;
+  --ct-accent: #ffe478;
+  padding: min(2.8vh, 2vw) var(--gap) 0;
+  overflow: hidden;
 }
+.sol-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap);
+  /* Leave enough height for long columns, even in a short, wide window. */
+  max-width: min(119vh, 100%);
+  margin: 0 auto;
+}
+.sol-top { margin-bottom: min(3vh, 2.8vw); }
+.sol-pile { min-width: 0; aspect-ratio: 5/7; }
+.sol-slot {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid;
+  border-color: #004200 #4aaa4a #4aaa4a #004200;
+  border-radius: var(--ct-radius);
+  background: #007c00;
+  color: #53a953;
+  font: bold min(5vw, 6vh) Georgia, serif;
+}
+.sol-column .sol-slot, .sol-waste .sol-slot { background: transparent; border-color: transparent; }
+.sol-stock-icon { color: #002e00; }
+.sol-stock-done .sol-stock-icon { color: #a80000; }
+.sol-slot:focus-visible { outline: 2px solid var(--ct-accent); }
+.xp-card-status { display: flex; line-height: 17px; white-space: nowrap; }
+.xp-card-status span { padding: 0 8px; border-left: 1px solid #aca899; box-shadow: inset 1px 0 white; }
+.xp-card-status .sol-message { flex: 1; padding-left: 0; border: none; box-shadow: none; overflow: hidden; text-overflow: ellipsis; }
+.sol-status-score, .sol-status-time { min-width: 68px; font-variant-numeric: tabular-nums; }
 
-html,
-body,
-.solitaire,
-.size-limit {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+dialog {
+  width: min(320px, 92vw);
+  padding: 0;
+  border: 3px solid #0759da;
+  border-radius: 7px 7px 3px 3px;
+  background: #ece9d8;
+  color: #000;
+  box-shadow: 2px 3px 5px #0005;
 }
-
-.solitaire {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    background-color: green;
-    position: relative;
-    overflow: hidden; /* important for win effect */
-    touch-action: none;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-
-    --card-width: 71px;
-    --card-height: 96px;
+dialog::backdrop { background: transparent; }
+dialog h2 {
+  margin: 0;
+  padding: 4px 6px 6px;
+  color: #fff;
+  text-shadow: 1px 1px #003887;
+  font-size: 13px;
+  background: linear-gradient(#4192fa, #0754e2 22%, #0966f8 80%, #0640a8);
 }
-
-.size-limit {
-    --max-width: 1200px;
-    max-width: var(--max-width);
-    margin-left: max(calc(50vw - var(--max-width) / 2), 0px);
+dialog form { padding: 12px; line-height: 1.6; }
+dialog p { margin: 0 0 10px; }
+dialog .groups { display: flex; gap: 10px; margin-bottom: 10px; }
+dialog fieldset { flex: 1; border: 1px solid #d0d0bf; border-radius: 3px; margin: 0; padding: 6px 9px; }
+dialog legend { color: #0046d5; }
+dialog label { display: flex; align-items: center; gap: 5px; margin: 4px 0; }
+dialog input {
+  background: #fff;
+  border: 1px solid #7f9db9;
+  padding: 2px;
+  width: 10em;
 }
-
-.card {
-    width: var(--card-width);
-    height: var(--card-height);
-    background-image: url("./spritesheet.png");
-    position: absolute;
-    left: 0;
-    top: 0;
-    user-select: none;
+dialog input[type=radio], dialog input[type=checkbox] {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  width: 13px;
+  height: 13px;
+  border-color: #1c5180;
+  background: linear-gradient(135deg, #ddd, #fff 65%);
 }
-.card--back {
-    background-position: var(--background-position-facing-down);
+dialog input[type=radio] { border-radius: 50%; }
+dialog input[type=radio]:checked { background: radial-gradient(circle, #38a535 0 3px, #fff 4px); }
+dialog input[type=checkbox]:checked::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 3px;
+  margin: 1px 0 0 1px;
+  border: solid #219323;
+  border-width: 0 0 3px 2px;
+  transform: rotate(-45deg);
 }
-.card--front {
-    cursor: pointer;
-    background-position: var(--background-position-facing-up);
+dialog .actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+dialog button {
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  min-width: 75px;
+  height: 23px;
+  background: linear-gradient(#fff, #f4f4f1 70%, #ddd9ce);
+  box-shadow: inset 0 0 1px 1px #fff;
 }
-.card--moving {
-    position: fixed;
-    z-index: 1;
-}
-
-.deck__pile {
-    flex-shrink: 0; /* for small viewport */
-    position: relative;
-    width: var(--card-width);
-    height: var(--card-height);
-    cursor: pointer;
-    background-image: url("./spritesheet.png");
-    background-position: calc(var(--card-width) * -1) calc(var(--card-height) * -5);
-}
-.deck__pile .card + .card {
-    margin-top: 1px;
-    margin-left: 2px;
-}
-.deck__pile .card + .card + .card {
-    margin-left: 4px;
-    margin-top: 2px;
-}
-.deck__deal {
-    position: relative;
-}
-.deck__deal .card:last-child:not(:first-child) {
-    left: 28px;
-    top: 2px;
-}
-.deck__deal .card:nth-last-child(2):not(:first-child) {
-    left: 14px;
-    top: 1px;
-}
-.deck__deal .card:first-child + .card:last-child {
-    left: 14px;
-    top: 1px;
-}
-
-.finish-deck {
-    flex: 4;
-    display: flex;
-    justify-content: center;
-}
-
-.upper {
-    display: flex;
-    padding-top: 5px;
-    justify-content: space-evenly;
-}
-.upper__spacer {
-    width: var(--card-width);
-}
-.board-deck {
-    display: flex;
-    padding-top: 6px;
-    justify-content: space-evenly;
-}
-.board-deck .card--front > .card--front {
-    top: 15px;
-}
-.board-deck .card--back > .card--front,
-.board-deck .card--back > .card--back {
-    top: 3px;
-}
-
-/* card cells */
-.seven,
-.aces {
-    position: relative;
-    width: var(--card-width);
-    height: var(--card-height);
-    background-image: url("./spritesheet.png");
-    background-position: calc(var(--card-width) * -0) calc(var(--card-height) * -4);
-}
-
-.finish-dest {
-    box-shadow: 0 0 0 1px #03ffff;
-    border-radius: 4px;
-}
+dialog button.primary { box-shadow: inset 0 0 1px 2px #91c4f4; }
+dialog button:hover { box-shadow: inset 0 0 1px 2px #ffc46c; }
+dialog button:active { background: #e6e6e0; box-shadow: inset 1px 1px 2px #999; }
+dialog button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }

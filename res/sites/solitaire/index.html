@@ -3,41 +3,138 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="lib/layout.css?v=3.3.1" rel="stylesheet" type="text/css">
-    <link href="lib/windows-98.css" rel="stylesheet" type="text/css">
-    <link href="solitaire.css" rel="stylesheet" type="text/css">
-    <script src="../../../js/xpdialog.js?v=3.3.1"></script>
     <title>纸牌</title>
-    <style>
-        body, button, .menu-button, .menu-item { font-family: Tahoma, SimSun, "宋体", sans-serif; }
-        html, body {
-            cursor: var(--xp-cursor-default, url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default);
-        }
-        .menus, .menus *, .menu-popup, .menu-popup * {
-            cursor: var(--xp-cursor-default, inherit);
-        }
-        button, .card--front, .deck__pile {
-            cursor: var(--xp-cursor-pointer, url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer);
-        }
-    </style>
+    <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1">
+    <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
+    <link rel="stylesheet" href="solitaire.css?v=3.3.1">
 </head>
-<body>
-    <div class="solitaire inset-deep" id="js-solitaire">
-        <div class="size-limit">
-            <div class="upper" id="js-upper">
-                <div id="js-deck-pile" class="deck__pile upper__spacer"></div>
-                <div id="js-deck-deal" class="deck__deal upper__spacer"></div>
-                <div class="upper__spacer"></div>
+<body class="xp-card-game">
+    <nav class="xp-card-menubar" aria-label="纸牌菜单">
+        <details>
+            <summary>游戏(<u>G</u>)</summary>
+            <div class="xp-card-menu">
+                <button data-action="new">发牌(D)<span>F2</span></button>
+                <button data-action="deal">选择牌局...</button>
+                <hr>
+                <button data-action="undo" disabled>撤消(U)<span>Ctrl+Z</span></button>
+                <button data-action="hint">提示(H)<span>H</span></button>
+                <button data-action="finish" disabled>自动收牌<span>F</span></button>
+                <hr>
+                <button disabled>牌背图案(C)...</button>
+                <button data-action="options">选项(O)...</button>
+                <hr>
+                <button data-action="exit">退出(X)</button>
             </div>
-            <div id="js-board" class="board-deck"></div>
+        </details>
+        <details>
+            <summary>帮助(<u>H</u>)</summary>
+            <div class="xp-card-menu">
+                <button data-action="help">玩法说明<span>F1</span></button>
+                <hr>
+                <button data-action="about">关于纸牌(A)...</button>
+            </div>
+        </details>
+    </nav>
+    <main class="xp-card-surface sol-felt" aria-label="牌桌">
+        <div class="sol-row sol-top">
+            <div class="sol-pile sol-stock" data-pile-id="s">
+                <button class="sol-slot" data-ct-target aria-label="发牌堆"><span class="sol-stock-icon" aria-hidden="true"></span></button>
+            </div>
+            <div class="sol-pile sol-waste" data-pile-id="w">
+                <button class="sol-slot" data-ct-target aria-label="空废牌堆"></button>
+            </div>
+            <div aria-hidden="true"></div>
         </div>
-    </div>
-    <script src="../../js/jquery-3.7.1.min.js?v=3.3.1"></script>
-    <script src="lib/MenuBar.js"></script>
-    <script src="lib/$Window.js"></script>
-    <script src="lib/msgbox.js"></script>
-    <script>defaultMessageBoxTitle = "纸牌";</script>
-    <script src="menus.js"></script>
-    <script src="index.js"></script>
+        <div class="sol-row sol-tableau"></div>
+    </main>
+    <footer class="xp-card-status">
+        <span class="sol-message" role="status">正在发牌…</span>
+        <span class="sol-status-moves"></span>
+        <span class="sol-status-score"></span>
+        <span class="sol-status-time"></span>
+    </footer>
+    <dialog data-dialog="deal" aria-labelledby="deal-title">
+        <h2 id="deal-title">选择牌局</h2>
+        <form method="dialog" data-form="deal" novalidate>
+            <label>牌局编号：<input name="deal" inputmode="numeric" maxlength="10"></label>
+            <p data-deal-error aria-live="polite">输入相同的编号可重玩同一局。</p>
+            <div class="actions">
+                <button type="submit" class="primary">发牌</button>
+                <button type="button" data-action="cancel-dialog">取消</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog data-dialog="options" aria-labelledby="options-title">
+        <h2 id="options-title">选项</h2>
+        <form method="dialog" data-form="options">
+            <div class="groups">
+                <fieldset>
+                    <legend>翻牌</legend>
+                    <label><input type="radio" name="draw" value="1"> 每次翻一张</label>
+                    <label><input type="radio" name="draw" value="3"> 每次翻三张</label>
+                </fieldset>
+                <fieldset>
+                    <legend>计分方式</legend>
+                    <label><input type="radio" name="scoring" value="standard"> 标准</label>
+                    <label><input type="radio" name="scoring" value="vegas"> 拉斯维加斯</label>
+                    <label><input type="radio" name="scoring" value="none"> 不计分</label>
+                </fieldset>
+            </div>
+            <label><input type="checkbox" name="timed"> 计时游戏</label>
+            <label><input type="checkbox" name="cumulative"> 累计拉斯维加斯得分</label>
+            <label><input type="checkbox" name="autoFlip"> 自动翻开露出的牌</label>
+            <label><input type="checkbox" name="autoPlay"> 自动将安全的牌移至收牌区</label>
+            <p>更改翻牌、计分方式或自动翻开时，将重新发牌。</p>
+            <div class="actions">
+                <button type="submit" class="primary">确定</button>
+                <button type="button" data-action="cancel-dialog">取消</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog data-dialog="help" aria-labelledby="help-title">
+        <h2 id="help-title">纸牌玩法</h2>
+        <form method="dialog">
+            <p>把四种花色分别按 A 至 K 的顺序移至右上角。下方按红黑交替、点数递减的顺序叠牌。空列只能放 K 或以 K 开头的一叠牌。</p>
+            <p>拖动牌，或先点牌再点目标位置。双击即可归位。点左上角牌堆翻牌。</p>
+            <p>用方向键选择，按空格键或 Enter 拿牌、放牌，按 Shift+Enter 归位，按 Esc 放回。按 D 翻牌，H 获取提示，F 自动收牌，F2 重新发牌，Ctrl+Z 撤消。</p>
+            <div class="actions"><button class="primary">确定</button></div>
+        </form>
+    </dialog>
+    <dialog data-dialog="about" aria-labelledby="about-title">
+        <h2 id="about-title">关于纸牌</h2>
+        <form method="dialog">
+            <p>纸牌（Klondike）</p>
+            <p>规则、牌面和动画移植自开源项目 Stillplay，采用 MIT 许可证。</p>
+            <div class="actions"><button class="primary">确定</button></div>
+        </form>
+    </dialog>
+    <dialog data-dialog="win" aria-labelledby="win-title">
+        <h2 id="win-title">纸牌</h2>
+        <form method="dialog">
+            <p>恭喜，您赢了！</p>
+            <p class="sol-result"></p>
+            <div class="actions">
+                <button type="button" class="primary" data-action="new">再发一局</button>
+                <button type="button" data-action="same">重玩本局</button>
+                <button type="button" data-action="exit">退出</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog data-dialog="error" aria-labelledby="error-title">
+        <h2 id="error-title">纸牌</h2>
+        <form method="dialog">
+            <p>无法加载纸牌。请检查网络连接后重试。</p>
+            <div class="actions"><button class="primary" onclick="location.reload()">重试</button></div>
+        </form>
+    </dialog>
+    <script type="module">
+        try {
+            const { mountSolitaire } = await import('./index.js?v=3.3.1');
+            await mountSolitaire(document.body);
+        } catch (error) {
+            console.error('载入纸牌失败', error);
+            document.querySelector('[data-dialog="error"]').showModal();
+        }
+    </script>
 </body>
 </html>

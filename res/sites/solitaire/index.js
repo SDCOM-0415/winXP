@@ -1,730 +1,459 @@
-const gameEl = document.getElementById('js-solitaire');
-const dealPileEl = document.getElementById('js-deck-pile');
-const dealEl = document.getElementById('js-deck-deal');
-const upperContainerEl = document.getElementById('js-upper');
-const deskContainerEl = document.getElementById('js-board');
-const deckPileEl = document.getElementById('js-deck-pile');
+// Klondike adapted from Stillplay (MIT). See README.md and ../stillplay/LICENSE.
+import { createSolitaire } from './solitaire-core.js?v=3.3.1';
+import { createCardTable } from '../stillplay/card-table.js?v=3.3.1';
+import { cardName } from '../stillplay/cards.js?v=3.3.1';
 
-const cardWidth = 71;
-const cardHeight = 96;
-const state = {
-    // clubs (♣), diamonds (♦), hearts (♥) and spades (♠)
-    types: ['c', 'd', 'h', 's'],
-    // 0 (black), 1 (red)
-    colors: {'c': 0, 'd': 1, 'h': 1, 's': 0},
-    cards: [
-        // { el: null, type: 's', number: 0, facingUp: false }, {...}
+const SETTINGS_KEY = 'stillplay-solitaire-options';
+const BANK_KEY = 'stillplay-solitaire-bank';
+const DEFAULTS = { draw: 3, scoring: 'standard', timed: true, cumulative: false, autoFlip: true, autoPlay: false };
+const FOUNDATIONS = ['h0', 'h1', 'h2', 'h3'];
+const COLUMNS = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
+
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+const money = (value) => `${value < 0 ? '−' : ''}$${Math.abs(value)}`;
+const validDeal = (value) => Number.isInteger(value) && value >= 1 && value <= 2147483647;
+
+function readJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage is optional. */ }
+}
+function loadSettings() {
+  const saved = readJSON(SETTINGS_KEY, {});
+  const settings = { ...DEFAULTS };
+  if (saved.draw === 1 || saved.draw === 3) settings.draw = saved.draw;
+  if (['standard', 'vegas', 'none'].includes(saved.scoring)) settings.scoring = saved.scoring;
+  for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay']) if (typeof saved[key] === 'boolean') settings[key] = saved[key];
+  return settings;
+}
+function randomDeal() {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] % 1000000 + 1;
+}
+
+function pileLabel(id) {
+  if (id === 's') return '发牌堆';
+  if (id === 'w') return '废牌堆';
+  const n = Number(id[1]) + 1;
+  return id[0] === 'h' ? `第 ${n} 个收牌堆` : `第 ${n} 列`;
+}
+
+function makePile(id) {
+  const foundation = id[0] === 'h';
+  const pile = document.createElement('div');
+  pile.className = foundation ? 'sol-pile sol-foundation' : 'sol-pile sol-column';
+  pile.dataset.pileId = id;
+  const slot = document.createElement('button');
+  slot.className = 'sol-slot';
+  slot.dataset.ctTarget = '';
+  slot.setAttribute('aria-label', pileLabel(id) + (foundation ? '，请放 A' : '，请放 K'));
+  if (foundation) slot.textContent = 'A';
+  pile.append(slot);
+  return pile;
+}
+
+export async function mountSolitaire(host) {
+  const settings = loadSettings();
+  const requestedDeal = Number(new URLSearchParams(location.search).get('deal'));
+  const seed = validDeal(requestedDeal) ? requestedDeal : randomDeal();
+  const engine = await createSolitaire({ seed, ...settings });
+  let started = null;
+  let finishedSeconds = null;
+  let ticker = null;
+  let wonReported = false;
+  let running = null;
+  let bankStart = settings.cumulative && settings.scoring === 'vegas' ? readJSON(BANK_KEY, 0) : 0;
+
+  const $ = (selector) => host.querySelector(selector);
+  $('.sol-top').append(...FOUNDATIONS.map(makePile));
+  $('.sol-tableau').append(...COLUMNS.map(makePile));
+  const felt = $('.sol-felt');
+  const messageEl = $('.sol-message');
+  function announce(text) { messageEl.textContent = text; }
+  const elapsed = () => finishedSeconds ?? (started ? Math.floor((Date.now() - started) / 1000) : 0);
+
+  const pileElement = (id) => host.querySelector(`[data-pile-id="${id}"]`);
+  const table = createCardTable(felt, {
+    cardClass: 'sol-card',
+    piles: [
+      { id: 's', element: pileElement('s'), row: 0, label: '发牌堆', depth: true },
+      { id: 'w', element: pileElement('w'), row: 0, label: '废牌堆', fan: 'right', fanOffset: 0.2 },
+      ...FOUNDATIONS.map((id) => ({ id, element: pileElement(id), row: 0, label: pileLabel(id) })),
+      ...COLUMNS.map((id) => ({
+        id, element: pileElement(id), row: 1, label: pileLabel(id), fan: 'down', compress: true,
+        faceDownOffset: (height) => Math.max(4, height * 0.1), faceUpOffset: (height) => Math.max(12, height * 0.27),
+      })),
     ],
-    // dealer deck
-    deal: {
-        pile: {
-            el: null,
-            cards: [/* 0, 1, ... */]
-        },
-        deal: {
-            el: null,
-            cards: [/* 0, 1, ... */]
-        },
+    canPick(pile, index) {
+      const state = engine.state();
+      if (pile[0] === 't') return index >= state.hidden[Number(pile[1])];
+      if (pile === 'w') return index === state.waste.length - 1;
+      if (pile[0] === 'h') return index === state.foundations[Number(pile[1])].rank - 1;
+      return false;
     },
-    // finish deck
-    finish: [
-        // { el: null, cards: [ 0, 1, ... ] }, {...}
-    ],
-    // playing desk
-    desk: [
-        // { el: null, cards: [ 0, 1, ... ]}, {...}
-    ],
-    // move target
-    target: null,
-    // moving
-    moving: {
-        card: {},
-        element: null,
-        index: -1,
-        capture: false,
-        container: {
-            cards: [/* 0, 1, ... */]
-        },
-        target: null,
-        origin: {},
-        offset: {
-            x: 0,
-            y: 0,
-        },
-        destinations: []
-    }
-};
+    canDrop: (from, to) => engine.canMove(from.pile, to, from.count),
+    drop: (from, to) => performMove(from.pile, to, from.count),
+    activate(pile, index) {
+      if (pile === 's') { turnStock(); return; }
+      const state = engine.state();
+      if (pile[0] === 't' && state.tableau[Number(pile[1])].length && !state.autoFlip) {
+        const column = Number(pile[1]);
+        if (engine.flip(column)) { startClock(); after(); return; }
+      }
+      if (index < 0) announce(pile[0] === 't' ? '空列只能放 K。' : pile[0] === 'h' ? '请先将 A 放入收牌堆。' : '废牌堆为空。请单击发牌堆翻牌。');
+      else announce('这张牌尚未翻开。');
+    },
+    autoMove(pile, index) {
+      const state = engine.state();
+      const top = pile === 'w' ? state.waste.length - 1 : pile[0] === 't' ? state.tableau[Number(pile[1])].length - 1 : -2;
+      if (index !== top) return false;
+      const slot = FOUNDATIONS.find((id) => engine.canMove(pile, id, 1));
+      return slot ? performMove(pile, slot, 1) : false;
+    },
+    cardLabel(card, faceUp, pile, index) {
+      if (pile === 's') return stockLabel;
+      if (!faceUp) return `背面朝上的牌，${pileLabel(pile)}`;
+      return `${cardName(card)}，${pileLabel(pile)}${pile[0] === 't' ? `第 ${index + 1} 张` : ''}`;
+    },
+    announce,
+    messages: {
+      pick: (from) => {
+        const card = cardAt(from.pile, from.index);
+        return `已选${cardName(card)}${from.count > 1 ? `等 ${from.count} 张牌` : ''}，请选择目标。`;
+      },
+      cancel: () => '已放回。',
+      illegal: (from, to) => to ? `${cardName(cardAt(from.pile, from.index))}不能放在${pileLabel(to)}。` : '已放回原处。',
+    },
+  });
 
-const getCard = index => state.cards[index];
+  function cardAt(pile, index) {
+    const state = engine.state();
+    if (pile === 'w') return state.waste[index];
+    if (pile === 's') return state.stock[index];
+    if (pile[0] === 'h') { const slot = state.foundations[Number(pile[1])]; return slot.suit * 13 + index; }
+    return state.tableau[Number(pile[1])][index];
+  }
 
-const faceUp = card => {
-    state.cards[card].facingUp = true;
-    requestAnimationFrame(() => {
-        state.cards[card].el.classList.add('card--front');
-        state.cards[card].el.classList.remove('card--back');
-    });
-};
-
-const faceDown = card => {
-    state.cards[card].facingUp = false;
-    state.cards[card].el.classList.remove('card--front');
-    state.cards[card].el.classList.add('card--back');
-};
-
-const faceUpLastOnDesk = index => {
-    const card = getLastOnDesk(index);
-    if (card !== null) {
-        faceUp(card);
-    }
-};
-
-const appendToCard = (target, card) => {
-    state.cards[target].el.appendChild(
-        state.cards[card].el
-    )
-};
-
-const appendToDesk = (desk, card) => {
-    state.desk[desk].el.appendChild(
-        state.cards[card].el
-    )
-};
-
-const getLastOnDesk = desk => {
-    const l = state.desk[desk].cards.length;
-    if (l > 0) {
-        return state.desk[desk].cards[l - 1];
-    }
-    return null;
-};
-
-const getLastOnPile = (pile, index) => {
-    const l = state[pile][index].cards.length;
-    if (l > 0) {
-        const card = state[pile][index].cards[l - 1];
-        return state.cards[card];
-    }
-    return {};
-};
-
-const getCardLocation = card => {
-    for (let i = 0; i < 7; i++) {
-        const index = state.desk[i].cards.indexOf(card);
-        if (index > -1) {
-            return {
-                location: 'desk',
-                pile: i,
-                index: index
-            }
-        }
-    }
-
-    for (let i = 0; i < 4; i++) {
-        const index = state.finish[i].cards.indexOf(card);
-        if (index > -1) {
-            return {
-                location: 'finish',
-                pile: i,
-                index: index
-            }
-        }
-    }
-
-    for (let i of ['deal', 'pile']) {
-        const index = state.deal[i].cards.indexOf(card);
-        if (index > -1) {
-            return {
-                location: 'deal',
-                pile: i,
-                index: index
-            }
-        }
-    }
-    // debugger;
-    // 'Card not found!';
-};
-
-const getSubCards = card => {
-    const { location, pile, index } = getCardLocation(card);
-
-    return state[location][pile].cards.filter(
-        (elem, i, array) => array.indexOf(elem) > index
-    );
-};
-
-const getPile = (pile, index) => {
-    return state[pile][index];
-};
-
-const moveCardTo = (dest, i, card) => {
-    const {
-        location,
-        pile,
-        index
-    } = getCardLocation(card);
-
-    const moving = state[location][pile].cards.filter(
-        (elem, i, array) => array.indexOf(elem) >= index
-    );
-
-    // remove from source
-    state[location][pile].cards = state[location][pile].cards.filter(
-        (elem, i, array) => moving.indexOf(elem) === -1
-    );
-
-    // append to destination
-    state[dest][i].cards = state[dest][i].cards.concat(moving);
-
-    // console.log(state);
-};
-
-const canBePlacedOnCard = (child, parent) => {
-    const { type, number } = getCard(child);
-    const {
-        type: parentType,
-        number: parentNumber
-    } = getCard(parent);
-    return (
-        (parentNumber - 1) === number &&
-        state.colors[parentType] !== state.colors[type]
-    );
-};
-
-const placeCardTo = (dest, index, card) => {
-    function remove(array, element) {
-        const index = array.indexOf(element);
-
-        if (index !== -1) {
-            array.splice(index, 1);
-        }
-    }
-    state[dest][index].cards.push(card);
-    remove(state.deal.pile.cards, card);
-};
-
-function dealCards() {
-    let card = 0;
-    for (let i = 0; i < 7; i++) {
-        for (let j = i; j < 7; j++) {
-            const last = getLastOnDesk(j);
-            if (last !== null) {
-                appendToCard(last, card)
-            } else {
-                appendToDesk(j, card);
-            }
-
-            placeCardTo('desk', j, card);
-
-            if (j === i) {
-                faceUp(card);
-            }
-            card++;
-        }
-    }
-}
-
-function shuffleInPlace(a) {
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-}
-
-function resetGame() {
-    // clear decks
-    for (let i = 0; i < 7; i++) {
-        state.desk[i].cards = [];
-    }
-    for (let i = 0; i < 4; i++) {
-        state.finish[i].cards = [];
-    }
-    state.deal.pile.cards = [];
-    state.deal.deal.cards = [];
-
-    // shuffle cards
-    shuffleInPlace(state.cards);
-
-    // re-assign indexes
-    requestAnimationFrame(() => {
-        for (let i = 0, l = state.cards.length; i < l; i++) {
-            const { facingUp, el } = state.cards[i];
-            state.deal.pile.cards.push(i);
-
-            el.onpointerdown = captureMove(i);
-            el.onpointerup = releaseMove;
-            el.onclick = handleClick(i);
-
-            if (facingUp) {
-                faceDown(i);
-            }
-            dealPileEl.appendChild(el);
-        }
-        dealCards();
-    });
-}
-
-const handleClick = index => event => {
-    event.stopPropagation();
-    const { el, facingUp } = getCard(index);
-
-    if (state.moving.capture) return;
-    releaseMove();
-
-    if (facingUp) {
-        const { location, pile } = getCardLocation(index);
-
-        if (location === 'deal' && pile === 'deal') {
-            const {
-                el: lastEl
-            } = getLastOnPile('deal', 'deal');
-            if (el !== lastEl) return;
-        }
-
-        const destinations = getAvailableDestinations(index, true);
-
-        if (destinations.length > 0) {
-            const {
-                target,
-                el: targetEl
-            } = destinations[0];
-
-            const {
-                dest: destTarget,
-                pile: pileTarget,
-                card: cardTarget
-            } = target;
-
-            moveCardTo(destTarget, pileTarget, cardTarget);
-
-            // face up last cards on desk
-            if (location === 'desk') {
-                faceUpLastOnDesk(pile);
-            }
-            targetEl.appendChild(el);
-        } else {
-            return;
-        }
-        gameFinish();
-    } else {
-        // is on deal deck
-        const { location, pile } = getCardLocation(index);
-        if (location === 'deal' && pile === 'pile') {
-            const max = state.deal.pile.cards.length - 1;
-            const min = Math.max(-1, max - 3);
-
-            for (let i = max; i > min; i--) {
-                const card = state.deal.pile.cards[i];
-                const { el } = getCard(card);
-                faceUp(card);
-                moveCardTo('deal', 'deal', card);
-                dealEl.appendChild(el);
-            }
-        }
-    }
-};
-
-function restartDeal() {
-    state.deal.pile.cards = state.deal.deal.cards;
-    state.deal.deal.cards = [];
-
-    for (const card of state.deal.pile.cards) {
-        const { el } = getCard(card);
-        faceDown(card);
-        deckPileEl.appendChild(el);
-    }
-}
-
-function getPointerPosition(event) {
-    return {
-        x: event.pageX,
-        y: event.pageY
+  let stockLabel = '';
+  function pileState(state) {
+    // Worked out once per sync rather than once per stock card.
+    stockLabel = `发牌堆，剩余 ${state.stock.length} 张，每次翻 ${state.draw} 张。`;
+    const piles = {
+      s: state.stock.map((card) => ({ card, faceUp: false })),
+      w: { cards: state.waste, fan: Math.max(1, state.wasteFan) },
     };
-}
+    state.foundations.forEach((slot, i) => { piles[`h${i}`] = Array.from({ length: slot.rank }, (_, rank) => slot.suit * 13 + rank); });
+    state.tableau.forEach((column, i) => { piles[`t${i}`] = column.map((card, row) => ({ card, faceUp: row >= state.hidden[i] })); });
+    return piles;
+  }
+  function dealOrder(state) {
+    const order = [];
+    for (let row = 0; row < 7; row++) for (let column = row; column < 7; column++) order.push(state.tableau[column][row]);
+    return order;
+  }
 
-const handleMove = event => {
-    if (state.moving.capture) {
-        const el = state.moving.element;
-        const { x, y } = getPointerPosition(event);
-
-        el.style.left = `${x - state.moving.offset.x}px`;
-        el.style.top = `${y - state.moving.offset.y}px`;
+  function score(state) {
+    if (state.scoring === 'none') return null;
+    if (state.scoring === 'vegas') return bankStart + state.score;
+    return settings.timed ? engine.timedScore(elapsed()) : state.score;
+  }
+  // Writes only what changed, so the once-a-second clock never restyles the window.
+  const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  let stockExhausted = null;
+  function renderClock(state = engine.state()) {
+    const value = score(state);
+    const scoreEl = $('.sol-status-score');
+    scoreEl.hidden = value === null;
+    if (value !== null) setText(scoreEl, `得分：${state.scoring === 'vegas' ? money(value) : value.toLocaleString('en')}`);
+    const timeEl = $('.sol-status-time');
+    timeEl.hidden = !settings.timed;
+    setText(timeEl, `时间：${clock(elapsed())}`);
+  }
+  function renderChrome(state = engine.state()) {
+    for (const button of host.querySelectorAll('[data-action="undo"]')) button.disabled = state.moves === 0;
+    for (const button of host.querySelectorAll('[data-action="finish"]')) button.disabled = !state.canAutoFinish;
+    setText($('.sol-status-moves'), `步数：${state.moves}`);
+    renderClock(state);
+    const stock = pileElement('s');
+    const exhausted = !state.stock.length && !state.canRecycle;
+    if (exhausted !== stockExhausted) {
+      stockExhausted = exhausted;
+      stock.classList.toggle('sol-stock-done', exhausted);
+      stock.querySelector('.sol-stock-icon').textContent = exhausted ? '⊘' : '↻';
     }
-};
+    const label = exhausted ? '本局无法继续翻牌' : state.waste.length ? '回收废牌堆' : '发牌堆';
+    stock.querySelector('.sol-slot').setAttribute('aria-label', label);
+    if (state.scoring === 'vegas' && settings.cumulative) writeJSON(BANK_KEY, bankStart + state.score);
+  }
+  function update(animate = true) {
+    const state = engine.state();
+    renderChrome(state);
+    return table.sync(pileState(state), { animate });
+  }
 
-const startMovingPosition = event => {
-    const el = state.moving.element;
-    const { x, y } = getPointerPosition(event);
-    const { top, left } = el.getBoundingClientRect();
-    el.classList.add('card--moving');
+  function startClock() {
+    if (started || finishedSeconds !== null) return;
+    started = Date.now();
+    ticker = setInterval(() => { renderClock(); }, 1000);
+  }
+  function stopClock() {
+    finishedSeconds = elapsed();
+    clearInterval(ticker);
+    ticker = null;
+  }
+  function resetClock() {
+    clearInterval(ticker);
+    ticker = null;
+    started = null;
+    finishedSeconds = null;
+  }
+  function stopRunning() { if (running) clearTimeout(running); running = null; }
 
-    state.moving.offset = {
-        x: x - left,
-        y: y - top,
+  function performMove(from, to, count) {
+    stopRunning();
+    const before = engine.state();
+    const length = from === 'w' ? before.waste.length : from[0] === 't' ? before.tableau[Number(from[1])].length : before.foundations[Number(from[1])].rank;
+
+    const card = cardAt(from, length - count);
+    if (!engine.move(from, to, count)) return false;
+    startClock();
+    announce(to[0] === 'h' ? `${cardName(card)}已归位。` : `已将 ${count} 张牌移至${pileLabel(to)}。`);
+    after();
+    return true;
+  }
+  function turnStock() {
+    stopRunning();
+    const turned = engine.stock();
+    if (!turned) {
+      table.shake('s', -1);
+      announce('本局无法继续翻牌。');
+      return;
+    }
+    startClock();
+    if (turned === 'recycle') {
+      const state = engine.state();
+      announce(state.maxPasses ? `正在翻第 ${state.pass} 遍，共 ${state.maxPasses} 遍。` : '废牌已放回发牌堆。');
+    }
+    after();
+  }
+  function after() {
+    const state = engine.state();
+    const sync = update();
+    if (state.status === 'won') { celebrate(sync); return; }
+    if (state.canAutoFinish) announce('可以自动收牌了，请按 F。');
+    if (settings.autoPlay) running = setTimeout(autoPlayStep, 170);
+  }
+  function autoPlayStep() {
+    running = null;
+    if (!engine.autoMove()) return;
+    after();
+  }
+  function finish() {
+    stopRunning();
+    if (!engine.state().canAutoFinish) { announce('暂时无法自动收牌。'); return; }
+    startClock();
+    announce('正在自动收牌…');
+    const step = () => {
+      running = null;
+
+      const done = engine.finishStep();
+      if (!done) return;
+      const state = engine.state();
+      if (state.status === 'won') { celebrate(update()); return; }
+      if (table.reducedMotion) step();
+      else { update(); running = setTimeout(step, done === 'move' ? 95 : 140); }
     };
+    step();
+  }
 
-    el.style.left = `${x - state.moving.offset.x}px`;
-    el.style.top = `${y - state.moving.offset.y - 5}px`;
-};
+  async function celebrate(syncPromise) {
+    if (wonReported) return;
+    wonReported = true;
+    stopClock();
+    const state = engine.state();
+    const final = score(state);
+    announce('所有牌均已归位。');
+    await syncPromise;
+    if (!wonReported) return;
+    await table.cascade({ piles: FOUNDATIONS });
+    if (!wonReported) return;
+    const summary = [`第 ${state.seed} 局`, `${state.moves} 步`];
+    if (settings.timed) summary.push(`用时 ${clock(finishedSeconds)}`);
+    if (final !== null) summary.push(`得分 ${state.scoring === 'vegas' ? money(final) : final}`);
+    $('.sol-result').textContent = summary.join('，');
+    showDialog('win');
+  }
 
-let moving;
-const captureMove = index => event => {
-    event.preventDefault();
-    event.stopPropagation();
-    const { el, facingUp } = getCard(index);
-    if (facingUp) {
-        const { location, pile } = getCardLocation(index);
-        if (location === 'deal' && pile === 'deal') {
-            const { el: lastEl } = getLastOnPile('deal', 'deal');
-            if (el !== lastEl) {
-                return false;
-            }
-        }
-        moving = setTimeout(() => {
-            state.moving.element = event.target;
-            state.moving.capture = true;
-            state.moving.index = index;
-            state.moving.card = getCard(index);
-            state.moving.origin = getCardLocation(index);
+  function newGame(seed = randomDeal()) {
+    stopRunning();
+    closeMenus();
+    table.clearCascade();
+    if (settings.scoring === 'vegas' && settings.cumulative) bankStart = readJSON(BANK_KEY, 0);
+    else bankStart = 0;
+    const state = engine.newGame(seed, { draw: settings.draw, scoring: settings.scoring, autoFlip: settings.autoFlip });
+    resetClock();
+    wonReported = false;
 
-            startMovingPosition(event);
-
-            const destinations = getAvailableDestinations(index);
-            state.moving.destinations = destinations;
-
-            for (const dest of destinations) {
-                dest.el.classList.add('finish-dest');
-            }
-
-            for (let i = 0, l = destinations.length; i < l; i++) {
-                const { top, left, width, height } = destinations[i].el.getBoundingClientRect();
-                state.moving.destinations[i].offset = {
-                    top: top,
-                    left: left,
-                    width: width,
-                    height: height,
-                }
-            }
-
-            // console.log(state.moving.destinations);
-        }, 200);
+    announce('已发牌，祝您好运！');
+    renderChrome(state);
+    return table.deal(pileState(state), { from: 's', order: dealOrder(state), stagger: 26 });
+  }
+  /** Take back one move. Returns whether there was a move to take back. */
+  function undo() {
+    stopRunning();
+    if (!engine.undo()) { announce('没有可以撤消的操作。'); return false; }
+    if (wonReported) {
+      wonReported = false;
+      finishedSeconds = null;
+      table.clearCascade();
+      if (started) ticker = setInterval(() => renderClock(), 1000);
     }
-};
-
-const dropCard = (x, y) => {
-    for (const destination of state.moving.destinations) {
-        const { width, height, left, top } = destination.offset;
-        destination.el.classList.remove('finish-dest');
-        if (
-            (x > left && x < left + width) &&
-            (y > top && y < top + height)
-        ) {
-            const { dest, pile, card } = destination.target;
-            moveCardTo(dest, pile, card);
-
-            destination.el.appendChild(state.moving.element);
-
-            // check game finish
-            gameFinish();
-
-            // face up last on desk
-            const {
-                location: originLocation,
-                pile: originPile
-            } = state.moving.origin;
-
-            if (originLocation === 'desk') {
-                faceUpLastOnDesk(originPile);
-            }
-        }
+    announce('已撤消上一步。');
+    update();
+    return true;
+  }
+  function hint() {
+    const suggestion = engine.hint();
+    const state = engine.state();
+    if (!suggestion) { announce('没有可用提示，请撤消或重新发牌。'); return false; }
+    if (suggestion.action === 'draw' || suggestion.action === 'recycle') {
+      table.showHint({ pile: 's', index: Math.max(0, state.stock.length - 1), count: 1 }, null);
+      announce(suggestion.action === 'draw' ? '试试翻发牌堆。' : '试试把废牌放回发牌堆。');
+      return true;
     }
-};
-
-let release;
-const releaseMove = event => {
-    clearTimeout(moving);
-    clearTimeout(release);
-    if (state.moving.capture) {
-        release = setTimeout(() => {
-            const { x, y } = getPointerPosition(event);
-            requestAnimationFrame(() => {
-                dropCard(x, y);
-
-                state.moving.element.classList.remove('card--moving');
-                state.moving.element.style.left = '';
-                state.moving.element.style.top = '';
-                state.moving.element = null;
-                state.moving.capture = false;
-                // console.log('release');
-            });
-        }, 100);
+    if (suggestion.action === 'flip') {
+      const id = `t${suggestion.column}`;
+      table.showHint({ pile: id, index: state.tableau[suggestion.column].length - 1, count: 1 }, null);
+      announce(`请翻开${pileLabel(id)}的顶牌。`);
+      return true;
     }
-};
+    const from = suggestion.from.type === 'waste' ? 'w' : `${suggestion.from.type[0] === 't' ? 't' : 'h'}${suggestion.from.index}`;
+    const to = `${suggestion.to.type === 'tableau' ? 't' : 'h'}${suggestion.to.index}`;
+    const length = from === 'w' ? state.waste.length : from[0] === 't' ? state.tableau[suggestion.from.index].length : state.foundations[suggestion.from.index].rank;
+    const index = length - suggestion.count;
+    table.showHint({ pile: from, index, count: suggestion.count }, to);
+    announce(`试试将${cardName(cardAt(from, index))}${suggestion.count > 1 ? '及其上方的牌' : ''}移至${pileLabel(to)}。`);
+    return true;
+  }
 
-const getAvailableDestinations = (index, first = false) => {
-    const { type, number } = getCard(index);
-    const destinations = [];
-    if (number === 1) { // aces
-        // finish pile
-        for (let i = 0; i < 4; i++) {
-            const { cards, el} = getPile('finish', i);
-            if (cards.length === 0) {
-                destinations.push({
-                    el: el,
-                    target: {
-                        dest: 'finish',
-                        pile: i,
-                        card: index
-                    }
-                });
-
-                if (first) return destinations;
-            }
-        }
+  const menubar = $('.xp-card-menubar');
+  function closeMenus(except) {
+    for (const menu of menubar.querySelectorAll('details[open]')) {
+      if (menu !== except) menu.open = false;
     }
-    // other cards
-    // move to finish pile
-    const subCards = getSubCards(index);
-    if (!subCards.length > 0) {
-        for (let i = 0; i < 4; i++) {
-            const l = state.finish[i].cards.length;
-            if (l + 1 === number) {
-                const {
-                    type: lastType
-                } = getLastOnPile('finish', i);
+  }
 
-                if (lastType === type) {
-                    destinations.push({
-                        el: state.finish[i].el,
-                        target: {
-                            dest: 'finish',
-                            pile: i,
-                            card: index
-                        }
-                    });
-                    if (first) return destinations;
-                    break;
-                }
-            }
-        }
+  function showDialog(name) {
+    closeMenus();
+    const dialog = $(`[data-dialog="${name}"]`);
+    if (name === 'deal') {
+      dialog.querySelector('input').value = String(engine.state().seed);
+      dialog.querySelector('[data-deal-error]').textContent = '输入相同的编号可重玩同一局。';
     }
-    // desk pile
-    for (let i = 0; i < 7; i++) {
-        const last = getLastOnDesk(i);
-        if (last !== null) {
-            if (canBePlacedOnCard(index, last)) {
-                destinations.push({
-                    el: state.cards[last].el,
-                    target: {
-                        dest: 'desk',
-                        pile: i,
-                        card: index
-                    }
-                });
-                if (first) return destinations;
-            }
-        } else { // empty desk, accepts only kings
-            if (number === 13) { // kings
-                destinations.push({
-                    el: state.desk[i].el,
-                    target: {
-                        dest: 'desk',
-                        pile: i,
-                        card: index
-                    }
-                });
-                if (first) return destinations;
-            }
-        }
+    if (name === 'options') {
+      const form = dialog.querySelector('form');
+      form.elements.draw.value = String(settings.draw);
+      form.elements.scoring.value = settings.scoring;
+      for (const key of ['timed', 'cumulative', 'autoFlip', 'autoPlay']) form.elements[key].checked = settings[key];
     }
-    return destinations;
-};
+    dialog.showModal();
+    if (name === 'deal') dialog.querySelector('input').select();
+  }
 
-
-const gameFinish = () => {
-    // game finish check
-    for (let i = 3; i >= 0; i--) {
-        const l = state.finish[i].cards.length;
-        if (l < 13) return;
+  function action(name) {
+    closeMenus();
+    $('dialog[open]')?.close();
+    if (name === 'new') newGame();
+    else if (name === 'same') newGame(engine.state().seed);
+    else if (name === 'deal' || name === 'options' || name === 'help' || name === 'about') showDialog(name);
+    else if (name === 'undo') undo();
+    else if (name === 'hint') hint();
+    else if (name === 'finish') finish();
+    else if (name === 'exit') {
+      if (parent !== window) parent.postMessage({ action: 'solitaire-exit' }, location.origin);
+      else window.close();
     }
+  }
 
-    win();
-};
-
-const spritesheetImage = document.createElement('img');
-spritesheetImage.src = "./src/spritesheet.png";
-
-const win = () => {
-    const boundingRect = gameEl.getBoundingClientRect();
-    const canvas = document.createElement('canvas');
-    canvas.style.position = 'absolute';
-    canvas.width = boundingRect.width;
-    canvas.height = boundingRect.height;
-    gameEl.appendChild(canvas);
-
-    const context = canvas.getContext('2d');
-    let card = 52;
-    const particles = [];
-
-    const drawCard = (x, y, spriteX, spriteY) => {
-        context.drawImage(
-            spritesheetImage,
-            spriteX,
-            spriteY,
-            cardWidth,
-            cardHeight,
-            x,
-            y,
-            cardWidth,
-            cardHeight
-        );
-    };
-
-    const Particle = function (id, x, y, sx, sy) {
-        if (sx === 0) sx = 2;
-        const spriteX = Math.floor(id / 4) * cardWidth;
-        const spriteY = ( id % 4 ) * cardHeight;
-
-        // initial position of the card
-        drawCard(x, y, spriteX, spriteY);
-
-        this.update = () => {
-            x += sx;
-            y += sy;
-
-            // is particle out of canvas
-            if (x < -cardWidth || x > (canvas.width + cardWidth)) {
-                const index = particles.indexOf(this);
-                particles.splice(index, 1);
-                return false;
-            }
-
-            // bounce from floor
-            if (y > canvas.height - cardHeight) {
-                y = canvas.height - cardHeight;
-                sy = -sy * 0.85;
-            }
-            sy += 0.98;
-
-            drawCard(
-                Math.floor(x),
-                Math.floor(y),
-                spriteX,
-                spriteY
-            );
-            return true;
-        };
-    };
-
-    const throwCard = (x, y) => {
-        if (card < 1) return;
-        card--;
-        const particle = new Particle(
-            card,
-            x,
-            y,
-            Math.floor(Math.random() * 6 - 3) * 2,
-            -Math.random() * 16
-        );
-
-        // const particle = new Particle(card, x, y, 0, 0);
-        particles.push(particle);
-    };
-
-    let throwInterval = [];
-    for (let i = 0; i < 4; i++) {
-        const { left, top } = state.finish[i].el.getBoundingClientRect();
-        throwInterval[i] = setInterval(function () {
-            throwCard(left - boundingRect.left, top - boundingRect.top);
-        }, 1000);
-        // throwCard(left - boundingRect.left, top - boundingRect.top);
+  function submit(event) {
+    const form = event.target;
+    if (form.dataset.form === 'deal') {
+      event.preventDefault();
+      const value = Number(form.elements.deal.value);
+      if (!validDeal(value)) { form.querySelector('[data-deal-error]').textContent = '请输入 1 到 2147483647 之间的整数。'; return; }
+      form.closest('dialog').close();
+      newGame(value);
+    } else if (form.dataset.form === 'options') {
+      event.preventDefault();
+      const next = {
+        draw: Number(form.elements.draw.value) === 3 ? 3 : 1,
+        scoring: form.elements.scoring.value,
+        timed: form.elements.timed.checked,
+        cumulative: form.elements.cumulative.checked,
+        autoFlip: form.elements.autoFlip.checked,
+        autoPlay: form.elements.autoPlay.checked,
+      };
+      const redeal = next.draw !== settings.draw || next.scoring !== settings.scoring || next.autoFlip !== settings.autoFlip;
+      if (!next.cumulative) writeJSON(BANK_KEY, 0);
+      Object.assign(settings, next);
+      writeJSON(SETTINGS_KEY, settings);
+      form.closest('dialog').close();
+      if (redeal) newGame(engine.state().seed);
+      else { bankStart = settings.cumulative && settings.scoring === 'vegas' ? bankStart : 0; renderChrome(); }
     }
+  }
 
-    const updateInterval = setInterval(function () {
-        let i = 0, l = particles.length;
-        while (i < l) {
-            particles[i].update() ? i++ : l--;
-        }
-        // clearInterval(updateInterval)
-    }, 1000 / 60);
-
-    function removeAnimation(event) {
+  function keydown(event) {
+    if ($('dialog[open]') || event.defaultPrevented || event.isComposing) return;
+    const open = $('details[open]');
+    const key = event.key.toLowerCase();
+    if (event.altKey && (key === 'g' || key === 'h')) {
+      event.preventDefault();
+      const menu = menubar.querySelectorAll('details')[key === 'g' ? 0 : 1];
+      closeMenus(menu);
+      menu.open = !menu.open;
+      menu.querySelector('summary').focus();
+      return;
+    }
+    if (open) {
+      if (event.key === 'Escape') {
         event.preventDefault();
-        clearInterval(updateInterval);
-        for (let i = 0; i < 4; i++) {
-            clearInterval(throwInterval[i]);
-        }
-        canvas.parentNode.removeChild(canvas);
-        document.removeEventListener('click', removeAnimation)
+        open.querySelector('summary').focus();
+        closeMenus();
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const items = [...open.querySelectorAll('button:not(:disabled)')];
+        const at = items.indexOf(document.activeElement);
+        const next = event.key === 'ArrowDown' ? at + 1 : (at < 0 ? -1 : at - 1);
+        items[(next + items.length) % items.length]?.focus();
+        return;
+      }
     }
-    document.addEventListener('click', removeAnimation, false);
-};
+    if (event.key === 'F2') { event.preventDefault(); action('new'); }
+    else if (event.key === 'F1') { event.preventDefault(); action('help'); }
+    else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && key === 'z') { event.preventDefault(); action('undo'); }
+    else if (event.ctrlKey || event.metaKey || event.altKey) return;
+    else if (key === 'h') { event.preventDefault(); action('hint'); }
+    else if (key === 'f' && engine.state().canAutoFinish) { event.preventDefault(); action('finish'); }
+    else if (key === 'd') { event.preventDefault(); closeMenus(); turnStock(); }
+  }
 
-function initSolitaire() {
-
-    const backStyleIndex = Math.floor(Math.random() * 12) + 1;
-    document.body.style.setProperty(
-        "--background-position-facing-down",
-        `${cardWidth * -backStyleIndex}px ${cardHeight * -4}px`
-    );
-
-    // create all cards
-    for (let i = 0; i < 4; i++) {
-        for (let j = 1; j <= 13; j++) {
-            const el = document.createElement('div');
-            el.classList.add(
-                'card',
-                `card--${state.types[i]}-${j}`,
-                'card--back'
-            );
-            el.style.setProperty(
-                "--background-position-facing-up",
-                `${cardWidth * -(j - 1)}px ${cardHeight * -i}px`
-            );
-
-
-            state.cards.push({
-                el: el,
-                type: state.types[i],
-                number: j,
-                facingUp: false
-            });
-        }
-    }
-
-    // create aces decks
-    for (let i = 0; i < 4; i++) {
-        const el = document.createElement('div');
-        el.classList.add(
-            'aces',
-            `aces--${i}`
-        );
-        state.finish.push({
-            el: el,
-            cards: []
-        });
-        upperContainerEl.appendChild(el);
-    }
-
-    // create desk decks
-    for (let i = 0; i < 7; i++) {
-        const el = document.createElement('div');
-        el.classList.add(
-            'seven',
-            `seven--${i}`
-        );
-        state.desk.push({
-            el: el,
-            cards: []
-        });
-        deskContainerEl.appendChild(el);
-    }
-
-    dealPileEl.onclick = restartDeal;
-    window.onpointermove = handleMove;
-    window.onpointerup = releaseMove;
-
-    resetGame();
+  host.addEventListener('pointerdown', event => closeMenus(event.target.closest('details')));
+  host.addEventListener('click', event => {
+    const summary = event.target.closest('summary');
+    if (summary) closeMenus(summary.parentElement);
+    const button = event.target.closest('[data-action]');
+    if (button && !button.disabled) action(button.dataset.action);
+  });
+  host.addEventListener('submit', submit);
+  document.addEventListener('keydown', keydown);
+  window.addEventListener('blur', () => closeMenus());
+  renderChrome();
+  announce('拖动纸牌或单击选择，双击归位。');
+  const initial = engine.state();
+  await table.deal(pileState(initial), { from: 's', order: dealOrder(initial), stagger: 26 });
 }
-
-window.onload = initSolitaire;
-window.resetGame = resetGame;
