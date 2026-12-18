@@ -232,8 +232,7 @@ export default (function() {
                 })), T(!0), B(o || t || "about:home"),
                 function() {
                     if ("true" === localStorage.getItem("hideXFrameNotice")) return;
-                    const e = /firefox|iceweasel|fxios/i.test(navigator.userAgent),
-                        n = `\n      <div style="font-family: 'msPixelTahoma'; padding: 5px; color: black;">\n          <p>有些网站会阻止自己被加载到 Reborn XP 中。要不受限制地加载<b>任何</b>网站，请安装 <b>Ignore X-Frame Headers</b> 扩展：</p>\n          <p><a href="${e?"https://addons.mozilla.org/en-US/firefox/addon/ignore-x-frame-options-header/":"https://chromewebstore.google.com/detail/ignore-x-frame-headers/gleekbfjekiniecknbkamfmkohkpodhe"}" target="_blank" style="color:blue;text-decoration:underline;">从 ${e?"Firefox 附加组件":"Chrome 网上应用店"}下载</a></p>\n          <p style="font-size: 11px; margin-top: 10px;"><b>重要提示：</b>不使用 Reborn XP 时请禁用该扩展，以免带来潜在的安全风险。</p>\n          <hr style="margin: 10px 0;">\n          <div style="display: flex; align-items: center; gap: 8px;">\n              <input type="checkbox" id="dont-show-xframe-checkbox" style="width: 13px; height: 13px;">\n              <label for="dont-show-xframe-checkbox">不再显示此消息</label>\n          </div>\n      </div>\n    `;
+                    const n = '<p>有些网站出于安全考虑不允许嵌入。如果页面无法显示，请复制地址，在常用浏览器的新标签页打开。</p><label><input type="checkbox" id="dont-show-xframe-checkbox"> 不再显示此消息</label>';
                     dialogHandler.spawnDialog({
                         title: "兼容性提示",
                         text: n,
