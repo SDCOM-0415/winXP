@@ -558,28 +558,15 @@ export class Shell {
             apps.load("timedate").then(e => {
                 e && e.start()
             })
-        })), window.__rebornHw && window.__rebornHw.watchBattery(battery => {
-            const tray = this._userShell && this._userShell.querySelector("traycontain");
-            if (!tray) return;
-            let icon = tray.querySelector("#trayBattery");
-            if (!icon) {
-                icon = document.createElement("span");
-                icon.id = "trayBattery";
-                icon.style.cssText = "display:inline-flex; align-items:center; margin:0 2px; cursor:var(--xp-cursor-pointer, pointer);";
-                icon.addEventListener("click", () => {
-                    apps.load("powerprops").then(e => {
-                        e && e.start()
-                    })
-                });
-                const clock = tray.querySelector("#clock");
-                clock ? tray.insertBefore(icon, clock) : tray.appendChild(icon);
-            }
-            const info = window.__rebornHw.batteryText(battery.level, battery.charging);
-            const fill = Math.max(0, Math.min(14, Math.round(info.pct / 100 * 14)));
-            const color = info.pct <= 10 ? "#c33" : info.pct <= 25 ? "#d8a012" : "#3c9a3c";
-            icon.title = info.tray;
-            icon.innerHTML = `<svg width="20" height="12" viewBox="0 0 20 12"><rect x="0.5" y="1.5" width="16" height="9" fill="#fff" stroke="#333"/><rect x="17" y="4" width="2.5" height="4" fill="#333"/><rect x="1.5" y="2.5" width="${fill}" height="7" fill="${color}"/>${battery.charging ? '<path d="M9 1 L6 7 L8.5 7 L7.5 11 L11 5 L8.5 5 Z" fill="#f7c948" stroke="#333" stroke-width="0.5"/>' : ""}</svg>`;
-        });
+        }));
+        // 电池是全机共享的。切换用户后也更新每个已登录桌面，不为每次登录重复注册监听。
+        if (this._battery) this._updateTrayBattery(o.querySelector("traycontain"));
+        if (window.__rebornHw && !this._batteryWatch) {
+            this._batteryWatch = window.__rebornHw.watchBattery(battery => {
+                this._battery = battery;
+                this._origin.querySelectorAll("taskbar traycontain").forEach(tray => this._updateTrayBattery(tray));
+            });
+        }
         await window.explorer.setupDesktop();
         if (wallpaper && !await wallpaper && i.style.backgroundColor === "transparent") {
             i.style.backgroundColor = "var(--desktop, #3a6ea5)";
@@ -594,6 +581,26 @@ export class Shell {
         }, 8e3));
         // 帮助中心不再随更新自启; 清掉旧标志, 入口保留在开始菜单/气泡/资源管理器帮助菜单手动打开。
         localStorage.removeItem("showUpdateChangelog")
+    }
+    _updateTrayBattery(tray) {
+        if (!tray) return;
+        const {level, charging} = this._battery;
+        const info = window.__rebornHw.batteryText(level, charging);
+        let icon = tray.querySelector("#trayBattery");
+        if (!icon) {
+            // 和音量等托盘图标共用主题的 16px 图片布局，避免套用时钟的 span 样式。
+            icon = document.createElement("img");
+            icon.id = "trayBattery";
+            icon.width = icon.height = 16;
+            icon.draggable = false;
+            icon.addEventListener("click", () => apps.load("powerprops").then(app => app?.start()));
+            tray.insertBefore(icon, tray.querySelector("#clock"));
+        }
+        // 由 react-legacy 的 Power Options / Power Status 原图导出电池、充电和交流供电图标。
+        const state = !charging ? "battery" : level >= 1 ? "acpower" : "charging";
+        const src = `res/icons/tray/${state}.png?v=3.2.43`;
+        if (icon.getAttribute("src") !== src) icon.src = src;
+        icon.alt = icon.title = state === "acpower" ? "电源：100%（交流电源）" : info.tray;
     }
     toggleTrayVolume(icon, event) {
         event && event.stopPropagation();
