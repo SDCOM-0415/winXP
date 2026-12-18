@@ -615,10 +615,17 @@ export class Explorer {
             desktop.querySelector("startmenu:not(.hidden), .submenu.visible, app.wm-message-dialog")) return;
         const active = desktop.querySelector("app:not(.inactive, .minimized)");
         const owner = active?.explorerWindowInstance;
-        if (active && (!owner || owner._isReloading || wm.getOwnedMessage(active.id))) return;
+        if (active && (!owner || wm.getOwnedMessage(active.id))) return;
         const container = owner ? active.querySelector("fscontents > items") : desktop.querySelector("scene_iconspace");
         if (!container || (event.target !== document.body && event.target !== container &&
             !(event.target.matches("fsicon") && container.contains(event.target)))) return;
+        if (event.key === "F5" && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            // 长按也不能触发宿主浏览器整页重载；组合键及输入区交给浏览器。
+            event.preventDefault();
+            if (!event.repeat && !owner?._isReloading) await this._refreshView(owner);
+            return
+        }
+        if (owner?._isReloading) return;
         if (this._handleFileShortcut?.(event, container, owner)) return;
         if (wm.primaryModifier(event) && !event.shiftKey && event.key.toLowerCase() === "a") {
             event.preventDefault();
@@ -839,6 +846,25 @@ export class Explorer {
         window.addEventListener("blur", cancel, options);
         window.addEventListener("shellUserSwitched", cancel, options)
     };
+    async _refreshView(owner) {
+        const desktop = wm._desktop, navigation = owner?._navigationId;
+        if (owner) await owner.reload();
+        else {
+            document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+            try {
+                await this.setupDesktop()
+            } finally {
+                document.body.style.cursor = ""
+            }
+        }
+        // 对齐旧版：只在手动刷新后闪动新图标，不影响文件名、初次加载或后台同步。
+        if (desktop !== wm._desktop || navigation !== owner?._navigationId ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const view = owner ? owner.window?.querySelector("fscontents > items") : desktop?.querySelector("scene_iconspace");
+        if (!view?.isConnected) return;
+        for (const icon of view.querySelectorAll("fsicon > icon"))
+            icon.animate?.([{ opacity: 1, easing: "ease" }, { opacity: .2, easing: "ease" }, { opacity: 1 }], 500)
+    }
     async setupDesktop() {
         if (this._isSettingUpDesktop) return void(this._desktopSetupQueued = !0);
         this._isSettingUpDesktop = !0;
@@ -946,9 +972,7 @@ export class Explorer {
                 isSubmenuHolder: !0
             }, {
                 label: "刷新",
-                action: async () => {
-                    document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", await this.setupDesktop(), document.body.style.cursor = ""
-                }
+                action: () => this._refreshView()
             }, {
                 type: "divider"
             }, {
@@ -2009,7 +2033,7 @@ export class Explorer {
             s = i && i.pwd === DiskManager.RECYCLE_BIN_PATH;
         let a;
         if (i && i.pwd === "") a = [
-            { label: "刷新", action: () => i.reload() },
+            { label: "刷新", action: () => this._refreshView(i) },
             { type: "divider" },
             { label: "属性", action: () => this._showProperties("MY_COMPUTER_VIRTUAL") }
         ];
@@ -2058,9 +2082,7 @@ export class Explorer {
             type: "divider"
         }, {
             label: "刷新",
-            action: async () => {
-                document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
-            }
+            action: () => this._refreshView(i)
         }, {
             type: "divider"
         }, {
@@ -2105,9 +2127,7 @@ export class Explorer {
                 }];
             a = [{
                 label: "刷新",
-                action: async () => {
-                    document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", i ? await i.reload() : await this.setupDesktop(), document.body.style.cursor = ""
-                }
+                action: () => this._refreshView(i)
             }, {
                 type: "divider"
             }, {
@@ -2535,7 +2555,7 @@ class ExplorerWindow {
         this.window.querySelectorAll("[data-view-action]").forEach(item => {
             item.onclick = () => this.changeFileView(item.dataset.viewAction)
         });
-        this.window.querySelector('[data-action="refresh-view"]').onclick = () => this.reload();
+        this.window.querySelector('[data-action="refresh-view"]').onclick = () => this.explorer._refreshView(this);
         // 编辑菜单和快捷键调用同一批文件命令；展开时从当前选区刷新可用状态。
         const edit = this.window.querySelector('[data-action="undo"]').parentElement;
         const commands = { "cut-selected": "x", "copy-selected": "c", "paste-clipboard": "v", undo: "z" };
