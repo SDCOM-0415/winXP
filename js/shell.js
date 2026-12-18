@@ -144,7 +144,10 @@ export class Shell {
             "C" === e.detail.drive && "system" === e.detail.type && "success" === e.detail.status && this._currentUser && wm._desktop && wm._desktop.id === this._currentUser && (this.setupStartMenu(this._currentUser), window.explorer && "function" == typeof window.explorer.setupDesktop && window.explorer.setupDesktop())
         }), window.addEventListener("usersUpdated", () => {
             this.populateLogonScreen()
-        }), window._appStoreGlobalMessageHandler || (window.addEventListener("message", handleGlobalAppStoreMessages), window._appStoreGlobalMessageHandler = !0), "function" == typeof handleFlatFileAppStoreInstallRequest && (this.handleAppStoreInstallRequest = handleFlatFileAppStoreInstallRequest), "function" == typeof handleFlatFileAppStoreUninstallRequest && (this.handleAppStoreUninstallRequest = handleFlatFileAppStoreUninstallRequest)
+        });
+        // 商店页面已移除。只保留桌面内部的更新和卸载入口，不再通过窗口消息操作应用。
+        this.handleAppStoreInstallRequest = handleFlatFileAppStoreInstallRequest;
+        this.handleAppStoreUninstallRequest = handleFlatFileAppStoreUninstallRequest;
     }
     async populateLogonScreen() {
         const e = this._logon.querySelector("rightcontain");
@@ -1152,38 +1155,6 @@ export class Shell {
         })), this.switchLogon(!1)
     }
 }
-async function handleGlobalAppStoreMessages(e) {
-    const n = e.data;
-    if (!n || !n.action) return;
-    const s = document.querySelector('iframe[name="appStoreFrame"]');
-    switch (n.action) {
-        case "appstore_iframe_ready_flatfile":
-            if (s && s.contentWindow) {
-                const e = {};
-                for (let n = 0; n < localStorage.length; n++) {
-                    const s = localStorage.key(n);
-                    if (s.startsWith("installedApp_") && 2 === s.split("_").length) {
-                        const n = s.substring(13),
-                            t = localStorage.getItem(`installedAppVersion_${n}`) || "1.0";
-                        e[n] = {
-                            version: t
-                        }
-                    }
-                }
-                s.contentWindow.postMessage({
-                    action: "rebornxp_user_info_flatfile",
-                    username: window.shell ? window.shell._currentUser : null,
-                    installedApps: e
-                }, "*")
-            }
-            break;
-        case "install_app_from_store_flatfile":
-            n.payload && n.payload.appData && n.payload.appNameInternal && await handleFlatFileAppStoreInstallRequest(n.payload);
-            break;
-        case "uninstall_app_from_store_flatfile":
-            n.payload && n.payload.appNameInternal && await handleFlatFileAppStoreUninstallRequest(n.payload)
-    }
-}
 async function handleFlatFileAppStoreInstallRequest(e) {
     const {
         appData: n,
@@ -1195,15 +1166,8 @@ async function handleFlatFileAppStoreInstallRequest(e) {
         config: o,
         fileAssociations: l,
         version: r
-    } = n, c = document.querySelector('iframe[name="appStoreFrame"]');
-    let p = {
-        appId: n.id,
-        appNameInternal: s,
-        success: !1,
-        message: "",
-        type: t ? "update" : "install",
-        version: r
-    };
+    } = n;
+    const p = { success: false, message: "" };
     const d = document.createElement("div");
     d.innerHTML = `<p>正在${t?"更新":"安装"} ${a}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="install-status-text" style="font-size:11px; margin-top:5px; min-height:1.2em;"></p>`;
     const u = dialogHandler.spawnDialog({
@@ -1358,21 +1322,10 @@ async function handleFlatFileAppStoreInstallRequest(e) {
             ]
         })
     }
-    c && c.contentWindow && c.contentWindow.postMessage({
-        action: "app_install_status_update_flatfile",
-        payload: p
-    }, "*")
 }
 async function handleFlatFileAppStoreUninstallRequest(e) {
-    const n = e.appNameInternal,
-        s = document.querySelector('iframe[name="appStoreFrame"]');
-    let t = {
-        appId: e.appId,
-        appNameInternal: n,
-        success: !1,
-        message: "",
-        type: "uninstall"
-    };
+    const n = e.appNameInternal;
+    const t = { success: false, message: "" };
     const a = localStorage.getItem(`installedApp_DisplayName_${n}`) || n,
         i = document.createElement("div");
     i.innerHTML = `<p>正在卸载 ${a}...</p><progress value="0" max="100" style="width: 100%;"></progress><p id="uninstall-status-text" style="font-size:11px; margin-top:5px; min-height:1.2em;"></p>`;
@@ -1436,8 +1389,4 @@ async function handleFlatFileAppStoreUninstallRequest(e) {
             ]
         })
     }
-    s && s.contentWindow && s.contentWindow.postMessage({
-        action: "app_install_status_update_flatfile",
-        payload: t
-    }, "*")
 }
