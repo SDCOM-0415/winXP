@@ -1,5 +1,65 @@
 import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.48";
 
+// 只在虚拟桌面内记住各方案的选项，不启动计时器或更改计算机的电源状态。
+function setupSchemePreferences(win) {
+  const scheme = win.querySelector("#powerScheme");
+  const timers = win.querySelectorAll("[data-timer]");
+  const apply = win.querySelector("#apply");
+  const key = "user_" + shell._currentUser + ".powerSchemes";
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* 使用默认方案 */ }
+  scheme.value = saved?.active || "home";
+  if (scheme.selectedIndex < 0) scheme.selectedIndex = 0;
+  const preferences = { active: scheme.value, plans: {} };
+  for (const timer of timers) {
+    for (const minutes of [1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60, 120, 180, 240, 300]) {
+      const label = minutes < 60 ? minutes + " 分钟" : minutes / 60 + " 小时";
+      timer.add(new Option(label, String(minutes)));
+    }
+    timer.add(new Option("从不", "never"));
+  }
+  for (const plan of scheme.options) {
+    const values = preferences.plans[plan.value] = {};
+    for (const timer of timers) {
+      const name = timer.dataset.timer;
+      const value = saved?.plans?.[plan.value]?.[name];
+      values[name] = Array.from(timer.options).some(o => o.value === value) ? value : "";
+    }
+  }
+  let original = JSON.stringify(preferences);
+  const update = () => apply.classList.toggle("disabled", JSON.stringify(preferences) === original);
+  const showPlan = () => {
+    preferences.active = scheme.value;
+    for (const timer of timers) {
+      timer.value = preferences.plans[scheme.value][timer.dataset.timer];
+      timer.dispatchEvent(new Event("input"));
+    }
+    update();
+  };
+  scheme.onchange = showPlan;
+  for (const timer of timers) timer.onchange = () => {
+    preferences.plans[scheme.value][timer.dataset.timer] = timer.value;
+    update();
+  };
+  showPlan();
+  return function saveScheme() {
+    const next = JSON.stringify(preferences);
+    if (next === original) return true;
+    try {
+      localStorage.setItem(key, next);
+    } catch {
+      dialogHandler.spawnDialog({
+        title: "电源选项", icon: "warning",
+        text: "无法保存电源方案。请检查浏览器是否允许存储数据，或释放可用空间。",
+      });
+      return false;
+    }
+    original = next;
+    update();
+    return true;
+  };
+}
+
 export default {
   _template: null,
   setup: async function () {
@@ -16,14 +76,14 @@ export default {
                 <tabcontent id="tab_scheme" class="selected" style="padding:9px; font-size:13px; height:100%; box-sizing:border-box;">
                     <grouper>
                         <grouperHeading>电源使用方案</grouperHeading>
-                        <div style="margin:6px 0;">选择最适合此计算机的电源方案。更改设置后，单击“确定”或“应用”。</div>
+                        <div style="margin:6px 0;">仅保存虚拟方案，不执行计时，也不改变计算机设置。</div>
                         <select id="powerScheme" style="width:220px;">
-                            <option selected="selected">家用/办公桌</option>
-                            <option>便携/袖珍式</option>
-                            <option>演示</option>
-                            <option>一直开着</option>
-                            <option>最少电源管理</option>
-                            <option>最大电池模式</option>
+                            <option value="home">家用/办公桌</option>
+                            <option value="portable">便携/袖珍式</option>
+                            <option value="presentation">演示</option>
+                            <option value="always">一直开着</option>
+                            <option value="minimal">最少电源管理</option>
+                            <option value="battery">最大电池模式</option>
                         </select>
                     </grouper>
                     <grouper style="margin-top:10px;">
@@ -38,9 +98,15 @@ export default {
                         <div id="batteryNone" style="margin:8px 0;">此计算机未检测到电池，或浏览器不支持读取电池状态。</div>
                     </grouper>
                     <grouper style="margin-top:10px;">
-                        <grouperHeading>显示器电源</grouperHeading>
-                        <div style="margin:6px 0;">要调整显示器的电源设置并节省能源，请在“显示 属性”的“屏幕保护程序”页签中单击“电源”。</div>
-                        <img src="res/ui/energystar_hicolor.png" alt="能源之星" style="height:32px;">
+                        <grouperHeading>方案设置</grouperHeading>
+                        <div style="display:grid;grid-template-columns:100px 145px;gap:6px;align-items:center;margin-top:6px;">
+                            <label for="monitorOff">关闭监视器：</label>
+                            <select id="monitorOff" data-timer="monitor"><option value="">未设置</option></select>
+                            <label for="diskOff">关闭硬盘：</label>
+                            <select id="diskOff" data-timer="disk"><option value="">未设置</option></select>
+                            <label for="standby">系统待机：</label>
+                            <select id="standby" data-timer="standby"><option value="">未设置</option></select>
+                        </div>
                     </grouper>
                 </tabcontent>
                 <tabcontent id="tab_advanced" style="padding:9px; font-size:13px; height:100%; box-sizing:border-box;">
@@ -71,6 +137,7 @@ export default {
     wm.removeIcon(hWnd);
     wm.setCaption(hWnd, "电源选项 属性");
     wm.setDialog(hWnd);
+    const save = setupSchemePreferences(win);
     setupDisplaySelectors(win);
     const hw = window.__rebornHw;
     if (hw) {
@@ -104,7 +171,8 @@ export default {
       });
     }
     const close = () => wm.closeWindow(hWnd);
-    win.querySelector("#ok").onclick = close;
+    win.querySelector("#apply").onclick = save;
+    win.querySelector("#ok").onclick = () => { if (save()) close(); };
     win.querySelector("#cancel").onclick = close;
     return hWnd;
   },
