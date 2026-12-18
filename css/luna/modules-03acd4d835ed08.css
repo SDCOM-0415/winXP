@@ -985,15 +985,10 @@ contextmenu ul li:hover {
     color: var(--highlightText)
 }
 
+/* 淡入时也要命中菜单；禁用项和分隔符仍由各自的规则处理。 */
 @keyframes menuFade {
-    0% {
-        opacity: 0;
-        pointer-events: none
-    }
-    100% {
-        opacity: 1;
-        pointer-events: all
-    }
+    0% { opacity: 0 }
+    100% { opacity: 1 }
 }
 
 scene_windowspace {
