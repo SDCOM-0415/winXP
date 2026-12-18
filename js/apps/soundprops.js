@@ -153,7 +153,7 @@ export default (function () {
         e
           ? t.schemes[e]
             ? dialogHandler.spawnDialog({
-                icon: "warning",
+                icon: "error",
                 title: "名称已存在",
                 text: "已存在同名的声音方案。",
               })
@@ -217,7 +217,7 @@ export default (function () {
     const e = t.activeSchemeName;
     "Windows Default" !== e &&
       dialogHandler.spawnDialog({
-        icon: "question",
+        icon: "warning",
         title: "确认删除",
         text: `确定要删除“${e}”声音方案吗？`,
         buttons: [

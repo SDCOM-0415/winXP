@@ -42,7 +42,7 @@ export default (function() {
                 const d = document.createElement("winbutton");
                 d.innerHTML = "<btnopt>删除</btnopt>", d.style.minWidth = "75px", d.style.marginLeft = "10px", d.onclick = async () => {
                     dialogHandler.spawnDialog({
-                        icon: "question",
+                        icon: "warning",
                         title: "确认卸载",
                         text: `确定要完全删除 ${o} 吗？`,
                         buttons: [
@@ -50,7 +50,7 @@ export default (function() {
                                 wm.closeWindow(n.target.closest("app").id), window.shell && "function" == typeof window.shell.handleAppStoreUninstallRequest ? (await window.shell.handleAppStoreUninstallRequest({
                                     appNameInternal: e,
                                     appId: null
-                                }), t()) : xpAlert("卸载功能目前不可用。", "添加或删除程序", "warning")
+                                }), t()) : xpAlert("卸载功能目前不可用。", "添加或删除程序", "error")
                             }],
                             ["否", e => wm.closeWindow(e.target.closest("app").id)]
                         ]

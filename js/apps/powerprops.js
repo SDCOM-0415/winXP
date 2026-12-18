@@ -49,7 +49,7 @@ function setupSchemePreferences(win) {
       localStorage.setItem(key, next);
     } catch {
       dialogHandler.spawnDialog({
-        title: "电源选项", icon: "warning",
+        title: "电源选项", icon: "error",
         text: "无法保存电源方案。请检查浏览器是否允许存储数据，或释放可用空间。",
       });
       return false;
