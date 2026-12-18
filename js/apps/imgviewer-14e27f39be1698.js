@@ -140,9 +140,9 @@ export default (function() {
                             dialogHandler.spawnDialog({
                                 title: "确认删除",
                                 text: `确定要删除"${o}"吗？`,
-                                icon: "question",
+                                icon: "warning",
                                 buttons: [
-                                    ["Yes", async t => {
+                                    ["是", async t => {
                                         wm.closeWindow(t.target.closest("app").id);
                                         try {
                                             await dm.delete(n);
@@ -155,11 +155,12 @@ export default (function() {
                                         } catch (t) {
                                             dialogHandler.spawnDialog({
                                                 title: "删除错误",
+                                                icon: "error",
                                                 text: `无法删除"${o}"：${t.message}`
                                             })
                                         }
                                     }],
-                                    ["No", t => wm.closeWindow(t.target.closest("app").id)]
+                                    ["否", t => wm.closeWindow(t.target.closest("app").id)]
                                 ]
                             })
                         })(c);
@@ -177,7 +178,7 @@ export default (function() {
                             } else dialogHandler.spawnDialog({
                                 title: "用画图打开",
                                 text: "当前没有加载可在画图中打开的图片。",
-                                icon: "info"
+                                icon: "error"
                             })
                         }
                 }

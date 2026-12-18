@@ -169,6 +169,7 @@ export default (function () {
         } catch (t) {
           dialogHandler.spawnDialog({
             title: "写字板",
+            icon: "error",
             text: `无法加载文件“${i.filePath}”：${t.message}`,
           });
         }
@@ -372,6 +373,7 @@ export default (function () {
         } catch (t) {
           dialogHandler.spawnDialog({
             title: "写字板",
+            icon: "error",
             text: `无法打开文件：${t.message}`,
           });
         }
@@ -448,6 +450,7 @@ export default (function () {
         return (
           dialogHandler.spawnDialog({
             title: "写字板",
+            icon: "error",
             text: `无法保存文件：${t.message}`,
           }),
           !1
