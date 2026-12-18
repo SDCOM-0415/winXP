@@ -944,10 +944,24 @@
             return !this._startMenu || this._startMenu.classList.contains("hidden")
         },
         openOverlay: function() {
-            this._overlay && this._desktop && this._logon && (this._overlay.classList.remove("inactive"), this._desktop.classList.add("fadetogray"), this._logon.classList.add("fadetogray"))
+            if (!this._overlay?.classList.contains("inactive") || !this._desktop || !this._logon) return;
+            this._overlay.classList.remove("inactive");
+            // WebKit 合成整屏滤镜时第一帧可能很慢。先绘制彩色桌面和对话框，再计时。
+            const scenes = [this._desktop, this._logon];
+            scenes.forEach(scene => scene.classList.add("fadetogray", "power-fade-pending"));
+            this._powerFadeFrame = requestAnimationFrame(() => {
+                this._powerFadeFrame = requestAnimationFrame(() => {
+                    scenes.forEach(scene => scene.classList.remove("power-fade-pending"));
+                    this._powerFadeFrame = null;
+                });
+            });
         },
         closeOverlay: function() {
-            this._overlay && this._desktop && this._logon && (this._overlay.classList.add("inactive"), this._desktop.classList.remove("fadetogray"), this._logon.classList.remove("fadetogray"))
+            if (this._powerFadeFrame != null) cancelAnimationFrame(this._powerFadeFrame);
+            this._powerFadeFrame = null;
+            this._overlay?.classList.add("inactive");
+            this._desktop?.classList.remove("fadetogray", "power-fade-pending");
+            this._logon?.classList.remove("fadetogray", "power-fade-pending");
         },
         openPowerOptions: function(t) {
             t || this.closeStartMenu();

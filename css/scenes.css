@@ -823,6 +823,11 @@ scene_logon.fadetogray {
     animation: xp-power-desaturate .65s linear both
 }
 
+scene_desktop.power-fade-pending,
+scene_logon.power-fade-pending {
+    animation-play-state: paused
+}
+
 @media (prefers-reduced-motion: reduce) {
     scene_desktop.fadetogray,
     scene_logon.fadetogray {
