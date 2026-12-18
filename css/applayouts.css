@@ -211,6 +211,42 @@ app.iexplore .status-zone img {
     margin-right: 4px
 }
 
+/* 系统属性的高级页：同一列放置设置按钮，环境变量单独靠右下。 */
+app .systemprops #tab_advanced.selected {
+    display: flex;
+    flex-direction: column;
+    gap: 14px
+}
+
+app .systemprops #tab_advanced > grouper {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    flex: 1 0 auto;
+    margin: 0;
+    padding-bottom: 12px
+}
+
+app .systemprops #tab_advanced > grouper:first-child {
+    margin-top: 10px
+}
+
+app .systemprops #tab_advanced grouperHeading {
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: start
+}
+
+app .systemprops #tab_advanced winbutton {
+    min-width: 86px
+}
+
+app .systemprops #tab_advanced > winbutton {
+    align-self: flex-end;
+    flex-shrink: 0
+}
+
 /* 属性页：沿用当前主题的组合框、列表高亮和滚动箭头。 */
 app.powerprops select[hidden],
 app.desk-cpl select,
