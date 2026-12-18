@@ -1,269 +1,85 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<title>空当接龙</title>
-<style>
-  html,body{margin:0;height:100%;background:#0b6e2f;font-family:Tahoma,SimSun,"宋体",sans-serif;font-size:12px;color:#fff;overflow:hidden}
-  *{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),auto;box-sizing:border-box}
-  button,.card,.slot{cursor:url('/res/ui/cursors/link.png') 4 0,url('/res/ui/cursors/link.cur'),pointer}
-  #menubar{background:#ece9d8;color:#000;padding:3px 8px;display:flex;gap:14px;align-items:center;border-bottom:1px solid #aca899}
-  #menubar button{background:none;border:none;font:inherit;padding:1px 4px}
-  #menubar button:hover{background:#316ac5;color:#fff}
-  #menubar .info{margin-left:auto;color:#333}
-  #board{padding:12px 16px}
-  #toprow{display:flex;justify-content:space-between;margin-bottom:16px}
-  .group{display:flex;gap:10px}
-  .slot{width:62px;height:88px;border:2px solid rgba(255,255,255,.55);border-radius:6px;position:relative;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:26px}
-  .slot .label{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:11px}
-  #columns{display:flex;gap:10px;justify-content:space-between}
-  .column{width:62px;min-height:88px;position:relative}
-  .column .slot{position:absolute;top:0;left:0}
-  .card{width:62px;height:88px;background:#fff;border:1px solid #666;border-radius:5px;color:#000;position:relative;box-shadow:1px 1px 3px rgba(0,0,0,.35);user-select:none}
-  .card .corner{position:absolute;top:2px;left:4px;font-size:14px;font-weight:bold;line-height:1.05;text-align:center}
-  .card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px}
-  .card.red{color:#d40000}
-  .card.selected{outline:3px solid #ffd83d}
-  .slot .card{position:absolute;inset:-2px}
-  .column .card{position:absolute;left:0}
-  #status{text-align:center;margin-top:10px;background:rgba(0,0,0,.35);display:inline-block;padding:3px 14px;border-radius:3px}
-  #statuswrap{text-align:center}
-  #dialog{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:5}
-  #dialog .box{background:#ece9d8;color:#000;border:1px solid #0831d9;border-radius:6px 6px 3px 3px;min-width:300px;box-shadow:2px 2px 8px rgba(0,0,0,.5)}
-  #dialog .title{background:linear-gradient(#0058e6,#3a93ff);color:#fff;font-weight:bold;padding:5px 10px;border-radius:5px 5px 0 0}
-  #dialog .body{padding:14px;line-height:1.9;text-align:center}
-  #dialog button{background:#ece9d8;border:1px solid #716f64;border-radius:3px;padding:3px 18px;font:inherit}
-  #dialog input{width:90px;font:inherit;text-align:center}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>空当接龙</title>
+  <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1" data-card-table-styles>
+  <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
+  <link rel="stylesheet" href="freecell.css?v=3.3.1">
 </head>
-<body>
-<div id="menubar">
-  <button id="menu-new">游戏：新局</button>
-  <button id="menu-select">选择局号</button>
-  <button id="menu-undo">撤消</button>
-  <button id="menu-auto">自动收牌</button>
-  <button id="menu-help">帮助</button>
-  <span class="info" id="info"></span>
-</div>
-<div id="board">
-  <div id="toprow">
-    <div class="group" id="freecells"></div>
-    <div class="group" id="foundations"></div>
-  </div>
-  <div id="columns"></div>
-  <div id="statuswrap"><span id="status">单击选中牌，再单击目标位置移动；双击牌可送入基础堆。</span></div>
-</div>
-<div id="dialog"><div class="box"><div class="title"></div><div class="body"></div></div></div>
-<script src="logic.js"></script>
-<script>
-(function () {
-  "use strict";
-  var L = window.FreeCellLogic;
-  var SUIT_CHAR = { S: "♠", H: "♥", D: "♦", C: "♣" };
-  var RANK_CHAR = { 1: "A", 11: "J", 12: "Q", 13: "K" };
-  var state, history, moves, gameNo, selected, startTime, timerId, won;
-
-  function $(id) { return document.getElementById(id); }
-  function cardEl(card) {
-    var el = document.createElement("div");
-    el.className = "card" + (L.isRed(card) ? " red" : "");
-    el.innerHTML = '<span class="corner">' + (RANK_CHAR[card.rank] || card.rank) +
-      "<br>" + SUIT_CHAR[card.suit] + '</span><span class="pip">' + SUIT_CHAR[card.suit] + "</span>";
-    return el;
-  }
-  function setStatus(t) { $("status").textContent = t; }
-  function elapsed() {
-    var s = Math.floor((Date.now() - startTime) / 1000);
-    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
-  }
-  function renderInfo() {
-    var done = L.SUITS.reduce(function (n, s) { return n + state.foundations[s].length; }, 0);
-    $("info").textContent = "局号 " + gameNo + "　步数 " + moves + "　已收 " + done + "/52　用时 " + elapsed();
-  }
-  function isSelected(type, index, count) {
-    return selected && selected.type === type && selected.index === index &&
-      (type !== "column" || selected.count === count);
-  }
-  function render() {
-    renderInfo();
-    var fc = $("freecells"); fc.innerHTML = "";
-    state.freeCells.forEach(function (card, i) {
-      var slot = document.createElement("div");
-      slot.className = "slot";
-      slot.innerHTML = '<span class="label">空当</span>';
-      if (card) {
-        var el = cardEl(card);
-        if (isSelected("free", i)) el.classList.add("selected");
-        slot.appendChild(el);
-      }
-      slot.onclick = function () { onFreeClick(i); };
-      slot.ondblclick = function () { tryFoundation({ type: "free", index: i }); };
-      fc.appendChild(slot);
+<body class="xp-card-game">
+  <nav class="xp-card-menubar" aria-label="菜单">
+    <details>
+      <summary>游戏(<u>G</u>)</summary>
+      <div class="xp-card-menu">
+        <button data-action="new"><kbd>F2</kbd>新局(<u>N</u>)</button>
+        <button data-action="deal">选择局号(<u>S</u>)…</button>
+        <button data-action="restart">重新开始本局(<u>R</u>)</button>
+        <hr>
+        <button data-action="undo" disabled><kbd>Ctrl+Z</kbd>撤消(<u>U</u>)</button>
+        <button data-action="hint"><kbd>H</kbd>提示(<u>H</u>)</button>
+        <button data-action="auto">自动收牌(<u>A</u>)</button>
+      </div>
+    </details>
+    <details>
+      <summary>帮助(<u>H</u>)</summary>
+      <div class="xp-card-menu">
+        <button data-action="help"><kbd>F1</kbd>玩法(<u>P</u>)</button>
+        <button data-action="about">关于空当接龙(<u>A</u>)</button>
+      </div>
+    </details>
+    <span id="deal-number"></span>
+  </nav>
+  <main class="xp-card-surface" aria-label="空当接龙牌桌">
+    <div class="fc-labels" aria-hidden="true"><span>空当</span><span>基础堆</span></div>
+    <div class="fc-row" id="cells"></div>
+    <div class="fc-row" id="columns"></div>
+  </main>
+  <footer class="xp-card-status">
+    <span id="message" role="status">正在发牌…</span>
+    <span id="moves"></span><span id="time"></span>
+  </footer>
+  <dialog id="deal" aria-labelledby="deal-title">
+    <h2 id="deal-title">选择局号</h2>
+    <form id="deal-form" novalidate>
+      <label for="number">请输入局号（1 至 1000000）：</label>
+      <input id="number" type="text" inputmode="numeric" autocomplete="off" aria-describedby="error">
+      <p id="error" role="alert"></p>
+      <div><button class="default" type="submit">确定</button><button type="button" data-action="close">取消</button></div>
+    </form>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">空当接龙帮助</h2>
+    <p>把 52 张牌按花色从 A 到 K 移入右上方的基础堆即获胜。</p>
+    <p>牌列按红黑交替、点数递减排列，空列可以放任意牌。左上方每个空当可暂存一张牌。空当和空列越多，一次能移动的牌就越多。</p>
+    <p>拖动或先选牌再单击目标。双击列底的牌优先送入基础堆，否则放入空当。“自动收牌”只收起安全的牌。</p>
+    <p>方向键移动焦点，回车选放，Shift+回车等同双击，Esc 取消选牌。按 H 查看提示，Ctrl+Z 撤消，F2 开新局。</p>
+    <div><button class="default" data-action="close">确定</button></div>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">关于空当接龙</h2>
+    <p>空当接龙使用 Stillplay 的经典编号牌局、规则和牌桌动画。</p>
+    <p>© 2026 Stillplay contributors<br>采用 MIT 许可证。</p>
+    <div><button class="default" data-action="close">确定</button></div>
+  </dialog>
+  <dialog id="won" aria-labelledby="win-title">
+    <h2 id="win-title">空当接龙</h2>
+    <p id="result"></p>
+    <p>想再玩一局吗？</p>
+    <div><button class="default" data-action="new">是(<u>Y</u>)</button><button data-action="close">否(<u>N</u>)</button></div>
+  </dialog>
+  <dialog id="failure" aria-labelledby="load-title">
+    <h2 id="load-title">空当接龙</h2>
+    <p>无法载入纸牌游戏。请检查网络连接，再试一次。</p>
+    <div><button class="default" id="retry">重试</button></div>
+  </dialog>
+  <script type="module">
+    document.getElementById('retry').onclick = () => location.reload();
+    import('./freecell-ui.js?v=3.3.1').then(game => game.start()).catch(error => {
+      console.error(error);
+      document.getElementById('failure').showModal();
     });
-    var fd = $("foundations"); fd.innerHTML = "";
-    L.SUITS.forEach(function (suit) {
-      var pile = state.foundations[suit];
-      var slot = document.createElement("div");
-      slot.className = "slot";
-      slot.innerHTML = SUIT_CHAR[suit] + '<span class="label">基础堆</span>';
-      if (pile.length) slot.appendChild(cardEl(pile[pile.length - 1]));
-      slot.onclick = function () {
-        if (selected) doMove(selected, { type: "foundation" });
-      };
-      fd.appendChild(slot);
-    });
-    var cols = $("columns"); cols.innerHTML = "";
-    var maxLen = Math.max.apply(null, state.columns.map(function (c) { return c.length; }).concat([1]));
-    state.columns.forEach(function (col, ci) {
-      var colEl = document.createElement("div");
-      colEl.className = "column";
-      colEl.style.height = (88 + (maxLen - 1) * 26) + "px";
-      var empty = document.createElement("div");
-      empty.className = "slot";
-      empty.onclick = function () { onColumnClick(ci, 0); };
-      colEl.appendChild(empty);
-      col.forEach(function (card, ri) {
-        var el = cardEl(card);
-        el.style.top = (ri * 26) + "px";
-        el.style.zIndex = ri + 1;
-        var count = col.length - ri;
-        if (selected && selected.type === "column" && selected.index === ci && count <= selected.count) {
-          el.classList.add("selected");
-        }
-        el.onclick = function (ev) { ev.stopPropagation(); onColumnClick(ci, count); };
-        el.ondblclick = function (ev) {
-          ev.stopPropagation();
-          if (count === 1) tryFoundation({ type: "column", index: ci, count: 1 });
-        };
-        colEl.appendChild(el);
-      });
-      cols.appendChild(colEl);
-    });
-  }
-  function doMove(from, to) {
-    var next = L.applyMove(state, { from: from, to: to });
-    if (!next) {
-      setStatus("不能这样移动：牌阵须红黑交替降序，一次搬运张数受空当与空列限制。");
-      return false;
-    }
-    history.push(JSON.stringify(state));
-    state = next;
-    moves++;
-    selected = null;
-    render();
-    if (L.isWin(state) && !won) {
-      won = true;
-      clearInterval(timerId);
-      showDialog("胜利！", "恭喜，你赢下了第 " + gameNo + " 局！<br>步数 " + moves + "，用时 " + elapsed() + "。",
-        [["再来一局", function () { newGame(); }], ["关闭", function () {}]]);
-    }
-    return true;
-  }
-  function tryFoundation(from) {
-    if (won) return;
-    if (doMove(from, { type: "foundation" })) setStatus("已送入基础堆。");
-  }
-  function onFreeClick(i) {
-    if (won) return;
-    if (selected) {
-      if (selected.type === "free" && selected.index === i) { selected = null; render(); return; }
-      if (doMove(selected, { type: "free", index: i })) return;
-      selected = null; render(); return;
-    }
-    if (state.freeCells[i]) { selected = { type: "free", index: i }; render(); }
-  }
-  function onColumnClick(ci, count) {
-    if (won) return;
-    var col = state.columns[ci];
-    if (selected) {
-      if (selected.type === "column" && selected.index === ci) {
-        // 同列再次单击：改选更短的序列或取消
-        if (count && count < selected.count) selected.count = count;
-        else selected = null;
-        render(); return;
-      }
-      if (doMove(selected, { type: "column", index: ci })) return;
-      selected = null; render(); return;
-    }
-    if (!col.length || !count) return;
-    var seq = col.slice(col.length - count);
-    if (!L.isSequence(seq)) {
-      setStatus("选中的牌不是红黑交替降序序列，不能整段搬运。");
-      return;
-    }
-    selected = { type: "column", index: ci, count: count };
-    render();
-  }
-  function autoCollect() {
-    if (won) return;
-    var movedAny = false, moved = true;
-    while (moved) {
-      moved = false;
-      var sources = [];
-      state.freeCells.forEach(function (card, i) { if (card) sources.push({ from: { type: "free", index: i }, card: card }); });
-      state.columns.forEach(function (col, i) {
-        if (col.length) sources.push({ from: { type: "column", index: i, count: 1 }, card: col[col.length - 1] });
-      });
-      for (var k = 0; k < sources.length; k++) {
-        if (L.isSafeToFoundation(state, sources[k].card)) {
-          if (doMove(sources[k].from, { type: "foundation" })) { moved = true; movedAny = true; }
-          break;
-        }
-      }
-    }
-    setStatus(movedAny ? "已自动收起安全的牌。" : "没有可安全自动收起的牌。");
-  }
-  function newGame(no) {
-    gameNo = typeof no === "number" && no > 0 ? Math.floor(no) : 1 + Math.floor(Math.random() * 1000000);
-    state = L.deal(gameNo);
-    history = []; moves = 0; selected = null; won = false;
-    startTime = Date.now();
-    clearInterval(timerId);
-    timerId = setInterval(renderInfo, 1000);
-    setStatus("第 " + gameNo + " 局开始。单击选中牌，再单击目标位置移动；双击牌可送入基础堆。");
-    render();
-  }
-  function showDialog(title, html, buttons) {
-    var dlg = $("dialog");
-    dlg.querySelector(".title").textContent = title;
-    var body = dlg.querySelector(".body");
-    body.innerHTML = html;
-    buttons.forEach(function (b) {
-      var btn = document.createElement("button");
-      btn.textContent = b[0];
-      btn.onclick = function () { dlg.style.display = "none"; b[1](); };
-      body.appendChild(document.createTextNode(" "));
-      body.appendChild(btn);
-    });
-    dlg.style.display = "flex";
-  }
-  $("menu-new").onclick = function () { newGame(); };
-  $("menu-undo").onclick = function () {
-    if (!history.length) { setStatus("没有可撤消的步数。"); return; }
-    state = JSON.parse(history.pop());
-    moves = Math.max(0, moves - 1);
-    selected = null; won = false;
-    render();
-  };
-  $("menu-auto").onclick = autoCollect;
-  $("menu-select").onclick = function () {
-    showDialog("选择局号", '输入局号（1–1000000），同一局号牌局相同：<br><input id="gameno" type="number" min="1" max="1000000" value="' + gameNo + '"><br>',
-      [["开始", function () {
-        var v = parseInt(document.getElementById("gameno").value, 10);
-        if (v > 0) newGame(v);
-      }], ["取消", function () {}]]);
-  };
-  $("menu-help").onclick = function () {
-    showDialog("空当接龙帮助",
-      "把 52 张牌全部按花色从 A 到 K 移入右上基础堆即获胜。<br>" +
-      "牌阵中牌须红黑交替、点数降序叠放；空列可放任意牌。<br>" +
-      "左上 4 个空当各可暂存一张牌。<br>" +
-      "一次可搬运的序列长度受空当与空列数量限制。<br>" +
-      "单击选中、再单击目标移动；双击送入基础堆。",
-      [["确定", function () {}]]);
-  };
-  newGame();
-})();
-</script>
+  </script>
 </body>
 </html>
