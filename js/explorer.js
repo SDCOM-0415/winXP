@@ -523,6 +523,15 @@ export class Explorer {
         if (editableOnly && !icons.every(icon => this._canRecycle(icon))) return [];
         return icons.map(icon => icon.dataset.filePath)
     }
+    _copySelectionPaths(container) {
+        // 虚拟光盘中的文件和目录只可作为复制源，盘符入口本身不可复制。
+        const folder = container.closest("app.explorer")?.explorerWindowInstance?.pwd;
+        if (!folder?.startsWith("E:/")) return this._selectionPaths(container, true);
+        const icons = [...container.querySelectorAll("fsicon.selected")];
+        if (!icons.every(icon => icon.dataset.isSystem !== "true" && /^E:\/.+/.test(icon.dataset.filePath) &&
+            dm.dirname(icon.dataset.filePath) === folder)) return [];
+        return icons.map(icon => icon.dataset.filePath)
+    }
     _fileVersion(node) {
         return node && [node.type, node.createdAt, node.modifiedAt].join(":")
     }
@@ -1220,7 +1229,7 @@ export class Explorer {
             const folder = owner ? owner.pwd : `C:/Documents and Settings/${shell._currentUser}/Desktop`;
             this._handlePaste(folder, owner)
         } else {
-            const paths = this._selectionPaths(container, true);
+            const paths = key === "x" ? this._selectionPaths(container, true) : this._copySelectionPaths(container);
             if (paths.length) this._setClipboard(paths, key === "x" ? "cut" : "copy");
             else if (container.querySelector("fsicon.selected")) {
                 this._setClipboard([]);
@@ -1692,6 +1701,7 @@ export class Explorer {
         if (!i.classList.contains("selected")) this._select(container, [i], i);
         const paths = this._selectionPaths(container);
         const editable = this._selectionPaths(container, true);
+        const copyable = this._copySelectionPaths(container);
         const u = paths.length === 1 && "file" === a ? await dm.open(t) : null;
         if (paths.length > 1 && d) {
             // 多选不新增永久删除入口，避免把回收误当成不可逆操作。
@@ -1699,7 +1709,7 @@ export class Explorer {
         } else if (paths.length > 1 && (!r || r.pwd)) {
             m = [
                 { label: "剪切", action: () => this._setClipboard(editable, "cut"), disabled: !editable.length },
-                { label: "复制", action: () => this._setClipboard(editable, "copy"), disabled: !editable.length },
+                { label: "复制", action: () => this._setClipboard(copyable, "copy"), disabled: !copyable.length },
                 { type: "divider" },
                 { label: "删除", action: () => this._handleDelete(container, r),
                     disabled: ![...container.querySelectorAll("fsicon.selected")].some(icon => this._canRecycle(icon)) },
@@ -1882,8 +1892,8 @@ export class Explorer {
                 disabled: !editable.length
             }, {
                 label: "复制",
-                action: () => this._setClipboard(paths, "copy"),
-                disabled: l
+                action: () => this._setClipboard(copyable, "copy"),
+                disabled: !copyable.length
             }, {
                 type: "divider"
             }, {
@@ -2080,7 +2090,7 @@ export class Explorer {
             }, {
                 label: "粘贴",
                 action: () => this._handlePaste(t, i),
-                disabled: !this.clipboard,
+                disabled: !this._canPaste(t),
                 id: "contextmenu-paste-item"
             }, {
                 type: "divider"
@@ -2501,11 +2511,12 @@ class ExplorerWindow {
         const commands = { "cut-selected": "x", "copy-selected": "c", "paste-clipboard": "v", undo: "z" };
         edit.parentElement.addEventListener("click", event => {
             if (edit.contains(event.target)) return;
-            const selected = this.explorer._selectionPaths(items, true).length;
+            const editable = this.explorer._selectionPaths(items, true).length;
+            const copyable = this.explorer._copySelectionPaths(items).length;
             for (const [action, key] of Object.entries(commands)) {
                 const item = edit.querySelector(`[data-action="${action}"]`);
                 const allowed = key === "z" ? this.explorer._fileUndo?.desktop === wm._desktop :
-                    key === "v" ? this.explorer._canPaste(this.pwd) : selected;
+                    key === "v" ? this.explorer._canPaste(this.pwd) : key === "c" ? copyable : editable;
                 item.classList.toggle("disabled", !allowed || this._isReloading || !!this.explorer._fileBusy)
             }
         });
