@@ -35,7 +35,15 @@ a * {
     cursor: url('../res/ui/cursors/link.png') 4 0, url('../res/ui/cursors/link.cur'), pointer
 }
 
+/* 避免由嵌入页面的视口接管滚动，和写字板一样让内容区绘制 Luna 滚动条。 */
+html {
+    height: 100%;
+    overflow: hidden
+}
+
 body {
+    height: 100%;
+    overflow-y: scroll;
     margin: 0;
     font-family: Tahoma, sans-serif;
     font-size: 12px;
