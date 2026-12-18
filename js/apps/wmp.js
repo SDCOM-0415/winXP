@@ -24,6 +24,8 @@ export default (function() {
                 d = wm.createNewWindow("wmp", l),
                 r = wm._windows[d];
             r.style.visibility = "hidden";
+            wm.setIcon(d, "wmplayer.png");
+            wm.setCaption(d, "Windows Media Player");
             const c = r._wmpState = {
                 hWnd: d,
                 currentColorSet: 0,
@@ -127,7 +129,10 @@ export default (function() {
                 showPage("nowplaying");
                 r.querySelector("#nav #nowplaying").focus()
             });
-            r.style.visibility = "", wm.setIcon(c.hWnd, "wmplayer.png"), wm.setCaption(c.hWnd, "Windows Media Player"), wm.setSize(c.hWnd, 640, 532), wm.focusWindow(c.hWnd), un(!1);
+            // 建窗时已聚焦；等待外观期间用户可能已切换程序或最小化播放器。
+            r.style.visibility = "";
+            wm.setSize(c.hWnd, 640, 532);
+            un(!1);
             const Nn = () => wm.closeWindow(c.hWnd);
             C.addEventListener("pointerup", Nn);
             if (X) X.onclick = Nn;
