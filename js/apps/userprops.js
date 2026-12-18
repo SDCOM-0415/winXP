@@ -501,7 +501,7 @@ export default (function () {
                     dialogHandler.spawnDialog({
                       title: "文件无效",
                       text: "请选择有效的图像文件。",
-                      icon: "warning",
+                      icon: "error",
                       buttons: [
                         [
                           "确定",

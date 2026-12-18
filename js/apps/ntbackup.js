@@ -90,7 +90,7 @@ export default (function() {
                                 } else dialogHandler.spawnDialog({
                                     title: "文件无效",
                                     text: "请选择有效的 .bkf 备份文件。",
-                                    icon: "warning"
+                                    icon: n ? "error" : "warning"
                                 })
                             }
                         })();
