@@ -35,6 +35,7 @@ export default (function() {
             const n = t(i);
             if (a && n) try {
                 const t = await dm.open(a);
+                if (!n.imageElement.isConnected) return;
                 if (!t) throw new Error("找不到文件。");
                 if ("file" !== t.type) throw new Error("无法打开文件夹。");
                 const o = t.content;
@@ -43,6 +44,7 @@ export default (function() {
                 n.imageElement.src = r, n.currentFilePath = a, wm.setCaption(i, `${dm.basename(a)} - Windows 图片和传真查看器`), n.imageElement.onload = () => {
                     n.currentRotation = 0, n.currentTranslateX = 0, n.currentTranslateY = 0, n.fitToWindow = !0, n.currentZoom = 1, e(n), n.imageElement.onload = null
                 }, n.imageElement.onerror = () => {
+                    if (!n.imageElement.isConnected) return;
                     dialogHandler.spawnDialog({
                         icon: "error",
                         title: "图片加载错误",
@@ -53,6 +55,7 @@ export default (function() {
                     s = await dm.list(l);
                 n.currentDirectoryFiles = s.filter(t => "file" === t.type && t.name.match(/\.(jpe?g|png|gif|bmp|webp|tiff?)$/i)).sort((t, e) => t.name.toLowerCase().localeCompare(e.name.toLowerCase())), n.currentIndexInDir = n.currentDirectoryFiles.findIndex(t => t.id === a)
             } catch (t) {
+                if (!n.imageElement.isConnected) return;
                 dialogHandler.spawnDialog({
                     icon: "error",
                     title: "图片错误",
@@ -88,7 +91,15 @@ export default (function() {
                 c = wm.createNewWindow("imgviewer", s),
                 d = wm._windows[c];
             const m = t(c);
-            return wm.setIcon(c, "imgviewer.png"), wm.setCaption(c, "Windows 图片和传真查看器"), wm.setSize(c, 640, 400), l ? await i(c, l) : m.imageElement.src = "res/icons/empty.png", d.querySelectorAll("imgviewcontrols li[data-action]").forEach(r => {
+            wm.setIcon(c, "imgviewer.png");
+            wm.setCaption(c, "Windows 图片和传真查看器");
+            wm.setSize(c, 640, 400);
+            // 建窗时就把焦点从资源管理器的文件图标交给查看器，异步读取完成时不再抢焦点。
+            m.imageWrapperElement.tabIndex = -1;
+            m.imageWrapperElement.focus({ preventScroll: true });
+            if (l) await i(c, l);
+            if (!d.isConnected) return;
+            return d.querySelectorAll("imgviewcontrols li[data-action]").forEach(r => {
                 switch (r.dataset.action) {
                     case "previous-image":
                         r.onclick = () => a(c, -1);
