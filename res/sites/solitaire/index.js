@@ -279,6 +279,10 @@ export async function mountSolitaire(host) {
     if (!wonReported) return;
     await table.cascade({ piles: FOUNDATIONS });
     if (!wonReported) return;
+    // The shared cascade keeps its final frame. Restore the real cards before
+    // opening the result so dismissing it with Esc leaves a usable table.
+    table.clearCascade();
+    announce('所有牌均已归位。按 F2 再发一局。');
     const summary = [`第 ${state.seed} 局`, `${state.moves} 步`];
     if (settings.timed) summary.push(`用时 ${clock(finishedSeconds)}`);
     if (final !== null) summary.push(`得分 ${state.scoring === 'vegas' ? money(final) : final}`);
