@@ -1,4 +1,4 @@
-// 由 tools/generate-solitaire-deals.mjs 离线生成。
+// 离线验证完整解法后生成的牌局编号。
 export const DEAL_POOLS = {
     standard1: [
         1730, 630104, 734833, 153749, 467936, 677394, 96310, 410497,
