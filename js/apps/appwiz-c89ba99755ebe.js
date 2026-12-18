@@ -189,7 +189,7 @@ export default (function() {
                         从 CD-ROM 或软盘安装程序
                     </h3>
                     <div style="display:flex; align-items:flex-start; gap:12px; margin-top:14px;">
-                        <img src="res/icons/cddrive.png?v=3.2.42" width="32" height="32" alt="">
+                        <img src="res/icons/cddrive.png?v=3.2.43" width="32" height="32" alt="">
                         <div style="line-height:1.6;">
                             <p style="margin-top:0;">要查看虚拟光盘中的程序和文件，请单击“浏览光盘”。</p>
                             <winbutton id="arp-browse-cd" role="button" tabindex="0"><btnopt>浏览光盘 (E:)</btnopt></winbutton>
