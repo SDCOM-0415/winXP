@@ -1,4 +1,4 @@
-import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.49";
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.3.0";
 
 export default (function() {
     const e = "res/msn-messenger/",

@@ -1,4 +1,4 @@
-import { openAppOptions } from "../appOptions.js?v=3.2.49";
+import { openAppOptions } from "../appOptions.js?v=3.3.0";
 
 export default (function() {
     const e = {

@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <title>写字板</title>
     <!-- 只有实际打开写字板时才加载插件；插件包缺失时 TinyMCE 自动逐个请求。 -->
-    <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.2.49">
-    <link rel="preload" as="script" href="plugins.min.js?v=3.2.49">
-    <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.49">
-    <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.49">
-    <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.49">
-    <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.49">
+    <link rel="preload" as="script" href="../tinymce/tinymce.min.js?v=3.3.0">
+    <link rel="preload" as="script" href="plugins.min.js?v=3.3.0">
+    <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.3.0">
+    <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.3.0">
+    <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.3.0">
+    <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.3.0">
     <script>
         // 只加载工具栏、右键、键盘、自动完成和文档解析实际使用的插件。
         // 更改列表后运行 node tools/build-wordpad-plugins.mjs。
         const editorPlugins = 'save preview searchreplace insertdatetime advlist lists autolink autosave image link table quickbars charmap emoticons help fullscreen media anchor';
-        const editorVersion = '?v=3.2.49';
+        const editorVersion = '?v=3.3.0';
         const scrollbarStyle = '/css/luna/scrollbars.css';
         // 编辑区位于内层 iframe，预取样式但不应用到外层工具栏。
         for (const url of ['../tinymce/skins/ui/oxide/content.min.css', '../tinymce/skins/content/default/content.min.css', scrollbarStyle]) {
@@ -25,8 +25,8 @@
             document.head.appendChild(link);
         }
     </script>
-    <script src="../tinymce/tinymce.min.js?v=3.2.49" referrerpolicy="origin"></script>
-    <script src="plugins.min.js?v=3.2.49"></script>
+    <script src="../tinymce/tinymce.min.js?v=3.3.0" referrerpolicy="origin"></script>
+    <script src="plugins.min.js?v=3.3.0"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
         .tox.tox-tinymce { 

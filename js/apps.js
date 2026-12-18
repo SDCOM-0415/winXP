@@ -93,7 +93,7 @@
     const loadingApps = new Map();
     let activeLoads = 0;
 
-    const appUrl = id => `./apps/${id}.js?v=3.2.49`;
+    const appUrl = id => `./apps/${id}.js?v=3.3.0`;
     const warmedApps = new Set();
     let hoverTimer;
     // 只预载准备启动的内置模块，不执行 setup、不记录“已使用”，也不提前挂载窗口或启动画面。
@@ -146,7 +146,7 @@
         // 内嵌编辑区的两张样式表常被浏览器串行、低优先级地加载，和核心资源一起并行。
         for (const path of ["tinymce.min.js", "themes/silver/theme.min.js", "skins/ui/oxide/skin.min.css",
             "skins/ui/oxide/content.min.css", "skins/content/default/content.min.css"]) {
-            fetch(`res/sites/tinymce/${path}?v=3.2.49`, {priority: "low"}).catch(() => {});
+            fetch(`res/sites/tinymce/${path}?v=3.3.0`, {priority: "low"}).catch(() => {});
         }
     }
 
