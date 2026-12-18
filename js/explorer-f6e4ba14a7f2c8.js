@@ -861,9 +861,14 @@ export class Explorer {
         if (desktop !== wm._desktop || navigation !== owner?._navigationId ||
             matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const view = owner ? owner.window?.querySelector("fscontents > items") : desktop?.querySelector("scene_iconspace");
-        if (!view?.isConnected) return;
-        for (const icon of view.querySelectorAll("fsicon > icon"))
-            icon.animate?.([{ opacity: 1, easing: "ease" }, { opacity: .2, easing: "ease" }, { opacity: 1 }], 500)
+        const icons = view?.querySelectorAll("fsicon > icon");
+        if (!icons?.length) return;
+        // WebKit 首次绘制新列表可能耗尽整个动画；等新图标先上屏，再从首帧计时。
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (desktop !== wm._desktop || navigation !== owner?._navigationId || !icons[0].isConnected) return;
+            const frames = [{ opacity: 1, easing: "ease" }, { opacity: .2, easing: "ease" }, { opacity: 1 }];
+            for (const icon of icons) icon.animate?.(frames, 500)
+        }))
     }
     async setupDesktop() {
         if (this._isSettingUpDesktop) return void(this._desktopSetupQueued = !0);
