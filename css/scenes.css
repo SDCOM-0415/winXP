@@ -810,15 +810,23 @@ scene_overlay.inactive {
     display: none
 }
 
-scene_desktop.fadetogray,
-scene_logon.fadetogray {
-    filter: grayscale(1)
+/* 显式从彩色帧开始，不依赖 WebKit 合并样式时能否从 none 触发过渡。
+   移除类即恢复原色；不在桌面常驻 filter，以免改变窗口的层叠上下文。 */
+@keyframes xp-power-desaturate {
+    from { filter: grayscale(0) }
+    to { filter: grayscale(1) }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+scene_desktop.fadetogray,
+scene_logon.fadetogray {
+    filter: grayscale(1);
+    animation: xp-power-desaturate .65s linear both
+}
+
+@media (prefers-reduced-motion: reduce) {
     scene_desktop.fadetogray,
     scene_logon.fadetogray {
-        transition: filter .3s ease-out
+        animation-duration: .15s
     }
 }
 
