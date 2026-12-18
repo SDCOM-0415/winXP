@@ -159,15 +159,17 @@ btncontainer.center {
     margin: 4px auto 0
 }
 
+/* Luna 蓝色为默认值；橄榄绿、银色沿用各自的配色。
+   由外层绘制边框和光带，内层始终保留按钮底色，切换状态不改变尺寸。 */
 winbutton {
     display: inline-block;
     border-radius: 3px;
     border: 1px solid #003c74;
-    background: linear-gradient(to bottom, #fff 0, #fdfdfd 10%, #c6c5d7 90%, #c6c5d7 100%);
+    background: linear-gradient(#fff, #ecebe6 85%, #d6d0c5);
     padding: 0;
     margin: 2px;
     height: 19px;
-    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77, inset 1px 0 0 #fff, inset -1px 0 0 #fff;
+    box-shadow: 0 1px #ffffff77;
     min-width: 71px
 }
 
@@ -177,52 +179,41 @@ winbutton btnopt {
     font-size: var(--systemFontSize);
     text-align: center;
     color: #000;
-    background: linear-gradient(to bottom, #fff 0, #fdfdfd 10%, #c6c5d7 90%, #c6c5d7 100%);
+    background: linear-gradient(#fcfcfb, #ecebe6);
+    border-radius: 1px;
     margin: 2px;
     padding: 0 4px;
     height: calc(100% - 4px);
-    width: inherit;
     line-height: 15px
 }
 
 winbutton.default {
-    background: linear-gradient(to bottom, #cee7ff 0, #bcd4f6 10%, #89ade4 95%, #6982ee 100%);
-    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77
-}
-
-winbutton.default btnopt {
-    box-shadow: 1px 0 0 #fff, -1px 0 0 #fff
+    background: linear-gradient(#cee7ff, #bcd4f6 10%, #89ade4 90%, #6982ee)
 }
 
 winbutton:hover {
-    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77;
-    background: linear-gradient(to bottom, #fff0cf 0, #fcd279 10%, #f8b230 95%, #e59700 100%)
-}
-
-winbutton:hover btnopt {
-    box-shadow: none;
-    background: linear-gradient(to bottom, #fdfdfd 0, #fdfdfd 30%, #f6f7fd 31%, #d6d7e7 95%, #d6d7e7 100%)
+    background: linear-gradient(#fff0cf, #fcd279 10%, #f8b230 90%, #e59700)
 }
 
 winbutton:active {
-    background: linear-gradient(to bottom, #acabbd, #fff);
-    box-shadow: 0 -1px 0 0 #00000022, 0 1px 0 0 #ffffff77, inset 1px 0 0 #fff, inset -1px 0 0 #fff, inset 0 1px 0 #fff
+    background: linear-gradient(#e6e6e0, #e0e0d7);
+    box-shadow: inset 1px 1px 2px #bfb9ac, inset -1px -1px 2px #f5f4ef
 }
 
 winbutton:active btnopt {
-    background: linear-gradient(to bottom, #acabbd, #fff)
+    background: transparent
 }
 
 winbutton.disabled {
-    background: #f1f1ed;
-    border: 1px solid #c4c3bf;
+    background: #f8f6ea;
+    border-color: #c6c6ba;
     box-shadow: none;
     pointer-events: none
 }
 
 winbutton.disabled btnopt {
     color: #8c8a7e;
-    background: 0 0;
+    background: transparent;
     box-shadow: none
 }
 

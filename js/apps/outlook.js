@@ -144,7 +144,6 @@ export default (function() {
     .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
     .outlook-container [hidden] { display: none !important; }
     .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }
-    .outlook-container winbutton:focus-visible btnopt { outline: 1px dotted currentColor; }
     .outlook-container winbutton[aria-disabled="true"] { pointer-events: none; }
     .outlook-toolbar winbutton { min-width: 64px; }
     .outlook-find { display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-bottom: 1px solid var(--3dLightShade); }
