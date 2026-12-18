@@ -405,10 +405,12 @@ export function createCardTable(root, options = {}) {
         const { x, y } = spots[index];
         entry.x = x; entry.y = y;
         if (lifted.has(entry)) return; // still in the hand
+        // 起点已在 first 记录；收牌时的 forwards 不可再覆盖发牌后的静态位置。
+        if (deal) stopCardMotion(entry);
         entry.el.style.transform = `translate(${x}px, ${y}px)`;
         let start = first.get(entry.key);
         let delay = 0;
-        let length = duration;
+        let length = duration ?? DEAL_FLIGHT;
         const staged = !deal && dealIndex.has(entry.key);
         if (deal && origin && pile.id !== from) {
           start = { left: origin.left, top: origin.top };
