@@ -20,12 +20,16 @@ export default (function() {
             i && i._wmpState && n.filePath && i._wmpAppInstance && "function" == typeof i._wmpAppInstance.addMediaByVFSPath && await i._wmpAppInstance.addMediaByVFSPath(n.filePath, !1)
         },
         start: async function(s = {}) {
-            var l = this._template.content.firstElementChild.cloneNode(!0),
-                d = wm.createNewWindow("wmp", l),
+            // 先显示真正的窗口；外观下载期间不能让点击穿透到后面的资源管理器。
+            const loading = document.createElement("div");
+            loading.setAttribute("role", "status");
+            loading.textContent = "正在加载 Windows Media Player…";
+            loading.style.cssText = "display:grid;place-items:center;height:100%";
+            const d = wm.createNewWindow("wmp", loading),
                 r = wm._windows[d];
-            r.style.visibility = "hidden";
             wm.setIcon(d, "wmplayer.png");
             wm.setCaption(d, "Windows Media Player");
+            wm.setSize(d, 640, 532);
             const c = r._wmpState = {
                 hWnd: d,
                 currentColorSet: 0,
@@ -68,6 +72,8 @@ export default (function() {
                 xpAlert("无法加载播放器外观。请检查网络连接后重新打开播放器。", "Windows Media Player", "error");
                 return
             }
+            // 仅替换客户区，保留加载期间用户更改的窗口位置、大小、层级和最小化状态。
+            loading.replaceWith(this._template.content.firstElementChild.cloneNode(true));
             const m = r.querySelector("wmpcolorifier"),
                 v = r.querySelector("wmpcontent"),
                 f = r.querySelector("#navtoggle"),
@@ -129,9 +135,6 @@ export default (function() {
                 showPage("nowplaying");
                 r.querySelector("#nav #nowplaying").focus()
             });
-            // 建窗时已聚焦；等待外观期间用户可能已切换程序或最小化播放器。
-            r.style.visibility = "";
-            wm.setSize(c.hWnd, 640, 532);
             un(!1);
             const Nn = () => wm.closeWindow(c.hWnd);
             C.addEventListener("pointerup", Nn);
