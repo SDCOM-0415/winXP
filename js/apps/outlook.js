@@ -146,6 +146,10 @@ export default (function() {
     .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }
     .outlook-container winbutton:focus-visible btnopt { outline: 1px dotted currentColor; }
     .outlook-container winbutton[aria-disabled="true"] { pointer-events: none; }
+    .outlook-toolbar winbutton { min-width: 64px; }
+    .outlook-find { display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-bottom: 1px solid var(--3dLightShade); }
+    .outlook-find label { display: flex; align-items: center; flex: 1; gap: 4px; white-space: nowrap; }
+    .outlook-find input { flex: 1; min-width: 50px; }
     .outlook-main-content { display: flex; flex: 1; min-height: 0; overflow: hidden; }
     .outlook-left-pane { overflow: auto; width: 200px; min-width: 150px; flex-shrink: 0; display: flex; flex-direction: column; padding: 10px; }
     .outlook-left-pane .folder-list, .outlook-left-pane .contact-list { list-style: none; margin: 0; padding: 0; }
@@ -193,11 +197,13 @@ export default (function() {
                     <li class="disabled" aria-disabled="true"><span>剪切</span></li>
                     <li class="disabled" aria-disabled="true"><span>复制</span></li>
                     <li class="disabled" aria-disabled="true"><span>粘贴</span></li>
+                    <li class="divider"></li>
+                    <li data-action="outlook-find"><span>搜索邮件...</span></li>
                 </ul>
             </li>
             <li>查看
                 <ul class="submenu">
-                    <li class="disabled" aria-disabled="true"><span>显示所有邮件</span></li>
+                    <li data-action="outlook-show-all"><span>显示所有邮件</span></li>
                     <li data-action="outlook-layout"><span>布局...</span></li>
                 </ul>
             </li>
@@ -242,6 +248,13 @@ export default (function() {
         <winbutton role="button" tabindex="0" data-action="outlook-move"><btnopt>删除</btnopt></winbutton>
         <winbutton role="button" tabindex="0" data-action="outlook-address" title="打开通讯簿"><btnopt>地址</btnopt></winbutton>
         <winbutton role="button" tabindex="0" data-action="outlook-preview" title="显示或隐藏邮件预览窗格"><btnopt>预览</btnopt></winbutton>
+        <winbutton role="button" tabindex="0" data-action="outlook-find" aria-expanded="false" title="在当前文件夹中搜索邮件"><btnopt>搜索</btnopt></winbutton>
+    </div>
+    <div class="outlook-find" role="search" aria-label="搜索本地邮件" hidden>
+        <label>搜索当前文件夹：<input type="text" placeholder="发件人、主题或正文"></label>
+        <span role="status"></span>
+        <winbutton role="button" tabindex="0" data-action="outlook-clear"><btnopt>清除</btnopt></winbutton>
+        <winbutton role="button" tabindex="0" data-action="outlook-end-find"><btnopt>关闭</btnopt></winbutton>
     </div>
     <div class="outlook-main-content">
         <div class="outlook-left-pane xp-scroll">
@@ -358,6 +371,47 @@ export default (function() {
                 };
             }
 
+            const findBar = o.querySelector(".outlook-find");
+            const findInput = findBar.querySelector("input");
+            const findButton = o.querySelector('winbutton[data-action="outlook-find"]');
+            function showFind(show) {
+                findBar.hidden = !show;
+                findButton.setAttribute("aria-expanded", String(show));
+                if (show) {
+                    findInput.focus();
+                    findInput.select();
+                } else {
+                    findInput.value = "";
+                    renderMessages();
+                    list.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+                    findButton.focus();
+                }
+            }
+            for (const trigger of o.querySelectorAll('[data-action="outlook-find"]')) {
+                trigger.onclick = () => showFind(true);
+            }
+            findInput.oninput = () => {
+                list.closest("scrollbox").scrollTop = 0;
+                renderMessages();
+            };
+            findBar.onkeydown = event => {
+                if (event.isComposing) return;
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    showFind(false);
+                } else if (event.key === "Enter" && event.target === findInput) {
+                    event.preventDefault();
+                    renderMessages();
+                }
+            };
+            o.querySelector('[data-action="outlook-clear"]').onclick = () => {
+                findInput.value = "";
+                renderMessages();
+                findInput.focus();
+            };
+            for (const button of o.querySelectorAll('[data-action="outlook-end-find"], [data-action="outlook-show-all"]')) {
+                button.onclick = () => showFind(false);
+            }
             const deletedKey = preferences + "deletedSamples";
             let currentFolder = "inbox";
             let selectedId = null;
@@ -387,8 +441,14 @@ export default (function() {
                 const inTrash = currentFolder === "deleted";
                 moveButton.querySelector("btnopt").textContent = inTrash ? "还原" : "删除";
                 moveButton.title = inTrash ? "移回收件箱" : "移到已删除邮件";
-                const ids = Object.keys(messages).filter(id =>
-                    inTrash ? deleted.has(id) : currentFolder === "inbox" && !deleted.has(id));
+                const query = findInput.value.trim().toLowerCase();
+                const ids = Object.keys(messages).filter(id => {
+                    if (inTrash ? !deleted.has(id) : currentFolder !== "inbox" || deleted.has(id)) return false;
+                    if (!query) return true;
+                    const { from, subject, body } = messages[id];
+                    return [from, subject, body.replace(/<br>/gi, " ")].some(value => value.toLowerCase().includes(query));
+                });
+                findBar.querySelector('[role="status"]').textContent = `${ids.length} 封邮件`;
                 heading.textContent = folders[currentFolder];
                 list.replaceChildren(...ids.map(id => {
                     const row = document.createElement("li");
@@ -397,7 +457,7 @@ export default (function() {
                     row.textContent = `发件人：${message.from.split("<")[0].trim()} - ${message.subject}`;
                     return row;
                 }));
-                if (!ids.length) list.textContent = "此文件夹中没有邮件。";
+                if (!ids.length) list.textContent = query ? "未找到匹配的邮件。" : "此文件夹中没有邮件。";
                 selectMessage(ids.includes(selectedId) ? selectedId : ids[0] || null);
             }
             moveButton.onclick = () => {
