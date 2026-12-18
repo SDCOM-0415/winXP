@@ -106,6 +106,17 @@
         return app;
     }
 
+    function warmWordpad() {
+        // 只有用户首次启动写字板时，才利用加载系统模块和 iframe 的两段等待时间。
+        // 普通请求交给现有 SW 缓存；预取失败不影响编辑器随后自行加载、报告错误或重试。
+        if (!navigator.serviceWorker?.controller || !navigator.onLine || navigator.connection?.saveData) return;
+        // 内嵌编辑区的两张样式表常被浏览器串行、低优先级地加载，和核心资源一起并行。
+        for (const path of ["tinymce.min.js", "themes/silver/theme.min.js", "skins/ui/oxide/skin.min.css",
+            "skins/ui/oxide/content.min.css", "skins/content/default/content.min.css"]) {
+            fetch(`res/sites/tinymce/${path}?v=3.2.48`, {priority: "low"}).catch(() => {});
+        }
+    }
+
     async function loadApp(id, options) {
         // 首次加载按应用共享导入和初始化；出错后清除占位，允许重试。
         if (!loadingApps.has(id) && !Object.hasOwn(window.apps._loadedApps, id)) {
@@ -114,6 +125,7 @@
                 return null;
             }).finally(() => loadingApps.delete(id));
             loadingApps.set(id, pending);
+            if (id === "wordpad") warmWordpad();
             return pending;
         }
         const app = await (loadingApps.get(id) || window.apps._loadedApps[id]);
