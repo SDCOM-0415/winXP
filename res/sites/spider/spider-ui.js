@@ -367,6 +367,7 @@ export async function mountSpider() {
       $('#result-message').textContent = `恭喜，你赢了！本局得分：${state.score}，步数：${state.moves}。`;
       // 级联结束后共享牌桌会保留最后一帧；回到牌桌前要还原被隐藏的牌。
       table.clearCascade();
+      announce('已收齐八组，恭喜你赢了！');
       if (!$('dialog[open]')) $('#result').showModal();
     } else if (!state.hasMoves) {
       announce('当前无有效移动。请尝试撤销或重新开始。');
