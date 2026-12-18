@@ -1911,7 +1911,6 @@ app.msoobe appcontentholder audio {
 
 app.msoobe appcontentholder #oobecontain {
     opacity: 0;
-    animation: oobefade 1s 5s linear forwards;
     background: radial-gradient(circle at 60px 120px, #84a6ef, transparent 20%, transparent 100%), #4a6dd6;
     position: absolute;
     width: 100%;
@@ -1920,6 +1919,10 @@ app.msoobe appcontentholder #oobecontain {
     display: grid;
     grid-template-columns: auto;
     grid-template-rows: 56px calc(100% - 114px) 58px
+}
+
+app.msoobe appcontentholder #oobecontain.oobe-ready {
+    animation: oobefade .4s linear forwards
 }
 
 app.msoobe appcontentholder #oobecontain #oobeheader {
