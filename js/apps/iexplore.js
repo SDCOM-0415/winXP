@@ -1,6 +1,19 @@
 export default (function() {
     const searchEndpoint = "https://so.qq.com/isearch?query=",
         n = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/;
+    // 只有本地构造的元宝搜索拥有真实来源；用单独的文档策略限制其重定向，
+    // 避免给普通网页、虚拟磁盘或跳回本站的内容同时开放脚本和同源能力。
+    function searchHost(url) {
+        const frame = document.createElement("iframe");
+        frame.title = "元宝搜索";
+        frame.referrerPolicy = "no-referrer";
+        frame.setAttribute("sandbox", "allow-forms allow-scripts allow-same-origin");
+        frame.src = url;
+        return `<!doctype html><html lang="zh-CN"><head>
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://so.qq.com; base-uri 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+            <style>html,body,iframe{border:0;margin:0;width:100%;height:100%;display:block;overflow:hidden}</style>
+            </head><body>${frame.outerHTML}</body></html>`;
+    }
     // 仅允许随项目发布的 XP 之旅页面使用宿主来源。用户文件不能选择信任级别。
     const tourPages = new Set([
         "default.htm", "best_road.htm", "best_robust.htm", "best_secure.htm",
@@ -70,7 +83,7 @@ export default (function() {
                     if (file) {
                         try { f.value = decodeURIComponent(file[1]); } catch {}
                     }
-                    externalSearch.hidden = !entry.url.startsWith(searchEndpoint);
+                    externalSearch.hidden = entry.kind !== "yuanbao";
                     if (externalSearch.hidden) externalSearch.removeAttribute("href");
                     else externalSearch.href = entry.url;
                 },
@@ -98,7 +111,7 @@ export default (function() {
                     frame.name = `webview-${a}`;
                     frame.id = `iexploreframe-${a}`;
                     frame.style.cssText = "width: 100%; height: 100%; border: none; background:white;";
-                    if (!["home", "tour", "blank"].includes(entry.kind)) {
+                    if (!["home", "tour", "blank", "yuanbao"].includes(entry.kind)) {
                         // 新建 iframe 并在加载前隔离，避免从历史或刷新复用旧权限。
                         frame.setAttribute("sandbox", entry.kind === "web" ? "allow-forms allow-scripts" : "");
                         frame.referrerPolicy = "no-referrer";
@@ -106,7 +119,8 @@ export default (function() {
                     frame.addEventListener("load", () => {
                         if (frame === R) M();
                     });
-                    frame.src = entry.url;
+                    if (entry.kind === "yuanbao") frame.srcdoc = searchHost(entry.url);
+                    else frame.src = entry.url;
                     R = frame;
                     c.replaceChildren(frame);
                     F(entry);
@@ -126,7 +140,7 @@ export default (function() {
                     const term = query.trim();
                     if (!term) return;
                     const url = searchEndpoint + encodeURIComponent(term);
-                    return P(url, url, "web");
+                    return P(url, url, "yuanbao");
                 },
                 B = async (value, searchOnly = false) => {
                     const request = ++navigation;
@@ -135,6 +149,9 @@ export default (function() {
                     if (searchOnly) return search(address);
                     const legacy = address.match(/^(?:https?:\/\/)?(?:www\.)?qooqle\.com\/search(?:\?([^#]*))?(?:#.*)?$/i);
                     if (legacy) return search(new URLSearchParams(legacy[1]).get("q") || "");
+                    if (address.startsWith(searchEndpoint)) {
+                        return search(new URL(address).searchParams.get("query") || "");
+                    }
                     if (/^about:blank(?:[?#].*)?$/i.test(address)) {
                         const blank = "about:blank" + address.slice("about:blank".length);
                         return P(blank, blank, "blank");
