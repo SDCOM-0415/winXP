@@ -134,7 +134,6 @@ export async function mountSpider() {
     drop: (from, to) => performMove(Number(from.pile.slice(1)), Number(to.slice(1)), from.count),
     activate(pile, index) {
       if (pile === 's') { dealRow(); return; }
-
       if (pile[0] === 'r') announce(`已收齐 ${runs.length} 组。`);
       else if (index < 0) announce('任何单张牌或同花顺都可以移到空列。');
       else if (!engine.state().columns[Number(pile.slice(1))][index]?.faceUp) announce('移走压在上面的牌即可翻开这张牌。');
@@ -292,7 +291,6 @@ export async function mountSpider() {
 
   /* ── chrome ────────────────────────────────────────────────────────────── */
   function renderChrome(state = engine.state()) {
-
     $('.sp-mode').textContent = SUIT_WORDS[state.suits];
     $('[data-action="undo"]').disabled = !state.canUndo;
     $('[data-action="deal-row"]').disabled = !state.stock;
@@ -367,6 +365,8 @@ export async function mountSpider() {
       await table.cascade({ piles: RUN_PILES, limit: 24 });
       if (mine !== ticket) return;
       $('#result-message').textContent = `恭喜，你赢了！本局得分：${state.score}，步数：${state.moves}。`;
+      // 级联结束后共享牌桌会保留最后一帧；回到牌桌前要还原被隐藏的牌。
+      table.clearCascade();
       if (!$('dialog[open]')) $('#result').showModal();
     } else if (!state.hasMoves) {
       announce('当前无有效移动。请尝试撤销或重新开始。');
