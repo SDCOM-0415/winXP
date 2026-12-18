@@ -397,6 +397,9 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
             height: "100%",
             promotion: false,
             branding: false,
+            // 编辑区是独立 iframe，不能继承外层的 Luna 样式。
+            body_class: 'xp-scroll',
+            content_css: ['default', '/css/luna/scrollbars.css'],
             content_style: 'html { height: 100%; overflow: hidden; } body { font-family: "Times New Roman", Times, serif; font-size: 12pt; background-color: #FFFFFF; color: #000000; margin: 0; padding: 8px; height: 100%; box-sizing: border-box; overflow-y: scroll !important; } p { margin-top: 0; margin-bottom: 1em; }',
             init_instance_callback: function(editor) {
                 if (!editor.getBody()?.isContentEditable || !editor.hasPlugin('save', true)) return failStartup();

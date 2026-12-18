@@ -1,0 +1,78 @@
+/* 在独立文档中按需复用资源管理器的 Luna 蓝色滚动条。
+   给实际滚动元素添加 xp-scroll；滚动整个页面时给 html 添加。 */
+.xp-scroll {
+    scrollbar-color: #bcd2fe #fefcf8;
+    scrollbar-width: auto;
+}
+@supports selector(::-webkit-scrollbar) {
+    /* Chromium 的标准 scrollbar-color 会覆盖下方的按钮和滑块。 */
+    .xp-scroll { scrollbar-color: auto; }
+}
+.xp-scroll::-webkit-scrollbar {
+    width: 17px;
+    height: 17px;
+}
+.xp-scroll::-webkit-scrollbar-corner { background: #efece0; }
+.xp-scroll::-webkit-scrollbar-track:vertical {
+    background: linear-gradient(to right, #f3f1ec, #fefefb);
+    box-shadow: inset 1px 0 #eeede5, inset -1px 0 #eeede5;
+}
+.xp-scroll::-webkit-scrollbar-track:horizontal {
+    background: linear-gradient(to bottom, #f3f1ec, #fefefb);
+    box-shadow: inset 0 1px #eeede5, inset 0 -1px #eeede5;
+}
+.xp-scroll::-webkit-scrollbar-track:active { background: #e3ded3; }
+.xp-scroll::-webkit-scrollbar-thumb,
+.xp-scroll::-webkit-scrollbar-button {
+    box-sizing: border-box;
+    border: 1px solid #fff;
+    border-right-color: #9fb5d2;
+    border-bottom-color: #7e9fd2;
+    border-radius: 3px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #c2d3fc;
+    box-shadow: inset -1px -1px #fff, inset 1px 1px #b7caf5, inset -2px -2px #b8c9f2;
+}
+.xp-scroll::-webkit-scrollbar-thumb:vertical {
+    min-height: 16px;
+    background-image: url("../../res/ui/luna/blue/scrollgrip_vertical_active.png"), linear-gradient(to right, #c9d8fc, #c2d3fc 69%, #bad1fc 70%, #b9cdfb);
+}
+.xp-scroll::-webkit-scrollbar-thumb:horizontal {
+    min-width: 16px;
+    background-image: url("../../res/ui/luna/blue/scrollgrip_horizontal.png"), linear-gradient(to bottom, #c9d8fc, #c2d3fc 69%, #bad1fc 70%, #b9cdfb);
+}
+.xp-scroll::-webkit-scrollbar-thumb:vertical:hover {
+    background-image: url("../../res/ui/luna/blue/scrollgrip_vertical_hover.png"), linear-gradient(to right, #d8e8ff, #d6e7ff 69%, #d0e3ff 70%, #cae0ff);
+}
+.xp-scroll::-webkit-scrollbar-thumb:horizontal:hover {
+    background-image: url("../../res/ui/luna/blue/scrollgrip_horizontal_hover.png"), linear-gradient(to bottom, #d8e8ff, #d6e7ff 69%, #d0e3ff 70%, #cae0ff);
+}
+.xp-scroll::-webkit-scrollbar-button {
+    display: block;
+    width: 17px;
+    height: 17px;
+}
+.xp-scroll::-webkit-scrollbar-button:end:decrement,
+.xp-scroll::-webkit-scrollbar-button:start:increment {
+    display: none;
+}
+.xp-scroll::-webkit-scrollbar-button:vertical:decrement {
+    background-image: url("../../res/ui/luna/blue/scroll_up.png"), linear-gradient(to right, #e1eafe, #b6cdfb);
+}
+.xp-scroll::-webkit-scrollbar-button:vertical:increment {
+    background-image: url("../../res/ui/luna/blue/scroll_down.png"), linear-gradient(to right, #e1eafe, #b6cdfb);
+}
+.xp-scroll::-webkit-scrollbar-button:horizontal:decrement {
+    background-image: url("../../res/ui/luna/blue/scroll_left.png"), linear-gradient(to bottom, #e1eafe, #b6cdfb);
+}
+.xp-scroll::-webkit-scrollbar-button:horizontal:increment {
+    background-image: url("../../res/ui/luna/blue/scroll_right.png"), linear-gradient(to bottom, #e1eafe, #b6cdfb);
+}
+.xp-scroll::-webkit-scrollbar-button:hover {
+    box-shadow: inset -1px -1px #fff, inset 1px 1px #91abe1, inset 0 0 12px #f5ffff;
+}
+.xp-scroll::-webkit-scrollbar-thumb:active,
+.xp-scroll::-webkit-scrollbar-button:active {
+    box-shadow: inset 1px 1px 1px #839bd4, inset -1px -1px #fff, inset 0 0 12px #7d9df1;
+}
