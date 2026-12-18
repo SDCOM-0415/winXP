@@ -3,9 +3,9 @@
  * 许可证与来源：../stillplay/LICENSE、../stillplay/README.md。
  * t0…t9 为牌列，s 为牌叠，r0…r7 存放已完成的同花顺。
  */
-import { createSpider } from './spider-core.js?v=3.3.1';
-import { createCardTable } from '../stillplay/card-table.js?v=3.3.1';
-import { cardSvg, cardName, suitSvg, RANKS } from '../stillplay/cards.js?v=3.3.1';
+import { createSpider } from './spider-core.js';
+import { createCardTable } from '../stillplay/card-table.js';
+import { cardSvg, cardName, suitSvg, RANKS } from '../stillplay/cards.js';
 
 const SUIT_WORDS = { 1: '初级（一种花色）', 2: '中级（两种花色）', 4: '高级（四种花色）' };
 const SETTINGS_KEY = 'stillplay-spider-options';

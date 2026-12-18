@@ -1,11 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+    <script src="/js/frame.js"></script>
   <meta charset="utf-8">
   <title>蜘蛛纸牌</title>
-  <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1" data-card-table-styles>
-  <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
-  <link rel="stylesheet" href="./spider.css?v=3.3.1">
+  <template>
+      <link rel="stylesheet" href="../stillplay/card-table.css" data-card-table-styles>
+      <link rel="stylesheet" href="../stillplay/xp-cards.css">
+      <link rel="stylesheet" href="./spider.css">
+  </template>
+  <script>xpAssets()</script>
 </head>
 <body class="xp-card-game">
   <nav class="xp-card-menubar" aria-label="菜单栏">
@@ -88,7 +92,7 @@
   <script type="module">
     document.addEventListener('contextmenu', event => event.preventDefault());
     document.getElementById('retry').onclick = () => location.reload();
-    import('./spider-ui.js?v=3.3.1').then(module => module.mountSpider()).catch(error => {
+    import(`./spider-ui.js?v=${window.CURRENT_APP_VERSION}`).then(module => module.mountSpider()).catch(error => {
       console.error('蜘蛛纸牌加载失败', error);
       document.getElementById('error').showModal();
     });

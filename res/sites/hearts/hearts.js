@@ -1,7 +1,7 @@
 /* 红心大战。逐牌回放和换牌改编自 Stillplay hearts-ui.js，许可见 ../stillplay/LICENSE。 */
-import { createHearts } from './hearts-core.js?v=3.3.1';
-import { createCardTable } from '../stillplay/card-table.js?v=3.3.1';
-import { cardName } from '../stillplay/cards.js?v=3.3.1';
+import { createHearts } from './hearts-core.js';
+import { createCardTable } from '../stillplay/card-table.js';
+import { cardName } from '../stillplay/cards.js';
 
 const $ = id => document.getElementById(id);
 const opponents = [1, 2, 3];

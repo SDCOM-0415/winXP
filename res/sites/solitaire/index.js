@@ -1,7 +1,7 @@
 // Klondike adapted from Stillplay (MIT). See README.md and ../stillplay/LICENSE.
-import { createSolitaire } from './solitaire-core.js?v=3.3.1';
-import { createCardTable } from '../stillplay/card-table.js?v=3.3.1';
-import { cardName } from '../stillplay/cards.js?v=3.3.1';
+import { createSolitaire } from './solitaire-core.js';
+import { createCardTable } from '../stillplay/card-table.js';
+import { cardName } from '../stillplay/cards.js';
 
 const SETTINGS_KEY = 'stillplay-solitaire-options';
 const BANK_KEY = 'stillplay-solitaire-bank';

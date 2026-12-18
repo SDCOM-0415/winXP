@@ -1,7 +1,7 @@
 /* Adapted from Stillplay FreeCell. See ../stillplay/README.md and LICENSE. */
-import { createFreecell } from './freecell-core.js?v=3.3.1';
-import { createCardTable } from '../stillplay/card-table.js?v=3.3.1';
-import { PATHS, cardName } from '../stillplay/cards.js?v=3.3.1';
+import { createFreecell } from './freecell-core.js';
+import { createCardTable } from '../stillplay/card-table.js';
+import { PATHS, cardName } from '../stillplay/cards.js';
 
 const suits = ['梅花', '方块', '红桃', '黑桃'];
 const red = card => [1, 2].includes(Math.floor(card / 13));

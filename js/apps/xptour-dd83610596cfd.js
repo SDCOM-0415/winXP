@@ -19,7 +19,7 @@ export default {
             const t = e.querySelector('input[name="tourFormat"]:checked').value;
             if (wm.closeWindow(n), "animated" === t) {
                 const t = document.createElement("div");
-                t.innerHTML = '\n        <appcontentholder class="xptour-animated-player">\n            <iframe src="res/sites/mmTour/index.html?v=3.3.1" style="width: 100%; height: 100%; border: none;"></iframe>\n        </appcontentholder>\n    ';
+                t.innerHTML = `\n        <appcontentholder class="xptour-animated-player">\n            <iframe src="res/sites/mmTour/index.html?v=${window.CURRENT_APP_VERSION}" style="width: 100%; height: 100%; border: none;"></iframe>\n        </appcontentholder>\n    `;
                 const n = wm.createNewWindow("xptour-animated", t.firstElementChild),
                     e = wm._windows[n];
                 wm.setIcon(n, "xptour.png"), wm.setCaption(n, "Windows XP 之旅 - 动画版"), wm.setSize(n, "fullscreen"), e && e.classList.add("xptour-animated-fullscreen");

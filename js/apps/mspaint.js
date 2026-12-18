@@ -109,7 +109,7 @@ export default (function () {
         frame.addEventListener("xp:paintError", checkReady);
         frame.onload = checkReady;
         timer = setTimeout(checkReady, 25000);
-        frame.src = "res/sites/paint/index.html?v=3.3.1";
+        frame.src = `res/sites/paint/index.html?v=${window.CURRENT_APP_VERSION}`;
         holder.appendChild(frame);
       };
       retry.onclick = load;

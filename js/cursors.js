@@ -37,7 +37,7 @@
     // 只在已定位、无滚动裁切的弹层内复用原图兜底，不改变命中测试。
     const popups = "contextmenu.visible, .appmenus .submenu, startmenu .submenu, xp-popup";
     const taskbarArrow = new Image();
-    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.3.1";
+    taskbarArrow.src = `/res/ui/cursors/taskbar.png?v=${window.CURRENT_APP_VERSION}`;
     let arrowHost = null;
     function clearEdgeArrow() {
         if (!arrowHost) return;

@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+    <script src="/js/frame.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>纸牌</title>
-    <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1">
-    <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
-    <link rel="stylesheet" href="solitaire.css?v=3.3.1">
+    <template>
+        <link rel="stylesheet" href="../stillplay/card-table.css">
+        <link rel="stylesheet" href="../stillplay/xp-cards.css">
+        <link rel="stylesheet" href="solitaire.css">
+    </template>
+    <script>xpAssets()</script>
 </head>
 <body class="xp-card-game">
     <nav class="xp-card-menubar" aria-label="纸牌菜单">
@@ -129,7 +133,7 @@
     </dialog>
     <script type="module">
         try {
-            const { mountSolitaire } = await import('./index.js?v=3.3.1');
+            const { mountSolitaire } = await import(`./index.js?v=${window.CURRENT_APP_VERSION}`);
             await mountSolitaire(document.body);
         } catch (error) {
             console.error('载入纸牌失败', error);

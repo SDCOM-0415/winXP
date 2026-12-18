@@ -8,7 +8,7 @@
  * been played. Animate them from state().tricks / state().trick, in order.
  * See docs/hearts-core.md.
  */
-const wasmURL = new URL('./hearts.wasm?v=3.3.1', import.meta.url);
+const wasmURL = new URL('./hearts.wasm' + new URL(import.meta.url).search, import.meta.url);
 const KINDS = ['human', 'random', 'casual', 'standard'];
 const PHASES = ['pass', 'play', 'handOver', 'gameOver'];
 const DIRECTIONS = ['left', 'right', 'across', 'hold'];

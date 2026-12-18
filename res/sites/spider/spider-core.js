@@ -7,7 +7,7 @@
  * or null while the card is face down (pass { reveal: true } to see it).
  * Stillplay · MIT, see ../stillplay/README.md and ../stillplay/LICENSE.
  */
-const wasmURL = new URL('./spider.wasm?v=3.3.1', import.meta.url);
+const wasmURL = new URL('./spider.wasm' + new URL(import.meta.url).search, import.meta.url);
 const SUITS = [1, 2, 4];
 const MAX_ACTIONS = 100000;
 let compiled;

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 	<head>
+    <script src="/js/frame.js"></script>
 		<meta charset="utf-8">
 		<title>画图</title>
 
@@ -15,11 +16,14 @@
 				}
 			}, true);
 		</script>
-		<link href="styles/editor.css?v=3.3.1" rel="stylesheet">
-		<link href="styles/themes/classic.css?v=3.3.1" rel="stylesheet" id="theme-link">
-		<script defer src="../../../js/xpdialog.js?v=3.3.1"></script>
-		<script defer src="editor.js?v=3.3.1"></script>
-		<script defer src="src/app.js?v=3.3.1"></script>
+		<template>
+		    <link href="styles/editor.css" rel="stylesheet">
+		    <link href="styles/themes/classic.css" rel="stylesheet" id="theme-link">
+		    <script defer src="../../../js/xpdialog.js"></script>
+		    <script defer src="editor.js"></script>
+		    <script defer src="src/app.js"></script>
+		</template>
+		<script>xpAssets()</script>
 	<style>
 html,body{cursor:url('/res/ui/cursors/default.png') 0 0,url('/res/ui/cursors/default.cur'),default}
 *,*::before,*::after{cursor:inherit}

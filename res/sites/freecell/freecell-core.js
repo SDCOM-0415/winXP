@@ -1,6 +1,6 @@
 /** Browser and Node adapter for our FreeCell WASM core (the same module in both). */
 const kinds = ['column', 'freecell', 'foundation'];
-const wasmURL = new URL('./freecell.wasm?v=3.3.1', import.meta.url);
+const wasmURL = new URL('./freecell.wasm' + new URL(import.meta.url).search, import.meta.url);
 let compiled;
 
 async function wasmModule() {

@@ -1,4 +1,4 @@
-import { setupDisplaySelectors } from "../deskSelect.js?v=3.3.1";
+import { setupDisplaySelectors } from "../deskSelect.js";
 
 export default (function() {
     const t = [0, 86.5, 115, 143, 143, 164, 172, 172, -143, -143, -115, -115, -57, -57, -28, -28, 0, 0, 0, 28, 28, 57, 57, 270],
@@ -59,7 +59,7 @@ export default (function() {
             localStorage.removeItem(`${shell._currentUser}.wmpVersion`);
             const skin = document.createElement("link");
             skin.rel = "stylesheet";
-            skin.href = "css/wmp8.css?v=3.3.1";
+            skin.href = `css/wmp8.css?v=${window.CURRENT_APP_VERSION}`;
             r.addEventListener("wm:windowClosed", () => skin.remove(), { once: true });
             const loaded = await new Promise(resolve => {
                 skin.onload = () => resolve(true);

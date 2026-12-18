@@ -10,10 +10,10 @@ window.dialogHandler = {
         const icon = options.icon || "info";
         const image = content.querySelector(".dialogicon");
         image.onerror = function() {
-            if (!this.src.includes("/info.png")) this.src = "res/icons/info.png?v=3.3.1";
-            else { this.onerror = null; this.src = "res/icons/defaultapp.png?v=3.3.1"; }
+            if (!this.src.includes("/info.png")) this.src = `res/icons/info.png?v=${window.CURRENT_APP_VERSION}`;
+            else { this.onerror = null; this.src = `res/icons/defaultapp.png?v=${window.CURRENT_APP_VERSION}`; }
         };
-        image.src = `res/icons/${icon}.png?v=3.3.1`;
+        image.src = `res/icons/${icon}.png?v=${window.CURRENT_APP_VERSION}`;
         content.querySelector(".dialogtext").innerHTML = options.text;
         const buttons = content.querySelector(".dialogbuttons");
         for (const [label, action, style] of options.buttons || []) {

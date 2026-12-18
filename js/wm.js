@@ -855,12 +855,12 @@
                 s = n.querySelector("appanimator");
             let o = "";
             const isVfs = "string" == typeof e && /^[A-Z]:\//i.test(e);
-            o = isVfs ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e + "?v=3.3.1" : "res/icons/tray/defaultapp.png?v=3.3.1";
+            o = isVfs ? dm.getVfsUrl(e) : e ? "res/icons/tray/" + e + `?v=${window.CURRENT_APP_VERSION}` : `res/icons/tray/defaultapp.png?v=${window.CURRENT_APP_VERSION}`;
             const applyIcon = img => {
                 if (!img) return;
                 img.onerror = isVfs ? null : function() {
                     if (this.src.includes("/tray/")) this.src = this.src.replace("/tray/", "/");
-                    else { this.onerror = null; this.src = "res/icons/tray/defaultapp.png?v=3.3.1"; }
+                    else { this.onerror = null; this.src = `res/icons/tray/defaultapp.png?v=${window.CURRENT_APP_VERSION}`; }
                 };
                 img.src = o;
             };

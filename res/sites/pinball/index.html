@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 
 <head>
+    <script src="/js/frame.js"></script>
     <meta charset="UTF-8">
     <title>三维弹球</title>
     <style>
@@ -39,7 +40,10 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
 
 <body>
     <canvas id="canvas"></canvas>
-    <script src="../../../js/xpdialog.js?v=3.3.1"></script>
+    <template>
+        <script src="../../../js/xpdialog.js"></script>
+    </template>
+    <script>xpAssets()</script>
 
     <script>
         function getBooleanSetting(settingName) {

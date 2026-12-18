@@ -71,7 +71,7 @@
  * sends a card home (autoMove), Escape puts the cards back.
  * Everything honours prefers-reduced-motion. Motion uses transforms only.
  */
-import { cardSvg, cardBackSvg, cardName } from './cards.js?v=3.3.1';
+import { cardSvg, cardBackSvg, cardName } from './cards.js';
 
 const EASE_MOVE = 'cubic-bezier(.2,.8,.25,1)';
 const EASE_SNAP = 'cubic-bezier(.3,1.35,.55,1)';
@@ -81,7 +81,7 @@ function injectStyles() {
   if (document.querySelector('link[data-card-table-styles]')) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = new URL('./card-table.css?v=3.3.1', import.meta.url).href;
+  link.href = new URL('./card-table.css' + new URL(import.meta.url).search, import.meta.url).href;
   link.dataset.cardTableStyles = '';
   document.head.append(link);
 }

@@ -9,7 +9,7 @@ const KINDS = ['tableau', 'waste', 'foundation', 'stock'];
 const SCORING = ['none', 'standard', 'vegas'];
 const ACTIONS = ['move', 'draw', 'recycle', 'flip'];
 const MANUAL_FLIP = 1;
-const wasmURL = new URL('./solitaire.wasm?v=3.3.1', import.meta.url);
+const wasmURL = new URL('./solitaire.wasm' + new URL(import.meta.url).search, import.meta.url);
 let compiled;
 
 async function wasmModule() {

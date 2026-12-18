@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+    <script src="/js/frame.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>空当接龙</title>
-  <link rel="stylesheet" href="../stillplay/card-table.css?v=3.3.1" data-card-table-styles>
-  <link rel="stylesheet" href="../stillplay/xp-cards.css?v=3.3.1">
-  <link rel="stylesheet" href="freecell.css?v=3.3.1">
+  <template>
+      <link rel="stylesheet" href="../stillplay/card-table.css" data-card-table-styles>
+      <link rel="stylesheet" href="../stillplay/xp-cards.css">
+      <link rel="stylesheet" href="freecell.css">
+  </template>
+  <script>xpAssets()</script>
 </head>
 <body class="xp-card-game">
   <nav class="xp-card-menubar" aria-label="菜单">
@@ -76,7 +80,7 @@
   </dialog>
   <script type="module">
     document.getElementById('retry').onclick = () => location.reload();
-    import('./freecell-ui.js?v=3.3.1').then(game => game.start()).catch(error => {
+    import(`./freecell-ui.js?v=${window.CURRENT_APP_VERSION}`).then(game => game.start()).catch(error => {
       console.error(error);
       document.getElementById('failure').showModal();
     });
