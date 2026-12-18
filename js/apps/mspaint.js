@@ -419,7 +419,7 @@ export default (function () {
         const id = dialogHandler.spawnDialog({
           title: "画图",
           text: `保存对 ${name} 的更改吗？`,
-          icon: "question",
+          icon: "warning",
           buttons: [
             ["是(Y)", choose("save")],
             ["否(N)", choose("dontsave")],

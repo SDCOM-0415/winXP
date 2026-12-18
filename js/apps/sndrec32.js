@@ -208,7 +208,7 @@ export default (function() {
                 dialogHandler.spawnDialog({
                     title: "录音机",
                     text: `是否保存对 ${e} 的更改？`,
-                    icon: "question",
+                    icon: "warning",
                     buttons: [
                         ["是", n => {
                             wm.closeWindow(n.target.closest("app").id), t("save")

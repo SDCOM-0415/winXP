@@ -293,7 +293,7 @@ export default (function () {
         dialogHandler.spawnDialog({
           title: "写字板",
           text: `要保存对 ${this._currentFileName || "文档"} 的更改吗？`,
-          icon: "question",
+          icon: "warning",
           buttons: [
             [
               "是(Y)",

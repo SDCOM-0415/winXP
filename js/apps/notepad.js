@@ -185,7 +185,7 @@ export default (function() {
                 dialogHandler.spawnDialog({
                     title: "记事本",
                     text: `是否将更改保存到 ${n}？`,
-                    icon: "question",
+                    icon: "warning",
                     buttons: [
                         ["保存", e => {
                             wm.closeWindow(e.target.closest("app").id), t("save")
