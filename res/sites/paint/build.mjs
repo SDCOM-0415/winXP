@@ -20,7 +20,7 @@ function emit(name, contents) {
 
 const scripts = [
   "src/theme.js",
-  "lib/jquery-3.4.1.min.js",
+  "../../js/jquery-3.7.1.min.js",
   "lib/pep.js",
   "lib/canvas.toBlob.js",
   "lib/gif.js/gif.js",
