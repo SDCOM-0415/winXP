@@ -211,6 +211,7 @@ export default (function() {
             const homepage = () => validHomepage(localStorage.getItem(homeKey)) || defaultHome;
             s.querySelector('[data-action="internet-options"]').onclick = () => openAppOptions(a, {
                 title: "Internet 选项",
+                unavailableTabs: ["安全", "隐私", "内容", "连接", "程序", "高级"],
                 content: `
                     <grouper>
                         <grouperHeading>主页</grouperHeading>

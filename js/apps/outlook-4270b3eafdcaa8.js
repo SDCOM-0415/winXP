@@ -155,6 +155,7 @@ export default (function() {
             showPanes();
             const options = () => openAppOptions(t, {
                 title: "选项",
+                unavailableTabs: ["阅读", "回执", "发送", "撰写", "签名", "拼写检查", "安全", "连接", "维护"],
                 content: `<grouper>
                     <grouperHeading>窗口布局</grouperHeading>
                     <div>选择要在 Outlook Express 中显示的项目。</div>

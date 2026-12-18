@@ -235,6 +235,22 @@ app .app-options tab_ui.nomargin {
     height: auto
 }
 
+app .app-options tabholder ul.tabs li.disabled {
+    color: var(--inactiveBodyText);
+    pointer-events: none
+}
+
+/* 双排属性页让选中项紧贴面板，短标签和“拼写检查”均不会折行。 */
+app .app-options tabholder ul.tabs.two-rows {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    text-align: center
+}
+
+app .app-options tabholder ul.tabs.two-rows li:nth-child(n+6) {
+    order: -1
+}
+
 app .app-options tab_ui tabcontent {
     height: auto
 }

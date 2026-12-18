@@ -1,13 +1,13 @@
 // IE 与 Outlook Express 的本地选项窗口。只接收应用内固定的标记，用户值通过表单属性读写。
-export function openAppOptions(ownerId, { title, content, init, save }) {
+export function openAppOptions(ownerId, { title, content, init, save, unavailableTabs = [] }) {
     const existing = wm.getOwnedMessage(ownerId);
     if (existing) return wm.focusWindow(existing.id);
     const holder = document.createElement("appcontentholder");
     holder.className = "app-options";
     holder.innerHTML = `
         <tab_ui class="nomargin">
-            <tabholder><ul class="tabs"><li id="general" class="selected">常规</li></ul></tabholder>
-            <tabcontent id="tab_general" class="selected">${content}</tabcontent>
+            <tabholder><ul class="tabs" role="tablist"><li id="general" class="selected" role="tab" aria-selected="true">常规</li></ul></tabholder>
+            <tabcontent id="tab_general" class="selected" role="tabpanel" aria-label="常规">${content}</tabcontent>
         </tab_ui>
         <div style="text-align:right">
             <winbutton class="default" data-action="ok"><btnopt>确定</btnopt></winbutton>
@@ -17,6 +17,18 @@ export function openAppOptions(ownerId, { title, content, init, save }) {
     const id = wm.createNewWindow("app-options-window", holder, {
         parent: ownerId, noTaskbarButton: true, messageDialog: true
     });
+    // 只为已实现的常规页注册切换事件；保留其他页签，但不创建空白面板。
+    const tabs = holder.querySelector("ul.tabs");
+    if (unavailableTabs.length >= 8) tabs.classList.add("two-rows");
+    for (const label of unavailableTabs) {
+        const tab = document.createElement("li");
+        tab.textContent = label;
+        tab.className = "disabled";
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-selected", "false");
+        tab.setAttribute("aria-disabled", "true");
+        tabs.append(tab);
+    }
     const win = wm._windows[id];
     wm.setDialog(id);
     wm.setCaption(id, title);
