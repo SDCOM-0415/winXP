@@ -1,4 +1,9 @@
 export default (function() {
+    // 缩放、平移和松开鼠标共用一条规则，切换指针方案时也无需重新打开图片。
+    function syncCursor(state) {
+        state.imageWrapperElement.style.cursor = state.fitToWindow ? "var(--xp-cursor-default, inherit)"
+            : state.isPanning ? "grabbing" : "var(--xp-cursor-pointer, pointer)";
+    }
     const t = t => {
             const e = wm._windows[t];
             return e ? (e._imgViewerState || (e._imgViewerState = {
@@ -24,7 +29,7 @@ export default (function() {
             let e = t.currentZoom,
                 i = t.currentTranslateX,
                 a = t.currentTranslateY;
-            t.fitToWindow ? (t.imageElement.style.maxWidth = "100%", t.imageElement.style.maxHeight = "100%", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto", e = 1, i = 0, a = 0, t.currentTranslateX = 0, t.currentTranslateY = 0, t.currentZoom = 1) : (t.imageElement.style.maxWidth = "none", t.imageElement.style.maxHeight = "none", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto"), t.imageElement.style.transform = `translate(-50%, -50%) translate(${i}px, ${a}px) scale(${e}) rotate(${t.currentRotation}deg)`, t.imageWrapperElement.style.cursor = t.fitToWindow ? "url('/res/ui/cursors/default.png') 0 0, url('/res/ui/cursors/default.cur'), default" : "url('/res/ui/cursors/link.png') 4 0, url('/res/ui/cursors/link.cur'), pointer"
+            t.fitToWindow ? (t.imageElement.style.maxWidth = "100%", t.imageElement.style.maxHeight = "100%", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto", e = 1, i = 0, a = 0, t.currentTranslateX = 0, t.currentTranslateY = 0, t.currentZoom = 1) : (t.imageElement.style.maxWidth = "none", t.imageElement.style.maxHeight = "none", t.imageElement.style.width = "auto", t.imageElement.style.height = "auto"), t.imageElement.style.transform = `translate(-50%, -50%) translate(${i}px, ${a}px) scale(${e}) rotate(${t.currentRotation}deg)`, syncCursor(t)
         },
         i = async (i, a) => {
             const n = t(i);
@@ -75,7 +80,7 @@ export default (function() {
     return {
         _template: null,
         setup: async function() {
-            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="imgviewer">\n            <imagewrapper style="overflow: hidden; position: relative; cursor: grab;">\n                <span class="imagehelper"></span>\n                <img name="imageholder" referrerpolicy="no-referrer" src="res/icons/empty.png"\n                     draggable="false"\n                     style="transform-origin: center center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform 0.05s linear;">\n            </imagewrapper>\n            <imgviewcontrols>\n                <ul>\n                    <li data-action="previous-image" title="上一张图片"></li>\n                    <li data-action="next-image" title="下一张图片"></li>\n                    <divide></divide>\n                    <li data-action="zoom-actual" title="实际大小"></li>\n                    <li data-action="zoom-fit" title="最适合窗口"></li>\n                    <li data-action="slideshow" title="开始幻灯片放映" class="disabled"></li>\n                    <divide></divide>\n                    <li data-action="zoom-in" title="放大"></li>\n                    <li data-action="zoom-out" title="缩小"></li>\n                    <divide></divide>\n                    <li data-action="rotate-ccw" title="逆时针旋转"></li>\n                    <li data-action="rotate-cw" title="顺时针旋转"></li>\n                    <divide></divide>\n                    <li data-action="delete-image" title="删除"></li>\n                    <li data-action="print-image" title="打印" class="disabled"></li>\n                    <li data-action="save-image" title="另存为" class="disabled"></li>\n                    <li data-action="open-paint" title="用画图打开"></li>\n                    <divide></divide>\n                    <li data-action="help-imgviewer" title="帮助" class="disabled"></li>\n                </ul>\n            </imgviewcontrols>\n        </appcontentholder>\n    '
+            this._template = document.createElement("template"), this._template.innerHTML = '\n        <appcontentholder class="imgviewer">\n            <imagewrapper style="overflow: hidden; position: relative; cursor: var(--xp-cursor-default, inherit);">\n                <span class="imagehelper"></span>\n                <img name="imageholder" referrerpolicy="no-referrer" src="res/icons/empty.png"\n                     draggable="false"\n                     style="transform-origin: center center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform 0.05s linear;">\n            </imagewrapper>\n            <imgviewcontrols>\n                <ul>\n                    <li data-action="previous-image" title="上一张图片"></li>\n                    <li data-action="next-image" title="下一张图片"></li>\n                    <divide></divide>\n                    <li data-action="zoom-actual" title="实际大小"></li>\n                    <li data-action="zoom-fit" title="最适合窗口"></li>\n                    <li data-action="slideshow" title="开始幻灯片放映" class="disabled"></li>\n                    <divide></divide>\n                    <li data-action="zoom-in" title="放大"></li>\n                    <li data-action="zoom-out" title="缩小"></li>\n                    <divide></divide>\n                    <li data-action="rotate-ccw" title="逆时针旋转"></li>\n                    <li data-action="rotate-cw" title="顺时针旋转"></li>\n                    <divide></divide>\n                    <li data-action="delete-image" title="删除"></li>\n                    <li data-action="print-image" title="打印" class="disabled"></li>\n                    <li data-action="save-image" title="另存为" class="disabled"></li>\n                    <li data-action="open-paint" title="用画图打开"></li>\n                    <divide></divide>\n                    <li data-action="help-imgviewer" title="帮助" class="disabled"></li>\n                </ul>\n            </imgviewcontrols>\n        </appcontentholder>\n    '
         },
         start: async function(r = {}) {
             const l = r.filePath || ("string" == typeof r.contents ? r.contents : null);
@@ -169,7 +174,7 @@ export default (function() {
                 i.preventDefault(), m.fitToWindow || ((i, a) => {
                     const n = t(i);
                     if (!n || n.fitToWindow) return;
-                    n.isPanning = !0, n.imageWrapperElement.style.cursor = "grabbing", n.panStartX = a.clientX, n.panStartY = a.clientY, n.panStartTranslateX = n.currentTranslateX, n.panStartTranslateY = n.currentTranslateY;
+                    n.isPanning = !0, syncCursor(n), n.panStartX = a.clientX, n.panStartY = a.clientY, n.panStartTranslateX = n.currentTranslateX, n.panStartTranslateY = n.currentTranslateY;
                     const o = (i => a => {
                             const n = t(i);
                             if (!n || !n.isPanning || n.fitToWindow) return;
@@ -185,15 +190,13 @@ export default (function() {
                         })(i),
                         r = ((e, i) => () => {
                             const a = t(e);
-                            a && (a.isPanning = !1, a.imageWrapperElement.style.cursor = a.fitToWindow ? "default" : "grab", document.removeEventListener("pointermove", i), a._panMoveHandler = null, a._panUpHandler = null)
+                            a && (a.isPanning = !1, syncCursor(a), document.removeEventListener("pointermove", i), document.removeEventListener("pointerup", r), document.removeEventListener("pointercancel", r), a._panMoveHandler = null, a._panUpHandler = null)
                         })(i, o);
-                    n._panMoveHandler = o, n._panUpHandler = r, document.addEventListener("pointermove", n._panMoveHandler), document.addEventListener("pointerup", n._panUpHandler, {
-                        once: !0
-                    })
+                    n._panMoveHandler = o, n._panUpHandler = r, document.addEventListener("pointermove", n._panMoveHandler), document.addEventListener("pointerup", r), document.addEventListener("pointercancel", r)
                 })(c, i)
             }), m.imageWrapperElement.addEventListener("dragstart", t => t.preventDefault()), d.addEventListener("wm:windowClosed", () => {
                 const e = t(c);
-                d._imgViewerState && delete d._imgViewerState, e && e._panMoveHandler && document.removeEventListener("pointermove", e._panMoveHandler), e && e._panUpHandler && document.removeEventListener("pointerup", e._panUpHandler)
+                d._imgViewerState && delete d._imgViewerState, e && e._panMoveHandler && document.removeEventListener("pointermove", e._panMoveHandler), e && e._panUpHandler && (document.removeEventListener("pointerup", e._panUpHandler), document.removeEventListener("pointercancel", e._panUpHandler))
             }, {
                 once: !0
             }), m.imageWrapperElement.addEventListener("wheel", e => {
