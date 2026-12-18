@@ -897,7 +897,7 @@ export class Shell {
     async logoffUser(e) {
         const n = wm._desktop;
         n && n.id === e && n && n.id === e && wm._windowspace && 0 !== wm._windowspace.querySelectorAll("app").length ? dialogHandler.spawnDialog({
-            icon: "question",
+            icon: "warning",
             text: "仍有程序正在运行。确定要退出吗？",
             title: "注销 Windows",
             buttons: [

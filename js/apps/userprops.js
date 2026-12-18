@@ -203,7 +203,7 @@ export default (function () {
                         return void dialogHandler.spawnDialog({
                           title: "名称已被占用",
                           text: "该用户名已被占用。",
-                          icon: "warning",
+                          icon: "error",
                           buttons: [
                             [
                               "确定",
@@ -309,7 +309,7 @@ export default (function () {
                     return void dialogHandler.spawnDialog({
                       title: "无法删除",
                       text: "您无法删除当前登录的账户。请先注销或切换到其他用户。",
-                      icon: "warning",
+                      icon: "error",
                       buttons: [
                         [
                           "确定",
@@ -322,7 +322,7 @@ export default (function () {
                     ? dialogHandler.spawnDialog({
                         title: "无法删除",
                         text: "您无法删除最后一个用户账户。",
-                        icon: "warning",
+                        icon: "error",
                         buttons: [
                           [
                             "确定",
@@ -668,7 +668,7 @@ export default (function () {
       return void dialogHandler.spawnDialog({
         title: "已达到上限",
         text: "您最多只能创建 5 个用户账户。",
-        icon: "warning",
+        icon: "error",
         buttons: [["确定", (e) => wm.closeWindow(e.target.closest("app").id)]],
       });
     const a = document.createElement("div");
@@ -702,7 +702,7 @@ export default (function () {
           return void dialogHandler.spawnDialog({
             title: "名称已被占用",
             text: "该用户名已存在。",
-            icon: "warning",
+            icon: "error",
             buttons: [
               ["确定", (e) => wm.closeWindow(e.target.closest("app").id)],
             ],
@@ -785,7 +785,7 @@ export default (function () {
       : dialogHandler.spawnDialog({
           title: "删除密码",
           text: `确定要删除 ${n.username} 的密码吗？`,
-          icon: "question",
+          icon: "warning",
           buttons: [
             [
               "是",
