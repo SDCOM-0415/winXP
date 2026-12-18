@@ -148,7 +148,7 @@ export default (function () {
         frame.onerror = () => {
           if (frame === this._iframe) this._showLoadError("无法打开写字板。请检查网络连接后重试。");
         };
-        frame.src = "res/sites/wordpad/index.html?v=3.3.0";
+        frame.src = "res/sites/wordpad/index.html?v=3.3.1";
         area.appendChild(frame);
       };
       retry.onclick = load;

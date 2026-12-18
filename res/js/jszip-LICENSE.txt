@@ -83,9 +83,9 @@ pako / zlib
 //   misrepresented as being the original software.
 // 3. This notice may not be removed or altered from any source distribution.
 
-lie 3.3.0
+lie 3.3.1
 ---------
-https://registry.npmjs.org/lie/-/lie-3.3.0.tgz
+https://registry.npmjs.org/lie/-/lie-3.3.1.tgz
 
 #Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
 

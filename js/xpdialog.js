@@ -11,7 +11,7 @@
   var iconPath = function (icon) {
     // 主页面在根目录，iframe 应用在 res/sites/<app>/ 下
     var inIframeApp = /\/res\/sites\//.test(location.pathname);
-    return (inIframeApp ? "../../../" : "") + "res/icons/" + (icon || "info") + ".png?v=3.3.0";
+    return (inIframeApp ? "../../../" : "") + "res/icons/" + (icon || "info") + ".png?v=3.3.1";
   };
 
   function ensureStyle() {

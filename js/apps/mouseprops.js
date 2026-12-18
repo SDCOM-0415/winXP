@@ -1,4 +1,4 @@
-import { setupDisplaySelectors } from "../deskSelect.js?v=3.3.0";
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.3.1";
 
 export default {
   _template: null,
