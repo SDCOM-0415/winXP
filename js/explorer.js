@@ -599,7 +599,13 @@ export class Explorer {
         document.addEventListener("pointerup", event => {
             if (event.pointerId !== down.pointerId) return;
             cancel();
-            if (!ghost || !icon.isConnected || desktop !== wm._desktop) return;
+            if (!icon.isConnected || desktop !== wm._desktop) return;
+            if (!ghost) {
+                // 捕获后 click 的目标总是 fsicon，只有按下时才能区分图像和文件名。
+                if (!onDesktop && down.target.matches("icontitle"))
+                    icon.closest("app.explorer")?.explorerWindowInstance?._requestLabelRename(icon, down);
+                return
+            }
             const hit = this._iconDragHit(event);
             if (recycleTarget(hit)) {
                 if (canRecycle) this._handleDelete(path, icon.closest("app.explorer")?.explorerWindowInstance);
@@ -1170,11 +1176,12 @@ export class Explorer {
                 for (; await dm.open(c);) r = `${s} (${d})${a}`, c = dm.join(t, r), d++;
                 o = `正在创建"${r}"...`, i ?.showLoadingOverlay ?.(o), "new-folder" === e ? await dm.mkdir(c) : await dm.writeFile(c, l), n();
                 const p = !i && t.startsWith(`C:/Documents and Settings/${shell._currentUser}/Desktop`);
-                setTimeout(() => {
-                    const e = p ? wm._desktop.querySelector("scene_iconspace") : i.window.querySelector("items"),
-                        t = Array.from(e.querySelectorAll("fsicon")).find(e => e.dataset.filePath === c);
-                    t && this._initiateRename(t, c, p)
-                }, 250)
+                this._deferRename(250, () => {
+                    if (!p && (i?.pwd !== t || !i.window?.matches(":not(.inactive, .minimized)"))) return;
+                    const items = p ? wm._desktop.querySelector("scene_iconspace") : i.window.querySelector("items");
+                    const icon = Array.from(items.querySelectorAll("fsicon")).find(item => item.dataset.filePath === c);
+                    if (icon) this._initiateRename(icon, c, p)
+                })
             }
         } catch (e) {
             n(), dialogHandler.spawnDialog({
@@ -1186,6 +1193,22 @@ export class Explorer {
             document.body.style.cursor = ""
         }
         var o
+    }
+    // 等待新建项目渲染或排除双击时，后续操作优先，不能事后抢回编辑焦点。
+    _deferRename(delay, run) {
+        const controller = new AbortController(), options = { capture: true, signal: controller.signal };
+        const timer = setTimeout(() => {
+            controller.abort();
+            run()
+        }, delay);
+        const cancel = () => {
+            clearTimeout(timer);
+            controller.abort()
+        };
+        for (const name of ["pointerdown", "keydown", "dblclick", "contextmenu"])
+            document.addEventListener(name, cancel, options);
+        window.addEventListener("blur", cancel, { signal: controller.signal });
+        window.addEventListener("shellUserSwitched", cancel, options)
     }
     async _initiateRename(e, t, i = !1) {
         const n = e.querySelector("icontitle"),
@@ -1205,10 +1228,10 @@ export class Explorer {
             l.selectNodeContents(n)
         }
         a.removeAllRanges(), a.addRange(l);
-        const d = async () => {
+        const d = async event => {
                 n.removeEventListener("blur", d), n.removeEventListener("keydown", c), document.removeEventListener("pointerdown", p, !0), n.contentEditable = !1, n.style.pointerEvents = "";
                 const e = n.textContent.trim();
-                if (e && e !== s) try {
+                if (event?.key !== "Escape" && e && e !== s) try {
                     await dm.rename(t, e)
                 } catch (e) {
                     n.textContent = o, dialogHandler.spawnDialog({
@@ -1222,7 +1245,11 @@ export class Explorer {
                 } else n.textContent = o
             },
             c = e => {
-                "Enter" === e.key ? (e.preventDefault(), d()) : "Escape" === e.key && (e.preventDefault(), n.removeEventListener("blur", d), n.removeEventListener("keydown", c), document.removeEventListener("pointerdown", p, !0), n.contentEditable = !1, n.style.pointerEvents = "", n.textContent = o)
+                if (e.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+                e.preventDefault();
+                d(e);
+                const icon = n.closest("fsicon.selected");
+                if (icon?.closest("app.explorer:not(.inactive, .minimized)")) icon.focus({preventScroll: true})
             },
             p = e => {
                 e.target !== n && d()
@@ -2218,10 +2245,53 @@ class ExplorerWindow {
             })
         }, this.window.querySelector("fscontents").addEventListener("contextmenu", e => {
             e.preventDefault(), e.stopPropagation(), this.explorer._showFolderBackgroundContextMenu(e, this.pwd, this)
-        }), this.window.querySelector("fscontents > items").addEventListener("click", e => {
-            const t = e.target.closest("fsicon");
-            this.window.querySelectorAll("fsicon.selected").forEach(e => e.classList.remove("selected")), t ? (t.classList.add("selected"), this.updateSidebarTasks(!0, t.dataset.filePath)) : this.updateSidebarTasks(!1)
-        }), this.updateSidebarTasks(!1)
+        });
+        const items = this.window.querySelector("fscontents > items");
+        items.addEventListener("click", event => {
+            if (event.target.isContentEditable) return;
+            const icon = event.target.closest("fsicon");
+            this._lastItemClick = event.timeStamp;
+            items.querySelectorAll("fsicon.selected").forEach(item => item.classList.remove("selected"));
+            if (icon) {
+                icon.classList.add("selected");
+                if (icon.dataset.isSystem !== "true") icon.tabIndex = -1;
+                icon.focus({preventScroll: true})
+            }
+            this.updateSidebarTasks(!!icon, icon?.dataset.filePath)
+        });
+        items.addEventListener("dblclick", event => {
+            if (event.target.isContentEditable) event.stopPropagation()
+        }, true);
+        items.addEventListener("keydown", async event => {
+            const icon = event.target;
+            if ((event.key !== "Delete" && event.key !== "F2") || event.defaultPrevented || event.repeat ||
+                event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+                !this._canEditSelection(icon)) return;
+            event.preventDefault();
+            if (event.key === "F2") return this.explorer._initiateRename(icon, icon.dataset.filePath);
+            await this.explorer._handleDelete(icon.dataset.filePath, this);
+            // 取消后可以再次 Delete，但不抢其他窗口的焦点。
+            if (icon.isConnected && icon.classList.contains("selected") && document.activeElement === document.body &&
+                this.window?.matches(":not(.inactive, .minimized)")) icon.focus({preventScroll: true})
+        });
+        this.updateSidebarTasks(false)
+    }
+    _canEditSelection(icon) {
+        if (!this.pwd || this._isReloading || !this.window?.matches(":not(.inactive, .minimized)") ||
+            icon !== document.activeElement || !icon.matches("items > fsicon.selected") ||
+            icon.dataset.isSystem === "true" || wm.getOwnedMessage(this.hWnd) ||
+            document.querySelector("contextmenu.visible, startmenu:not(.hidden), scene_overlay:not(.inactive), .xp-dialog-mask")) return false;
+        const path = icon.dataset.filePath, bin = DiskManager.RECYCLE_BIN_PATH;
+        // C、D 是可写磁盘；光盘、虚拟入口和已回收的项目不能用此快捷键操作。
+        return /^[CD]:\/.+/.test(path) && path !== bin && !path.startsWith(bin + "/") && dm.dirname(path) === this.pwd
+    }
+    _requestLabelRename(icon, down) {
+        const delay = 500;
+        if (down.ctrlKey || down.metaKey || down.shiftKey || down.altKey ||
+            down.timeStamp - (this._lastItemClick ?? down.timeStamp) < delay || !this._canEditSelection(icon)) return;
+        this.explorer._deferRename(delay, () => {
+            if (this._canEditSelection(icon)) this.explorer._initiateRename(icon, icon.dataset.filePath)
+        })
     }
     _isRecycleBin() {
         return this.pwd === DiskManager.RECYCLE_BIN_PATH
