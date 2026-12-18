@@ -13,3 +13,9 @@ Web 版 Windows XP 桌面复刻，部署于 https://winxp.sdcom.top
 ```bash
 python3 -m http.server 8932
 ```
+
+## 纸牌游戏
+
+纸牌、空当接龙、蜘蛛纸牌、红心大战移植自 [Stillplay](https://github.com/btahir/stillplay)（MIT）。本项目保留中文 XP 窗口和各自的游戏菜单，静态分发规则的 C 源码与 WASM，不需要额外构建。详见 [上游版本与许可](res/sites/stillplay/README.md)。
+
+规则和落点回归：`node --test tools/test-card-games.mjs`。
