@@ -2488,6 +2488,7 @@ class ExplorerWindow {
     explorer;
     _isReloading = !1;
     _reloadQueued = !1;
+    _navigationId = 0;
     constructor(e, t, i, n) {
         this.itemTemplate = t, this.explorer = i, this.hWnd = wm.createNewWindow("explorer", e), wm._windows[this.hWnd].explorerWindowInstance = this, this._setupEventListeners();
         this.explorer.prepareWindowIcons(this.window);
@@ -2841,21 +2842,30 @@ class ExplorerWindow {
     async navigateRoot({
         modifyHistory: e = !0
     } = {}) {
+        const navigation = ++this._navigationId;
         document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", this.window.querySelector("[name=go-up]").classList.add("disabled"), e && void 0 !== this.pwd && "" !== this.pwd && this.historyPush(this.pwd), this.pwd = "", this.window.querySelector("#sidebar-parentfolder").style.display = "none";
         this._updateRecycleSidebar();
         const t = this.window.querySelector("#explorer-addressbar-combo img"),
             i = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
-        t && setFileIcon(t, "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("正在加载驱动器..."), await window.dm.ready(), shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
+        t && setFileIcon(t, "res/icons/tray/mycomputer.png"), i && (i.textContent = "我的电脑"), wm.setIcon(this.hWnd, "mycomputer.png"), wm.setCaption(this.hWnd, "我的电脑"), this.showLoadingOverlay("正在加载驱动器...");
+        await dm.ready();
+        if (navigation !== this._navigationId || !this.window) return;
+        shell && "function" == typeof shell.playSystemSound && shell.playSystemSound("start"), await this.reloadDrives()
     }
     async navigate(e, {
         modifyHistory: t = !0
     } = {}) {
-        if (document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress", await dm.ready(), this.showLoadingOverlay("正在加载..."), this.window.querySelector("[name=go-up]").classList.remove("disabled"), "" === e || null == e || "my computer" === e.toLowerCase()) return this.hideLoadingOverlay(), this.navigateRoot({
-            modifyHistory: t
-        });
+        if (!e || "my computer" === e.toLowerCase()) return this.navigateRoot({ modifyHistory: t });
+        const navigation = ++this._navigationId;
+        document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
+        await dm.ready();
+        if (navigation !== this._navigationId || !this.window) return;
+        this.showLoadingOverlay("正在加载...");
+        this.window.querySelector("[name=go-up]").classList.remove("disabled");
         const {
             fullPath: i
         } = dm._normalizeAndSplitPath(e), n = await dm.open(i);
+        if (navigation !== this._navigationId || !this.window) return;
         if (!n) {
             dialogHandler.spawnDialog({
                 title: "错误",
@@ -2877,9 +2887,10 @@ class ExplorerWindow {
             const e = n.name.includes(".") ? n.name.substring(n.name.lastIndexOf(".") + 1).toLowerCase() : "";
             return void this.explorer._handleItemDoubleClick(i, n.type, e, null, this, n)
         }
-        t && void 0 !== this.pwd && this.pwd !== i && this.historyPush(this.pwd), this.pwd = i, this.pwd;
-        const o = await ExplorerWindow.determineIconName(n),
-            s = this.window.querySelector("#explorer-addressbar-combo img"),
+        t && void 0 !== this.pwd && this.pwd !== i && this.historyPush(this.pwd), this.pwd = i;
+        const o = await ExplorerWindow.determineIconName(n);
+        if (navigation !== this._navigationId || !this.window) return;
+        const s = this.window.querySelector("#explorer-addressbar-combo img"),
             a = this.window.querySelector("#explorer-addressbar-combo #explorer-addressbar-text");
         s && setFileIcon(s, o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.48`), a && (a.textContent = this._displayPath()), this._updateRecycleSidebar();
         const l = this.window.querySelector("#sidebar-parentfolder"),
@@ -2942,7 +2953,8 @@ class ExplorerWindow {
         return group
     }
     async reloadDrives() {
-        const items = this.window.querySelector("items");
+        const navigation = this._navigationId;
+        const items = this.window?.querySelector("items");
         if (!items) return;
         // react-legacy 的入口是虚拟项目。共享音乐、图片和视频在当前 VFS 的 All Users 下。
         const profiles = DiskManager.USER_PROFILES_BASE_PATH;
@@ -2957,7 +2969,7 @@ class ExplorerWindow {
                 label: "回收站", type: "系统文件夹", icon: "recycler-empty.png", path: bin.id, hidden: true
             })
         }
-        if (this.pwd !== "" || !this.window) return;
+        if (navigation !== this._navigationId || this.pwd !== "" || !this.window) return;
         const drives = Object.keys(dm.storages).sort().map(ExplorerWindow.driveItem);
         items.replaceChildren(
             this._computerGroup("在这台计算机上存储的文件", documents),
@@ -2969,33 +2981,39 @@ class ExplorerWindow {
         document.body.style.cursor = ""
     }
     async reload() {
+        if (!this.window) return;
         if (this._isReloading) return void(this._reloadQueued = !0);
         this._isReloading = !0, document.body.style.cursor = "url('res/ui/cursors/background.png') 0 0, url('res/ui/cursors/background.cur'), progress";
-        const e = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
-            t = "true" === localStorage.getItem(e);
-        this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", t);
-        const i = shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle",
-            n = localStorage.getItem(i);
-        if (this.pwd && "" !== this.pwd) {
-            const e = await dm.open(this.pwd);
-            if (e)
-                if (this._isRecycleBin()) wm.setCaption(this.hWnd, "回收站");
-                else if ("true" === n) wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\"));
-                else {
-                    const t = this.pwd.substring(0, 1);
-                    wm.setCaption(this.hWnd, e.name || ExplorerWindow.driveItem(t).label)
-                }
-        } else "" === this.pwd && wm.setCaption(this.hWnd, "我的电脑");
-        this._updateRecycleSidebar();
+        // 切回“我的电脑”时，旧目录的异步列表和图标不能再写进已替换的分组。
+        const navigation = this._navigationId, path = this.pwd;
+        const stale = () => navigation !== this._navigationId || path !== this.pwd || !this.window;
         try {
+            const e = shell._currentUser ? `user_${shell._currentUser}.noExplorerSidebar` : "noExplorerSidebar",
+                t = "true" === localStorage.getItem(e);
+            this.window.querySelector("appcontentholder") && this.window.querySelector("appcontentholder").classList.toggle("nosidebar", t);
+            const i = shell._currentUser ? `user_${shell._currentUser}.fullPathInTitle` : "fullPathInTitle",
+                n = localStorage.getItem(i);
+            if (this.pwd && "" !== this.pwd) {
+                const e = await dm.open(path);
+                if (stale()) return;
+                if (e)
+                    if (this._isRecycleBin()) wm.setCaption(this.hWnd, "回收站");
+                    else if ("true" === n) wm.setCaption(this.hWnd, this.pwd.replace(/\//g, "\\"));
+                    else {
+                        const t = this.pwd.substring(0, 1);
+                        wm.setCaption(this.hWnd, e.name || ExplorerWindow.driveItem(t).label)
+                    }
+            } else "" === this.pwd && wm.setCaption(this.hWnd, "我的电脑");
+            this._updateRecycleSidebar();
             if ("" === this.pwd) await this.reloadDrives();
             else {
                 this.showLoadingOverlay(`正在加载"${this.pwd}"...`);
                 const e = this.window.querySelector("items");
-                if (!e) return this.hideLoadingOverlay(), this._isReloading = !1, void(this._reloadQueued && (this._reloadQueued = !1, setTimeout(() => this.reload(), 0)));
-                e.innerHTML = "", this.updateSidebarTasks();
-                const t = await dm.list(this.pwd),
-                    i = shell._currentUser ? `user_${shell._currentUser}.showHiddenContents` : "showHiddenContents",
+                if (!e) return this.hideLoadingOverlay();
+                e.replaceChildren(), this.updateSidebarTasks();
+                const t = await dm.list(path);
+                if (stale()) return;
+                const i = shell._currentUser ? `user_${shell._currentUser}.showHiddenContents` : "showHiddenContents",
                     n = "true" === localStorage.getItem(i),
                     o = shell._currentUser ? `user_${shell._currentUser}.showFileExtensions` : "showFileExtensions",
                     s = "true" === localStorage.getItem(o),
@@ -3006,8 +3024,9 @@ class ExplorerWindow {
                     let i = this.itemTemplate.content.firstElementChild.cloneNode(!0);
                     i.dataset.filePath = t, i.dataset.itemType = e.type;
                     i.fileVersion = this.explorer._fileVersion(e);
-                    const o = await ExplorerWindow.determineIconName(e),
-                        a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.48` : o.src;
+                    const o = await ExplorerWindow.determineIconName(e);
+                    if (stale()) return;
+                    const a = this.window.querySelector("fscontents").classList.contains("listview") ? o.isVfsObjectUrl ? o.src : `res/icons/tray/${o.iconNameForWM}?v=3.2.48` : o.src;
                     setFileIcon(i.querySelector("img"), a), e.metadata && e.metadata.hidden && n && (i.style.opacity = "0.7");
                     let r = e.name;
                     const d = e.name.includes(".") ? e.name.substring(e.name.lastIndexOf(".") + 1).toLowerCase() : "";
@@ -3019,9 +3038,10 @@ class ExplorerWindow {
                         e.preventDefault(), e.stopPropagation(), this.explorer._showItemContextMenu(e, t, i)
                     }), l.appendChild(i)
                 }
-                e.appendChild(l), this.hideLoadingOverlay()
+                e.replaceChildren(l), this.hideLoadingOverlay()
             }
         } catch (e) {
+            if (stale()) return;
             this.hideLoadingOverlay(), dialogHandler.spawnDialog({
                 title: "错误",
                 text: `无法加载文件夹内容：${e.message}`,
