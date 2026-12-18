@@ -125,6 +125,17 @@
             </div>
         </form>
     </dialog>
+    <dialog data-dialog="loss" aria-labelledby="loss-title" aria-describedby="loss-message">
+        <h2 id="loss-title">游戏失败</h2>
+        <form method="dialog">
+            <p id="loss-message">当前局面已无解。您可以撤消上一步，也可以重新发牌。</p>
+            <div class="actions">
+                <button type="button" data-action="loss-undo">撤消上一步</button>
+                <button type="button" data-action="loss-redeal">重新发牌</button>
+                <button type="button" class="primary" data-action="loss-view" autofocus>查看牌局</button>
+            </div>
+        </form>
+    </dialog>
     <dialog data-dialog="error" aria-labelledby="error-title">
         <h2 id="error-title">纸牌</h2>
         <form method="dialog">

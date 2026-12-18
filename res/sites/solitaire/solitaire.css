@@ -115,3 +115,6 @@ dialog button.primary { box-shadow: inset 0 0 1px 2px #91c4f4; }
 dialog button:hover { box-shadow: inset 0 0 1px 2px #ffc46c; }
 dialog button:active { background: #e6e6e0; box-shadow: inset 1px 1px 2px #999; }
 dialog button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+
+/* 在窄窗口中保留三个按钮可见。 */
+dialog[data-dialog="loss"] .actions { flex-wrap: wrap; }

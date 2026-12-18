@@ -85,6 +85,67 @@ export async function mountSolitaire(host) {
   const felt = $('.sol-felt');
   const messageEl = $('.sol-message');
   function announce(text) { messageEl.textContent = text; }
+  const noHintMessage = '当前未找到可推进的走法，可以撤消或重新发牌。';
+  const lossMessage = '游戏失败：当前局面已无解，可以撤消或重新发牌。';
+  let checker, checkerFailed = false, checking = false, queued = null;
+  let revision = 0, provedLoss = -1, shownLoss = -1;
+
+  function showProvedLoss() {
+    if (provedLoss !== revision || shownLoss === revision || opening || $('dialog[open]')) return;
+    shownLoss = revision;
+    stopRunning();
+    table.showHint(null, null);
+    announce(lossMessage);
+    showDialog('loss');
+  }
+
+  function failChecker() {
+    checkerFailed = true;
+    checker?.terminate();
+    checker = null;
+    checking = false;
+    if (queued?.afterMove && !engine.hint()) announce(noHintMessage);
+    queued = null;
+  }
+
+  function sendCheck() {
+    if (checking || !queued) return;
+    try {
+      if (!checker) {
+        const url = new URL('./loss-worker.js', import.meta.url);
+        url.search = new URL(import.meta.url).search;
+        checker = new Worker(url, { type: 'module' });
+        checker.addEventListener('error', event => { event.preventDefault(); failChecker(); });
+        checker.addEventListener('messageerror', failChecker);
+        checker.addEventListener('message', ({ data }) => {
+          checking = false;
+          if (data.revision === revision) {
+            if (data.result === 'lost') {
+              provedLoss = revision;
+              showProvedLoss();
+            } else if (data.result === 'unknown' && data.afterMove && !engine.hint()) announce(noHintMessage);
+          }
+          sendCheck();
+        });
+      }
+      checking = true;
+      checker.postMessage(queued);
+      queued = null;
+    } catch { failChecker(); }
+  }
+
+  function checkPosition(state, { afterMove = true, skip = false } = {}) {
+    ++revision;
+    queued = null;
+    if (skip || state.status === 'won') return;
+    if (checkerFailed) {
+      if (afterMove && !engine.hint()) announce(noHintMessage);
+      return;
+    }
+    queued = { revision, state, afterMove };
+    sendCheck();
+  }
+
   const elapsed = () => finishedSeconds ?? (started ? Math.floor((Date.now() - started) / 1000) : 0);
 
   const pileElement = (id) => host.querySelector(`[data-pile-id="${id}"]`);
@@ -254,6 +315,7 @@ export async function mountSolitaire(host) {
   function after() {
     const state = engine.state();
     const sync = update();
+    checkPosition(state);
     if (state.status === 'won') { celebrate(sync); return; }
     if (state.canAutoFinish) announce('可以自动收牌了，请按 F。');
     if (settings.autoPlay) running = setTimeout(autoPlayStep, 170);
@@ -272,9 +334,9 @@ export async function mountSolitaire(host) {
       running = null;
 
       const done = engine.finishStep();
-      if (!done) return;
+      if (!done) { checkPosition(engine.state()); return; }
       const state = engine.state();
-      if (state.status === 'won') { celebrate(update()); return; }
+      if (state.status === 'won') { checkPosition(state); celebrate(update()); return; }
       if (table.reducedMotion) step();
       else { update(); running = setTimeout(step, done === 'move' ? 95 : 140); }
     };
@@ -322,7 +384,8 @@ export async function mountSolitaire(host) {
     announce(dealMessage(state));
     renderChrome(state);
     opening = table.deal(pileState(state), { from: 's', order: dealOrder(state), stagger: 26 })
-      .finally(() => { opening = null; });
+      .finally(() => { opening = null; showProvedLoss(); });
+    checkPosition(state, { afterMove: false, skip: isVerifiedDeal(seed, state.draw, state.scoring) });
     return opening;
   }
   /** Take back one move. Returns whether there was a move to take back. */
@@ -337,13 +400,14 @@ export async function mountSolitaire(host) {
     }
     announce('已撤消上一步。');
     update();
+    checkPosition(engine.state());
     return true;
   }
   function hint() {
     const suggestion = engine.hint();
     if (!suggestion) {
       table.showHint(null, null);
-      announce('当前未找到可推进的走法，可以撤消或重新发牌。');
+      announce(provedLoss === revision ? lossMessage : noHintMessage);
       return false;
     }
     const state = engine.state();
@@ -381,6 +445,9 @@ export async function mountSolitaire(host) {
       dialog.querySelector('input').value = String(engine.state().seed);
       dialog.querySelector('[data-deal-error]').textContent = '输入相同的编号可重玩同一局。';
     }
+    if (name === 'loss') {
+      dialog.querySelector('[data-action="loss-undo"]').disabled = engine.state().moves === 0;
+    }
     if (name === 'options') {
       const form = dialog.querySelector('form');
       form.elements.draw.value = String(settings.draw);
@@ -398,7 +465,10 @@ export async function mountSolitaire(host) {
     if (name !== 'exit' && name !== 'cancel-dialog') {
       while (opening) await opening;
     }
-    if (name === 'draw') turnStock();
+    if (name === 'loss-undo') undo();
+    else if (name === 'loss-redeal') newGame();
+    else if (name === 'loss-view') announce(lossMessage);
+    else if (name === 'draw') turnStock();
     else if (name === 'new') newGame();
     else if (name === 'same') newGame(engine.state().seed);
     else if (name === 'deal' || name === 'options' || name === 'help' || name === 'about') showDialog(name);
@@ -490,8 +560,13 @@ export async function mountSolitaire(host) {
   host.addEventListener('submit', submit);
   document.addEventListener('keydown', keydown);
   window.addEventListener('blur', () => closeMenus());
+  for (const dialog of host.querySelectorAll('dialog')) dialog.addEventListener('close', showProvedLoss);
+  $('dialog[data-dialog="loss"]').addEventListener('cancel', () => announce(lossMessage));
   renderChrome();
   const initial = engine.state();
   announce(settings.verifiedOnly ? dealMessage(initial) : '拖动纸牌或单击选择，双击归位。');
-  await table.deal(pileState(initial), { from: 's', order: dealOrder(initial), stagger: 26 });
+  opening = table.deal(pileState(initial), { from: 's', order: dealOrder(initial), stagger: 26 })
+    .finally(() => { opening = null; showProvedLoss(); });
+  checkPosition(initial, { afterMove: false, skip: isVerifiedDeal(seed, initial.draw, initial.scoring) });
+  await opening;
 }
