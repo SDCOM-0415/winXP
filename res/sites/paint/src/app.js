@@ -6,24 +6,19 @@ window.jspaint_main_canvas_element = null; // Will be the main canvas object
 let currentFilePathFromParent = null; // Stores VFS path when loaded from parent
 
 window.addEventListener('message', function(event) {
-    if (window.jspaint_parent_origin && event.origin !== window.jspaint_parent_origin) {
-        if (!(window.location.protocol === "file:" && event.origin === "null" && window.jspaint_parent_origin === "null")) {
-            console.warn("XP Paint: Blocked message from origin:", event.origin, "vs parent:", window.jspaint_parent_origin);
-            return;
-        }
-    }
+    // 从第一次握手起只接受本站的直接父窗口，回复地址不由消息内容决定。
+    if (window.parent === window || event.source !== window.parent ||
+        event.origin !== window.location.origin || event.origin === "null") return;
 
     const data = event.data;
     if (!data || !data.xpPaintAction) return;
-
-    console.log("XP Paint iframe received from parent:", data);
+    if (data.xpPaintAction === 'init') {
+        window.jspaint_parent_origin = event.origin;
+        return;
+    }
+    if (!window.jspaint_parent_origin) return;
 
     switch(data.xpPaintAction) {
-        case 'init':
-            window.jspaint_parent_origin = data.parentOrigin;
-            console.log("XP Paint initialized by parent from origin:", window.jspaint_parent_origin);
-            break;
-
         case 'loadImageData':
             if (data.dataUrl) {
                 currentFilePathFromParent = data.vfsPath;

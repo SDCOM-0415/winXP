@@ -175,14 +175,8 @@ export default (function () {
       else this._jspaintReady || (this._initialFileToLoad = e);
     },
     handleJSPaintMessage: async function (e) {
-      if (
-        e.origin !== t &&
-        ("file:" !== window.location.protocol ||
-          "null" !== e.origin ||
-          "null" !== window.jspaint_parent_origin)
-      )
-        return;
-      if (!this._iframe || e.source !== this._iframe.contentWindow) return;
+      if (!this._jspaintReady || !this._iframe?.isConnected ||
+          e.origin !== t || !e.source || e.source !== this._iframe.contentWindow) return;
       const i = e.data;
       if (i && i.xpPaintAction)
         switch (i.xpPaintAction) {
