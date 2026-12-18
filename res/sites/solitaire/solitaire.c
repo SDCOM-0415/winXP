@@ -277,6 +277,22 @@ static int lead_card(int kind, int index, int count) {
     return -1;
 }
 
+/* Shared by real moves and hint previews; -1 is an empty tableau column. */
+static int fits_tableau(int card, int below) {
+    return below < 0 ? rank_of(card) == 13 : builds_on(card, below);
+}
+
+static int fits_destination(int card, int to_kind, int to) {
+    if (to_kind == FOUNDATION) {
+        if (!position.foundation_rank[to]) return rank_of(card) == 1;
+        return suit_of(card) == position.foundation_suit[to] &&
+               rank_of(card) == position.foundation_rank[to] + 1;
+    }
+    int length = position.lengths[to];
+    if (length && position.hidden[to] == length) return 0; /* Face-down top card. */
+    return fits_tableau(card, length ? position.tableau[to][length - 1] : -1);
+}
+
 int sol_can_move(int from_kind, int from, int to_kind, int to, int count) {
     if (!valid_location(from_kind, from) || !valid_location(to_kind, to)) return 0;
     if (to_kind != TABLEAU && to_kind != FOUNDATION) return 0;
@@ -291,16 +307,8 @@ int sol_can_move(int from_kind, int from, int to_kind, int to, int count) {
             if (!builds_on(position.tableau[from][i], position.tableau[from][i - 1])) return 0;
         }
     }
-    if (to_kind == FOUNDATION) {
-        if (count != 1) return 0;
-        if (!position.foundation_rank[to]) return rank_of(card) == 1;
-        return suit_of(card) == position.foundation_suit[to] &&
-               rank_of(card) == position.foundation_rank[to] + 1;
-    }
-    int length = position.lengths[to];
-    if (!length) return rank_of(card) == 13;
-    if (position.hidden[to] == length) return 0; /* Face-down top card. */
-    return builds_on(card, position.tableau[to][length - 1]);
+    if (to_kind == FOUNDATION && count != 1) return 0;
+    return fits_destination(card, to_kind, to);
 }
 
 int sol_move(int from_kind, int from, int to_kind, int to, int count) {
@@ -409,6 +417,48 @@ static int suggest_foundation(int kind, int index, int safe_only) {
 
 int sol_hint_part(int index) { return index >= 0 && index < 6 ? suggested[index] : -1; }
 
+/* Read the waste bottom-to-top, then the stock top-to-bottom. The current
+ * draw groups start at the waste/stock boundary; after recycling they start
+ * at zero. Without a play every subsequent pass has that same alignment.
+ * Include the current top and the last short draw, but never buried cards. */
+static int reachable_waste(uint8_t tops[24]) {
+    int waste = position.waste_length, total = waste + position.stock_length;
+    int limit = sol_max_passes();
+    int another_pass = !limit || position.pass < limit;
+    int count = 0;
+    for (int end = 1; end <= total; ++end) {
+        int current = end >= waste && (end - waste) % draw_count == 0;
+        int recycled = another_pass && end % draw_count == 0;
+        if (current || recycled || end == total) {
+            tops[count++] = end <= waste ? position.waste[end - 1] : position.stock[total - end];
+        }
+    }
+    return count;
+}
+
+static int accepts_waste(int below, const uint8_t *tops, int count) {
+    for (int i = 0; i < count; ++i) if (fits_tableau(tops[i], below)) return 1;
+    return 0;
+}
+
+/* A new landing spot is useful if a waste card can use it, or a run can
+ * move there to reveal a face-down card. Neither gain can be undone by
+ * simply moving the same run back. */
+static int useful_target(int below, const uint8_t *tops, int count) {
+    if (accepts_waste(below, tops, count)) return 1;
+    for (int from = 0; from < 7; ++from) {
+        int first = position.hidden[from];
+        if (first && first < position.lengths[from] &&
+            fits_tableau(position.tableau[from][first], below)) return 1;
+    }
+    return 0;
+}
+
+static int can_go_home(int card) {
+    int slot = foundation_for(card);
+    return slot >= 0 && fits_destination(card, FOUNDATION, slot);
+}
+
 /* A legal, sensible next step. It is a heuristic, not a solver: it never
  * claims the deal is still winnable. Returns 0 when nothing is left to try. */
 int sol_hint(void) {
@@ -431,24 +481,50 @@ int sol_hint(void) {
             }
         }
     }
-    /* 3. Anything else that goes home. */
+    /* 3. Send cards home, but don't immediately undo a foundation move
+     * that is needed to support a reachable waste card. */
     if (suggest_foundation(WASTE, 0, 0)) return 1;
-    for (int column = 0; column < 7; ++column) if (suggest_foundation(TABLEAU, column, 0)) return 1;
+    uint8_t tops[24];
+    int count = reachable_waste(tops);
+    for (int column = 0; column < 7; ++column) {
+        int card = lead_card(TABLEAU, column, 1);
+        if (card >= 0 && !accepts_waste(card, tops, count) && suggest_foundation(TABLEAU, column, 0)) return 1;
+    }
     /* 4. Play the waste card onto the tableau (kings only to empty columns). */
     for (int to = 0; to < 7; ++to) {
         if (suggest(ACTION_MOVE, WASTE, 0, TABLEAU, to, 1)) return 1;
     }
-    /* 5. Fill an empty column with a king that is not already at the bottom. */
-    for (int from = 0; from < 7; ++from) {
-        int count = position.lengths[from] - position.hidden[from];
-        if (!count || count == position.lengths[from]) continue;
-        for (int to = 0; to < 7; ++to) {
-            if (!position.lengths[to] && suggest(ACTION_MOVE, TABLEAU, from, TABLEAU, to, count)) return 1;
+    /* 5. The current waste has no play. Only turn the stock if a future
+     * top can be played on this board. Do not change the score or undo log. */
+    for (int i = 0; i < count; ++i) {
+        int playable = can_go_home(tops[i]);
+        for (int to = 0; !playable && to < 7; ++to) playable = fits_destination(tops[i], TABLEAU, to);
+        if (playable) {
+            if (suggest(ACTION_DRAW, STOCK, 0, WASTE, 0, 0)) return 1;
+            return suggest(ACTION_RECYCLE, WASTE, 0, STOCK, 0, 0);
         }
     }
-    /* 6. Turn the stock. */
-    if (suggest(ACTION_DRAW, STOCK, 0, WASTE, 0, 0)) return 1;
-    if (suggest(ACTION_RECYCLE, WASTE, 0, STOCK, 0, 0)) return 1;
+    /* 6. Split a run to expose a card that can go home or support a
+     * useful play. Clearing a column must actually make room for a king. */
+    for (int from = 0; from < 7; ++from) {
+        int hidden = position.hidden[from];
+        for (int start = hidden ? hidden + 1 : 0; start < position.lengths[from]; ++start) {
+            if (!start && rank_of(position.tableau[from][0]) == 13) continue;
+            int below = start ? position.tableau[from][start - 1] : -1;
+            if (!(start && can_go_home(below)) && !useful_target(below, tops, count)) continue;
+            for (int to = 0; to < 7; ++to) {
+                if (suggest(ACTION_MOVE, TABLEAU, from, TABLEAU, to, position.lengths[from] - start)) return 1;
+            }
+        }
+    }
+    /* 7. Borrow a foundation card only to enable a specific follow-up. */
+    for (int from = 0; from < 4; ++from) {
+        int card = lead_card(FOUNDATION, from, 1);
+        if (card < 0 || !useful_target(card, tops, count)) continue;
+        for (int to = 0; to < 7; ++to) {
+            if (suggest(ACTION_MOVE, FOUNDATION, from, TABLEAU, to, 1)) return 1;
+        }
+    }
     return 0;
 }
 
