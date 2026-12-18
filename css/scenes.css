@@ -535,6 +535,16 @@ scene_desktop {
     touch-action: none
 }
 
+/* 斜向移入子菜单时，只高亮仍在展开的分支，不同时点亮路过的相邻行。 */
+startmenu.aiming li:hover:not(.expanded) {
+    background-color: transparent !important;
+    color: inherit !important
+}
+
+startmenu.aiming li.new:hover:not(.expanded) {
+    background-color: #fbe7b5 !important
+}
+
 app,
 contextmenu {
     display: none

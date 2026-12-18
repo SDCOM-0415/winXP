@@ -57,7 +57,7 @@
     }
 
     // 先展开再量取实际尺寸。子菜单贴着父项，空间不足时向左翻开并避开任务栏。
-    function fitStartSubmenu(item) {
+    function fitSubmenu(item) {
         const submenu = item.querySelector(":scope > ul");
         if (!submenu) return;
         submenu.style.translate = "";
@@ -74,30 +74,39 @@
         if (dx || dy) submenu.style.translate = `${dx / zoom}px ${dy / zoom}px`;
     }
 
-    let startMenuTimer;
-    function activateStartItem(item, immediate = false) {
+    // 只在指针斜穿相邻行、朝已展开菜单近边的三角区域移动时保留原分支。
+    // 用屏幕坐标计算，兼容缩放和向左翻开的菜单。
+    function headingToSubmenu(item, from, to) {
+        const submenu = item.querySelector(":scope > ul");
+        if (!submenu) return false;
+        const { left, right, top, bottom } = submenu.getBoundingClientRect();
+        if (from.x >= left && from.x <= right) return false;
+        const edge = from.x < left ? left : right;
+        const progress = (to.x - from.x) / (edge - from.x);
+        return progress > 0 && progress <= 1 &&
+            to.y >= from.y + (top - from.y) * progress - 2 &&
+            to.y <= from.y + (bottom - from.y) * progress + 2;
+    }
+
+    let startMenuTimer, startPointer;
+    function activateStartItem(menu, item, event) {
         clearTimeout(startMenuTimer);
-        const menu = item.closest("startmenu");
-        const list = item.parentElement;
-        const branch = list.classList.contains("submenu") || list.id === "links";
-        const previous = branch ? list.querySelector(":scope > li.expanded") :
-            menu.querySelector("#allapps.expanded, #links > li.expanded");
-        if (previous?.contains(item)) return;
+        const from = startPointer;
+        startPointer = event ? { x: event.clientX, y: event.clientY } : null;
+        const outside = [...menu.querySelectorAll(".expanded")].filter(el => !el.contains(item));
+        const previous = outside.find(el => el.matches("li"));
         const activate = () => {
             if (!menu.isConnected || menu.classList.contains("hidden")) return;
-            previous?.classList.remove("expanded");
-            previous?.querySelectorAll(".expanded").forEach(el => el.classList.remove("expanded"));
-            if (list.id === "allapps") list.classList.add("expanded");
-            if (item.matches(".submenuHolder, .submenuholder")) {
-                item.classList.add("expanded");
-                fitStartSubmenu(item);
-            }
+            if (menu.classList.contains("aiming")) menu.classList.remove("aiming");
+            outside.forEach(el => el.classList.remove("expanded"));
+            if (!item?.matches(".submenuHolder, .submenuholder") || item.classList.contains("expanded")) return;
+            if (item.parentElement.id === "allapps") item.parentElement.classList.add("expanded");
+            item.classList.add("expanded");
+            fitSubmenu(item);
         };
-        // 首次展开和点击不等待。斜向移入子菜单时，短暂划过同级项不要收起已有分支。
-        if (previous && !immediate) {
-            startMenuTimer = setTimeout(() => {
-                if (item.matches(":hover")) activate();
-            }, 220);
+        if (event?.type === "mousemove" && previous && from && headingToSubmenu(previous, from, startPointer)) {
+            menu.classList.add("aiming");
+            startMenuTimer = setTimeout(activate, 130);
         } else activate();
     }
 
@@ -239,9 +248,6 @@
             bindTaskManagerShortcut(document);
             document.addEventListener("keydown", function(t) {
                 t.metaKey && "e" === t.key.toLowerCase() ? (t.preventDefault(), window.explorer && window.explorer.open("")) : t.metaKey && "r" === t.key.toLowerCase() ? (t.preventDefault(), window.apps && apps.load("run").then(t => t.start())) : t.metaKey && (t.preventDefault(), wm.toggleStartMenu())
-            }), document.addEventListener("mouseover", function(t) {
-                const item = t.target.closest("startmenu li");
-                if (item) activateStartItem(item);
             }), document.addEventListener("click", function(event) {
                 const activeDesktop = wm._desktop,
                     startBtn = activeDesktop ? activeDesktop.querySelector("startbtn") : wm._startButton,
@@ -259,7 +265,7 @@
                         }), wm.closeStartMenu()
                     }
                     const group = event.target.closest("li");
-                    if (group?.matches(".submenuHolder, .submenuholder")) activateStartItem(group, true);
+                    if (group?.matches(".submenuHolder, .submenuholder")) activateStartItem(startMenu, group, event);
                 } else startMenu.classList.contains("hidden") || wm.closeStartMenu();
                 const fsIcon = event.target.closest("fsicon"),
                     entryItem = event.target.closest("entry");
@@ -348,6 +354,8 @@
         _desktopHolder: null,
         _desktop: null,
         _fakePointer: null,
+        fitSubmenu,
+        headingToSubmenu,
         setup: function() {
             if (!document.getElementById("wm-dialog-fix-style")) {
                 const t = document.createElement("style");
@@ -826,22 +834,23 @@
             if (!t) return;
             const e = t.querySelector("startbtn"),
                 n = t.querySelector("startmenu");
-            e && n && (n.classList.contains("hidden") ? (e.classList.add("active"), n.classList.remove("hidden"), window.shell && shell.playSystemSound("start")) : this.closeStartMenu())
+            if (!e || !n) return;
+            if (!n.classList.contains("hidden")) return this.closeStartMenu();
+            n.onmousemove = event => activateStartItem(n, event.target.closest("li"), event);
+            n.onmouseleave = () => activateStartItem(n, null);
+            e.classList.add("active");
+            n.classList.remove("hidden");
+            window.shell && shell.playSystemSound("start");
         },
         closeStartMenu: function() {
-            clearTimeout(startMenuTimer);
             const t = this._desktop;
             if (!t) return;
             const e = t.querySelector("startbtn"),
                 n = t.querySelector("startmenu");
-            if (e && e.classList.remove("active"), n) {
+            e?.classList.remove("active");
+            if (n) {
+                activateStartItem(n, null);
                 n.classList.add("hidden");
-                const t = n.querySelector("ul#allapps");
-                t && (t.classList.remove("expanded"), t.querySelectorAll(".expanded").forEach(t => {
-                    t.classList.remove("expanded")
-                })), n.classList.contains("classic") && n.querySelectorAll("li.expanded").forEach(t => {
-                    t.classList.remove("expanded")
-                })
             }
         },
         isStartMenuHidden: function() {
