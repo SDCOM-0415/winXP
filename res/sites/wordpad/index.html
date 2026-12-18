@@ -424,22 +424,22 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
         });
 
         window.addEventListener('message', function(event) {
+            // 只与嵌入此文档的同源写字板窗口通信，不使用消息中自报的来源。
+            if (window.parent === window || event.source !== window.parent) return;
+            const localFile = window.location.protocol === 'file:' && event.origin === 'null';
+            if (!localFile && (event.origin === 'null' || event.origin !== window.location.origin)) return;
             const data = event.data;
             if (!data || !data.xpWordpadAction) return;
 
             if (data.xpWordpadAction === 'init') {
-                parentOriginForPostMessage = data.parentOrigin || "*";
-                if (window.parent && parentOriginForPostMessage) {
-                     window.parent.postMessage({ xpWordpadAction: 'iframeAckInit' }, parentOriginForPostMessage);
-                    if (editorIsReady) window.parent.postMessage({ xpWordpadAction: 'editorReady' }, parentOriginForPostMessage);
-                }
+                if (parentOriginForPostMessage !== null) return;
+                parentOriginForPostMessage = localFile ? '*' : event.origin;
+                window.parent.postMessage({ xpWordpadAction: 'iframeAckInit' }, parentOriginForPostMessage);
+                if (editorIsReady) window.parent.postMessage({ xpWordpadAction: 'editorReady' }, parentOriginForPostMessage);
                 return;
             }
 
             if (!parentOriginForPostMessage) return;
-            if (event.origin !== parentOriginForPostMessage && !(parentOriginForPostMessage === "*" || (window.location.protocol === "file:" && event.origin === "null" && parentOriginForPostMessage === "null"))) {
-                return;
-            }
 
             const editor = tinymce.activeEditor;
             if (!editor && data.xpWordpadAction !== 'editorReady') {
