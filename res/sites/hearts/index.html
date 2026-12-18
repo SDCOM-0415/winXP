@@ -64,7 +64,7 @@
   <div class="seat" id="seat-right"><span class="name"></span><div class="backs vertical"></div></div>
   <div id="scoreboard"></div>
   <div id="trick"></div>
-  <div id="status"></div>
+  <div id="status" role="status"></div>
   <div class="seat" id="seat-bottom">
     <span class="name"></span>
     <div id="passbar"><button id="pass-btn" disabled>传牌</button></div>
@@ -83,7 +83,7 @@
   var PASS_NAMES = ["左家", "右家", "对家", null]; // 第 1/2/3/4 局传牌方向
   var PASS_OFFSET = [1, 3, 2, 0];
 
-  var totals = [0, 0, 0, 0], roundNo = 0, roundScores, turnTimer;
+  var totals = [0, 0, 0, 0], roundNo = 0, roundScores, trickNo, turnTimer;
   var hands, taken, trick, leader, turn, heartsBroken, firstTrick, phase, selectedPass, busy;
 
   function $(id) { return document.getElementById(id); }
@@ -168,6 +168,7 @@
   }
   function newRound() {
     roundNo++;
+    trickNo = 1;
     roundScores = [0, 0, 0, 0];
     hands = L.deal();
     taken = [[], [], [], []];
@@ -232,19 +233,21 @@
     hands[player] = hands[player].filter(function (c) { return c !== card; });
     if (card.suit === "H") heartsBroken = true;
     trick.push({ player: player, card: card });
-    render();
     if (trick.length === 4) {
       busy = true;
-      turnTimer = setTimeout(finishTrick, 900);
+      var winner = L.trickWinner(trick), points = L.trickPoints(trick);
+      setStatus("第 " + trickNo + " 墩：" + NAMES[winner] + " 获胜" +
+        (points ? "，吃 " + points + " 分" : "") + (heartsBroken ? "（红心已破）" : ""));
+      render();
+      turnTimer = setTimeout(function () { finishTrick(winner, points); }, 900);
     } else {
+      if (trick.length === 1) setStatus("第 " + trickNo + " 墩：" + NAMES[player] + " 领出");
       turn = (player + 1) % 4;
       render();
       maybeAiTurn();
     }
   }
-  function finishTrick() {
-    var winner = L.trickWinner(trick);
-    var points = L.trickPoints(trick);
+  function finishTrick(winner, points) {
     trick.forEach(function (play) { taken[winner].push(play.card); });
     roundScores[winner] += points;
     trick = [];
@@ -252,9 +255,8 @@
     busy = false;
     leader = winner; turn = winner;
     if (hands[0].length === 0) { endRound(); return; }
+    ++trickNo;
     renderScore();
-    setStatus(NAMES[winner] + " 赢下这一墩" + (points ? "，吃 " + points + " 分" : "") +
-      (heartsBroken ? "（红心已破）" : ""));
     render();
     maybeAiTurn();
   }
