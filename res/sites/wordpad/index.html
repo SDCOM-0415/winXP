@@ -378,7 +378,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
             theme: 'silver', 
             menubar: false,
             toolbar: [
-                'newdocument xpopen save | print preview | searchreplace | cut copy paste undo | insertdatetime',
+                'xpnew xpopen save | print preview | searchreplace | cut copy paste undo | insertdatetime',
                 'fontfamily fontsize | bold italic underline | forecolor | alignleft aligncenter alignright | bullist'
             ],
             toolbar_mode: 'floating',
@@ -410,6 +410,16 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     skinLoaded = true;
                     reportStartup();
                 });
+                // 工具栏与文件菜单共用父窗口的新建流程，保留未保存提示。
+                editor.ui.registry.addButton('xpnew', {
+                  tooltip: '新建',
+                  icon: 'new-document',
+                  onAction: function () {
+                    if (parentOriginForPostMessage) {
+                        window.parent.postMessage({ xpWordpadAction: 'requestNewFromIframe' }, parentOriginForPostMessage);
+                    }
+                  }
+                });
                 editor.ui.registry.addButton('xpopen', {
                   tooltip: '打开',
                   icon: 'browse',
@@ -418,6 +428,10 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                         window.parent.postMessage({ xpWordpadAction: 'requestOpenFromIframe' }, parentOriginForPostMessage);
                     }
                   }
+                });
+                // 中文输入法或系统插入文本时不一定有 keyup，不能等下一次按键才允许保存。
+                editor.on('input', function() {
+                    if (editorIsReady && !editor.isDirty()) editor.setDirty(true);
                 });
                 editor.on('Dirty', function() {
                     isDirty = true;
