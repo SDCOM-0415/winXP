@@ -92,7 +92,9 @@ appcontentholder.explorer sidebarcontents .sidebargroup li img {
     height: 16px
 }
 
-/* 控制面板也复用资源管理器的内容模板，仅移除文件窗口的整项焦点框。 */
+/* 文件区在窗口打开和框选时主动获取焦点。保留键盘导航和选中高亮，
+   不让浏览器在列表（空目录为一条线）或整项外绘框；控制面板不受影响。 */
+app.explorer fscontents > items:focus,
 app.explorer fscontents fsicon.selected:focus {
     outline: none
 }
