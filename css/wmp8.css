@@ -297,24 +297,35 @@ app.wmp wmpmainframe #nav {
     background: linear-gradient(to right, #6770c7 0, #606bbb 10%, #5c67b1 11%, #6f8cc2 50%);
     box-shadow: inset 2px 0 #818ced, inset 0 2px 2px var(--baseColor), inset -2px 0 #90b5f0, inset -3px 0 #90b5f088;
     z-index: 1;
-    overflow: hidden
+    overflow-x: hidden;
+    overflow-y: auto
 }
 
 app.wmp wmpmainframe #nav .navitem {
     padding: 2px 0 6px 2px;
-    min-height: 33px;
+    min-height: 30px;
     height: 33px;
     position: relative;
     font-weight: 600;
     color: #fff
 }
 
-app.wmp wmpmainframe #nav .navitem .expander,
-app.wmp wmpmainframe #nav .navitem#premium {
+app.wmp wmpmainframe #nav .navitem .expander {
     display: none
 }
 
-app.wmp wmpmainframe #nav .navitem:hover {
+app.wmp wmpmainframe #nav .navitem.disabled {
+    color: #c1c5d0;
+    text-shadow: 1px 1px #505886;
+    font-weight: normal
+}
+
+app.wmp wmpmainframe fnbutton.disabled {
+    filter: grayscale(100%);
+    opacity: .5
+}
+
+app.wmp wmpmainframe #nav .navitem:not(.disabled):hover {
     background: linear-gradient(45deg, #7891e3 0, #7891e3 50%, #8199e800 65%, #8199e800 100%)
 }
 
@@ -330,12 +341,12 @@ app.wmp wmpmainframe #nav .navitem:after {
 }
 
 app.wmp wmpmainframe #nav .navitem.selected,
-app.wmp wmpmainframe #nav .navitem:active {
+app.wmp wmpmainframe #nav .navitem:not(.disabled):active {
     background: linear-gradient(30deg, #052989aa 0, #05298900 55%, #05298900 100%), linear-gradient(170deg, #052989aa 0, #05298900 35%, #05298900 100%), linear-gradient(to right, #052989aa 0, transparent 20%, transparent 100%)
 }
 
 app.wmp wmpmainframe #nav .navitem.selected:after,
-app.wmp wmpmainframe #nav .navitem:hover:after {
+app.wmp wmpmainframe #nav .navitem:not(.disabled):hover:after {
     height: 3px;
     background: linear-gradient(to right, #fba745, #708fc3)
 }
@@ -355,7 +366,11 @@ app.wmp.collapsed appcontentholder:after {
 }
 
 app.wmp.framehidden wmpmainframe #nav #brand {
-    display: block
+    display: block;
+    position: relative;
+    flex-shrink: 0;
+    margin-top: auto;
+    left: -4px
 }
 
 app.wmp wmpmainframe #nav #brand img {
@@ -452,20 +467,20 @@ app.wmp wmpmainframe #topmetal fnbutton {
     position: absolute
 }
 
-app.wmp wmpmainframe #topmetal fnbutton:hover {
+app.wmp wmpmainframe #topmetal fnbutton:not(.disabled):hover {
     background: url("../res/ui/wmp/sprite_topbuttons.png"), linear-gradient(to bottom, #edc746, #f6c348, #feae40, #f79532, #d7812b);
     box-shadow: 0 1px 1px #d1d2d7, 0 -1px 0 #dedede, inset 0 1px 1px #e2ab38, inset 0 -2px 3px #91581f
 }
 
 app.wmp wmpmainframe #topmetal fnbutton.active,
-app.wmp wmpmainframe #topmetal fnbutton:active {
+app.wmp wmpmainframe #topmetal fnbutton:not(.disabled):active {
     background: url("../res/ui/wmp/sprite_topbuttons.png"), linear-gradient(to bottom, #000095, #000389, #002c9c, #0042b4, #0050ec);
     background-position-y: 32px;
     box-shadow: 0 1px 1px #d1d2d7, 0 -1px 0 #dedede, inset 0 1px 1px #03082e, inset 0 -1px 3px #002c88
 }
 
 app.wmp wmpmainframe #topmetal fnbutton.active:hover,
-app.wmp wmpmainframe #topmetal fnbutton:active:hover {
+app.wmp wmpmainframe #topmetal fnbutton:not(.disabled):active:hover {
     background-position-y: 16px
 }
 
@@ -776,11 +791,11 @@ app.wmp wmpmainframe wmpcontent #playbackcontainer #viscontrols fnbutton {
     position: relative
 }
 
-app.wmp wmpmainframe wmpcontent #playbackcontainer #viscontrols fnbutton:hover {
+app.wmp wmpmainframe wmpcontent #playbackcontainer #viscontrols fnbutton:not(.disabled):hover {
     background-position-x: -18px
 }
 
-app.wmp wmpmainframe wmpcontent #playbackcontainer #viscontrols fnbutton:active {
+app.wmp wmpmainframe wmpcontent #playbackcontainer #viscontrols fnbutton:not(.disabled):active {
     background-position-x: -36px
 }
 
