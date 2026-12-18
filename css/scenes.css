@@ -799,11 +799,15 @@ scene_screensaver img {
 
 /* 断电状态与可由键鼠唤醒的待机不同。遮掉整页，包括挂载在桌面外的浮层。 */
 html[data-power-state="SAFE_SHUTDOWN"] {
+    /* body 隐藏后仍让根元素覆盖视口，避免鼠标移到空白画布时回退到默认指针。 */
+    height: 100%;
+    overflow: hidden;
     background: #000;
     cursor: none !important
 }
 
 html[data-power-state="SAFE_SHUTDOWN"] body {
+    cursor: none !important;
     display: none !important
 }
 
