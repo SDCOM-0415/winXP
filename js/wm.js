@@ -26,30 +26,45 @@
             && (event.key === "Delete" || mac && event.key === "Backspace");
     }
 
+    // macOS 的 Option 会改变 key（例如 ®、Dead、∂），用物理键位识别组合，保留 Cmd 编辑快捷键。
+    const winKey = mac ? "Alt" : "Meta";
+    const optionKeys = { KeyR: "r", KeyE: "e", KeyD: "d" };
+    function isEditing(event) {
+        // 从事件所在文档判断，覆盖同源 iframe 中的编辑区和桌面重命名。
+        const target = event.composedPath()[0];
+        return target.isContentEditable || target.matches?.("input, textarea, select");
+    }
+
     // 等单独按下的 Win 键释放再打开开始菜单；组合键不能先展开菜单再执行命令。
     let pendingStart = null;
     function cancelStart() { pendingStart = null; }
     function onWinRelease(event) {
-        if (event.key !== "Meta") return;
+        if (event.key !== winKey) return;
         const desktop = pendingStart;
         cancelStart();
         if (!isActiveDesktop(desktop) || !hasShortcutFocus(event.currentTarget, desktop)) return;
+        if (mac && (event.defaultPrevented || event.isComposing || isEditing(event))) return;
         event.preventDefault();
         wm.toggleStartMenu();
     }
     async function onShellShortcut(event) {
-        const key = event.key.toLowerCase();
-        if (key !== "meta") cancelStart();
-        if (event.defaultPrevented || event.isComposing || event.altKey) return;
-        const taskManager = key === "escape" && event.ctrlKey && event.shiftKey && !event.metaKey;
-        const win = !mac && event.metaKey && !event.ctrlKey && !event.shiftKey;
-        if (!taskManager && !(win && ["meta", "e", "r", "d"].includes(key))) return;
+        const start = event.key === winKey;
+        if (!start) cancelStart();
+        if (event.defaultPrevented || event.isComposing) return;
+        const key = mac && event.altKey ? optionKeys[event.code] : event.key.toLowerCase();
+        const taskManager = key === "escape" && event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey;
+        const win = !event.ctrlKey && !event.shiftKey &&
+            (mac ? event.altKey && !event.metaKey && !isEditing(event) : event.metaKey && !event.altKey);
+        if (!taskManager && !(win && (start || ["e", "r", "d"].includes(key)))) return;
         const desktop = wm._desktop;
         if (!isActiveDesktop(desktop) || !hasShortcutFocus(event.currentTarget, desktop)) return;
-        event.preventDefault();
-        event.stopPropagation();
+        // Option 按下时先不拦截，以免吞掉应用自己的其他组合键。
+        if (!mac || !start) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
         if (event.repeat) return;
-        if (key === "meta") {
+        if (start) {
             pendingStart = desktop;
             return;
         }
