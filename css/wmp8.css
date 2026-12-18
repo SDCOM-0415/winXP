@@ -1232,3 +1232,45 @@ app.wmp audio {
 app.wmp input#filepicker {
     display: none
 }
+
+/* 保留底部状态栏和播放控件，浏览外观/媒体库不会重载播放器。 */
+app.wmp wmpmainframe wmpcontent .wmp-page {
+    inset: 0 0 21px;
+    box-sizing: border-box;
+    z-index: 2;
+    overflow: auto;
+    padding: 12px;
+    background: #f2f6fe;
+    color: #163771;
+    border: 1px solid #425785;
+    font: var(--systemFontSize) var(--systemFont)
+}
+
+app.wmp wmpmainframe wmpcontent .wmp-page h2 {
+    position: static;
+    margin: 0 0 12px;
+    padding: 6px;
+    background: linear-gradient(to right, #365b9c, #7097cf);
+    color: white;
+    font-size: 14px
+}
+
+app.wmp wmpmainframe wmpcontent .wmp-page button {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid #bbcbe2;
+    border-radius: 0;
+    margin-bottom: 3px;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    background: white;
+    color: #163771
+}
+
+app.wmp wmpmainframe wmpcontent .wmp-page button:is(:hover, :focus) {
+    background: #316ac5;
+    color: white
+}

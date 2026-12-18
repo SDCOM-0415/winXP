@@ -1,8 +1,5 @@
 export default (function() {
-    const n = ["wmp8.css", "wmp9.css", "wmp10.css"],
-        i = ["wmplayer.png", "wmplayer.png", "wmp10.png"],
-        e = [80, 83, 0],
-        t = [0, 86.5, 115, 143, 143, 164, 172, 172, -143, -143, -115, -115, -57, -57, -28, -28, 0, 0, 0, 28, 28, 57, 57, 270],
+    const t = [0, 86.5, 115, 143, 143, 164, 172, 172, -143, -143, -115, -115, -57, -57, -28, -28, 0, 0, 0, 28, 28, 57, 57, 270],
         o = [0, 1, 1, 1, .5, 1.8, 1, .3, 1, .48, 1, .51, 1, .51, 1, .51, .51, .3, .045, 1, .46, 1, .48, 1.5],
         a = {
             name: "Sample Playlist",
@@ -25,10 +22,9 @@ export default (function() {
                 d = wm.createNewWindow("wmp", l),
                 r = wm._windows[d];
             r.style.visibility = "hidden";
-            const c = ((p = r)._wmpState || (p._wmpState = {
-                hWnd: p.id,
+            const c = r._wmpState = {
+                hWnd: d,
                 currentColorSet: 0,
-                currentUI: 0,
                 navPaneVisible: !0,
                 miniPlayerEnabled: !1,
                 UIFrameHidden: !1,
@@ -47,17 +43,32 @@ export default (function() {
                 audioContext: null,
                 audioAnalyzer: null,
                 audioSource: null,
-                currentObjectUrls: new Set,
-                wmpUiCssLink: null
-            }, null != localStorage.getItem(`${shell._currentUser}.wmpVersion`) && (p._wmpState.currentUI = parseInt(localStorage.getItem(`${shell._currentUser}.wmpVersion`)))), p._wmpState);
-            var p;
-            c.hWnd = d, this.hWnd = d, r._wmpAppInstance = this;
-            const u = new Promise(i => {
-                c.wmpUiCssLink = document.getElementById(`wmpCSS_instance_${c.hWnd}`), c.wmpUiCssLink || (c.wmpUiCssLink = document.createElement("link"), c.wmpUiCssLink.id = `wmpCSS_instance_${c.hWnd}`, c.wmpUiCssLink.rel = "stylesheet", c.wmpUiCssLink.type = "text/css", document.head.appendChild(c.wmpUiCssLink)), c.wmpUiCssLink.onload = () => i(), c.wmpUiCssLink.onerror = () => {
-                    i()
-                }, c.wmpUiCssLink.href = `css/${n[c.currentUI]}?v=3.2.48`
+                currentObjectUrls: new Set
+            };
+            this.hWnd = d;
+            r._wmpAppInstance = this;
+            // 旧版按序切换到未随站点发布的 WMP 9/10。这里仅使用随附的 WMP 8 布局。
+            localStorage.removeItem(`${shell._currentUser}.wmpVersion`);
+            const skin = document.createElement("link");
+            skin.rel = "stylesheet";
+            skin.href = "css/wmp8.css?v=3.2.48";
+            r.addEventListener("wm:windowClosed", () => skin.remove(), { once: true });
+            const loaded = await new Promise(resolve => {
+                skin.onload = () => resolve(true);
+                skin.onerror = () => resolve(false);
+                document.head.append(skin)
             });
-            await u, r.querySelector("wmpmainframe");
+            if (!r.isConnected) return;
+            if (!loaded) {
+                wm.closeWindow(d);
+                dialogHandler.spawnDialog({
+                    title: "Windows Media Player",
+                    icon: "error",
+                    text: "无法加载播放器外观。请检查网络连接后重新打开播放器。",
+                    buttons: [["确定", e => wm.closeWindow(e.target.closest("app").id)]]
+                });
+                return
+            }
             const m = r.querySelector("wmpcolorifier"),
                 v = r.querySelector("wmpcontent"),
                 f = r.querySelector("#navtoggle"),
@@ -96,9 +107,48 @@ export default (function() {
                 K = r.querySelector("#volbar"),
                 J = r.querySelector("#volfill"),
                 Q = r.querySelector("#volpointer"),
-                X = r.querySelector("appcontrols .closebtn"),
-                Y = (r.querySelector("#playlistselector"), r.querySelector("#nav #skins"));
-            r.style = "", wm.setIcon(c.hWnd, i[c.currentUI]), wm.setCaption(c.hWnd, "Windows Media Player"), wm.setSize(c.hWnd, 640, 532), wm.focusWindow(c.hWnd), un(!1);
+                X = r.querySelector("appcontrols .closebtn");
+            const pages = r.querySelectorAll("#nav #nowplaying, #nav #skins, #nav #library");
+            const panel = document.createElement("section");
+            panel.className = "wmp-page";
+            panel.hidden = true;
+            v.append(panel);
+            for (const page of pages) {
+                page.tabIndex = 0;
+                page.setAttribute("role", "button");
+                page.setAttribute("aria-pressed", String(page.classList.contains("selected")));
+                page.onclick = () => showPage(page.id);
+                page.onkeydown = event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        page.click()
+                    }
+                }
+            }
+            r.addEventListener("keydown", event => {
+                if (event.key !== "Escape" || panel.hidden || event.defaultPrevented) return;
+                showPage("nowplaying");
+                r.querySelector("#nav #nowplaying").focus()
+            });
+            r.style.visibility = "", wm.setIcon(c.hWnd, "wmplayer.png"), wm.setCaption(c.hWnd, "Windows Media Player"), wm.setSize(c.hWnd, 640, 532), wm.focusWindow(c.hWnd), un(!1);
+            const Nn = () => wm.closeWindow(c.hWnd);
+            C.addEventListener("pointerup", Nn);
+            if (X) X.onclick = Nn;
+            P.addEventListener("pointerup", () => setMiniPlayer(!c.miniPlayerEnabled));
+            $.addEventListener("click", () => showPage("skins"));
+            const resize = new ResizeObserver(() => setTimeout(dn, 50));
+            const fullscreen = () => setTimeout(dn, 150);
+            resize.observe(r.querySelector("appcontents") || r);
+            document.addEventListener("fullscreenchange", fullscreen);
+            r.addEventListener("wm:windowClosed", () => {
+                c.killVizProcess = true;
+                resize.disconnect();
+                document.removeEventListener("fullscreenchange", fullscreen);
+                N.pause();
+                if (c.audioContext && c.audioContext.state !== "closed") c.audioContext.close().catch(() => {});
+                ln();
+                delete r._wmpState
+            }, { once: true });
             let Z = U.getContext("2d");
             if (function() {
                     if (c.audioContext || void 0 === (window.AudioContext || window.webkitAudioContext)) {
@@ -148,6 +198,7 @@ export default (function() {
                 en();
                 for (const n of a.songVFSPaths) {
                     const i = await dm.open(n);
+                    if (c.killVizProcess) return;
                     if (i && i.content instanceof Blob) {
                         const e = a.songDisplayNames[a.songVFSPaths.indexOf(n)] || dm.basename(n);
                         c.songDisplayNames.push(e), c.songVFSPaths.push(n), c.songBlobs.push(i.content), c.songCoverArtData.push(null)
@@ -161,6 +212,7 @@ export default (function() {
                     o = !1;
                 for (const i of n) {
                     const n = await dm.open(i);
+                    if (c.killVizProcess) return;
                     if (n && "file" === n.type) {
                         if (!(n.content instanceof Blob)) {
                             dialogHandler.spawnDialog({
@@ -192,12 +244,13 @@ export default (function() {
                 M.innerHTML = "";
                 for (let n = 0; n < c.songDisplayNames.length; n++) {
                     let i = document.createElement("li");
-                    i.innerHTML = c.songDisplayNames[n] || "未命名曲目", i.dataset.index = n, M.appendChild(i), i.addEventListener("dblclick", async function() {
+                    i.textContent = c.songDisplayNames[n] || "未命名曲目", i.dataset.index = n, M.appendChild(i), i.addEventListener("dblclick", async function() {
                         const n = parseInt(this.dataset.index);
                         isNaN(n) || await an(n)
                     })
                 }
-                c.songDisplayNames.length > 0 && on(c.songIndex)
+                c.songDisplayNames.length > 0 && on(c.songIndex);
+                if (panel.dataset.page === "library") showPage("library")
             }
 
             function on(n) {
@@ -211,6 +264,7 @@ export default (function() {
                 let t = c.songBlobs[c.songIndex];
                 if (!t && i) {
                     const n = await dm.open(i);
+                    if (c.killVizProcess) return;
                     if (!(n && n.content instanceof Blob)) return dialogHandler.spawnDialog({
                         icon: "error",
                         title: "播放错误",
@@ -223,7 +277,8 @@ export default (function() {
                     title: "播放错误",
                     text: `“${e}”无数据。`
                 }), void(I.textContent = `无数据：${e}`);
-                const o = URL.createObjectURL(t);
+                const o = c.songPlayableSources[c.songIndex] || URL.createObjectURL(t);
+                c.currentObjectUrls.add(o);
                 c.songPlayableSources[c.songIndex] = o;
                 const a = sn(i || e);
                 c.currentCoverArtImage = null, "video" === a ? (v.classList.add("videomode"), U.style.display = "none", N.style.display = "block", Z && Z.clearRect(0, 0, U.width, U.height)) : (v.classList.remove("videomode"), U.style.display = "block", N.style.display = "none", t && await async function(n, i) {
@@ -279,7 +334,9 @@ export default (function() {
                             e()
                         } else e();
                         else e()
-                }(c.songIndex, t), "封面" === c.visualizers[c.selectedVis] && (c.currentCoverArtImage && Z ? rn() : Z && cn())), N.src = o, z.textContent = "", F.textContent = e, I.textContent = `正在加载：${e}`, on(c.songIndex), dn(), N.load(), mn()
+                }(c.songIndex, t), "封面" === c.visualizers[c.selectedVis] && (c.currentCoverArtImage && Z ? rn() : Z && cn()));
+                if (c.killVizProcess || c.songPlayableSources[c.songIndex] !== o) return;
+                N.src = o, z.textContent = "", F.textContent = e, I.textContent = `正在加载：${e}`, on(c.songIndex), dn(), N.load(), mn()
             }
 
             function sn(n) {
@@ -388,13 +445,47 @@ export default (function() {
                 Q.style.left = 100 * N.volume + "%", J.style.width = 100 * N.volume + "%", bn()
             }
 
-            function Cn() {
-                2 === c.currentUI ? P.style.display = "none" : P.style.display = ""
+            function setMiniPlayer(enabled) {
+                showPage("nowplaying");
+                if (enabled && r.classList.contains("maximized")) wm.toggleMaximizeWindow(c.hWnd);
+                c.miniPlayerEnabled = enabled;
+                r.classList.toggle("miniplayer", enabled);
+                P.title = enabled ? "切换到完整模式" : "切换到外观模式（迷你播放器）";
+                setTimeout(dn, 150)
             }
 
-            function xn() {
-                c.currentUI += 1, c.currentUI > n.length - 1 && (c.currentUI = 0), c.wmpUiCssLink && c.wmpUiCssLink.setAttribute("href", `css/${n[c.currentUI]}?v=3.2.48`), wm.setIcon(c.hWnd, i[c.currentUI]), localStorage.setItem(`${shell._currentUser}.wmpVersion`, c.currentUI), Cn(), setTimeout(dn, 50)
+            function showPage(id) {
+                for (const page of pages) {
+                    page.classList.toggle("selected", page.id === id);
+                    page.setAttribute("aria-pressed", String(page.id === id))
+                }
+                panel.dataset.page = id;
+                panel.hidden = id === "nowplaying";
+                v.querySelector("#playbackcontainer").inert = !panel.hidden;
+                v.querySelector("#playlistcontainer").inert = !panel.hidden;
+                panel.replaceChildren();
+                if (panel.hidden) return;
+                const skins = id === "skins";
+                const title = document.createElement("h2");
+                title.textContent = skins ? "外观选择器" : "媒体库 · 当前播放列表";
+                panel.append(title);
+                const entries = skins ? ["Windows Media Player 8（标准）", "迷你播放器"] : c.songDisplayNames;
+                if (!entries.length) panel.append("播放列表为空。");
+                entries.forEach((name, index) => {
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.textContent = name || "未命名曲目";
+                    item.onclick = () => {
+                        if (skins) setMiniPlayer(index === 1);
+                        else {
+                            showPage("nowplaying");
+                            an(index)
+                        }
+                    };
+                    panel.append(item)
+                })
             }
+
             async function Pn() {
                 let n = `C:/Documents and Settings/${shell._currentUser}/我的文档`;
                 c.songVFSPaths.length > 0 && c.songVFSPaths[c.songVFSPaths.length - 1] && (n = dm.dirname(c.songVFSPaths[c.songVFSPaths.length - 1]));
@@ -420,7 +511,7 @@ export default (function() {
                     n.length > 0 && await nn(n, !0, !1)
                 }
             }
-            kn(), Cn(), pn(), _.addEventListener("pointerup", () => {
+            kn(), pn(), _.addEventListener("pointerup", () => {
                 c.playing ? vn() : mn()
             }), W.addEventListener("pointerup", fn), L.addEventListener("pointerup", wn), r.querySelector("#rewind").addEventListener("pointerup", wn), O.addEventListener("pointerup", yn), r.querySelector("#ffwd").addEventListener("pointerup", yn), R.addEventListener("pointerup", function() {
                 N.muted = !N.muted, bn()
@@ -453,7 +544,7 @@ export default (function() {
             }), f.addEventListener("pointerup", function() {
                 var n = parseInt(r.querySelector("appcontents").style.width, 10),
                     i = parseInt(r.querySelector("appcontents").style.height, 10);
-                let t = e[c.currentUI],
+                let t = 80,
                     o = wm.getPosition(c.hWnd),
                     a = o ? o[0] : 0,
                     s = o ? o[1] : 0;
@@ -461,18 +552,9 @@ export default (function() {
             }), S.addEventListener("pointerup", () => window.wm.minimizeWindow(c.hWnd)), k.addEventListener("pointerup", () => {
                 window.wm.toggleMaximizeWindow(c.hWnd), setTimeout(dn, 150)
             });
-            const Nn = () => {
-                c.killVizProcess = !0, c.audioContext && "closed" !== c.audioContext.state && c.audioContext.close().catch(n => {}), ln(), c.songDisplayNames = [], c.songPlayableSources = [], c.songVFSPaths = [], c.songBlobs = [], c.songCoverArtData = [], c.currentCoverArtImage = null;
-                const n = document.getElementById(`wmpCSS_instance_${c.hWnd}`);
-                n && n.remove(), r._wmpState && delete r._wmpState, window.wm.closeWindow(c.hWnd)
-            };
-            C.addEventListener("pointerup", Nn), X && (X.onclick = Nn), r.addEventListener("wm:windowClosed", Nn, {
-                once: !0
-            }), x.addEventListener("pointerup", function() {
+            x.addEventListener("pointerup", function() {
                 c.currentColorSet += 1, c.currentColorSet > t.length - 1 && (c.currentColorSet = 0), 0 == c.currentColorSet ? m.style.filter = "none" : m.style.filter = `hue-rotate(${t[c.currentColorSet]}deg) saturate(${o[c.currentColorSet]})`
-            }), P.addEventListener("pointerup", function() {
-                2 !== c.currentUI && (r.classList.contains("maximized") && wm.toggleMaximizeWindow(c.hWnd), c.miniPlayerEnabled ? r.classList.remove("miniplayer") : r.classList.add("miniplayer"), c.miniPlayerEnabled = !c.miniPlayerEnabled, setTimeout(dn, 150))
-            }), Y && Y.addEventListener("click", xn), h.addEventListener("pointerdown", function(n) {
+            }), h.addEventListener("pointerdown", function(n) {
                 var i = r.querySelector("appcontents");
                 const e = parseFloat(document.body.style.zoom || 100) / 100;
                 let t = n.clientX,
@@ -502,7 +584,7 @@ export default (function() {
                 }
             }), T.addEventListener("pointerup", dn), D.addEventListener("pointerup", () => pn(!0)), H.addEventListener("pointerup", () => pn(!1)), E.addEventListener("pointerup", function() {
                 "video" === sn(c.songVFSPaths[c.songIndex] || c.songDisplayNames[c.songIndex]) ? N.requestFullscreen() : U.requestFullscreen()
-            }), document.addEventListener("fullscreenchange", () => setTimeout(dn, 150)), y.addEventListener("pointerup", () => un()), b.addEventListener("pointerup", function() {
+            }), y.addEventListener("pointerup", () => un()), b.addEventListener("pointerup", function() {
                 c.playlistHidden ? (r.classList.remove("playlisthidden"), v.classList.remove("playlisthidden"), b.classList.add("active")) : (r.classList.add("playlisthidden"), v.classList.add("playlisthidden"), b.classList.remove("active")), c.playlistHidden = !c.playlistHidden, setTimeout(dn, 50)
             }), r.querySelectorAll("#wmp-file-menu [data-action]").forEach(n => {
                 switch (n.dataset.action) {
@@ -515,7 +597,7 @@ export default (function() {
                     case "exit-wmp":
                         n.onclick = Nn
                 }
-            }), $.addEventListener("pointerup", xn), A.addEventListener("pointerup", () => {
+            }), A.addEventListener("pointerup", () => {
                 dialogHandler.spawnDialog({
                     icon: "info",
                     title: "Windows Media Player 帮助",
@@ -526,8 +608,7 @@ export default (function() {
                     ]
                 })
             });
-            const Mn = r.querySelector("appcontents") || r;
-            return new ResizeObserver(() => setTimeout(dn, 50)).observe(Mn), c.hWnd
+            return c.hWnd
         }
     };
 })();
