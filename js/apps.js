@@ -86,7 +86,7 @@
     let activeLoads = 0;
 
     async function initializeApp(id) {
-        const url = `./apps/${id}.js?v=3.2.48`;
+        const url = `./apps/${id}.js?v=3.2.49`;
         let module;
         for (let attempt = 0; ; attempt++) {
             try {
@@ -113,7 +113,7 @@
         // 内嵌编辑区的两张样式表常被浏览器串行、低优先级地加载，和核心资源一起并行。
         for (const path of ["tinymce.min.js", "themes/silver/theme.min.js", "skins/ui/oxide/skin.min.css",
             "skins/ui/oxide/content.min.css", "skins/content/default/content.min.css"]) {
-            fetch(`res/sites/tinymce/${path}?v=3.2.48`, {priority: "low"}).catch(() => {});
+            fetch(`res/sites/tinymce/${path}?v=3.2.49`, {priority: "low"}).catch(() => {});
         }
     }
 

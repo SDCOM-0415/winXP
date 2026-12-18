@@ -33,7 +33,7 @@
     // 绝不翻转箭头。macOS 视口边缘放不下原生光标时，在任务栏上按原热点
     // 显示同一张图片，溢出部分由视口裁去；其他位置和指针方案仍用原生 cursor。
     const taskbarArrow = new Image();
-    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.48";
+    taskbarArrow.src = "/res/ui/cursors/taskbar.png?v=3.2.49";
     let edgeBar = null;
     function clearEdgeArrow() {
         if (!edgeBar) return;

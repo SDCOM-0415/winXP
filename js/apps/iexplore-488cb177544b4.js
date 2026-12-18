@@ -1,4 +1,4 @@
-import { openAppOptions } from "../appOptions.js?v=3.2.48";
+import { openAppOptions } from "../appOptions.js?v=3.2.49";
 
 export default (function() {
     const searchEndpoint = "https://so.qq.com/isearch?query=",

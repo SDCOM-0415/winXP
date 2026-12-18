@@ -1,4 +1,4 @@
-import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.48";
+import { setupDisplaySelectors } from "../deskSelect.js?v=3.2.49";
 
 // 只在虚拟桌面内记住各方案的选项，不启动计时器或更改计算机的电源状态。
 function setupSchemePreferences(win) {
