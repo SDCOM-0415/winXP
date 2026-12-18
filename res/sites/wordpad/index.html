@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>写字板</title>
+    <!-- 与编辑器核心并行下载必需的主题、模型和皮肤，仍由 TinyMCE 按原顺序初始化。 -->
+    <link rel="preload" as="script" href="../tinymce/themes/silver/theme.min.js?v=3.2.46">
+    <link rel="preload" as="script" href="../tinymce/models/dom/model.min.js?v=3.2.46">
+    <link rel="preload" as="script" href="../tinymce/icons/default/icons.min.js?v=3.2.46">
+    <link rel="preload" as="style" href="../tinymce/skins/ui/oxide/skin.min.css?v=3.2.46">
     <script src="../tinymce/tinymce.min.js?v=3.2.46" referrerpolicy="origin"></script>
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Tahoma, sans-serif; }
@@ -61,9 +66,26 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
         let currentFileName = "文档.rtf";
         let currentVFSPath = null;
         let editorIsReady = false;
+        let skinLoaded = false;
+        let loadFailed = !window.tinymce;
+
+        // 编辑器初始化回调也可能在皮肤加载失败时触发，不能单靠它展示编辑区。
+        function reportStartup() {
+            if (!parentOriginForPostMessage) return;
+            if (loadFailed) {
+                window.parent.postMessage({ xpWordpadAction: 'editorLoadError' }, parentOriginForPostMessage);
+            } else if (editorIsReady && skinLoaded) {
+                window.parent.postMessage({ xpWordpadAction: 'editorReady' }, parentOriginForPostMessage);
+            }
+        }
+        function failStartup() {
+            if (editorIsReady && skinLoaded) return;
+            loadFailed = true;
+            reportStartup();
+        }
 
         // TinyMCE 自带 langs/ 为空、无中文语言包：注册项目中文文案并沿用本地中文帮助资源，不改 TinyMCE 本体。
-        tinymce.addI18n('zh-CN', {
+        window.tinymce?.addI18n('zh-CN', {
                     "New document": "新建",
                     "Save": "保存",
                     "Print...": "打印",
@@ -348,7 +370,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     "or": "或"
         });
 
-        tinymce.init({
+        window.tinymce?.init({
             selector: '#wordpad-editor',
             language: 'zh-CN',
             cache_suffix: '?v=3.2.46',
@@ -377,13 +399,17 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
             branding: false,
             content_style: 'html { height: 100%; overflow: hidden; } body { font-family: "Times New Roman", Times, serif; font-size: 12pt; background-color: #FFFFFF; color: #000000; margin: 0; padding: 8px; height: 100%; box-sizing: border-box; overflow-y: scroll !important; } p { margin-top: 0; margin-bottom: 1em; }',
             init_instance_callback: function(editor) {
+                if (!editor.getBody()?.isContentEditable || !editor.hasPlugin('save', true)) return failStartup();
                 editor.show();
                 editorIsReady = true;
-                if (parentOriginForPostMessage) {
-                    window.parent.postMessage({ xpWordpadAction: 'editorReady', editorId: editor.id }, parentOriginForPostMessage);
-                }
+                reportStartup();
             },
             setup: function(editor) {
+                editor.on('SkinLoadError ThemeLoadError ModelLoadError IconsLoadError', failStartup);
+                editor.on('SkinLoaded', function() {
+                    skinLoaded = true;
+                    reportStartup();
+                });
                 editor.ui.registry.addButton('xpopen', {
                   tooltip: '打开',
                   icon: 'browse',
@@ -421,7 +447,7 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                     }
                 });
             }
-        });
+        }).catch(failStartup);
 
         window.addEventListener('message', function(event) {
             // 只与嵌入此文档的同源写字板窗口通信，不使用消息中自报的来源。
@@ -435,11 +461,11 @@ select,input[type=checkbox],input[type=radio]{cursor:url('/res/ui/cursors/defaul
                 if (parentOriginForPostMessage !== null) return;
                 parentOriginForPostMessage = localFile ? '*' : event.origin;
                 window.parent.postMessage({ xpWordpadAction: 'iframeAckInit' }, parentOriginForPostMessage);
-                if (editorIsReady) window.parent.postMessage({ xpWordpadAction: 'editorReady' }, parentOriginForPostMessage);
+                reportStartup();
                 return;
             }
 
-            if (!parentOriginForPostMessage) return;
+            if (!parentOriginForPostMessage || !editorIsReady || !skinLoaded || loadFailed) return;
 
             const editor = tinymce.activeEditor;
             if (!editor && data.xpWordpadAction !== 'editorReady') {

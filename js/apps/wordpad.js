@@ -12,10 +12,14 @@ export default (function () {
     _initialContentToLoad: null,
     _saveActionPromise: null,
     setup: async function () {
-      ((this._template = document.createElement("template")),
-        (this._template.innerHTML =
-          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <iframe src="res/sites/wordpad/index.html?v=3.2.46" style="width: 100%; flex-grow: 1; border: none;" name="wordpadFrame"></iframe>\n        </appcontentholder>\n    '),
-        (this._boundHandleMessage = this.handleIframeMessage.bind(this)));
+      this._template = document.createElement("template");
+      this._template.innerHTML =
+          '\n        <appcontentholder class="wordpad-app" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">\n            <appnavigation>\n                <ul class="appmenus">\n                    <li id="wp-file-menu">文件(F)\n                        <ul class="submenu">\n                            <li data-action="new">新建(N)</li>\n                            <li data-action="open">打开(O)...</li>\n                            <li data-action="save">保存(S)</li>\n                            <li data-action="saveas">另存为(A)...</li>\n                            <li class="divider"></li>\n                            <li data-action="print" class="disabled">打印(P)...</li>\n                            <li class="divider"></li>\n                            <li data-action="exit">退出(X)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-edit-menu">编辑(E)\n                        <ul class="submenu">\n                            <li data-action="undo">撤消(U)</li>\n                            <li data-action="redo">恢复(R)</li>\n                            <li class="divider"></li>\n                            <li data-action="cut">剪切(T)</li>\n                            <li data-action="copy">复制(C)</li>\n                            <li data-action="paste">粘贴(P)</li>\n                            <li class="divider"></li>\n                            <li data-action="selectall">全选(A)</li>\n                        </ul>\n                    </li>\n                    <li id="wp-format-menu" class="disabled">格式(O)\n                        <ul class="submenu">\n                            <li data-action="font" class="disabled">字体(F)...</li>\n                        </ul>\n                    </li>\n                    <li id="wp-help-menu">帮助(H)\n                        <ul class="submenu">\n                        <li>帮助主题</li>\n                        <li class="divider"></li>\n                            <li data-action="help-about">关于写字板</li>\n                        </ul>\n                    </li>\n                </ul>\n            </appnavigation>\n            <div class="wp-editor" style="display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); min-height:0; flex:1"></div>\n        </appcontentholder>\n    ';
+      this._template.content.querySelector(".wp-editor").innerHTML = `
+        <div style="grid-area:1/1; place-self:center; text-align:center">
+          <p role="status">正在加载写字板…</p>
+          <button type="button" style="background:none; border:0; padding:0" hidden><winbutton class="default"><btnopt>重试</btnopt></winbutton></button>
+        </div>`;
     },
     updateWindowTitle: function () {
       if (!this._hWnd) return;
@@ -46,7 +50,14 @@ export default (function () {
           case "iframeAckInit":
             this._iframeReadyForInit = !0;
             break;
+          case "editorLoadError":
+            this._showLoadError("写字板编辑器加载失败。请检查网络连接后重试。");
+            break;
           case "editorReady":
+            if (!this._iframeReadyForInit || this._editorReady) return;
+            clearTimeout(this._loadTimer);
+            this._loadingPanel.remove();
+            this._iframe.style.visibility = "visible";
             ((this._editorReady = !0),
               this._initialContentToLoad
                 ? (this.sendMessageToIframe({
@@ -83,32 +94,52 @@ export default (function () {
             await this.handleOpen();
         }
     },
-    start: async function (i = {}) {
-      const e = this._template.content.firstElementChild.cloneNode(!0);
+    start: async function (options = {}) {
+      // 每个窗口单独管理加载、重试和文件，避免后开的窗口抢走前一个的初始化消息。
+      return Object.create(this)._openWindow(options);
+    },
+    _openWindow: async function (i) {
+      const e = this._template.content.firstElementChild.cloneNode(true);
       this._hWnd = wm.createNewWindow("wordpad", e);
       const n = wm._windows[this._hWnd];
-      if (
-        ((this._iframe = n.querySelector('iframe[name="wordpadFrame"]')),
-        (this._currentVFSPath = null),
-        (this._currentFileName = "文档.rtf"),
-        (this._isDirty = !1),
-        (this._editorReady = !1),
-        (this._iframeReadyForInit = !1),
-        (this._initialContentToLoad = null),
-        wm.setIcon(this._hWnd, "wordpad1.png"),
-        this.updateWindowTitle(),
-        wm.setSize(this._hWnd, 800, 600),
-        window.addEventListener("message", this._boundHandleMessage),
-        (this._iframe.onload = () => {
-          this._iframe &&
-            this._iframe.contentWindow &&
-            this._iframe.contentWindow.postMessage(
-              { xpWordpadAction: "init", parentOrigin: t },
-              t,
-            );
-        }),
-        i.filePath)
-      )
+      wm.setIcon(this._hWnd, "wordpad1.png");
+      this.updateWindowTitle();
+      wm.setSize(this._hWnd, 800, 600);
+      const area = n.querySelector(".wp-editor");
+      this._loadingPanel = area.firstElementChild;
+      const status = area.querySelector("p");
+      const retry = area.querySelector("button");
+      this._showLoadError = (message) => {
+        if (this._editorReady || !this._hWnd) return;
+        clearTimeout(this._loadTimer);
+        status.setAttribute("role", "alert");
+        status.textContent = message;
+        retry.hidden = false;
+      };
+      const load = () => {
+        if (this._editorReady || !this._hWnd) return;
+        this._iframe?.remove();
+        this._iframeReadyForInit = false;
+        retry.hidden = true;
+        status.setAttribute("role", "status");
+        status.textContent = "正在加载写字板…";
+        const frame = this._iframe = document.createElement("iframe");
+        frame.name = "wordpadFrame";
+        frame.title = "写字板";
+        frame.style.cssText = "grid-area:1/1; width:100%; height:100%; border:none; visibility:hidden";
+        frame.onload = () => {
+          if (frame !== this._iframe || this._editorReady) return;
+          this.sendMessageToIframe({ xpWordpadAction: "init", parentOrigin: t });
+        };
+        // 慢连接可以继续完成初始化，只在用户选择重试时替换尚未就绪的 iframe。
+        this._loadTimer = setTimeout(() => {
+          this._showLoadError("写字板加载时间较长，请继续等待或重试。");
+        }, 25000);
+        frame.src = "res/sites/wordpad/index.html?v=3.2.46";
+        area.appendChild(frame);
+      };
+      retry.onclick = load;
+      if (i.filePath)
         try {
           const t = await dm.open(i.filePath);
           if (!t || "file" !== t.type)
@@ -128,6 +159,10 @@ export default (function () {
             text: `无法加载文件“${i.filePath}”：${t.message}`,
           });
         }
+      if (!n.isConnected) return;
+      const onMessage = this.handleIframeMessage.bind(this);
+      window.addEventListener("message", onMessage);
+      load();
       n.querySelectorAll("[data-action]").forEach((t) => {
         const i = t.dataset.action;
         switch (((t.onclick = null), i)) {
@@ -222,7 +257,8 @@ export default (function () {
         n.addEventListener(
           "wm:windowClosed",
           () => {
-            (window.removeEventListener("message", this._boundHandleMessage),
+            clearTimeout(this._loadTimer);
+            (window.removeEventListener("message", onMessage),
               (this._iframe = null),
               (this._hWnd = null),
               (this._editorReady = !1),
