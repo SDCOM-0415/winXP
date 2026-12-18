@@ -1,11 +1,11 @@
 // Workers do not inherit the page's import map.
 const proofUrl = new URL('./loss-proof.js', import.meta.url);
 proofUrl.search = new URL(import.meta.url).search;
-const { proveSolitaire } = await import(proofUrl);
+const proof = import(proofUrl).catch(() => null);
 
-self.onmessage = ({ data: { revision, state, afterMove } }) => {
+self.onmessage = async ({ data: { revision, state, afterMove } }) => {
   let result = 'unknown';
-  try { result = proveSolitaire(state); }
+  try { result = (await proof)?.proveSolitaire(state) ?? 'unknown'; }
   catch { /* An incomplete search cannot prove a loss. */ }
   self.postMessage({ revision, result, afterMove });
 };
