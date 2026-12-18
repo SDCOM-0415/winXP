@@ -425,17 +425,16 @@ taskbar {
 taskbar startbtn {
     flex: 0 0 auto;
     width: 97px;
-    background: url('../../res/ui/luna/blue/start.png?v=3.2.49') no-repeat left center, linear-gradient(to bottom, #7db35a, #4c8a34);
-    filter: drop-shadow(1px 1px 1px #97b051)
+    background: url('../../res/ui/luna/blue/start.png?v=3.2.49') no-repeat left center
 }
 
 taskbar startbtn:hover {
-    background: url('../../res/ui/luna/blue/start_hover.png?v=3.2.49') no-repeat left center, linear-gradient(to bottom, #8fc46a, #5a9a40)
+    background: url('../../res/ui/luna/blue/start_hover.png?v=3.2.49') no-repeat left center
 }
 
 taskbar startbtn.active,
 taskbar startbtn:active {
-    background: url('../../res/ui/luna/blue/start_press.png?v=3.2.49') no-repeat left center, linear-gradient(to bottom, #4c8a34, #3c7028)
+    background: url('../../res/ui/luna/blue/start_press.png?v=3.2.49') no-repeat left center
 }
 
 taskbar taskarea task {
@@ -872,6 +871,6 @@ appcontentholder systemfilesprompt span {
     color: #fff
 }
 /* 橄榄绿主题开始按钮：沿用现有 start.png 素材，滤镜压暗去饱和贴合橄榄色任务栏 */
-taskbar startbtn { filter: saturate(.72) brightness(.94) hue-rotate(-12deg) drop-shadow(1px 1px 1px #5a6b2f); }
-taskbar startbtn:hover { filter: saturate(.85) brightness(1.02) hue-rotate(-12deg) drop-shadow(1px 1px 1px #5a6b2f); }
+taskbar startbtn { filter: saturate(.72) brightness(.94) hue-rotate(-12deg); }
+taskbar startbtn:hover { filter: saturate(.85) brightness(1.02) hue-rotate(-12deg); }
 taskbar startbtn.active, taskbar startbtn:active { filter: saturate(.65) brightness(.88) hue-rotate(-12deg); }
