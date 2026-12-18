@@ -1807,6 +1807,7 @@ export class Explorer {
             }
             const e = document.createElement("span");
             if (e.textContent = t.label, o.appendChild(e), t.isSubmenuHolder) {
+                i.classList.add("file-menu");
                 o.classList.add("submenuholder");
                 const e = document.createElement("ul");
                 e.className = "submenu", t.submenu.forEach(t => {
@@ -1818,21 +1819,53 @@ export class Explorer {
         }
         e.appendChild(o)
     }
+    _bindContextSubmenus(menu) {
+        let active = null, pointer, timer;
+        const show = row => {
+            if (!menu.isConnected || active === row) return;
+            active?.classList.remove("expanded");
+            active = row;
+            if (row) {
+                row.classList.add("expanded");
+                wm.fitSubmenu(row);
+            }
+        };
+        const hover = event => {
+            clearTimeout(timer);
+            const row = event.target.closest("li.submenuholder:not(.disabled)");
+            const from = pointer;
+            pointer = { x: event.clientX, y: event.clientY };
+            if (active === row) return;
+            // 斜向移入时容许短暂划过相邻行或分隔线；直移到其他分支、点击均立即切换。
+            if (event.type === "pointermove" && active && (!row || (from && wm.headingToSubmenu(active, from, pointer)))) {
+                timer = setTimeout(() => show(row), 180);
+            } else show(row);
+        };
+        menu.addEventListener("pointermove", hover);
+        menu.addEventListener("pointerdown", hover);
+        menu.addEventListener("pointerleave", () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => show(null), 180);
+        });
+    }
     _positionContextMenu(e, t, i) {
         const n = parseFloat(document.body.style.zoom || 100) / 100,
             o = i.closest("taskbar") || i.matches("taskbar") || i.matches("startbtn"),
             s = "none" === t.style.display || !t.parentElement;
         s && (document.body.appendChild(t), t.style.visibility = "hidden", t.style.display = "block");
-        const a = t.getBoundingClientRect(),
-            l = a.width / n,
-            r = a.height / n;
+        const rect = t.getBoundingClientRect();
         s && (t.remove(), t.style.display = "none", t.style.visibility = ""), i.appendChild(t), t.style.display = "block";
-        const d = i.getBoundingClientRect(),
-            c = window.innerWidth,
-            p = window.innerHeight;
-        let m = e.clientX - d.left,
-            u = e.clientY - d.top;
-        e.clientX + l > c && (m = e.clientX - d.left - l), d.left + m < 0 && (m = -d.left), o ? (u = e.clientY - d.top - r, d.top + u < 0 && (u = -d.top)) : (e.clientY + r > p && (u = e.clientY - d.top - r), d.top + u < 0 && (u = -d.top)), t.style.left = m / n + "px", t.style.top = u / n + "px";
+        const origin = i.getBoundingClientRect();
+        const fileMenu = t.classList.contains("file-menu");
+        const bar = fileMenu ? wm._desktop.querySelector("taskbar")?.getBoundingClientRect() : null;
+        const top = bar?.top <= 0 ? bar.bottom : 0;
+        const bottom = bar?.top > 0 ? bar.top : window.innerHeight;
+        // client 坐标与 DOMRect 均已缩放，只在写入样式时换算一次。
+        const x = e.clientX + rect.width > window.innerWidth ? e.clientX - rect.width : e.clientX;
+        const y = o || e.clientY + rect.height > bottom ? e.clientY - rect.height : e.clientY;
+        t.style.left = (Math.max(0, x) - origin.left) / n + "px";
+        t.style.top = (Math.max(top, y) - origin.top) / n + "px";
+        if (fileMenu) this._bindContextSubmenus(t);
         const h = e => {
             t.contains(e.target) || (t.remove(), document.removeEventListener("click", h, !0), document.removeEventListener("contextmenu", h, !0))
         };

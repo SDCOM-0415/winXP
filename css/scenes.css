@@ -550,6 +550,21 @@ contextmenu {
     display: none
 }
 
+/* 桌面和资源管理器的右键菜单应立即可点；分支由鼠标移入、移出共同控制。 */
+contextmenu.file-menu,
+contextmenu.file-menu li.submenuholder > ul.submenu {
+    animation: none
+}
+
+contextmenu.file-menu li.submenuholder:not(.expanded) > ul.submenu {
+    display: none
+}
+
+contextmenu.file-menu li.submenuholder.expanded > ul.submenu {
+    display: block;
+    z-index: 1
+}
+
 scene_holder {
     width: 100%;
     height: 100%;
