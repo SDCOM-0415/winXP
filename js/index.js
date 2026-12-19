@@ -21,6 +21,8 @@ if (typeof document !== "undefined") {
         ];
         const imports = {};
         for (const path of modules) imports[path] = `${path}?v=${version}`;
+        // 同一补丁版补充声明时，只更新此模块的缓存键，不触及其他静态或用户数据。
+        imports["/js/apps/msn-online.js"] += "&notice=non-affiliation";
         const map = doc.createElement("script");
         map.type = "importmap";
         map.textContent = JSON.stringify({ imports });
