@@ -43,6 +43,30 @@ function download(blob, name) {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
+function encodeFile(file, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) return reject(signal.reason);
+        const reader = new FileReader();
+        const cancel = () => reader.abort();
+        signal.addEventListener("abort", cancel, { once: true });
+        reader.onloadend = () => {
+            signal.removeEventListener("abort", cancel);
+            if (reader.error || !reader.result) return reject(new Error("读取附件失败，请重新选择文件。"));
+            resolve({ name: file.name, type: file.type, base64: reader.result.split(",")[1] });
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// 答复只预填明确的地址，忽略带引号的显示名。最终收件人仍由用户核对。
+function addresses(value = "") {
+    const plain = value.replace(/"(?:[^"\\]|\\.)*"/g, "");
+    return plain.split(/[,;]/).map(item => {
+        const email = (item.match(/<([^<>]+)>/)?.[1] || item).trim();
+        return /^[^@<>\s]+@[^@<>\s]+\.[^@<>\s]+$/.test(email) ? email : "";
+    }).filter(Boolean);
+}
+
 // 模板只接受应用内的固定文字；所有邮件内容、文件名与服务端数据都用文本节点。
 function dialog(owner, caption, markup, width = 430) {
     const holder = document.createElement("appcontentholder");
@@ -212,7 +236,8 @@ export function mountOutlookGateway(root, owner, local) {
         search.placeholder = online ? "发件人、收件人或主题" : "发件人、主题或正文";
         get("winbutton[data-mail=account] btnopt").textContent = online ? "断开连接" : "帐户...";
         for (const item of all("[data-action=outlook-address]")) enable(item, !online);
-        for (const item of all("[data-mail=sync]")) enable(item, online);
+        for (const item of all("[data-mail=sync], [data-mail=compose]")) enable(item, online);
+        for (const item of all("[data-mail=reply], [data-mail=replyAll], [data-mail=forward]")) enable(item, false);
     }
 
     function clear() {
@@ -279,6 +304,7 @@ export function mountOutlookGateway(root, owner, local) {
         enable(get("[data-mail=prev]"), page?.page > 1);
         enable(get("[data-mail=next]"), page?.page * pageSize < page?.total);
         enable(get("[data-mail=seen]"), !!selected);
+        for (const item of all("[data-mail=reply], [data-mail=replyAll], [data-mail=forward]")) enable(item, !!selected);
         get("[data-mail=seen] btnopt").textContent = selected?.seen ? "标为未读" : "标为已读";
         const restore = folder.role === "trash";
         enable(move, !!selected && (!restore || folders.some(item => item.role === "inbox")));
@@ -394,6 +420,109 @@ export function mountOutlookGateway(root, owner, local) {
         if (!page.messages.length && page.total) load(folder, Math.min(page.page, Math.ceil(page.total / pageSize)));
     }
 
+    function compose(mode = "compose") {
+        const original = mode === "compose" ? null : selected;
+        const reply = mode === "reply" || mode === "replyAll";
+        const box = dialog(owner, reply ? "答复邮件" : original ? "转发邮件" : "新邮件", `
+            <div class="oe-banner oe-line"></div>
+            <label>收件人：<input type="text" name="to" autocomplete="off" placeholder="多个邮箱地址用分号隔开"></label>
+            <label>抄送：<input type="text" name="cc" autocomplete="off"></label>
+            <label>密件抄送：<input type="text" name="bcc" autocomplete="off"></label>
+            <label>主题：<input type="text" name="subject" autocomplete="off" maxlength="250"></label>
+            <textarea class="xp-scroll" aria-label="邮件正文" autocomplete="off" spellcheck="false"></textarea>
+            <div class="oe-files xp-scroll"></div>
+            <input type="file" hidden multiple>
+            <winbutton class="oe-attach"><btnopt>添加附件...</btnopt></winbutton> 最多 10 个，共 10 MB
+            <div class="oe-actions"><winbutton class="oe-send"><btnopt>发送</btnopt></winbutton>
+                <winbutton class="oe-cancel"><btnopt>取消</btnopt></winbutton></div>`, 585);
+        const field = key => box.get("[name=" + key + "]");
+        const body = box.get("textarea");
+        const picker = box.get("[type=file]");
+        const attached = box.get(".oe-files");
+        const files = [];
+        box.get(".oe-banner").textContent = "发件人：" + credentials.email;
+        if (original) {
+            const prefix = reply ? "答复：" : "转发：";
+            field("subject").value = (prefix + original.subject).slice(0, 250);
+            body.value = "\n\n----- 原始邮件 -----\n发件人：" + original.from + "\n日期：" + original.date +
+                "\n收件人：" + original.to + "\n主题：" + original.subject + "\n\n" + original.text;
+            body.setSelectionRange(0, 0);
+            if (reply) {
+                const to = addresses(original.replyTo || original.from);
+                field("to").value = to.join("; ");
+                if (mode === "replyAll") {
+                    const omit = new Set([credentials.email, ...to].map(email => email.toLowerCase()));
+                    const cc = addresses(original.to + "," + original.cc).filter(email => !omit.has(email.toLowerCase()));
+                    field("cc").value = [...new Set(cc)].join("; ");
+                }
+                if (to.length) body.focus();
+            } else if (original.attachments?.length) {
+                box.get(".oe-banner").append("（仅转发正文，原附件需另行添加）");
+            }
+        }
+        function renderFiles() {
+            attached.replaceChildren(...files.map((file, index) => {
+                const row = node("div", "", "oe-file");
+                const name = node("bdi", file.name, "oe-line");
+                name.title = file.name;
+                row.append(name, node("span", Math.ceil(file.size / 1024) + " KB"), button("移除", () => {
+                    files.splice(index, 1);
+                    renderFiles();
+                }));
+                return row;
+            }));
+        }
+        function checkFiles(items) {
+            if (items.length > 10 || items.reduce((n, file) => n + file.size, 0) > 10 * 1024 * 1024) {
+                return "附件不能超过 10 个，总大小不能超过 10 MB。";
+            }
+            if (items.some(file => !file.name || file.name.length > 160 || /[\x00-\x1f\x7f/\\]/.test(file.name))) {
+                return "附件文件名过长或包含不支持的字符，请重命名后再试。";
+            }
+        }
+        box.get(".oe-attach").onclick = () => picker.click();
+        picker.onchange = () => {
+            const added = [...picker.files];
+            picker.value = "";
+            const error = checkFiles(files.concat(added));
+            if (error) return notice(box.id, error, "warning");
+            files.push(...added);
+            renderFiles();
+        };
+        box.get(".oe-send").onclick = async () => {
+            if (wm.getOwnedMessage(box.id)) return;
+            const payload = { subject: field("subject").value, text: body.value, attachments: [] };
+            for (const key of ["to", "cc", "bcc"]) {
+                payload[key] = field(key).value.split(/[,;，；]/).map(item => item.trim()).filter(Boolean);
+            }
+            const recipients = [...payload.to, ...payload.cc, ...payload.bcc];
+            if (!payload.to.length || recipients.length > 20 || recipients.some(item => !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item))) {
+                return notice(box.id, "请填写有效的收件人地址（不含姓名），收件人总数不能超过 20 人。", "warning");
+            }
+            if (new TextEncoder().encode(payload.text).byteLength > 512 * 1024) {
+                return notice(box.id, "正文不能超过 512 KB。", "warning");
+            }
+            if (reply && /^<[^<>\x00-\x20\x7f]{1,250}>$/.test(original.messageId)) payload.inReplyTo = original.messageId;
+            const batch = [...files];
+            const summary = "确定要发送这封邮件吗？\n主题：" + (payload.subject || "（无主题）") +
+                "\n收件人（含抄送、密件抄送）：" + recipients.join("；") + "\n附件：" + batch.length + " 个";
+            if (!await xpConfirm(summary, title, { parentHWnd: box.id })) return;
+            const result = await run("正在准备邮件…", async (signal, update) => {
+                for (const file of batch) {
+                    update("正在读取附件 " + (payload.attachments.length + 1) + " / " + batch.length + "…");
+                    payload.attachments.push(await encodeFile(file, signal));
+                }
+                update("正在发送邮件并保存副本…");
+                return request("send", payload, signal);
+            }, box.id, true);
+            if (!result?.sent) return;
+            box.close();
+            await notice(owner, result.saved ? "邮件已发送并保存到已发送邮件。" :
+                result.warning || "邮件已发送，但副本未保存，请勿重复发送。", result.saved ? "info" : "warning");
+            if (folder?.role === "sent" && result.saved) load(folder);
+        };
+    }
+
     root.addEventListener("keydown", event => {
         if (credentials && event.key === "Enter" && event.target.matches("[data-live-folders] li, #outlookEmailListUL li")) {
             event.preventDefault();
@@ -401,7 +530,8 @@ export function mountOutlookGateway(root, owner, local) {
         }
     });
     const actions = {
-        account, seen,
+        account, seen, compose,
+        reply: () => compose("reply"), replyAll: () => compose("replyAll"), forward: () => compose("forward"),
         sync: () => load(folder, 1, true),
         prev: () => load(folder, page.page - 1),
         next: () => load(folder, page.page + 1)

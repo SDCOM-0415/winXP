@@ -198,6 +198,9 @@ export default (function() {
     .oe-dialog label { display: grid; align-items: center; grid-template-columns: 96px 1fr; margin: 8px 0; gap: 3px; }
     .oe-dialog p { margin: 8px 0; line-height: 1.5; }
     .oe-dialog input, .oe-dialog textarea { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid #7f9db9; background: white; color: black; font: inherit; padding: 3px; margin: 0; }
+    .oe-dialog textarea { height: clamp(100px, 24vh, 225px); resize: vertical; user-select: text; -webkit-user-select: text; }
+    .oe-dialog .oe-files { max-height: 90px; overflow-y: auto; }
+    .oe-dialog .oe-file bdi { flex: 1; }
     .oe-dialog .oe-actions { text-align: right; border-top: 1px solid var(--3dLightShade); padding-top: 7px; margin-top: 10px; }
     .oe-dialog .oe-banner { background: white; margin: -12px -12px 12px; padding: 10px 12px; border-bottom: 1px solid var(--3dLightShade); }
     .oe-dialog .oe-progress { border: 1px inset; background: white; height: 12px; overflow: hidden; }
@@ -210,7 +213,7 @@ export default (function() {
         <ul class="appmenus">
             <li>文件
                 <ul class="submenu">
-                    <li class="disabled" aria-disabled="true"><span>新建</span></li>
+                    <li data-mail="compose" class="disabled" aria-disabled="true"><span>新建</span></li>
                     <li class="disabled" aria-disabled="true"><span>打开</span></li>
                     <li class="disabled" aria-disabled="true"><span>保存</span></li>
                     <li class="divider"></li>
@@ -248,9 +251,9 @@ export default (function() {
             </li>
             <li>邮件
                 <ul class="submenu">
-                    <li class="disabled" aria-disabled="true"><span>新邮件</span></li>
-                    <li class="disabled" aria-disabled="true"><span>答复</span></li>
-                    <li class="disabled" aria-disabled="true"><span>转发</span></li>
+                    <li data-mail="compose" class="disabled" aria-disabled="true"><span>新邮件</span></li>
+                    <li data-mail="reply" class="disabled" aria-disabled="true"><span>答复</span></li>
+                    <li data-mail="forward" class="disabled" aria-disabled="true"><span>转发</span></li>
                 </ul>
             </li>
             <li>帮助
@@ -267,10 +270,10 @@ export default (function() {
     <div class="outlook-toolbar">
         <winbutton role="button" tabindex="0" data-mail="account"><btnopt>帐户...</btnopt></winbutton>
         <winbutton role="button" data-mail="sync" class="disabled" aria-disabled="true"><btnopt>发送/接收</btnopt></winbutton>
-        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>创建邮件</btnopt></winbutton>
-        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>答复</btnopt></winbutton>
-        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>全部答复</btnopt></winbutton>
-        <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>转发</btnopt></winbutton>
+        <winbutton role="button" data-mail="compose" class="disabled" aria-disabled="true"><btnopt>创建邮件</btnopt></winbutton>
+        <winbutton role="button" data-mail="reply" class="disabled" aria-disabled="true"><btnopt>答复</btnopt></winbutton>
+        <winbutton role="button" data-mail="replyAll" class="disabled" aria-disabled="true"><btnopt>全部答复</btnopt></winbutton>
+        <winbutton role="button" data-mail="forward" class="disabled" aria-disabled="true"><btnopt>转发</btnopt></winbutton>
         <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>打印</btnopt></winbutton>
         <winbutton role="button" tabindex="0" data-action="outlook-move"><btnopt>删除</btnopt></winbutton>
         <winbutton role="button" tabindex="0" data-action="outlook-address" title="打开通讯簿"><btnopt>地址</btnopt></winbutton>
