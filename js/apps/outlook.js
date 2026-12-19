@@ -144,9 +144,9 @@ export default (function() {
     <style>
     .outlook-container { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
     .outlook-container [hidden] { display: none !important; }
-    .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 3px; }
+    .outlook-toolbar { flex-shrink: 0; padding: 4px 2px; border-bottom: 1px solid #c0c0c0; display: flex; flex-wrap: wrap; gap: 1px; }
     .outlook-container winbutton[aria-disabled="true"] { pointer-events: none; }
-    .outlook-toolbar winbutton { min-width: 64px; }
+    .outlook-toolbar winbutton { min-width: 56px; }
     .outlook-find { display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-bottom: 1px solid var(--3dLightShade); }
     .outlook-find label { display: flex; align-items: center; flex: 1; gap: 4px; white-space: nowrap; }
     .outlook-find input { flex: 1; min-width: 50px; }
@@ -183,8 +183,8 @@ export default (function() {
     .oe-status > span { flex: 1; min-width: 0; border: 1px inset var(--3dHighlight); padding: 3px 5px; }
     .oe-status > span, .outlook-live grouperheading, .oe-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .outlook-live .outlook-info-section, .outlook-live .outlook-left-pane > br, .outlook-live .outlook-left-pane > grouper:last-child { display: none; }
-    .outlook-live .outlook-left-pane > grouper { min-height: 100%; height: auto; }
-    .outlook-live .folder-list { background: white; border: 1px inset; }
+    .outlook-live .outlook-left-pane > grouper { display: flex; flex-direction: column; min-height: 100%; height: auto; }
+    .outlook-live .folder-list { flex: 1; background: white; border: 1px inset; }
     .outlook-live .outlook-email-list-grouper scrollbox { max-height: 150px; }
     .outlook-live .outlook-email-preview-content { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
     .outlook-live .outlook-email-list-grouper li { display: grid; grid-template-columns: 29% 1fr auto; gap: 8px; }
