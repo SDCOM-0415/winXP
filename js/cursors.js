@@ -135,7 +135,9 @@ scene_shell > taskbar, scene_shell > taskbar * { cursor: ${arrow}, var(--xp-curs
 
     function applyFrame(frame) {
         if (frame.closest("#screensaver-active-container, #screensaverpreview")) return;
-        // 跨域和不透明来源的子文档不可访问，交给原网页自行处理。
+        // 不透明的沙箱已明确禁用同源访问，避免 WebKit 记录跨域读取错误。
+        if (frame.hasAttribute("sandbox") && !frame.sandbox.contains("allow-same-origin")) return;
+        // 跨域子文档不可访问，交给原网页自行处理。
         const doc = frame.contentDocument;
         if (doc?.head) injectInto(doc);
     }

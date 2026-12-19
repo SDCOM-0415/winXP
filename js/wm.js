@@ -95,6 +95,7 @@
 
     // iframe 的键盘事件不会冒泡到桌面。为同源应用及其内嵌编辑器绑定，导航后重新绑定。
     function bindAppFrame(frame) {
+        if (frame.hasAttribute("sandbox") && !frame.sandbox.contains("allow-same-origin")) return;
         if (frame.ownerDocument === document && !frame.closest("app")) return;
         const doc = frame.contentDocument;
         if (doc) bindShellShortcut(doc);
@@ -947,8 +948,8 @@
                 n.style.setProperty("--destLeft", length(c));
                 t && (t.classList.add("animating"), setTimeout(() => t.classList.remove("animating"), 250))
             }
-            // 显示属性里的 iframe 仅供预览，不能抢走组合框和输入框的焦点。
-            const o = !e.classList.contains("desk-cpl") && e.querySelector("iframe");
+            // 显示属性和邮件正文的 iframe 仅供预览，不应自动抢走外层控件的焦点。
+            const o = !e.classList.contains("desk-cpl") && e.querySelector("iframe:not([data-passive-preview])");
             o && o.contentWindow && setTimeout(() => {
                 // 调度后窗口可能已关闭或切到后台，不再聚焦已分离的 iframe。
                 if (o.isConnected && !e.matches(".inactive, .minimized")) o.contentWindow?.focus()

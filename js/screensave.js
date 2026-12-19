@@ -107,9 +107,10 @@ function watchInput(doc) {
     }
     doc.addEventListener("load", event => {
         const frame = event.target;
-        if (frame.localName === "iframe" && frame.contentDocument && !frame.closest("#screensaver-active-container")) {
-            watchInput(frame.contentDocument);
-        }
+        if (frame.localName !== "iframe" || frame.closest("#screensaver-active-container") ||
+            frame.hasAttribute("sandbox") && !frame.sandbox.contains("allow-same-origin")) return;
+        const child = frame.contentDocument;
+        if (child) watchInput(child);
     }, true);
 }
 
