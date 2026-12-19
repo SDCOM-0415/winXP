@@ -30,7 +30,13 @@ class LocalHistory {
         const unread = items.reduce((n, item) => n + (item.unread === true ? 1 : 0), 0);
         if (read && unread) for (const item of items) item.unread = false;
         if (append || (read && unread)) {
-            await dm.writeFile(path, JSON.stringify(items), { suppressEvents: true });
+            const contents = JSON.stringify(items);
+            await dm.writeFile(path, contents, { suppressEvents: true });
+            // putNode 在 IDBRequest 成功时返回，事务本身仍可能因磁盘配额失败。
+            // 新事务读回成功后再确认送达，不能让服务器提前删掉仅有的副本。
+            if (append && message.from === peer && await dm.readFile(path) !== contents) {
+                throw new Error("本地记录未提交。");
+            }
         }
         this.threads.set(peer, { items, unread: read ? 0 : unread });
         return append;
