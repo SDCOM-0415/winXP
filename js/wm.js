@@ -696,6 +696,29 @@
                 })
             })
         },
+        // 标题栏和任务栏的关闭命令允许应用转入托盘。结束进程、注销和关机仍直接销毁窗口。
+        requestCloseWindow: function(id) {
+            const win = this._windows[id];
+            if (win?.dispatchEvent(new Event("wm:closeRequested", { cancelable: true }))) this.closeWindow(id);
+        },
+        hideToTray: function(id) {
+            const win = this._windows[id], task = this._taskButtons[id];
+            if (!win || !task || !this._desktop?.contains(win)) return false;
+            const owned = this.getOwnedMessage(id);
+            if (owned) {
+                this.focusWindow(owned.id);
+                return true;
+            }
+            stopMinimize(win);
+            const active = !win.classList.contains("inactive");
+            win.classList.add("tray-resident", "minimized", "inactive");
+            task.classList.remove("active");
+            task.classList.add("minimized", "inactive");
+            task.style.display = "none";
+            if (win.contains(document.activeElement)) document.activeElement.blur();
+            if (active) focusNextWindow();
+            return true;
+        },
         minimizeWindow: function(t) {
             const win = this._windows[t], task = this._taskButtons[t];
             if (!win || !task || !this._desktop || win.matches(".minimized") || minimizing.has(win)) return;
@@ -744,7 +767,8 @@
             const saved = shownDesktops.get(desktop);
             if (!saved) return;
             shownDesktops.delete(desktop);
-            const restored = saved.windows.filter(win => desktop.contains(win) && this._taskButtons[win.id]);
+            const restored = saved.windows.filter(win => desktop.contains(win) && this._taskButtons[win.id] &&
+                !win.classList.contains("tray-resident"));
             for (const win of restored) {
                 win.classList.remove("minimized");
                 this._taskButtons[win.id].classList.remove("minimized", "inactive");
@@ -781,7 +805,10 @@
             e.dispatchEvent(new CustomEvent("wm:windowClosed", {
                 bubbles: !1,
                 cancelable: !1
-            })), this._desktop && this._desktop.querySelectorAll(`[parent='${t}']`).forEach(t => this.closeWindow(t.id)), e.remove(), delete this._windows[t], this._windowStack = this._windowStack.filter(e => e !== t), this._taskButtons[t] && (this._taskButtons[t].remove(), delete this._taskButtons[t]);
+            }));
+            // 切换用户时活动桌面已经改变，子窗口仍属于原桌面。
+            e.closest("scene_desktop")?.querySelectorAll(`app[parent='${t}']`).forEach(t => this.closeWindow(t.id));
+            e.remove(), delete this._windows[t], this._windowStack = this._windowStack.filter(e => e !== t), this._taskButtons[t] && (this._taskButtons[t].remove(), delete this._taskButtons[t]);
             focusNextWindow()
         },
         setDialog: function(t) {
@@ -906,10 +933,16 @@
             if (win) win.style.zIndex = this.windowLayer(win, this._windowStack.push(t))
         },
         focusWindow: function(t) {
-            const owned = this.getOwnedMessage(t);
-            if (owned) return this.focusWindow(owned.id);
             const e = this._windows[t];
             if (!e || !this._windowStack.includes(t)) return;
+            if (e.classList.contains("tray-resident")) {
+                if (!this._desktop?.contains(e)) return;
+                e.classList.remove("tray-resident", "minimized");
+                this._taskButtons[t]?.style.removeProperty("display");
+                this._taskButtons[t]?.classList.remove("minimized");
+            }
+            const owned = this.getOwnedMessage(t);
+            if (owned) return this.focusWindow(owned.id);
             // 动画结束前再次点击任务栏时撤销旧回调，避免把刚恢复的前台窗口再藏起来。
             stopMinimize(e);
             this._windowStack.splice(this._windowStack.indexOf(t), 1);
