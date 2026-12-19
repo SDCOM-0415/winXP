@@ -4,6 +4,18 @@ const username = /^[a-z0-9][a-z0-9_.-]{2,31}$/;
 const validUser = name => typeof name === "string" && username.test(name);
 const profile = user => validUser(user?.username) && typeof user.displayName === "string";
 
+const unavailable = new Set([
+    "BUDGET_EXHAUSTED", "BUDGET_UNAVAILABLE", "GATEWAY_UNREACHABLE", "GATEWAY_EDGE_UNAVAILABLE",
+    "INTERNAL_ERROR", "SERVICE_NOT_CONFIGURED", "MSN_PAID_ONLY",
+]);
+export function msnUnavailable(error) {
+    return unavailable.has(error?.code) || error?.status >= 500;
+}
+
+const disconnected = "真人聊天服务暂不可用，您仍可和机器人聊天。";
+const budgetText = "本月服务额度已达上限";
+const budgetCheckText = "暂时无法确认本月服务额度，请稍后再试。";
+
 // 以 XP 用户、MSN 账号和对方账号分区。联系人名称和消息内容绝不参与路径拼接。
 // 文件内包含消息 ID 和本地未读标志，两个状态由同一次 VFS 写入一起提交。
 class LocalHistory {
@@ -66,16 +78,32 @@ export class MsnSession {
         this.pending = new Map();
         this.roster = { friends: [], incoming: [], outgoing: [], blocked: [] };
         this.retry = 0;
+        this.networkOnline = () => {
+            if (this.outage?.code !== "BUDGET_EXHAUSTED") this.connect();
+        };
+        this.networkOffline = () => {
+            if (this.outage?.code !== "BUDGET_EXHAUSTED") this.pause();
+        };
+        window.addEventListener("online", this.networkOnline);
+        window.addEventListener("offline", this.networkOffline);
         this.expiry = setTimeout(() => this.ui.expired("登录已过期，请重新登录。"), Math.max(0, expiresAt - Date.now()));
     }
 
+    get active() { return !!this.#token; }
+
     async action(action, peer, reason) {
+        if (!this.ready) throw new Error(disconnected);
         const current = this.roster;
-        const result = await gatewayRequest("/msn/" + action, { peer, reason }, {
-            signal: this.requests.signal, token: this.#token
-        });
-        // 请求往返期间可能已经从 WS 收到更新的联系人或在线状态。
-        if (this.#token && this.roster === current) this.setRoster(result);
+        try {
+            const result = await gatewayRequest("/msn/" + action, { peer, reason }, {
+                signal: this.requests.signal, token: this.#token
+            });
+            // 请求往返期间可能已经从 WS 收到更新的联系人或在线状态。
+            if (this.#token && this.roster === current) this.setRoster(result);
+        } catch (error) {
+            if (this.active && msnUnavailable(error)) this.pause(error);
+            throw error;
+        }
     }
 
     setRoster(data) {
@@ -93,17 +121,18 @@ export class MsnSession {
     }
 
     async update(peer, message = null, socket = null) {
+        if (!this.active && !this.keepHistory) return;
         const incoming = message && message.from === peer;
         let appended;
         try {
             appended = await onDisk(() => this.history.change(peer, message, this.ui.reading(peer)));
         } catch {
-            if (!this.#token || this.warned) return;
+            if (this.ui.session !== this || this.warned) return;
             this.warned = true;
             this.ui.error("无法读写本机的聊天记录。未保存的来信不会确认送达。请检查虚拟磁盘后重新登录。");
             return;
         }
-        if (!this.#token) return;
+        if (this.ui.session !== this) return;
         // 重连时可能收到相同 ID。已经写入但 ACK 丢失的消息也必须重新确认。
         if (incoming && socket === this.socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: "ack", from: peer, id: message.id }));
@@ -111,59 +140,100 @@ export class MsnSession {
         this.ui.historyChanged(peer, appended && incoming);
     }
 
+    // 握手失败（包括 HTTP 429）时 JS 看不到状态码，降级为通用离线状态。
+    // 只重连同一个主网关。额度错误停止自动尝试，其它问题指数退避，不重放写请求。
     connect() {
-        if (!this.#token) return;
-        this.ui.connection(false);
+        if (!this.active || this.socket) return;
+        clearTimeout(this.reconnect);
+        if (navigator.onLine === false) return this.pause(this.outage);
         let socket;
         try {
             socket = this.socket = gatewaySocket("/msn/ws", ["msn-v1", "auth." + this.#token]);
         } catch {
-            this.ui.expired("无法连接聊天服务，请检查网关设置。");
+            this.pause();
             return;
         }
+        this.ui.connection(false, this.outage);
+        this.handshake = setTimeout(() => this.pause(this.outage), 12000);
+        let alive = true;
         socket.onopen = () => {
             if (socket !== this.socket) return;
-            this.retry = 0;
-            this.ui.connection(true);
             // 仅浏览器发心跳，Worker 用 WebSocket 自动应答，不轮询联系人。
-            let alive = true;
             this.ping = setInterval(() => {
                 if (socket.readyState !== WebSocket.OPEN) return;
-                if (!alive) return socket.close(4000);
+                if (!alive) return this.pause();
                 alive = false;
                 socket.send("ping");
             }, 45000);
-            socket.onmessage = event => {
-                if (socket !== this.socket) return;
-                alive = true;
-                if (event.data === "pong") return;
-                let frame;
-                try { frame = JSON.parse(event.data); } catch { return; }
-                this.receive(frame, socket);
-            };
+        };
+        socket.onmessage = event => {
+            if (socket !== this.socket) return;
+            alive = true;
+            if (event.data === "pong") return;
+            let frame;
+            try { frame = JSON.parse(event.data); } catch { return; }
+            this.receive(frame, socket);
         };
         socket.onclose = ({ code }) => {
             if (socket !== this.socket) return;
-            this.socket = null;
-            clearInterval(this.ping);
-            this.rejectPending();
             if (code === 4001 || code === 4003) {
                 this.ui.expired(code === 4001 ? "此账号已在其他窗口登录。" : "登录已过期，请重新登录。");
                 return;
             }
-            this.ui.connection(false);
-            this.reconnect = setTimeout(() => this.connect(), Math.min(60000, 2000 * 2 ** this.retry++));
+            this.pause(this.outage);
         };
+    }
+
+    disconnect() {
+        clearTimeout(this.reconnect);
+        clearTimeout(this.handshake);
+        clearInterval(this.ping);
+        this.ready = false;
+        this.rejectPending();
+        const socket = this.socket;
+        this.socket = null;
+        socket?.close(1000);
+    }
+
+    pause(error) {
+        this.disconnect();
+        if (!this.active) return;
+        this.outage = {
+            code: error?.code,
+            message: error?.code === "BUDGET_EXHAUSTED" ? budgetText + "。您仍可和机器人聊天。" : disconnected
+        };
+        this.ui.connection(false, this.outage);
+        if (this.outage.code !== "BUDGET_EXHAUSTED" && navigator.onLine !== false) {
+            this.reconnect = setTimeout(() => this.connect(), Math.min(60000, 2000 * 2 ** this.retry++));
+        }
     }
 
     receive(frame, socket) {
         if (!frame || typeof frame !== "object") return;
-        if (frame.type === "roster") return this.setRoster(frame);
+        if (frame.type === "roster") {
+            if (frame.profile?.username !== this.user.username ||
+                !["friends", "incoming", "outgoing", "blocked"].every(key => Array.isArray(frame[key]))) return;
+            if (!this.ready) {
+                this.ready = true;
+                this.retry = 0;
+                this.outage = null;
+                clearTimeout(this.handshake);
+                this.ui.connection(true);
+            }
+            return this.setRoster(frame);
+        }
         const pending = this.pending.get(frame.clientId);
         if (frame.type === "error") {
-            const text = frame.error || "无法完成操作。";
-            if (!pending) return this.ui.error(text);
-            pending.reject(new Error(text));
+            const message = frame.error || "无法完成操作。";
+            // 同时兼容还未提供 code 的旧版网关。
+            const code = frame.code || ({
+                [budgetText]: "BUDGET_EXHAUSTED", [budgetText + "。"]: "BUDGET_EXHAUSTED",
+                [budgetCheckText]: "BUDGET_UNAVAILABLE"
+            })[message];
+            const error = Object.assign(new Error(message), { code });
+            if (pending) pending.reject(error);
+            if (msnUnavailable(error)) return this.pause(error);
+            if (!pending) this.ui.error(message);
             return;
         }
         if (typeof frame.id !== "string" || !frame.id || !Number.isSafeInteger(frame.at)) return;
@@ -178,7 +248,7 @@ export class MsnSession {
     }
 
     async send(peer, text) {
-        if (this.socket?.readyState !== WebSocket.OPEN) throw new Error("连接已断开，正在重新连接。");
+        if (!this.ready || this.socket?.readyState !== WebSocket.OPEN) throw new Error(disconnected);
         if (!text.trim() || text.length > 1000) throw new Error("请发送 1 至 1000 个字符的文本。");
         const clientId = crypto.randomUUID();
         let timer;
@@ -198,15 +268,13 @@ export class MsnSession {
         for (const item of this.pending.values()) item.reject(new Error("连接已断开，未能确认发送结果。"));
     }
 
-    close() {
+    close({ keepHistory = false } = {}) {
+        this.keepHistory = keepHistory;
         this.#token = null;
         this.requests.abort();
         clearTimeout(this.expiry);
-        clearTimeout(this.reconnect);
-        clearInterval(this.ping);
-        this.rejectPending();
-        const socket = this.socket;
-        this.socket = null;
-        socket?.close(1000);
+        window.removeEventListener("online", this.networkOnline);
+        window.removeEventListener("offline", this.networkOffline);
+        this.disconnect();
     }
 }
