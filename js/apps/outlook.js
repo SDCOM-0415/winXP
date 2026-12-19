@@ -179,6 +179,7 @@ export default (function() {
     .outlook-info-section > grouper { flex: 1; min-width: 0; }
     .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }
     .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }
+    .oe-route { margin: 0 4px 3px; padding: 4px 8px; background: #ffffe1; color: #000; border: 1px solid #aca899; }
     .oe-status { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-top: 1px solid var(--3dLightShade); }
     .oe-status > span { flex: 1; min-width: 0; border: 1px inset var(--3dHighlight); padding: 3px 5px; }
     .oe-status > span, .outlook-live grouperheading, .oe-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -301,6 +302,7 @@ export default (function() {
             </div>
         </div>
     </div>
+    <div class="oe-route" role="status" hidden>已切换到免费备用网关（只读）。发送、标记和删除只通过主网关，不会自动重试。</div>
     <div class="oe-status">
         <span role="status">本地示例邮件。点“帐户...”可连接真实邮箱。</span>
         <div hidden>

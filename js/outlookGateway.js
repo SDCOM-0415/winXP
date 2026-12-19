@@ -1,6 +1,14 @@
 import { setupDisplaySelectors } from "./deskSelect.js";
 import { gatewayConfigured, gatewayRequest } from "./winxp-gateway.js";
 
+// 路由由共享客户端决定。窗口只显示状态，不在应用内重发请求。
+let fallback = false;
+document.addEventListener("winxp-mail-gateway-route", ({ detail }) => {
+    if (!["free", "paid"].includes(detail?.mode)) return;
+    fallback = detail.mode === "free";
+    for (const banner of document.querySelectorAll(".outlook-live .oe-route")) banner.hidden = !fallback;
+});
+
 const title = "Outlook Express";
 const roles = { inbox: "收件箱", sent: "已发送邮件", drafts: "草稿", trash: "已删除邮件", junk: "垃圾邮件", archive: "归档" };
 const folderLabel = folder => Object.hasOwn(roles, folder.role) ? roles[folder.role] : folder.name;
@@ -132,7 +140,8 @@ async function progress(owner, label, work, sending = false) {
     if (!wm._windows[owner]) return;
     if (error || controller.signal.aborted) {
         const message = controller.signal.aborted ? "操作已取消。" : error?.message || "邮件操作失败。";
-        if (sending) await notice(owner, message + "\n如果已开始发送，请先核对已发送邮件，避免重复发送。", "warning");
+        if (error?.code === "FREE_OPERATION_UNAVAILABLE") await notice(owner, message, "warning");
+        else if (sending) await notice(owner, message + "\n如果已开始发送，请先核对已发送邮件，避免重复发送。", "warning");
         else if (!controller.signal.aborted) await notice(owner, message);
         return;
     }
@@ -227,6 +236,7 @@ export function mountOutlookGateway(root, owner, local) {
 
     function setMode(online) {
         root.classList.toggle("outlook-live", online);
+        get(".oe-route").hidden = !online || !fallback;
         get("#outlookFolderTree").hidden = online;
         tree.hidden = !online;
         get(".oe-status > div").hidden = !online;
