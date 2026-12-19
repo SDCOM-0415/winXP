@@ -19,6 +19,30 @@ function enable(item, enabled) {
     if (item.matches("winbutton")) item.tabIndex = enabled ? 0 : -1;
 }
 
+function button(text, action) {
+    const item = document.createElement("winbutton");
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    item.append(node("btnopt", text));
+    item.onclick = action;
+    return item;
+}
+
+function filename(name) {
+    // 清除路径、双向控制符和末尾句点，下载仅用本地二进制 Blob，不访问发件人给出的 URL。
+    return (name || "").replace(/[\x00-\x1f\x7f\\/:*?"<>|\u202a-\u202e\u2066-\u2069]/g, "_").replace(/[. ]+$/, "") || "附件";
+}
+
+function download(blob, name) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob.slice(0, blob.size, "application/octet-stream"));
+    link.download = filename(name);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
 // 模板只接受应用内的固定文字；所有邮件内容、文件名与服务端数据都用文本节点。
 function dialog(owner, caption, markup, width = 430) {
     const holder = document.createElement("appcontentholder");
@@ -270,7 +294,45 @@ export function mountOutlookGateway(root, owner, local) {
         const { from, to, cc, subject, date, text } = selected;
         preview.append(node("h3", subject || "（无主题）"), node("div", "发件人：" + from), node("div", "收件人：" + to));
         if (cc) preview.append(node("div", "抄送：" + cc));
-        preview.append(node("div", "日期：" + date), document.createElement("hr"), node("div", text, "oe-text"));
+        preview.append(node("div", "日期：" + date));
+        for (const file of selected.attachments || []) {
+            const line = node("div", "", "oe-file");
+            const label = node("bdi", filename(file.name), "oe-line");
+            label.title = label.textContent;
+            line.append(label, button("保存附件", () => receive(file)));
+            const inline = file.cid && /^image\/(png|gif|jpeg|webp)$/i.test(file.type);
+            if (inline) line.append(button("显示图片", () => receive(file, line)));
+            preview.append(line);
+        }
+        preview.append(document.createElement("hr"), node("div", text, "oe-text"));
+    }
+
+    async function receive(file, inline) {
+        const message = selected;
+        const blob = await run("正在接收附件…", signal =>
+            request("attachment", { ...ref(message), part: file.part }, signal, true));
+        if (!blob || selected !== message) return;
+        if (!inline) return download(blob, file.name);
+        // 仅显式请求后才显示当前邮件的 CID 位图；不解析 HTML、SVG 或外部图片。
+        const img = document.createElement("img");
+        const url = URL.createObjectURL(blob.slice(0, blob.size, file.type));
+        img.alt = filename(file.name);
+        img.className = "oe-inline";
+        img.onload = img.onerror = event => {
+            URL.revokeObjectURL(url);
+            if (event.type === "error") img.replaceWith("图片无法显示，请将附件保存到本地查看。");
+        };
+        img.src = url;
+        const body = preview.querySelector(".oe-text");
+        const marker = `[内嵌图片：${file.cid}]`;
+        const match = [...body.childNodes].find(item => item.nodeType === Node.TEXT_NODE && item.data.includes(marker));
+        if (match) {
+            const suffix = match.splitText(match.data.indexOf(marker));
+            suffix.splitText(marker.length);
+            suffix.replaceWith(img);
+        } else body.append(img);
+        inline.querySelector("winbutton:last-child").remove();
+
     }
 
     async function load(target, number = 1, refresh = false) {

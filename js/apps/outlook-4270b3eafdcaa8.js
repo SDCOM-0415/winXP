@@ -190,6 +190,9 @@ export default (function() {
     .outlook-live .outlook-email-list-grouper li { display: grid; grid-template-columns: 29% 1fr auto; gap: 8px; }
     .outlook-live li.unread { font-weight: bold; }
     .outlook-live .oe-text { white-space: pre-wrap; }
+    .outlook-live .oe-inline { display: block; max-width: 100%; height: auto; }
+    .oe-file { display: flex; gap: 4px; align-items: center; }
+    .oe-file winbutton { flex: none; }
     .oe-dialog { display: block; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }
     .oe-dialog [hidden] { display: none !important; }
     .oe-dialog label { display: grid; align-items: center; grid-template-columns: 96px 1fr; margin: 8px 0; gap: 3px; }
