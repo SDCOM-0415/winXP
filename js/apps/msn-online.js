@@ -4,7 +4,7 @@ import { MsnAccount, displayNameError, passwordError } from "./msn-account.js";
 
 const title = "MSN Messenger";
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
-const about = notice + "\n记录只保存在本机浏览器的 XP 虚拟磁盘中，同一设备的其他使用者可能看到。请勿在公用设备上聊天。\n举报只提交账号和原因，不附带聊天内容。";
+const about = notice + "\n本服务由第三方提供，本站点运营者不提供任何支持，本站仅作接入。\n记录只保存在本机浏览器的 XP 虚拟磁盘中，同一设备的其他使用者可能看到。请勿在公用设备上聊天。\n举报只提交账号和原因，不附带聊天内容。";
 const avatars = ["海滩", "国际象棋", "小狗", "鸭子", "鲜花", "骏马", "摩托车", "MSN", "棕榈树", "火箭", "滑板", "足球"];
 
 function element(tag, cls, text) {
