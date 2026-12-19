@@ -75,6 +75,14 @@ export class MsnOnline {
         this.app = app;
         this.win = win;
         this.choices = choices;
+        this.owner = shell._currentUser;
+        const leaveDesktop = () => {
+            if (shell._currentUser !== this.owner && wm._windows[win.id]) wm.closeWindow(win.id);
+        };
+        window.addEventListener("shellUserSwitched", leaveDesktop);
+        win.addEventListener("wm:windowClosed", () => {
+            window.removeEventListener("shellUserSwitched", leaveDesktop);
+        }, { once: true });
         this.chats = new Map();
         this.local = win.querySelector(".login-box");
         this.list = element("div", "msn-friends");
@@ -209,7 +217,11 @@ export class MsnOnline {
 
     close() {
         this.request?.abort();
-        this.session?.close();
+        if (this.session) {
+            this.session.close();
+            this.win.querySelector("#msn-contacts-username").textContent = "";
+            this.app._currentUserInfo = { id:"", name:"", avatar:"chess" };
+        }
         this.session = null;
         if (this.form) this.form.reset();
         for (const chat of this.chats.values()) wm.closeWindow(chat.win.id);

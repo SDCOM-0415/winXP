@@ -314,8 +314,11 @@ export default (function() {
         },
         start: async function() {
             if (this._contactsHWnd && wm._windows[this._contactsHWnd]) {
-                wm.focusWindow(this._contactsHWnd);
-                return this._contactsHWnd;
+                if (this._online?.owner === shell._currentUser) {
+                    wm.focusWindow(this._contactsHWnd);
+                    return this._contactsHWnd;
+                }
+                wm.closeWindow(this._contactsHWnd);
             }
             const e = this._loginContactsTemplate.content.firstElementChild.cloneNode(!0);
             return this._contactsHWnd = await wm.createNewWindow("msnmsgr", e), wm.setIcon(this._contactsHWnd, "messenger.png"), wm.setCaption(this._contactsHWnd, "MSN Messenger"), wm.setSize(this._contactsHWnd, 316, 552), wm._windows[this._contactsHWnd].addEventListener("wm:windowClosed", () => {

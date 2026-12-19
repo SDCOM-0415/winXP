@@ -54,10 +54,12 @@ function onDisk(operation) {
 }
 
 export class MsnSession {
+    #token;
+
     constructor({ profile: user, expiresAt, token }, ui) {
         if (!profile(user) || !token || !Number.isFinite(expiresAt)) throw new Error("登录响应无效。");
         this.user = user;
-        this.token = token;
+        this.#token = token;
         this.ui = ui;
         this.requests = new AbortController();
         this.history = new LocalHistory(user.username);
@@ -70,10 +72,10 @@ export class MsnSession {
     async action(action, peer, reason) {
         const current = this.roster;
         const result = await gatewayRequest("/msn/" + action, { peer, reason }, {
-            signal: this.requests.signal, token: this.token
+            signal: this.requests.signal, token: this.#token
         });
         // 请求往返期间可能已经从 WS 收到更新的联系人或在线状态。
-        if (this.token && this.roster === current) this.setRoster(result);
+        if (this.#token && this.roster === current) this.setRoster(result);
     }
 
     setRoster(data) {
@@ -96,12 +98,12 @@ export class MsnSession {
         try {
             appended = await onDisk(() => this.history.change(peer, message, this.ui.reading(peer)));
         } catch {
-            if (!this.token || this.warned) return;
+            if (!this.#token || this.warned) return;
             this.warned = true;
             this.ui.error("无法读写本机的聊天记录。未保存的来信不会确认送达。请检查虚拟磁盘后重新登录。");
             return;
         }
-        if (!this.token) return;
+        if (!this.#token) return;
         // 重连时可能收到相同 ID。已经写入但 ACK 丢失的消息也必须重新确认。
         if (incoming && socket === this.socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: "ack", from: peer, id: message.id }));
@@ -110,11 +112,11 @@ export class MsnSession {
     }
 
     connect() {
-        if (!this.token) return;
+        if (!this.#token) return;
         this.ui.connection(false);
         let socket;
         try {
-            socket = this.socket = gatewaySocket("/msn/ws", ["msn-v1", "auth." + this.token]);
+            socket = this.socket = gatewaySocket("/msn/ws", ["msn-v1", "auth." + this.#token]);
         } catch {
             this.ui.expired("无法连接聊天服务，请检查网关设置。");
             return;
@@ -197,7 +199,7 @@ export class MsnSession {
     }
 
     close() {
-        this.token = null;
+        this.#token = null;
         this.requests.abort();
         clearTimeout(this.expiry);
         clearTimeout(this.reconnect);
