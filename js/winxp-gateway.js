@@ -1,5 +1,5 @@
 // 部署人员在这里填写经验证的两个 Worker HTTPS 源。留空保留离线演示。
-export const WINXP_GATEWAY = Object.freeze({ primary: '', fallback: '' });
+export const WINXP_GATEWAY = Object.freeze({ primary: 'https://winxp-gateway.hekuo.workers.dev', fallback: '' });
 
 const readOnlyRoutes = new Set([
     '/access/session', '/mail/verify', '/mail/folders', '/mail/list', '/mail/read', '/mail/attachment',
