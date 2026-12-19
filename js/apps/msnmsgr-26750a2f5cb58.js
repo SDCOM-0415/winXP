@@ -1,5 +1,5 @@
 import { SimulatedHistory } from "./msn-session.js";
-import { MsnOnline } from "./msn-online.js";
+import { MsnOnline, presenceLabels } from "./msn-online.js";
 import { setupDisplaySelectors } from "../deskSelect.js";
 
 export default (function() {
@@ -264,6 +264,21 @@ export default (function() {
     function l(e) {
         return o[e] || e
     }
+    // 图片沿用当前主题的托盘内边距，标记相对图标定位，兼容经典与 Luna 任务栏。
+    const trayStyle = `
+        traycontain .msn-tray { display:flex; flex:none; position:relative; border:0;
+            margin:0; padding:0; background:transparent; color:inherit }
+        traycontain .msn-tray:focus-visible { outline:1px dotted currentColor; outline-offset:-1px }
+        traycontain .msn-tray img { box-sizing:content-box; pointer-events:none }
+        .msn-tray[data-presence="pending"] img,.msn-tray[data-presence="offline"] img { filter:grayscale(1) }
+        .msn-tray[data-presence="away"]::after,.msn-tray[data-presence="busy"]::after {
+            content:""; position:absolute; right:0; bottom:6px; width:6px; height:6px;
+            border:1px solid #663b00; border-radius:50%; background:#ffce19; z-index:2 }
+        .msn-tray[data-presence="busy"]::after { background:#e52819; border-color:#920000 }
+        .msn-tray sup { position:absolute; right:-2px; top:1px; z-index:3; padding:0 2px;
+            border-radius:5px; color:#fff; background:#ba1b0e; font:bold 10px/12px Tahoma,sans-serif }
+        .msn-tray sup:empty { display:none }
+    `;
     return {
         _loginContactsTemplate: null,
         _chatTemplate: null,
@@ -306,7 +321,11 @@ export default (function() {
                 })
             });
             const e = document.createElement("style");
-            e.textContent = "body.window-dragging iframe { pointer-events: none !important; }", document.head.appendChild(e), window.addEventListener("beforeunload", () => this.handleSignOut(!0))
+            e.textContent = "body.window-dragging iframe { pointer-events: none !important; }" + trayStyle;
+            document.head.appendChild(e);
+            window.addEventListener("pagehide", () => {
+                if (wm._windows[this._contactsHWnd]) wm.closeWindow(this._contactsHWnd);
+            });
         },
         playSound: function(e) {
             if (this._isMuted) return;
@@ -316,17 +335,73 @@ export default (function() {
         start: async function() {
             if (this._contactsHWnd && wm._windows[this._contactsHWnd]) {
                 if (this._online?.owner === shell._currentUser) {
-                    wm.focusWindow(this._contactsHWnd);
+                    this.restoreMsn();
                     return this._contactsHWnd;
                 }
                 wm.closeWindow(this._contactsHWnd);
             }
             const e = this._loginContactsTemplate.content.firstElementChild.cloneNode(!0);
-            return this._contactsHWnd = await wm.createNewWindow("msnmsgr", e), wm.setIcon(this._contactsHWnd, "messenger.png"), wm.setCaption(this._contactsHWnd, "MSN Messenger"), wm.setSize(this._contactsHWnd, 316, 552), wm._windows[this._contactsHWnd].addEventListener("wm:windowClosed", () => {
-                this.handleSignOut(!0)
-            }, {
-                once: !0
-            }), this.initLoginView(), this._contactsHWnd
+            const id = this._contactsHWnd = wm.createNewWindow("msnmsgr", e);
+            const win = wm._windows[id];
+            wm.setIcon(id, "messenger.png");
+            wm.setCaption(id, "MSN Messenger");
+            wm.setSize(id, 316, 552);
+            win.addEventListener("wm:closeRequested", event => {
+                // 只拦截已登录真人账号的主窗口。模拟体验、登录页和子窗口仍按原方式关闭。
+                if (this._contactsHWnd !== id || !this.hasLiveMsn()) return;
+                this.syncMsnTray(this._online);
+                if (this._tray?.isConnected && wm.hideToTray(id)) event.preventDefault();
+            });
+            win.addEventListener("wm:windowClosed", () => {
+                if (this._contactsHWnd !== id) return;
+                this.handleSignOut(true);
+                this._contactsHWnd = this._online = null;
+            }, { once: true });
+            this.initLoginView();
+            return id;
+        },
+        hasLiveMsn() {
+            const online = this._online;
+            return this._isLoggedIn && online && online.owner === shell._currentUser &&
+                (online.session?.active || online.renewing);
+        },
+        restoreMsn() {
+            if (this._online && this._online.owner === shell._currentUser && wm._desktop?.contains(this._online.win)) {
+                wm.focusWindow(this._contactsHWnd);
+            }
+        },
+        removeMsnTray() {
+            this._tray?.remove();
+            this._tray = null;
+        },
+        syncMsnTray(online) {
+            if (this._online !== online) return;
+            if (!this.hasLiveMsn()) return this.removeMsnTray();
+            const area = online.win.closest("scene_desktop")?.querySelector("traycontain");
+            if (!area) return;
+            if (!this._tray?.isConnected) {
+                const tray = this._tray = document.createElement("button");
+                tray.type = "button";
+                tray.className = "msn-tray";
+                const icon = new Image(16, 16);
+                icon.alt = "";
+                icon.draggable = false;
+                icon.src = `res/icons/tray/messenger.png?v=${window.CURRENT_APP_VERSION}`;
+                tray.append(icon, document.createElement("sup"));
+                tray.onclick = () => this.restoreMsn();
+                area.insertBefore(tray, area.querySelector("#clock"));
+            }
+            const session = online.session;
+            const unread = session?.roster.friends.reduce((sum, friend) =>
+                sum + (session.history.threads.get(friend.username)?.unread || 0), 0) || 0;
+            const status = online.connected ? presenceLabels.get(online.presence)
+                : online.outage ? "暂时脱机" : "正在连接…";
+            const tray = this._tray;
+            tray.dataset.presence = online.connected ? online.presence : "pending";
+            tray.dataset.unread = unread;
+            tray.querySelector("sup").textContent = unread > 9 ? "9+" : unread || "";
+            tray.title = `MSN Messenger - ${status}` + (unread ? `（${unread} 条未读消息）` : "");
+            tray.setAttribute("aria-label", tray.title);
         },
         initLoginView: async function() {
             const e = wm._windows[this._contactsHWnd],
@@ -464,16 +539,35 @@ export default (function() {
             const first = this._botsData.contacts[0];
             if (showBot && first) await this.openPrivateChat({ id: first.id, name: first.display_name, avatar: first.avatar, status: first.status });
         },
-        handleSignOut: function(e = !1) {
-            this._online?.close();
+        handleSignOut(closing = false, clear = false) {
+            const local = this._online?.localMode;
+            if (closing) this._online?.close();
+            else this._online?.signOut(clear);
+            this.removeMsnTray();
             if (!this._isLoggedIn) return;
             this._botLoad = null;
-            this._isLoggedIn = !1, this._isMuted = !1, this._botResponseTimer && clearTimeout(this._botResponseTimer), this._unreadCounts = {}, this._messageStore = {};
-            const t = wm._windows[this._contactsHWnd];
-            t && (t.querySelector(".msn-contacts-view").style.display = "none", t.querySelector(".msn-login-view").style.display = "flex", t.querySelector("#msn-login-btn").style.display = "inline-block", t.querySelector("#loading-img").style.display = "none", wm.setCaption(this._contactsHWnd, "MSN Messenger"), t.querySelector("#msn-signin-auto").checked = !1, localStorage.removeItem("msn_auto")), this._chatHWnd && wm._windows[this._chatHWnd] && (wm.closeWindow(this._chatHWnd), this._chatHWnd = null)
+            this._isLoggedIn = this._isMuted = false;
+            clearTimeout(this._botResponseTimer);
+            this._unreadCounts = {};
+            this._messageStore = {};
+            const win = wm._windows[this._contactsHWnd];
+            if (local) {
+                win.querySelector("#msn-signin-auto").checked = false;
+                localStorage.removeItem("msn_auto");
+            }
+            if (!closing) {
+                win.querySelector(".msn-contacts-view").style.display = "none";
+                win.querySelector(".msn-login-view").style.display = "flex";
+                win.querySelector("#msn-login-btn").style.display = "inline-block";
+                win.querySelector("#loading-img").style.display = "none";
+                wm.setCaption(win.id, "MSN Messenger");
+            }
+            if (wm._windows[this._chatHWnd]) wm.closeWindow(this._chatHWnd);
         },
-        initSignOut: function() {
-            wm._windows[this._contactsHWnd].querySelector("#msn-signout-btn").onclick = () => this.handleSignOut(!1)
+        initSignOut() {
+            const logout = wm._windows[this._contactsHWnd].querySelector("#msn-signout-btn");
+            logout.textContent = this.hasLiveMsn() ? "退出登录" : "注销";
+            logout.onclick = () => this.handleSignOut();
         },
         populateContactsList: function() {
             this._isLoggedIn && wm._windows[this._contactsHWnd] && this._botsData.contacts && (wm._windows[this._contactsHWnd].querySelector("#online-count").textContent = this._botsData.contacts.length, this.syncList(wm._windows[this._contactsHWnd].querySelector("#group-online ul"), this._botsData.contacts))
