@@ -14,6 +14,7 @@ if (typeof document !== "undefined") {
             "/js/DiskManager.js", "/js/VFS/IDBStorage.js", "/js/MimeTypeUtil.js",
             "/js/shell.js", "/js/explorer.js", "/js/screensave.js", "/js/StateSnapper.js",
             "/js/deskSelect.js", "/js/systemTool.js", "/js/appOptions.js",
+            "/js/winxp-gateway.js", "/js/outlookGateway.js", "/js/apps/msn-online.js", "/js/apps/msn-session.js",
             "/res/sites/stillplay/card-table.js", "/res/sites/stillplay/cards.js",
             "/res/sites/solitaire/verified-deals.js", "/res/sites/solitaire/deal-pools.js",
             ...["freecell", "hearts", "solitaire", "spider"].map(id => `/res/sites/${id}/${id}-core.js`)
