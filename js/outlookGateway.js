@@ -249,7 +249,22 @@ export function mountOutlookGateway(root, owner, local) {
         status.title = "";
     }
 
-    wm._windows[owner].addEventListener("wm:windowClosed", clear, { once: true });
+    // 切换用户事件发生时，窗口管理器已指向另一个桌面，不能靠它级联关闭旧桌面的子窗口。
+    const user = shell._currentUser;
+    function closeFamily(id) {
+        for (const win of Object.values(wm._windows)) {
+            if (win.getAttribute("parent") === id) closeFamily(win.id);
+        }
+        wm.closeWindow(id);
+    }
+    function leaveDesktop() {
+        if (shell._currentUser !== user) closeFamily(owner);
+    }
+    if (gatewayConfigured()) window.addEventListener("shellUserSwitched", leaveDesktop);
+    wm._windows[owner].addEventListener("wm:windowClosed", () => {
+        window.removeEventListener("shellUserSwitched", leaveDesktop);
+        clear();
+    }, { once: true });
 
     async function account() {
         if (credentials) {
