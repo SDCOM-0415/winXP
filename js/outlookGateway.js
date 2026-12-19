@@ -417,7 +417,10 @@ export function mountOutlookGateway(root, owner, local) {
         page.total--;
         selected = null;
         render();
-        if (!page.messages.length && page.total) load(folder, Math.min(page.page, Math.ceil(page.total / pageSize)));
+        // 删除后更早的邮件会前移一格，补齐被挤到下一页的那一封。
+        if (page.total && (!page.messages.length || page.total >= page.page * pageSize)) {
+            load(folder, Math.min(page.page, Math.ceil(page.total / pageSize)));
+        }
     }
 
     function compose(mode = "compose") {
