@@ -14,11 +14,11 @@ export function displayNameError(value) {
     if (!inRange(value.trim(), 5, 32)) return "显示名称应为 5 至 32 个字符，不计首尾空白。";
 }
 
-export function passwordError(value, { existing = false } = {}) {
+export function passwordError(value, { existing = false, label = "密码" } = {}) {
     if (existing) {
-        if (!value) return "请输入密码。";
-        if (!inRange(value, 1, 128)) return "密码不能超过 128 位。";
-    } else if (!inRange(value, 8, 128)) return "密码应为 8 至 128 位。";
+        if (!value) return `请输入${label}。`;
+        if (!inRange(value, 1, 128)) return `${label}不能超过 128 位。`;
+    } else if (!inRange(value, 8, 128)) return `${label}应为 8 至 128 位。`;
 }
 
 function element(tag, cls, text) {
@@ -35,11 +35,10 @@ function button(text, click) {
     return ctrl;
 }
 
-function field(container, text, type, limit) {
+function field(container, text, type) {
     const label = element("label", "msn-account-field", text);
     const input = element("input");
     input.type = type;
-    input.maxLength = limit;
     input.autocomplete = "off";
     label.append(input);
     container.append(label);
@@ -97,7 +96,8 @@ export class MsnAccount {
         account.append(element("legend", "", "账号资料"), meta);
         const details = element("fieldset");
         details.append(element("legend", "", "编辑个人资料"));
-        this.name = field(details, "显示名称", "text", 32);
+        this.name = field(details, "显示名称", "text");
+        this.name.placeholder = "新显示名称为 5 至 32 个字符";
         const avatars = element("div", "msn-avatars");
         avatars.setAttribute("role", "group");
         avatars.setAttribute("aria-label", "预设头像");
@@ -160,8 +160,14 @@ export class MsnAccount {
 
     async save() {
         const displayName = this.name.value.trim();
-        if (!displayName) return this.error("请输入显示名称。");
-        await this.perform("profile", { displayName, avatar: this.selected }, result => {
+        const payload = { avatar: this.selected };
+        // 仅更换头像时不重写昵称，既有短昵称仍可保留。
+        if (displayName !== this.profile?.displayName) {
+            const error = displayNameError(this.name.value);
+            if (error) return this.error(error);
+            payload.displayName = displayName;
+        }
+        await this.perform("profile", payload, result => {
             if (this.online.session?.user.username === result.profile?.username) {
                 this.online.session.user = { ...this.online.session.user, ...result.profile };
                 this.online.updateConnection();
@@ -205,16 +211,16 @@ export class MsnAccount {
             ? `将永久注销真人账号 ${username}、解除好友关系并清除服务端未送达消息。此操作无法撤销。`
             : `修改 ${username} 的密码后，需要在所有设备重新登录。`;
         form.append(element("p", "", description));
-        const current = field(form, "当前密码", "password", 128);
-        const next = deleting ? null : field(form, "新密码", "password", 128);
-        const again = deleting ? null : field(form, "确认新密码", "password", 128);
+        const current = field(form, "当前密码", "password");
+        const next = deleting ? null : field(form, "新密码", "password");
+        const again = deleting ? null : field(form, "确认新密码", "password");
         const controls = element("div", "msn-account-actions");
         const send = this.credentialSubmit = element("button", "msn-btn", deleting ? "继续注销…" : "确认修改");
         send.type = "submit";
         controls.append(send, button("取消", () => this.dismissCredentials()));
         form.append(controls, element("p", "msn-account-help", deleting
             ? "本机虚拟磁盘中的聊天记录和机器人不受影响。"
-            : "新密码须为 10 至 128 位，并且不同于当前密码。"));
+            : "新密码须为 8 至 128 位，并且不同于当前密码。"));
         this.credentialWindow = this.configureWindow("msn-credential-window", body,
             deleting ? "注销真人账号" : "修改密码", {
                 parent: this.panel.id, messageDialog: true, noTaskbarButton: true
@@ -227,9 +233,13 @@ export class MsnAccount {
         form.onsubmit = async event => {
             event.preventDefault();
             if (this.request || !this.online.connected || send.disabled) return;
-            if (!current.value) return this.error("请输入当前密码。");
-            if (next && (next.value.length < 10 || next.value === current.value || next.value !== again.value)) {
-                return this.error("请确认新密码的长度、两次输入一致，且不同于当前密码。");
+            const currentError = passwordError(current.value, { existing: true, label: "当前密码" });
+            if (currentError) return this.error(currentError);
+            if (next) {
+                const error = passwordError(next.value, { label: "新密码" });
+                if (error) return this.error(error);
+                if (next.value === current.value) return this.error("新密码不能与当前密码相同。");
+                if (next.value !== again.value) return this.error("两次输入的新密码不一致。");
             }
             const payload = { oldPassword: current.value };
             if (next) payload.newPassword = next.value;
