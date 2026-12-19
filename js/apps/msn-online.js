@@ -1,6 +1,6 @@
 import { gatewayConfigured, gatewayRequest } from "../winxp-gateway.js";
-import { MsnSession, msnUnavailable } from "./msn-session.js";
-import { MsnAccount } from "./msn-account.js";
+import { MsnSession, msnUnavailable, validUser } from "./msn-session.js";
+import { MsnAccount, displayNameError, passwordError } from "./msn-account.js";
 
 const title = "MSN Messenger";
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
@@ -151,20 +151,20 @@ export class MsnOnline {
         form.autocomplete = "off";
         form.noValidate = true;
         form.append(this.avatar("msn"));
-        const field = (text, maxLength, type = "text") => {
+        const field = (text, type = "text") => {
             const label = element("label", "", text);
             const input = element("input", "");
             input.type = type;
-            input.maxLength = maxLength;
             input.autocomplete = "off";
             label.append(input);
             form.append(label);
             return input;
         };
-        this.username = field("用户名", 32);
-        this.password = field("密码", 128, "password");
-        this.name = field("显示名称", 32);
-        this.invite = field("邀请码", 128, "password");
+        this.username = field("用户名");
+        this.password = field("密码", "password");
+        this.name = field("显示名称");
+        this.invite = field("邀请码", "password");
+        this.invite.maxLength = 128;
         const picker = element("div", "msn-avatars");
         this.choices.forEach((key, index) => {
             const ctrl = button("", () => {
@@ -202,7 +202,7 @@ export class MsnOnline {
         for (const tab of this.modes.children) tab.setAttribute("aria-pressed", tab.dataset.mode === key);
         for (const item of this.registration) item.hidden = !this.register;
         this.description.textContent = this.register
-            ? "用户名为 3 至 32 位英文字母、数字、点、下划线或短横线，以字母或数字开头。密码为 10 至 128 位。"
+            ? "用户名为 5 至 32 位，以英文字母或数字开头，可含点、下划线或短横线。显示名称为 5 至 32 个字符，密码为 8 至 128 位。"
             : "请使用独立的 MSN 账号，不要输入邮箱密码。登录信息仅在本次会话有效。";
         this.submit.textContent = this.register ? "注册并登录" : "登录";
     }
@@ -233,6 +233,14 @@ export class MsnOnline {
     async signIn() {
         if (this.request || this.localMode || this.session?.active) return;
         const data = { username: this.username.value.trim(), password: this.password.value };
+        if (!validUser(data.username.toLowerCase()) || (this.register && data.username.length < 5)) {
+            return this.error(this.register
+                ? "用户名应为 5 至 32 位，以英文字母或数字开头，可包含点、下划线或短横线。"
+                : "请输入正确的 MSN 用户名。");
+        }
+        const error = passwordError(data.password, { existing: !this.register }) ||
+            (this.register && displayNameError(this.name.value));
+        if (error) return this.error(error);
         if (this.register) Object.assign(data, {
             invite: this.invite.value.trim(), avatar: this.selected, displayName: this.name.value.trim()
         });

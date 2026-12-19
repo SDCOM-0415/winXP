@@ -1,7 +1,8 @@
 import { gatewayRequest, gatewaySocket } from "../winxp-gateway.js";
 
 const username = /^[a-z0-9][a-z0-9_.-]{2,31}$/;
-const validUser = name => typeof name === "string" && username.test(name);
+// 登录、联系人和本地历史继续识别 3 至 4 位旧用户名，只有注册要求至少 5 位。
+export const validUser = name => typeof name === "string" && username.test(name);
 const profile = user => validUser(user?.username) && typeof user.displayName === "string";
 
 const unavailable = new Set([

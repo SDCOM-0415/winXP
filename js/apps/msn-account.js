@@ -1,6 +1,26 @@
 const title = "MSN 账号设置";
 const help = "改密码和注销账号都需要当前密码。本服务不提供忘记密码找回，请妥善保管密码。";
 
+// 与网关一致，按 Unicode 码点计数。原生 maxlength 按 UTF-16 截断，
+// 可能把粘贴进来的密码静默改成另一个密码，故在提交前检查完整值。
+function inRange(value, min, max) {
+    if (value.length > max * 2) return false;
+    const length = Array.from(value).length;
+    return length >= min && length <= max;
+}
+
+export function displayNameError(value) {
+    if (/[\u0000-\u001f\u007f]/.test(value)) return "显示名称不能包含控制字符。";
+    if (!inRange(value.trim(), 5, 32)) return "显示名称应为 5 至 32 个字符，不计首尾空白。";
+}
+
+export function passwordError(value, { existing = false } = {}) {
+    if (existing) {
+        if (!value) return "请输入密码。";
+        if (!inRange(value, 1, 128)) return "密码不能超过 128 位。";
+    } else if (!inRange(value, 8, 128)) return "密码应为 8 至 128 位。";
+}
+
 function element(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
