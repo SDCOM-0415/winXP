@@ -248,6 +248,7 @@ export class MsnSession {
 
     receive(frame, socket) {
         if (!frame || typeof frame !== "object") return;
+        if (frame.type === "session-ended") return this.ui.expired("会话已结束，请重新登录。");
         if (frame.type === "roster") {
             if (frame.profile?.username !== this.user.username ||
                 !["friends", "incoming", "outgoing", "blocked"].every(key => Array.isArray(frame[key]))) return;
