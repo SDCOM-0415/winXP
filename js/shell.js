@@ -766,6 +766,7 @@ export class Shell {
             window.explorer._addMenuItemToUl(list, command, menu, null);
         }
         window.explorer._positionContextMenu(event, menu, wm._desktop);
+        return menu;
     }
     toggleTrayVolume(icon, event) {
         event && event.stopPropagation();

@@ -371,8 +371,32 @@ export default (function() {
             }
         },
         removeMsnTray() {
+            this._trayMenu?.remove();
+            this._trayMenu = null;
             this._tray?.remove();
             this._tray = null;
+        },
+        showMsnTrayMenu(event) {
+            if (!this.hasLiveMsn()) return;
+            const online = this._online;
+            const signOut = clear => {
+                this.handleSignOut(false, clear);
+                this.restoreMsn();
+            };
+            const menu = this._trayMenu = shell._showShellMenu(event, [
+                { label: "打开 MSN Messenger", default: true, action: () => this.restoreMsn() },
+                { type: "divider" },
+                ...Array.from(presenceLabels, ([status, label]) => ({
+                    label, checked: online.presence === status, checkType: "radio",
+                    disabled: !online.connected, action: () => online.setPresence(status)
+                })),
+                { type: "divider" },
+                { label: "退出登录", action: () => signOut(false) },
+                { label: "退出登录并清除密码", action: () => signOut(true) },
+                { type: "divider" },
+                { label: "退出程序", action: () => wm.closeWindow(online.win.id) }
+            ]);
+            menu.classList.add("msn-tray-menu");
         },
         syncMsnTray(online) {
             if (this._online !== online) return;
@@ -389,6 +413,7 @@ export default (function() {
                 icon.src = `res/icons/tray/messenger.png?v=${window.CURRENT_APP_VERSION}`;
                 tray.append(icon, document.createElement("sup"));
                 tray.onclick = () => this.restoreMsn();
+                tray.oncontextmenu = event => this.showMsnTrayMenu(event);
                 area.insertBefore(tray, area.querySelector("#clock"));
             }
             const session = online.session;
