@@ -1,5 +1,5 @@
 // 唯一发布版本。页面和 Service Worker 共用此文件；这里不要直接执行开机逻辑。
-self.CURRENT_APP_VERSION = "3.3.4";
+self.CURRENT_APP_VERSION = "3.3.5";
 
 if (typeof document !== "undefined") {
     // 同源子页面复用桌面版本，避免一次开机里混用两次发布的资源。
