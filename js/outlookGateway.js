@@ -1,13 +1,5 @@
 import { setupDisplaySelectors } from "./deskSelect.js";
-import { gatewayConfigured, gatewayRequest } from "./winxp-gateway.js";
-
-// 路由由共享客户端决定。窗口只显示状态，不在应用内重发请求。
-let fallback = false;
-document.addEventListener("winxp-mail-gateway-route", ({ detail }) => {
-    if (!["free", "paid"].includes(detail?.mode)) return;
-    fallback = detail.mode === "free";
-    for (const banner of document.querySelectorAll(".outlook-live .oe-route")) banner.hidden = !fallback;
-});
+import { gatewayConfigured, gatewayRequest, mailGatewayMode } from "./winxp-gateway.js";
 
 const title = "Outlook Express";
 const roles = { inbox: "收件箱", sent: "已发送邮件", drafts: "草稿", trash: "已删除邮件", junk: "垃圾邮件", archive: "归档" };
@@ -234,9 +226,15 @@ export function mountOutlookGateway(root, owner, local) {
         return progress(windowId, label, work, sending);
     }
 
+    // 路由由共享客户端决定。窗口只显示状态，不在应用内重发请求。
+    function showRoute() {
+        get(".oe-route").hidden = !credentials || mailGatewayMode() !== "free";
+    }
+    document.addEventListener("winxp-mail-gateway-route", showRoute);
+
     function setMode(online) {
         root.classList.toggle("outlook-live", online);
-        get(".oe-route").hidden = !online || !fallback;
+        showRoute();
         get("#outlookFolderTree").hidden = online;
         tree.hidden = !online;
         get(".oe-status > div").hidden = !online;
@@ -273,6 +271,7 @@ export function mountOutlookGateway(root, owner, local) {
     if (gatewayConfigured()) window.addEventListener("shellUserSwitched", leaveDesktop);
     wm._windows[owner].addEventListener("wm:windowClosed", () => {
         window.removeEventListener("shellUserSwitched", leaveDesktop);
+        document.removeEventListener("winxp-mail-gateway-route", showRoute);
         clear();
     }, { once: true });
 
