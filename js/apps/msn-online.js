@@ -1,9 +1,10 @@
 import { gatewayConfigured, gatewayRequest } from "../winxp-gateway.js";
 import { MsnSession, msnUnavailable, validUser } from "./msn-session.js";
+import { MsnCredentials } from "./msn-credentials.js";
 import { MsnAccount, displayNameError, passwordError } from "./msn-account.js";
 
 const title = "MSN Messenger";
-const presenceLabels = new Map([["online", "联机"], ["busy", "忙碌"], ["away", "离开"], ["offline", "显示为脱机"]]);
+export const presenceLabels = new Map([["online", "联机"], ["busy", "忙碌"], ["away", "离开"], ["offline", "显示为脱机"]]);
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
 const about = `真人聊天服务由第三方提供，本站仅提供接入入口，不参与该服务的运营，也不提供相关支持；因接入或使用该第三方服务产生的任何责任，均与本站及本站点运营者无关。本站与微软及微软 MSN 聊天服务无关。
 
@@ -47,7 +48,9 @@ const style = `
 .msn-auth { display:flex; flex-direction:column; align-items:center; gap:5px; width:228px; color:#12368d }
 .msn-auth > img { width:64px; height:64px; border:2px solid #4c6d9e; border-radius:10px; margin-bottom:6px }
 .msn-auth label { display:flex; align-items:center; width:100%; justify-content:space-between }
-.msn-auth label input { box-sizing:border-box; border:1px solid #7f9db9; padding:3px; width:168px; height:23px }
+.msn-auth label input:not([type=checkbox]) { box-sizing:border-box; border:1px solid #7f9db9; padding:3px; width:168px; height:23px }
+.msn-remember { display:flex; gap:16px; padding:3px 0 }
+.msn-auth .msn-remember label { width:auto; justify-content:flex-start; white-space:nowrap }
 .msn-auth small { font:12px/1.4 Tahoma,SimSun,sans-serif; color:#3a5a82 }
 .msn-avatars { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin:3px auto }
 .msn-avatars button { padding:2px; background:white; border:1px solid #95acca; border-radius:4px }
@@ -85,13 +88,17 @@ export class MsnOnline {
         this.win = win;
         this.choices = choices;
         this.owner = shell._currentUser;
+        this.credentials = new MsnCredentials(this.owner);
+        this.revision = 0;
         this.presence = "online";
         const leaveDesktop = () => {
             if (shell._currentUser !== this.owner && wm._windows[win.id]) wm.closeWindow(win.id);
         };
         window.addEventListener("shellUserSwitched", leaveDesktop);
+        window.addEventListener("usersUpdated", leaveDesktop);
         win.addEventListener("wm:windowClosed", () => {
             window.removeEventListener("shellUserSwitched", leaveDesktop);
+            window.removeEventListener("usersUpdated", leaveDesktop);
         }, { once: true });
         this.chats = new Map();
         this.selfService = new MsnAccount(this, avatars);
@@ -114,6 +121,7 @@ export class MsnOnline {
         win.querySelector(".msn-container").append(element("style", "", style));
         this.local.before(this.createLogin());
         this.mode(gatewayConfigured() ? "login" : "local");
+        if (this.form) this.fillSaved(true);
     }
 
     about() { xpAlert(about, "关于 " + title, "info", null, this.win.id); }
@@ -146,7 +154,10 @@ export class MsnOnline {
         for (const [key, label] of [["login", "联机登录"], ["register", "注册账号"], ["local", "本地体验"]]) {
             const ctrl = button(label, () => {
                 if (key === "local" && this.app._isLoggedIn) this.contactsOpened();
-                else this.mode(key);
+                else {
+                    this.mode(key);
+                    if (key === "login") this.fillSaved();
+                }
             });
             ctrl.dataset.mode = key;
             modes.append(ctrl);
@@ -181,11 +192,43 @@ export class MsnOnline {
             picker.append(ctrl);
             if (key === "msn") ctrl.click();
         });
+        const options = this.options = element("div", "msn-remember");
+        const option = (text, id) => {
+            const label = element("label", "");
+            const input = element("input", "xp-check");
+            input.type = "checkbox";
+            input.id = id;
+            label.append(input, text);
+            options.append(label);
+            return input;
+        };
+        this.save = option("保存密码", "msn-save-password");
+        this.auto = option("自动登录", "msn-auto-login");
+        form.oninput = () => { this.revision++; };
+        this.username.oninput = () => {
+            if (!this.prefill || this.prefill.username === this.username.value.trim().toLowerCase()) return;
+            // 换账号时不能沿用上一位的密码或保存授权。
+            this.password.value = "";
+            this.save.checked = this.auto.checked = false;
+            this.prefill = null;
+        };
+        this.save.onchange = () => {
+            if (!this.save.checked) {
+                this.auto.checked = false;
+                this.forget(this.prefill?.id);
+                if (this.prefill) this.password.value = "";
+                this.prefill = null;
+            }
+        };
+        this.auto.onchange = () => {
+            if (this.auto.checked) this.save.checked = true;
+            else if (this.prefill) this.forget(this.prefill.id, true);
+        };
         this.description = element("small", "");
         this.registration = [this.name.parentNode, this.invite.parentNode, picker];
         this.submit = element("button", "msn-btn default");
         this.submit.type = "submit";
-        form.append(picker, this.description, this.submit);
+        form.append(picker, options, this.description, this.submit);
         form.onsubmit = event => {
             event.preventDefault();
             this.signIn();
@@ -196,22 +239,58 @@ export class MsnOnline {
         return box;
     }
 
+    current() {
+        return this.win.isConnected && this.app._online === this && shell._currentUser === this.owner;
+    }
+
+    async forget(id, pauseOnly = false) {
+        try { await this.credentials.forget(id, pauseOnly); }
+        catch {
+            if (this.current()) this.error("无法更新本机保存的密码。请检查浏览器的站点存储设置。");
+        }
+    }
+
+    async fillSaved(onOpen = false) {
+        const revision = this.revision;
+        let saved;
+        try { saved = await this.credentials.read(); }
+        catch {
+            if (this.current() && revision === this.revision) {
+                this.description.textContent = "无法读取本机保存的密码，请手动登录。请勿在公用设备上保存密码。";
+            }
+            return;
+        }
+        // 只填入尚未被编辑的登录页。切换用户、关闭窗口、进入注册或本地体验后立即作废。
+        if (!this.current() || revision !== this.revision || !saved) return;
+        this.username.value = saved.username;
+        this.save.checked = true;
+        this.auto.checked = saved.auto;
+        this.prefill = { username: saved.username, id: saved.id };
+        if (onOpen && saved.auto) return this.signIn(saved);
+        this.password.value = saved.password;
+    }
+
     mode(key) {
+        this.revision++;
         this.localMode = key === "local";
         this.local.hidden = !this.localMode;
         if (!this.form) return;
         this.form.hidden = this.localMode;
         this.password.value = this.invite.value = "";
         this.register = key === "register";
+        this.options.hidden = this.register;
+        this.save.checked = this.auto.checked = false;
+        this.prefill = null;
         for (const tab of this.modes.children) tab.setAttribute("aria-pressed", tab.dataset.mode === key);
         for (const item of this.registration) item.hidden = !this.register;
         this.description.textContent = this.register
             ? "用户名为 5 至 32 位，以英文字母或数字开头，可含点、下划线或短横线。显示名称为 5 至 32 个字符，密码为 8 至 128 位。"
-            : "请使用独立的 MSN 账号，不要输入邮箱密码。登录信息仅在本次会话有效。";
+            : "请使用独立的 MSN 账号。密码只保存在本机浏览器中，同一设备的其他使用者可能使用已保存的账号。";
         this.submit.textContent = this.register ? "注册并登录" : "登录";
     }
 
     contactsOpened() {
+        this.revision++;
         this.win.querySelector(".msn-login-view").style.display = "none";
         this.win.querySelector(".msn-contacts-view").style.display = "flex";
         this.actions.hidden = false;
@@ -228,15 +307,23 @@ export class MsnOnline {
             this.session.connect();
         } else if (this.form) {
             this.mode("login");
+            this.fillSaved();
             this.win.querySelector(".msn-login-view").style.display = "flex";
             this.win.querySelector(".msn-contacts-view").style.display = "none";
             this.username.focus();
         }
     }
 
-    async signIn() {
-        if (this.request || this.localMode || this.session?.active) return;
-        const data = { username: this.username.value.trim(), password: this.password.value };
+    busy(value) {
+        for (const ctrl of [...this.form.elements, ...this.modes.children, this.back]) ctrl.disabled = value;
+        if (value) this.submit.textContent = "正在登录…";
+    }
+
+    async signIn(saved = null) {
+        if (!this.current() || this.request || this.localMode || this.session?.active) return;
+        this.revision++;
+        const data = saved ? { username: saved.username, password: saved.password }
+            : { username: this.username.value.trim(), password: this.password.value };
         if (!validUser(data.username.toLowerCase()) || (this.register && data.username.length < 5)) {
             return this.error(this.register
                 ? "用户名应为 5 至 32 位，以英文字母或数字开头，可包含点、下划线或短横线。"
@@ -251,15 +338,28 @@ export class MsnOnline {
         const request = this.request = new AbortController();
         const timer = setTimeout(() => request.abort(), 25000);
         this.password.value = this.invite.value = "";
-        this.submit.disabled = true;
-        this.submit.textContent = "正在登录…";
-        for (const tab of this.modes.children) tab.disabled = true;
+        this.busy(true);
+        const current = () => this.current() && this.request === request;
         try {
             const result = await gatewayRequest(this.register ? "/msn/register" : "/msn/login", data, { signal: request.signal });
-            if (!this.win.isConnected) return;
+            clearTimeout(timer);
+            if (!current()) return;
             if (request.signal.aborted) throw new Error("登录超时，请重试。");
+            if (result.profile?.username !== data.username.toLowerCase() || !(result.expiresAt > Date.now())) {
+                throw new Error("登录信息无效或已过期，请检查本机时间。");
+            }
+            let id = saved?.id;
+            if (!saved && !this.register && this.save.checked) {
+                try { id = await this.credentials.save(result.profile.username, data.password, this.auto.checked, current); }
+                catch {
+                    if (current()) this.error("无法安全保存密码，本次仅登录。请检查浏览器的站点存储设置。");
+                }
+                if (!current()) return;
+            }
             const previous = this.session;
             const session = new MsnSession(result, this);
+            session.credentialId = id;
+            session.autoLogin = !!id && (saved?.auto || this.auto.checked);
             if (session.user.username === previous?.user.username) {
                 session.history = previous.history;
                 session.roster = previous.roster;
@@ -271,9 +371,9 @@ export class MsnOnline {
             this.connected = false;
             this.outage = null;
             await this.app.transitionToLoggedIn(false);
-            if (this.session === session) session.connect();
+            if (current() && this.session === session) session.connect();
         } catch (error) {
-            if (!this.win.isConnected) return;
+            if (!current()) return;
             const timeout = request.signal.aborted;
             this.connected = false;
             const serviceDown = timeout || msnUnavailable(error);
@@ -281,19 +381,34 @@ export class MsnOnline {
                 ? "本月服务额度已达上限。您仍可和机器人聊天。"
                 : serviceDown ? "真人聊天服务暂不可用，您仍可和机器人聊天。"
                     : "未能登录真人服务，您仍可和机器人聊天。";
-            await this.app.transitionToLoggedIn(false);
-            if (!serviceDown && this.win.isConnected) this.error(error.message);
+            if (saved) {
+                if ([401, 403].includes(error.status)) await this.forget(saved.id);
+                if (!current()) return;
+                this.error(serviceDown ? this.outage : "自动登录失败，请重新登录。"
+                    + (error.status === 401 || error.status === 403 ? "请检查密码或账号状态。" : ""));
+            } else {
+                await this.app.transitionToLoggedIn(false);
+                if (!serviceDown && current()) this.error(error.message);
+            }
         } finally {
             clearTimeout(timer);
-            this.request = null;
-            this.submit.disabled = false;
-            for (const tab of this.modes.children) tab.disabled = false;
-            this.mode("login");
+            if (current()) {
+                this.request = null;
+                this.busy(false);
+                this.mode("login");
+            }
         }
+    }
+
+    signOut(clear = false) {
+        this.close();
+        if (clear) this.forget();
+        else if (this.form) this.fillSaved(); // 退出后只预填，不能立即重新登录。
     }
 
     close() {
         this.request?.abort();
+        this.request = null;
         this.selfService.close();
         this.session?.close();
         this.session = null;
@@ -301,6 +416,7 @@ export class MsnOnline {
         this.connected = false;
         this.outage = null;
         if (this.form) {
+            this.busy(false);
             this.form.reset();
             this.back.hidden = true;
             this.mode("login");
