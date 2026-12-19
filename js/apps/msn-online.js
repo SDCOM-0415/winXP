@@ -115,12 +115,21 @@ export class MsnOnline {
     about() { xpAlert(about, "关于 " + title, "info", null, this.win.id); }
     error(text) { xpAlert(text, title, "error", null, this.win.id); }
 
+    avatarUrl(name) {
+        const key = this.choices.includes(name) ? name : "msn";
+        return `res/msn-messenger/avatars/${key}.png?v=${window.CURRENT_APP_VERSION}`;
+    }
+
     avatar(name) {
         const img = element("img", "");
         img.alt = "";
-        const key = this.choices.includes(name) ? name : "msn";
-        img.src = `res/msn-messenger/avatars/${key}.png?v=${window.CURRENT_APP_VERSION}`;
+        img.src = this.avatarUrl(name);
         return img;
+    }
+
+    setAvatar(img, name) {
+        const url = this.avatarUrl(name);
+        if (img.getAttribute("src") !== url) img.src = url;
     }
 
     createLogin() {
@@ -304,7 +313,7 @@ export class MsnOnline {
         if (!this.connected && this.reportId) wm.closeWindow(this.reportId);
         const user = this.session?.user;
         this.win.querySelector("#msn-contacts-username").textContent = user?.displayName ?? this.app._currentUserInfo.name;
-        if (user) this.win.querySelector("#msn-contacts-avatar").src = this.avatar(user.avatar).src;
+        if (user) this.setAvatar(this.win.querySelector("#msn-contacts-avatar"), user.avatar);
         this.win.querySelector("#msn-contacts-status").textContent = this.connected ? "(联机)"
             : this.outage ? "(脱机（服务不可用）)" : user ? "(正在连接…)" : "(本地体验)";
         this.banner.hidden = !this.outage;
@@ -424,6 +433,8 @@ export class MsnOnline {
             else {
                 chat.send.disabled = !this.connected || chat.input.readOnly;
                 chat.status.textContent = this.status(user);
+                chat.label.title = chat.label.textContent = `${user.displayName} (${peer})`;
+                this.setAvatar(chat.image, user.avatar);
                 chat.notice.hidden = this.connected;
                 for (const control of chat.controls) control.disabled = !this.connected;
             }
@@ -467,7 +478,8 @@ export class MsnOnline {
         label.title = label.textContent;
         const controls = [button("举报", () => this.report(peer)), button("拉黑", () => this.block(peer))];
         for (const control of controls) control.disabled = !this.connected;
-        head.append(this.avatar(user.avatar), label, status, ...controls);
+        const image = this.avatar(user.avatar);
+        head.append(image, label, status, ...controls);
         const log = element("div", "msn-live-log");
         log.setAttribute("role", "log");
         const row = element("div", "msn-live-input");
@@ -506,7 +518,7 @@ export class MsnOnline {
         wm.setSize(id, 500, 415);
         wm.setCaption(id, peer + " - 对话");
         const win = wm._windows[id];
-        this.chats.set(peer, { win, send, input, status, log, notice, controls, rendered:0 });
+        this.chats.set(peer, { win, send, input, status, label, image, log, notice, controls, rendered:0 });
         const read = () => {
             if (this.reading(peer) && this.session.history.threads.get(peer)?.unread) this.session.update(peer);
         };
