@@ -1,3 +1,4 @@
+import { SimulatedHistory } from "./msn-session.js";
 import { MsnOnline } from "./msn-online.js";
 import { setupDisplaySelectors } from "../deskSelect.js";
 
@@ -343,6 +344,10 @@ export default (function() {
             p && (n.checked = !0, t.value = p), i.value = localStorage.getItem("msn_last_status") || "online";
             if (i.selectedIndex < 0) i.value = "online";
             this._online = new MsnOnline(this, e, avatarChoices);
+            this._botHistory = new SimulatedHistory(this._online.owner);
+            this._botLoad = null;
+            this._botHistoryWarned = false;
+            this._currentUserInfo = { id: "user_local", name: t.value.trim() || "用户", avatar: m, status: i.value };
             setupDisplaySelectors(e);
             l.src = r(m);
             o.onclick = () => {
@@ -395,25 +400,74 @@ export default (function() {
                     content: s,
                     sender: "remote"
                 };
+                const win = wm._windows[this._chatHWnd];
+                const o = win?.querySelector("msn-messenger-window");
+                if (o?.contactId === t) o.receiveMessage(i);
+                if (o?.contactId !== t || document.hidden || win?.matches(".inactive,.minimized")) {
+                    this._unreadCounts[t] = (this._unreadCounts[t] || 0) + 1;
+                    this.populateContactsList();
+                }
                 this.storeMessage(t, i);
-                const o = wm._windows[this._chatHWnd] ?.querySelector("msn-messenger-window");
-                o && o.contactId === t ? (o.receiveMessage(i), this.playSound("type.mp3")) : (this._unreadCounts[t] = (this._unreadCounts[t] || 0) + 1, this.populateContactsList(), this.playSound("type.mp3"))
+                this.playSound("type.mp3");
             }, 1200 + 1e3 * Math.random()))
         },
         storeMessage: function(e, t) {
-            this._messageStore[e] || (this._messageStore[e] = []), this._messageStore[e].push(t), this._messageStore[e].length > 100 && this._messageStore[e].shift()
+            this._messageStore[e] || (this._messageStore[e] = []), this._messageStore[e].push(t), this._messageStore[e].length > 100 && this._messageStore[e].shift();
+            this._saveBotHistory();
         },
-        transitionToLoggedIn: async function() {
-            this._isLoggedIn = !0, this._preloadBotHistories();
+        _warnBotHistory: function() {
+            if (!this._botHistoryWarned) {
+                this._botHistoryWarned = true;
+                this._online.error("无法读取或保存本地机器人记录。本次聊天仍可继续。");
+            }
+        },
+        _saveBotHistory: function() {
+            const owner = this._online;
+            this._botHistory.write(this._messageStore, this._unreadCounts).catch(() => {
+                if (this._online === owner && this._isLoggedIn) this._warnBotHistory();
+            });
+        },
+        _loadBotHistory: async function() {
+            const owner = this._online;
+            this._preloadBotHistories();
+            try {
+                const saved = await this._botHistory.read();
+                if (this._online !== owner || !this._isLoggedIn || !saved) return;
+                for (const { id } of this._botsData.contacts) {
+                    const messages = saved.items?.[id];
+                    if (Array.isArray(messages)) {
+                        this._messageStore[id] = messages.slice(-100).filter(message =>
+                            message && typeof message.senderName === "string" &&
+                            (message.sender === "local" || message.sender === "remote") &&
+                            (message.type === "nudge" || (message.type === "text" && typeof message.content === "string") ||
+                                (message.type === "wink" &&
+                                 Object.values(i).some(file => message.content === `${e}winks/${file}`))));
+                    }
+                    const unread = saved.unread?.[id];
+                    if (Number.isSafeInteger(unread) && unread > 0) this._unreadCounts[id] = unread;
+                }
+            } catch {
+                if (this._online === owner && this._isLoggedIn) this._warnBotHistory();
+            }
+        },
+        transitionToLoggedIn: async function(showBot = !this._online.session) {
+            const online = this._online;
+            this._isLoggedIn = true;
+            this._botLoad ||= this._loadBotHistory();
+            await this._botLoad;
             const e = wm._windows[this._contactsHWnd];
+            if (this._online !== online || !this._isLoggedIn || !e) return;
             e.querySelector(".msn-login-view").style.display = "none", e.querySelector(".msn-contacts-view").style.display = "flex";
             const t = e.querySelector("#loading-img");
             t && (t.style.display = "none"), e.querySelector("#msn-contacts-username").textContent = this._currentUserInfo.name, e.querySelector("#msn-contacts-status").textContent = `(${l(this._currentUserInfo.status)})`, e.querySelector("#msn-contacts-avatar").src = r(this._currentUserInfo.avatar), wm.setCaption(this._contactsHWnd, "MSN Messenger"), this.populateContactsList(), this.initSignOut();
-            if (!this._online.session) await this.openChatWindow();
+            online.contactsOpened();
+            const first = this._botsData.contacts[0];
+            if (showBot && first) await this.openPrivateChat({ id: first.id, name: first.display_name, avatar: first.avatar, status: first.status });
         },
         handleSignOut: function(e = !1) {
             this._online?.close();
             if (!this._isLoggedIn) return;
+            this._botLoad = null;
             this._isLoggedIn = !1, this._isMuted = !1, this._botResponseTimer && clearTimeout(this._botResponseTimer), this._unreadCounts = {}, this._messageStore = {};
             const t = wm._windows[this._contactsHWnd];
             t && (t.querySelector(".msn-contacts-view").style.display = "none", t.querySelector(".msn-login-view").style.display = "flex", t.querySelector("#msn-login-btn").style.display = "inline-block", t.querySelector("#loading-img").style.display = "none", wm.setCaption(this._contactsHWnd, "MSN Messenger"), t.querySelector("#msn-signin-auto").checked = !1, localStorage.removeItem("msn_auto")), this._chatHWnd && wm._windows[this._chatHWnd] && (wm.closeWindow(this._chatHWnd), this._chatHWnd = null)
@@ -444,23 +498,41 @@ export default (function() {
         },
         openChatWindow: async function() {
             if (this._chatHWnd && wm._windows[this._chatHWnd]) return void wm.focusWindow(this._chatHWnd);
-            const e = this._chatTemplate.content.cloneNode(!0);
-            if (this._chatHWnd = await wm.createNewWindow("msnmsgr msn-chat", e, {
-                    parent: this._contactsHWnd
-                }), wm.setIcon(this._chatHWnd, "messenger.png"), wm.setSize(this._chatHWnd, 550, 500), await this.initChatWindowLogic(this._chatHWnd, this), this._botsData.contacts.length > 0) {
-                const e = this._botsData.contacts[0];
-                this.openPrivateChat({
-                    id: e.id,
-                    name: e.display_name,
-                    avatar: e.avatar,
-                    status: e.status
-                })
-            }
+            const box = this._chatTemplate.content.cloneNode(true);
+            const id = this._chatHWnd = wm.createNewWindow("msnmsgr msn-chat", box, { parent: this._contactsHWnd });
+            const win = wm._windows[id];
+            wm.setIcon(id, "messenger.png");
+            wm.setSize(id, 550, 500);
+            const read = () => {
+                const peer = win.querySelector("msn-messenger-window")?.contactId;
+                if (peer && !document.hidden && !win.matches(".inactive,.minimized")) this._readBotHistory(peer);
+            };
+            const observer = new MutationObserver(read);
+            observer.observe(win, { attributes:true, attributeFilter:["class"] });
+            document.addEventListener("visibilitychange", read);
+            win.addEventListener("wm:windowClosed", () => {
+                observer.disconnect();
+                document.removeEventListener("visibilitychange", read);
+                if (this._chatHWnd === id) this._chatHWnd = null;
+            }, { once:true });
+            await this.initChatWindowLogic(id, this);
+        },
+        _readBotHistory: function(peer) {
+            if (!this._unreadCounts[peer]) return;
+            this._unreadCounts[peer] = 0;
+            this._saveBotHistory();
+            this.populateContactsList();
         },
         openPrivateChat: async function(e) {
-            this._chatHWnd && wm._windows[this._chatHWnd] || await this.openChatWindow(), this._activeConversationId = e.id, this._unreadCounts[e.id] = 0, this.populateContactsList();
-            const t = wm._windows[this._chatHWnd].querySelector("msn-messenger-window");
-            t && (await t.setContact(e), wm.setCaption(this._chatHWnd, `${e.name} - 对话`), wm.focusWindow(this._chatHWnd))
+            if (!this._chatHWnd || !wm._windows[this._chatHWnd]) await this.openChatWindow();
+            const t = wm._windows[this._chatHWnd]?.querySelector("msn-messenger-window");
+            if (!t) return;
+            this._activeConversationId = e.id;
+            await t.setContact(e);
+            wm.setCaption(this._chatHWnd, `${e.name} - 对话`);
+            wm.focusWindow(this._chatHWnd);
+            this._readBotHistory(e.id);
+            this.populateContactsList();
         },
         initChatWindowLogic: async function(i, o) {
             const r = wm._windows[i];

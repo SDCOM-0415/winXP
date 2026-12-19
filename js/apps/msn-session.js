@@ -65,6 +65,30 @@ function onDisk(operation) {
     return result;
 }
 
+export class SimulatedHistory {
+    constructor(owner) {
+        this.home = dm.constructor.USER_PROFILES_BASE_PATH + "/" + owner;
+    }
+
+    async path() {
+        let dir = this.home;
+        for (const part of ["Application Data", "MSN Messenger", "simulated"]) {
+            dir += "/" + part;
+            if (!await dm.open(dir)) await dm.mkdir(dir, { suppressEvents: true });
+        }
+        return dir + "/chats.json";
+    }
+
+    read() {
+        return onDisk(async () => JSON.parse(await dm.readFile(await this.path())));
+    }
+
+    write(items, unread) {
+        const snapshot = JSON.stringify({ items, unread });
+        return onDisk(async () => dm.writeFile(await this.path(), snapshot, { suppressEvents: true }));
+    }
+}
+
 export class MsnSession {
     #token;
 

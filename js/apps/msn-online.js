@@ -1,5 +1,5 @@
 import { gatewayConfigured, gatewayRequest } from "../winxp-gateway.js";
-import { MsnSession } from "./msn-session.js";
+import { MsnSession, msnUnavailable } from "./msn-session.js";
 
 const title = "MSN Messenger";
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
@@ -26,6 +26,11 @@ const style = `
 .msn-container [hidden] { display:none!important }
 .msn-container .passport-footer { font:12px/1.5 Tahoma,SimSun,sans-serif; gap:6px; color:#284678;
     border-top:1px solid #acc0d9; background:#f4f7fc }
+.msn-container .msn-offline-notice { padding:6px 7px; color:#304367; background:#fffbdc;
+    border-bottom:1px solid #b7ae7d; font:12px/1.45 Tahoma,SimSun,sans-serif }
+.msn-actions button:disabled,.msn-live-head button:disabled,.msn-friends button:disabled {
+    color:#707a85; text-decoration:none
+}
 .msn-container .passport-footer button { flex:none }
 .msn-container .user-info-main,.msn-container .user-info-main > div { min-width:0 }
 #msn-contacts-username,.msn-cut { display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
@@ -88,9 +93,14 @@ export class MsnOnline {
         this.list = element("div", "msn-friends");
         win.querySelector("#group-online").before(this.list);
         const actions = this.actions = element("div", "msn-actions");
-        actions.append(button("添加好友", () => this.add()), button("关于 MSN", () => this.about()));
-        actions.hidden = true;
-        win.querySelector(".contacts-body").before(actions);
+        this.addFriend = button("添加好友", () => this.add());
+        this.connectButton = button("联机登录", () => this.retry());
+        this.connectButton.hidden = !gatewayConfigured();
+        actions.append(this.addFriend, this.connectButton, button("关于 MSN", () => this.about()));
+        this.banner = element("div", "msn-offline-notice");
+        this.banner.setAttribute("role", "status");
+        this.banner.hidden = actions.hidden = true;
+        win.querySelector(".contacts-body").before(actions, this.banner);
         win.querySelector(".passport-footer").replaceChildren(
             element("span", "", notice), button("关于", () => this.about())
         );
@@ -118,7 +128,10 @@ export class MsnOnline {
         }
         const modes = this.modes = element("div", "msn-modes");
         for (const [key, label] of [["login", "联机登录"], ["register", "注册账号"], ["local", "本地体验"]]) {
-            const ctrl = button(label, () => this.mode(key));
+            const ctrl = button(label, () => {
+                if (key === "local" && this.app._isLoggedIn) this.contactsOpened();
+                else this.mode(key);
+            });
             ctrl.dataset.mode = key;
             modes.append(ctrl);
         }
@@ -161,7 +174,9 @@ export class MsnOnline {
             event.preventDefault();
             this.signIn();
         };
-        box.append(modes, form);
+        this.back = button("返回联系人", () => this.contactsOpened());
+        this.back.hidden = true;
+        box.append(modes, form, this.back);
         return box;
     }
 
@@ -180,8 +195,30 @@ export class MsnOnline {
         this.submit.textContent = this.register ? "注册并登录" : "登录";
     }
 
+    contactsOpened() {
+        this.win.querySelector(".msn-login-view").style.display = "none";
+        this.win.querySelector(".msn-contacts-view").style.display = "flex";
+        this.actions.hidden = false;
+        if (this.back) {
+            this.back.hidden = false;
+            this.password.value = this.invite.value = "";
+        }
+        this.updateConnection();
+    }
+
+    retry() {
+        if (this.session?.active) {
+            this.session.connect();
+        } else if (this.form) {
+            this.mode("login");
+            this.win.querySelector(".msn-login-view").style.display = "flex";
+            this.win.querySelector(".msn-contacts-view").style.display = "none";
+            this.username.focus();
+        }
+    }
+
     async signIn() {
-        if (this.request || this.localMode || this.session) return;
+        if (this.request || this.localMode || this.session?.active) return;
         const data = { username: this.username.value.trim(), password: this.password.value };
         if (this.register) Object.assign(data, {
             invite: this.invite.value.trim(), avatar: this.selected, displayName: this.name.value.trim()
@@ -194,56 +231,90 @@ export class MsnOnline {
         for (const tab of this.modes.children) tab.disabled = true;
         try {
             const result = await gatewayRequest(this.register ? "/msn/register" : "/msn/login", data, { signal: request.signal });
-            if (!this.win.isConnected || request.signal.aborted) return;
-            this.session = new MsnSession(result, this);
-            const user = this.session.user;
-            this.app._currentUserInfo = {
-                id: "user_local", name: user.displayName,
-                avatar: this.choices.includes(user.avatar) ? user.avatar : "msn", status: "online"
-            };
-            this.actions.hidden = false;
-            await this.app.transitionToLoggedIn();
-            this.session?.connect();
+            if (!this.win.isConnected) return;
+            if (request.signal.aborted) throw new Error("登录超时，请重试。");
+            const previous = this.session;
+            const session = new MsnSession(result, this);
+            if (session.user.username === previous?.user.username) {
+                session.history = previous.history;
+                session.roster = previous.roster;
+            } else {
+                for (const chat of this.chats.values()) wm.closeWindow(chat.win.id);
+            }
+            this.session = session;
+            this.connected = false;
+            this.outage = null;
+            await this.app.transitionToLoggedIn(false);
+            if (this.session === session) session.connect();
         } catch (error) {
-            if (this.win.isConnected) this.error(request.signal.aborted ? "登录超时，请重试。" : error.message);
+            if (!this.win.isConnected) return;
+            const timeout = request.signal.aborted;
+            this.connected = false;
+            const serviceDown = timeout || msnUnavailable(error);
+            this.outage = error.code === "BUDGET_EXHAUSTED"
+                ? "本月服务额度已达上限。您仍可和机器人聊天。"
+                : serviceDown ? "真人聊天服务暂不可用，您仍可和机器人聊天。"
+                    : "未能登录真人服务，您仍可和机器人聊天。";
+            await this.app.transitionToLoggedIn(false);
+            if (!serviceDown && this.win.isConnected) this.error(error.message);
         } finally {
             clearTimeout(timer);
             this.request = null;
             this.submit.disabled = false;
             for (const tab of this.modes.children) tab.disabled = false;
-            this.mode(!this.session && this.register ? "register" : "login");
+            this.mode("login");
         }
     }
 
     close() {
         this.request?.abort();
-        if (this.session) {
-            this.session.close();
-            this.win.querySelector("#msn-contacts-username").textContent = "";
-            this.app._currentUserInfo = { id:"", name:"", avatar:"chess" };
-        }
+        this.session?.close();
         this.session = null;
-        if (this.form) this.form.reset();
+        this.connected = false;
+        this.outage = null;
+        if (this.form) {
+            this.form.reset();
+            this.back.hidden = true;
+            this.mode("login");
+        }
         for (const chat of this.chats.values()) wm.closeWindow(chat.win.id);
         if (this.reportId) wm.closeWindow(this.reportId);
         this.list.replaceChildren();
-        this.actions.hidden = true;
+        this.banner.hidden = this.actions.hidden = true;
     }
 
     expired(text) {
-        this.app.handleSignOut();
-        this.error(text);
+        // 关闭网络连接与令牌，不退出本机机器人工作区或销毁真人的只读对话。
+        this.session?.close({ keepHistory: true });
+        this.connection(false, { message: text + " 您仍可和机器人聊天。" });
     }
 
-    connection(online) {
+    connection(online, detail) {
         this.connected = online;
-        this.win.querySelector("#msn-contacts-status").textContent = online ? "(联机)" : "(正在连接…)";
+        this.outage = online ? null : detail?.message || null;
+        this.updateConnection();
+    }
+
+    updateConnection() {
+        if (!this.connected && this.reportId) wm.closeWindow(this.reportId);
+        const user = this.session?.user;
+        this.win.querySelector("#msn-contacts-username").textContent = user?.displayName ?? this.app._currentUserInfo.name;
+        if (user) this.win.querySelector("#msn-contacts-avatar").src = this.avatar(user.avatar).src;
+        this.win.querySelector("#msn-contacts-status").textContent = this.connected ? "(联机)"
+            : this.outage ? "(脱机（服务不可用）)" : user ? "(正在连接…)" : "(本地体验)";
+        this.banner.hidden = !this.outage;
+        this.banner.textContent = this.outage || "";
+        this.addFriend.hidden = !this.session;
+        this.addFriend.disabled = !this.connected;
+        this.connectButton.disabled = !!this.session?.socket;
+        this.connectButton.hidden = !gatewayConfigured() || this.connected;
+        this.connectButton.textContent = this.session?.active ? "重试连接" : this.outage ? "重新登录" : "联机登录";
         this.rosterChanged();
     }
 
     async action(key, peer, reason) {
         const session = this.session;
-        if (!session) return;
+        if (!this.connected || !session) return;
         try {
             await session.action(key, peer, reason);
             if (session === this.session && key === "report") {
@@ -252,17 +323,19 @@ export class MsnOnline {
         } catch (error) {
             if (session !== this.session) return;
             if (error.status === 401) return this.expired("登录已过期，请重新登录。");
-            this.error(error.message);
+            if (!msnUnavailable(error)) this.error(error.message);
         }
     }
 
     async add() {
+        if (!this.connected) return;
         const session = this.session;
         const peer = await xpPrompt("请输入对方的 MSN 用户名。对方同意后才能开始聊天。", "", "添加好友");
         if (peer?.trim() && session === this.session) this.action("request", peer.trim());
     }
 
     async block(peer) {
+        if (!this.connected) return;
         const session = this.session;
         const ok = await xpConfirm(`要拉黑 ${peer} 吗？将解除好友关系，清除双方未送达的消息。本机记录仍会保留。`,
             title, { parentHWnd: this.win.id });
@@ -270,6 +343,7 @@ export class MsnOnline {
     }
 
     report(peer) {
+        if (!this.connected) return;
         if (this.reportId) return wm.focusWindow(this.reportId);
         const body = element("appcontentholder", "msn-report");
         body.append(element("span", "", `举报 ${peer} 的原因（不上传聊天记录）：`));
@@ -290,17 +364,26 @@ export class MsnOnline {
     }
 
     rosterChanged() {
+        if (!this.session) {
+            this.list.textContent = this.outage ? "真人好友暂不可用" : "";
+            return;
+        }
         const { friends, incoming, outgoing, blocked } = this.session.roster;
         const list = this.list;
         const heading = text => list.append(element("div", "contact-group-header", text));
+        const liveButton = (label, action) => {
+            const ctrl = button(label, action);
+            ctrl.disabled = !this.connected;
+            return ctrl;
+        };
         list.replaceChildren();
         if (incoming.length) heading(`好友申请 (${incoming.length})`);
         for (const user of incoming) {
             const peer = user.username;
             const item = element("div", "msn-request");
             item.append(element("div", "msn-cut", `${user.displayName} (${peer})`),
-                button("同意", () => this.action("accept", peer)), button("拒绝", () => this.action("reject", peer)),
-                button("拉黑", () => this.block(peer)), button("举报", () => this.report(peer)));
+                liveButton("同意", () => this.action("accept", peer)), liveButton("拒绝", () => this.action("reject", peer)),
+                liveButton("拉黑", () => this.block(peer)), liveButton("举报", () => this.report(peer)));
             list.append(item);
         }
         heading(`真人好友 (${friends.length})`);
@@ -316,14 +399,14 @@ export class MsnOnline {
             if (unread) row.append(element("span", "unread-badge", unread > 9 ? "9+" : unread));
             list.append(row);
         }
-        if (!friends.length) list.append(button("添加您的第一位好友…", () => this.add()));
+        if (!friends.length) list.append(liveButton("添加您的第一位好友…", () => this.add()));
         if (outgoing.length) heading("等待对方同意");
         for (const { username } of outgoing) list.append(element("div", "msn-contact", username));
         if (blocked.length) heading("已拉黑");
         for (const peer of blocked) {
             const item = element("div", "msn-contact");
-            item.append(element("span", "msn-cut", peer), button("取消拉黑", () => this.action("unblock", peer)),
-                button("举报", () => this.report(peer)));
+            item.append(element("span", "msn-cut", peer), liveButton("取消拉黑", () => this.action("unblock", peer)),
+                liveButton("举报", () => this.report(peer)));
             list.append(item);
         }
         wm.setCaption(this.win.id, total ? `(${total}) ${title}` : title);
@@ -333,11 +416,13 @@ export class MsnOnline {
             else {
                 chat.send.disabled = !this.connected || chat.input.readOnly;
                 chat.status.textContent = this.status(user);
+                chat.notice.hidden = this.connected;
+                for (const control of chat.controls) control.disabled = !this.connected;
             }
         }
     }
 
-    status(user) { return !this.connected ? "连接中…" : user.online ? "联机" : "脱机"; }
+    status(user) { return this.connected ? user.online ? "联机" : "脱机" : "脱机（服务不可用）"; }
 
     reading(peer) {
         const chat = this.chats.get(peer);
@@ -367,14 +452,14 @@ export class MsnOnline {
     openChat(user) {
         const peer = user.username;
         if (this.chats.has(peer)) return wm.focusWindow(this.chats.get(peer).win.id);
-        const session = this.session;
         const body = element("appcontentholder", "msn-live");
         const head = element("div", "msn-live-head");
         const status = element("span", "", this.status(user));
         const label = element("strong", "msn-cut", `${user.displayName} (${peer})`);
         label.title = label.textContent;
-        head.append(this.avatar(user.avatar), label, status, button("举报", () => this.report(peer)),
-            button("拉黑", () => this.block(peer)));
+        const controls = [button("举报", () => this.report(peer)), button("拉黑", () => this.block(peer))];
+        for (const control of controls) control.disabled = !this.connected;
+        head.append(this.avatar(user.avatar), label, status, ...controls);
         const log = element("div", "msn-live-log");
         log.setAttribute("role", "log");
         const row = element("div", "msn-live-input");
@@ -382,13 +467,14 @@ export class MsnOnline {
         input.setAttribute("aria-label", "输入消息");
         input.maxLength = 1000;
         const send = button("发送", async () => {
-            if (input.readOnly || !input.value.trim()) return;
+            if (!this.connected || input.readOnly || !input.value.trim()) return;
+            const session = this.session;
             input.readOnly = send.disabled = true;
             try {
                 await session.send(peer, input.value);
                 input.value = "";
             } catch (error) {
-                if (this.session === session) this.error(error.message);
+                if (this.session === session && this.connected && !msnUnavailable(error)) this.error(error.message);
             } finally {
                 input.readOnly = false;
                 send.disabled = !this.connected;
@@ -403,15 +489,18 @@ export class MsnOnline {
             }
         };
         row.append(input, send);
-        body.append(head, log, row, element("span", "", "按 Enter 发送，Shift+Enter 换行。聊天记录仅保留在本机。"));
+        const notice = element("div", "msn-offline-notice", "真人聊天暂不可用。草稿不会自动发送，可查看本机历史或返回联系人与机器人聊天。");
+        notice.setAttribute("role", "status");
+        notice.hidden = this.connected;
+        body.append(head, notice, log, row, element("span", "", "按 Enter 发送，Shift+Enter 换行。聊天记录仅保留在本机。"));
         const id = wm.createNewWindow("msn-realtime", body, { parent:this.win.id });
         wm.setIcon(id, "messenger.png");
         wm.setSize(id, 500, 415);
         wm.setCaption(id, peer + " - 对话");
         const win = wm._windows[id];
-        this.chats.set(peer, { win, send, input, status, log, rendered:0 });
+        this.chats.set(peer, { win, send, input, status, log, notice, controls, rendered:0 });
         const read = () => {
-            if (this.reading(peer) && session.history.threads.get(peer)?.unread) session.update(peer);
+            if (this.reading(peer) && this.session.history.threads.get(peer)?.unread) this.session.update(peer);
         };
         const observer = new MutationObserver(read);
         observer.observe(win, { attributes:true, attributeFilter:["class"] });
@@ -422,6 +511,6 @@ export class MsnOnline {
             this.chats.delete(peer);
         }, { once:true });
         input.focus();
-        session.update(peer);
+        this.session.update(peer);
     }
 }
