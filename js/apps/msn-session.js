@@ -247,9 +247,18 @@ export class MsnSession {
         }
     }
 
+    setPresence(status) {
+        if (!this.ready || this.socket?.readyState !== WebSocket.OPEN) return false;
+        try {
+            this.socket.send(JSON.stringify({ type: "presence", status }));
+            return true;
+        } catch { return false; }
+    }
+
     receive(frame, socket) {
         if (!frame || typeof frame !== "object") return;
         if (frame.type === "session-ended") return this.ui.expired("会话已结束，请重新登录。");
+        if (frame.type === "presence-error") return this.ui.presenceRejected(frame.status, frame.error);
         if (frame.type === "roster") {
             if (frame.profile?.username !== this.user.username ||
                 !["friends", "incoming", "outgoing", "blocked"].every(key => Array.isArray(frame[key]))) return;
@@ -258,6 +267,10 @@ export class MsnSession {
                 this.retry = 0;
                 this.outage = null;
                 clearTimeout(this.handshake);
+                // 仅在新连接的首个联系人列表恢复一次，避免把状态回包当作新请求。
+                if (this.ui.presence && this.ui.presence !== (frame.status || "online")) {
+                    this.setPresence(this.ui.presence);
+                }
                 this.ui.connection(true);
             }
             return this.setRoster(frame);

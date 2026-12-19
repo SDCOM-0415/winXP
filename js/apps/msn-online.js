@@ -3,6 +3,7 @@ import { MsnSession, msnUnavailable, validUser } from "./msn-session.js";
 import { MsnAccount, displayNameError, passwordError } from "./msn-account.js";
 
 const title = "MSN Messenger";
+const presenceLabels = new Map([["online", "联机"], ["busy", "忙碌"], ["away", "离开"], ["offline", "显示为脱机"]]);
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
 const about = `真人聊天服务由第三方提供，本站仅提供接入入口，不参与该服务的运营，也不提供相关支持；因接入或使用该第三方服务产生的任何责任，均与本站及本站点运营者无关。本站与微软及微软 MSN 聊天服务无关。
 
@@ -84,6 +85,7 @@ export class MsnOnline {
         this.win = win;
         this.choices = choices;
         this.owner = shell._currentUser;
+        this.presence = "online";
         const leaveDesktop = () => {
             if (shell._currentUser !== this.owner && wm._windows[win.id]) wm.closeWindow(win.id);
         };
@@ -262,6 +264,7 @@ export class MsnOnline {
                 session.history = previous.history;
                 session.roster = previous.roster;
             } else {
+                this.presence = "online";
                 for (const chat of this.chats.values()) wm.closeWindow(chat.win.id);
             }
             this.session = session;
@@ -294,6 +297,7 @@ export class MsnOnline {
         this.selfService.close();
         this.session?.close();
         this.session = null;
+        this.presence = "online";
         this.connected = false;
         this.outage = null;
         if (this.form) {
@@ -313,6 +317,19 @@ export class MsnOnline {
         this.connection(false, { message: text + " 您仍可和机器人聊天。" });
     }
 
+    setPresence(status) {
+        if (!presenceLabels.has(status) || !this.connected || this.presence === status) return;
+        if (!this.session?.setPresence(status)) return this.error("暂时无法切换状态，请稍后重试。");
+        this.presence = status;
+        this.updateConnection();
+    }
+
+    presenceRejected(status, message) {
+        this.presence = presenceLabels.has(status) ? status : "online";
+        this.updateConnection();
+        this.error(message || "暂时无法切换状态，请稍后重试。");
+    }
+
     connection(online, detail) {
         this.connected = online;
         this.outage = online ? null : detail?.message || null;
@@ -324,7 +341,7 @@ export class MsnOnline {
         const user = this.session?.user;
         this.win.querySelector("#msn-contacts-username").textContent = user?.displayName ?? this.app._currentUserInfo.name;
         if (user) this.setAvatar(this.win.querySelector("#msn-contacts-avatar"), user.avatar);
-        this.win.querySelector("#msn-contacts-status").textContent = this.connected ? "(联机)"
+        this.win.querySelector("#msn-contacts-status").textContent = this.connected ? `(${presenceLabels.get(this.presence)})`
             : this.outage ? "(脱机（服务不可用）)" : user ? "(正在连接…)" : "(本地体验)";
         this.banner.hidden = !this.outage;
         this.banner.textContent = this.outage || "";
@@ -391,6 +408,7 @@ export class MsnOnline {
     }
 
     rosterChanged() {
+        this.app.syncMsnTray?.(this);
         if (!this.session) {
             this.list.textContent = this.outage ? "真人好友暂不可用" : "";
             return;
@@ -451,7 +469,11 @@ export class MsnOnline {
         }
     }
 
-    status(user) { return this.connected ? user.online ? "联机" : "脱机" : "脱机（服务不可用）"; }
+    status(user) {
+        if (!this.connected) return "脱机（服务不可用）";
+        if (!user.online || user.status === "offline") return "脱机";
+        return presenceLabels.get(user.status) || "联机";
+    }
 
     reading(peer) {
         const chat = this.chats.get(peer);
