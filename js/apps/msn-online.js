@@ -1,0 +1,415 @@
+import { gatewayConfigured, gatewayRequest } from "../winxp-gateway.js";
+import { MsnSession } from "./msn-session.js";
+
+const title = "MSN Messenger";
+const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
+const about = notice + "\n记录只保存在本机浏览器的 XP 虚拟磁盘中，同一设备的其他使用者可能看到。请勿在公用设备上聊天。\n举报只提交账号和原因，不附带聊天内容。";
+const avatars = ["海滩", "国际象棋", "小狗", "鸭子", "鲜花", "骏马", "摩托车", "MSN", "棕榈树", "火箭", "滑板", "足球"];
+
+function element(tag, cls, text) {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+function button(label, action, cls = "msn-link") {
+    const btn = element("button", cls, label);
+    btn.type = "button";
+    btn.onclick = action;
+    return btn;
+}
+
+const style = `
+.msn-container .login-content { min-height:0; overflow:auto; padding-top:14px }
+.msn-container .login-box { box-sizing:border-box; max-width:100% }
+.msn-container [hidden] { display:none!important }
+.msn-container .passport-footer { font:12px/1.5 Tahoma,SimSun,sans-serif; gap:6px; color:#284678;
+    border-top:1px solid #acc0d9; background:#f4f7fc }
+.msn-container .passport-footer button { flex:none }
+.msn-container .user-info-main,.msn-container .user-info-main > div { min-width:0 }
+#msn-contacts-username,.msn-cut { display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+.msn-modes,.msn-actions,.msn-contact,.msn-live-head,.msn-live-input { display:flex; align-items:center; gap:6px }
+.msn-link,.msn-contact { font:inherit; color:#164790; background:transparent; border:none; padding:3px }
+.msn-link:hover,.msn-link[aria-pressed=true] { color:#00337e; text-decoration:underline }
+.msn-link[aria-pressed=true] { font-weight:bold }
+.msn-modes { padding-bottom:5px; border-bottom:1px solid #a6bbd8; margin-bottom:10px }
+.msn-modes .msn-link { padding:4px 8px }
+.msn-auth { display:flex; flex-direction:column; align-items:center; gap:5px; width:228px; color:#12368d }
+.msn-auth > img { width:64px; height:64px; border:2px solid #4c6d9e; border-radius:10px; margin-bottom:6px }
+.msn-auth label { display:flex; align-items:center; width:100%; justify-content:space-between }
+.msn-auth label input { box-sizing:border-box; border:1px solid #7f9db9; padding:3px; width:168px; height:23px }
+.msn-auth small { font:12px/1.4 Tahoma,SimSun,sans-serif; color:#3a5a82 }
+.msn-avatars { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin:3px auto }
+.msn-avatars button { padding:2px; background:white; border:1px solid #95acca; border-radius:4px }
+.msn-avatars button[aria-pressed=true] { border-color:#003c74; background:#63a0f0 }
+.msn-avatars img { width:26px; height:26px; display:block }
+.msn-auth .msn-btn { margin:7px }
+.msn-actions { padding:2px 5px; background:linear-gradient(#edf6ff,#cbdaf1); border-bottom:1px solid #98afd1 }
+.msn-contact { width:100%; color:#15355f; text-align:left; margin-bottom:2px }
+button.msn-contact:hover { background:#e9eff7 }
+.msn-contact img { width:25px; height:25px; border-radius:3px }
+.msn-contact span.msn-cut { flex:1; min-width:0 }
+.msn-contact small { flex:none; font-size:11px; color:#45658c }
+.msn-request { padding:0 3px 6px; border-bottom:1px solid #e6edf7; margin-bottom:5px }
+.msn-live { height:100%; box-sizing:border-box; padding:8px; display:flex; flex-direction:column;
+    gap:8px; color:#17437a; background:linear-gradient(#f1f6fd,#cadcf3 15%,#e6eef8 75%,#c0d5ee) }
+.msn-live-head img { width:42px; height:42px; border-radius:5px; border:1px solid #7696bb }
+.msn-live-head .msn-cut { flex:1 }
+.msn-live-head .msn-link { flex:none }
+.msn-live-log,.msn-live-input textarea { color:#111; background:white; border:1px solid #7897bb;
+    border-radius:6px; overflow:auto; padding:8px; user-select:text; -webkit-user-select:text;
+    font:13px/1.5 Tahoma,SimSun,sans-serif; overflow-wrap:anywhere }
+.msn-live-log { flex:1; min-height:0 }
+.msn-live-log p { padding:0 0 0 14px; margin:1px 0 8px; white-space:pre-wrap }
+.msn-live-log .msn-who { color:#405b79; font-size:12px }
+.msn-live-log .mine { color:#126711 }
+.msn-live-input textarea { resize:none; height:68px; flex:1; min-width:0 }
+.msn-live-input button { height:44px }
+.msn-live-input button:disabled { color:#718197; opacity:.75 }
+.msn-report { padding:14px; display:flex; flex-direction:column; gap:8px; overflow-wrap:anywhere }
+`;
+
+export class MsnOnline {
+    constructor(app, win, choices) {
+        this.app = app;
+        this.win = win;
+        this.choices = choices;
+        this.chats = new Map();
+        this.local = win.querySelector(".login-box");
+        this.list = element("div", "msn-friends");
+        win.querySelector("#group-online").before(this.list);
+        const actions = this.actions = element("div", "msn-actions");
+        actions.append(button("添加好友", () => this.add()), button("关于 MSN", () => this.about()));
+        actions.hidden = true;
+        win.querySelector(".contacts-body").before(actions);
+        win.querySelector(".passport-footer").replaceChildren(
+            element("span", "", notice), button("关于", () => this.about())
+        );
+        win.querySelector(".msn-container").append(element("style", "", style));
+        this.local.before(this.createLogin());
+        this.mode(gatewayConfigured() ? "login" : "local");
+    }
+
+    about() { xpAlert(about, "关于 " + title, "info", null, this.win.id); }
+    error(text) { xpAlert(text, title, "error", null, this.win.id); }
+
+    avatar(name) {
+        const img = element("img", "");
+        img.alt = "";
+        const key = this.choices.includes(name) ? name : "msn";
+        img.src = `res/msn-messenger/avatars/${key}.png?v=${window.CURRENT_APP_VERSION}`;
+        return img;
+    }
+
+    createLogin() {
+        const box = element("div", "");
+        if (!gatewayConfigured()) {
+            box.textContent = "尚未配置在线服务，可使用本地机器人。";
+            return box;
+        }
+        const modes = this.modes = element("div", "msn-modes");
+        for (const [key, label] of [["login", "联机登录"], ["register", "注册账号"], ["local", "本地体验"]]) {
+            const ctrl = button(label, () => this.mode(key));
+            ctrl.dataset.mode = key;
+            modes.append(ctrl);
+        }
+        const form = this.form = element("form", "msn-auth");
+        form.autocomplete = "off";
+        form.noValidate = true;
+        form.append(this.avatar("msn"));
+        const field = (text, maxLength, type = "text") => {
+            const label = element("label", "", text);
+            const input = element("input", "");
+            input.type = type;
+            input.maxLength = maxLength;
+            input.autocomplete = "off";
+            label.append(input);
+            form.append(label);
+            return input;
+        };
+        this.username = field("用户名", 32);
+        this.password = field("密码", 128, "password");
+        this.name = field("显示名称", 32);
+        this.invite = field("邀请码", 128, "password");
+        const picker = element("div", "msn-avatars");
+        this.choices.forEach((key, index) => {
+            const ctrl = button("", () => {
+                this.selected = key;
+                for (const el of picker.children) el.setAttribute("aria-pressed", el === ctrl);
+            }, "");
+            ctrl.title = avatars[index];
+            ctrl.setAttribute("aria-label", ctrl.title);
+            ctrl.append(this.avatar(key));
+            picker.append(ctrl);
+            if (key === "msn") ctrl.click();
+        });
+        this.description = element("small", "");
+        this.registration = [this.name.parentNode, this.invite.parentNode, picker];
+        this.submit = element("button", "msn-btn default");
+        this.submit.type = "submit";
+        form.append(picker, this.description, this.submit);
+        form.onsubmit = event => {
+            event.preventDefault();
+            this.signIn();
+        };
+        box.append(modes, form);
+        return box;
+    }
+
+    mode(key) {
+        this.localMode = key === "local";
+        this.local.hidden = !this.localMode;
+        if (!this.form) return;
+        this.form.hidden = this.localMode;
+        this.password.value = this.invite.value = "";
+        this.register = key === "register";
+        for (const tab of this.modes.children) tab.setAttribute("aria-pressed", tab.dataset.mode === key);
+        for (const item of this.registration) item.hidden = !this.register;
+        this.description.textContent = this.register
+            ? "用户名为 3 至 32 位英文字母、数字、点、下划线或短横线，以字母或数字开头。密码为 10 至 128 位。"
+            : "请使用独立的 MSN 账号，不要输入邮箱密码。登录信息仅在本次会话有效。";
+        this.submit.textContent = this.register ? "注册并登录" : "登录";
+    }
+
+    async signIn() {
+        if (this.request || this.localMode || this.session) return;
+        const data = { username: this.username.value.trim(), password: this.password.value };
+        if (this.register) Object.assign(data, {
+            invite: this.invite.value.trim(), avatar: this.selected, displayName: this.name.value.trim()
+        });
+        const request = this.request = new AbortController();
+        const timer = setTimeout(() => request.abort(), 25000);
+        this.password.value = this.invite.value = "";
+        this.submit.disabled = true;
+        this.submit.textContent = "正在登录…";
+        for (const tab of this.modes.children) tab.disabled = true;
+        try {
+            const result = await gatewayRequest(this.register ? "/msn/register" : "/msn/login", data, { signal: request.signal });
+            if (!this.win.isConnected || request.signal.aborted) return;
+            this.session = new MsnSession(result, this);
+            const user = this.session.user;
+            this.app._currentUserInfo = {
+                id: "user_local", name: user.displayName,
+                avatar: this.choices.includes(user.avatar) ? user.avatar : "msn", status: "online"
+            };
+            this.actions.hidden = false;
+            await this.app.transitionToLoggedIn();
+            this.session?.connect();
+        } catch (error) {
+            if (this.win.isConnected) this.error(request.signal.aborted ? "登录超时，请重试。" : error.message);
+        } finally {
+            clearTimeout(timer);
+            this.request = null;
+            this.submit.disabled = false;
+            for (const tab of this.modes.children) tab.disabled = false;
+            this.mode(!this.session && this.register ? "register" : "login");
+        }
+    }
+
+    close() {
+        this.request?.abort();
+        this.session?.close();
+        this.session = null;
+        if (this.form) this.form.reset();
+        for (const chat of this.chats.values()) wm.closeWindow(chat.win.id);
+        if (this.reportId) wm.closeWindow(this.reportId);
+        this.list.replaceChildren();
+        this.actions.hidden = true;
+    }
+
+    expired(text) {
+        this.app.handleSignOut();
+        this.error(text);
+    }
+
+    connection(online) {
+        this.connected = online;
+        this.win.querySelector("#msn-contacts-status").textContent = online ? "(联机)" : "(正在连接…)";
+        this.rosterChanged();
+    }
+
+    async action(key, peer, reason) {
+        const session = this.session;
+        if (!session) return;
+        try {
+            await session.action(key, peer, reason);
+            if (session === this.session && key === "report") {
+                xpAlert("已提交举报。未上传任何聊天内容。", title, "info", null, this.win.id);
+            }
+        } catch (error) {
+            if (session !== this.session) return;
+            if (error.status === 401) return this.expired("登录已过期，请重新登录。");
+            this.error(error.message);
+        }
+    }
+
+    async add() {
+        const session = this.session;
+        const peer = await xpPrompt("请输入对方的 MSN 用户名。对方同意后才能开始聊天。", "", "添加好友");
+        if (peer?.trim() && session === this.session) this.action("request", peer.trim());
+    }
+
+    async block(peer) {
+        const session = this.session;
+        const ok = await xpConfirm(`要拉黑 ${peer} 吗？将解除好友关系，清除双方未送达的消息。本机记录仍会保留。`,
+            title, { parentHWnd: this.win.id });
+        if (ok && session === this.session) this.action("block", peer);
+    }
+
+    report(peer) {
+        if (this.reportId) return wm.focusWindow(this.reportId);
+        const body = element("appcontentholder", "msn-report");
+        body.append(element("span", "", `举报 ${peer} 的原因（不上传聊天记录）：`));
+        const id = this.reportId = wm.createNewWindow("msn-report-window", body, {
+            parent: this.win.id, messageDialog: true, noTaskbarButton: true
+        });
+        for (const [key, label] of [["spam","垃圾信息"], ["harassment","骚扰"], ["fraud","诈骗"], ["other","其他"]]) {
+            body.append(button(label, () => {
+                wm.closeWindow(id);
+                this.action("report", peer, key);
+            }, "msn-btn"));
+        }
+        body.append(button("取消", () => wm.closeWindow(id), "msn-btn"));
+        wm._windows[id].addEventListener("wm:windowClosed", () => { this.reportId = null; }, { once:true });
+        wm.setCaption(id, "举报联系人");
+        wm.setSize(id, 265, 225);
+        wm.setDialog(id);
+    }
+
+    rosterChanged() {
+        const { friends, incoming, outgoing, blocked } = this.session.roster;
+        const list = this.list;
+        const heading = text => list.append(element("div", "contact-group-header", text));
+        list.replaceChildren();
+        if (incoming.length) heading(`好友申请 (${incoming.length})`);
+        for (const user of incoming) {
+            const peer = user.username;
+            const item = element("div", "msn-request");
+            item.append(element("div", "msn-cut", `${user.displayName} (${peer})`),
+                button("同意", () => this.action("accept", peer)), button("拒绝", () => this.action("reject", peer)),
+                button("拉黑", () => this.block(peer)), button("举报", () => this.report(peer)));
+            list.append(item);
+        }
+        heading(`真人好友 (${friends.length})`);
+        let total = 0;
+        for (const user of friends) {
+            const peer = user.username;
+            const row = button("", () => this.openChat(user), "msn-contact");
+            const unread = this.session.history.threads.get(peer)?.unread || 0;
+            total += unread;
+            row.title = peer;
+            row.append(this.avatar(user.avatar), element("span", "msn-cut", user.displayName),
+                element("small", "", this.status(user)));
+            if (unread) row.append(element("span", "unread-badge", unread > 9 ? "9+" : unread));
+            list.append(row);
+        }
+        if (!friends.length) list.append(button("添加您的第一位好友…", () => this.add()));
+        if (outgoing.length) heading("等待对方同意");
+        for (const { username } of outgoing) list.append(element("div", "msn-contact", username));
+        if (blocked.length) heading("已拉黑");
+        for (const peer of blocked) {
+            const item = element("div", "msn-contact");
+            item.append(element("span", "msn-cut", peer), button("取消拉黑", () => this.action("unblock", peer)),
+                button("举报", () => this.report(peer)));
+            list.append(item);
+        }
+        wm.setCaption(this.win.id, total ? `(${total}) ${title}` : title);
+        for (const [peer, chat] of this.chats) {
+            const user = friends.find(item => item.username === peer);
+            if (!user) wm.closeWindow(chat.win.id);
+            else {
+                chat.send.disabled = !this.connected || chat.input.readOnly;
+                chat.status.textContent = this.status(user);
+            }
+        }
+    }
+
+    status(user) { return !this.connected ? "连接中…" : user.online ? "联机" : "脱机"; }
+
+    reading(peer) {
+        const chat = this.chats.get(peer);
+        return !!chat && !document.hidden && !chat.win.matches(".inactive,.minimized");
+    }
+
+    historyChanged(peer, incoming) {
+        const thread = this.session.history.threads.get(peer);
+        if (incoming && thread.unread) this.app.playSound("type.mp3");
+        const chat = this.chats.get(peer);
+        if (chat) {
+            wm.setCaption(chat.win.id, (thread.unread ? `(${thread.unread}) ` : "") + peer + " - 对话");
+            const log = chat.log;
+            const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 25;
+            for (const item of thread.items.slice(chat.rendered)) {
+                const mine = item.from === this.session.user.username;
+                const time = new Date(item.at).toLocaleString("zh-CN");
+                log.append(element("div", "msn-who" + (mine ? " mine" : ""), `${mine ? "我" : peer}  ${time}`),
+                    element("p", "", item.text));
+            }
+            chat.rendered = thread.items.length;
+            if (atBottom) log.scrollTop = log.scrollHeight;
+        }
+        this.rosterChanged();
+    }
+
+    openChat(user) {
+        const peer = user.username;
+        if (this.chats.has(peer)) return wm.focusWindow(this.chats.get(peer).win.id);
+        const session = this.session;
+        const body = element("appcontentholder", "msn-live");
+        const head = element("div", "msn-live-head");
+        const status = element("span", "", this.status(user));
+        const label = element("strong", "msn-cut", `${user.displayName} (${peer})`);
+        label.title = label.textContent;
+        head.append(this.avatar(user.avatar), label, status, button("举报", () => this.report(peer)),
+            button("拉黑", () => this.block(peer)));
+        const log = element("div", "msn-live-log");
+        log.setAttribute("role", "log");
+        const row = element("div", "msn-live-input");
+        const input = element("textarea", "");
+        input.setAttribute("aria-label", "输入消息");
+        input.maxLength = 1000;
+        const send = button("发送", async () => {
+            if (input.readOnly || !input.value.trim()) return;
+            input.readOnly = send.disabled = true;
+            try {
+                await session.send(peer, input.value);
+                input.value = "";
+            } catch (error) {
+                if (this.session === session) this.error(error.message);
+            } finally {
+                input.readOnly = false;
+                send.disabled = !this.connected;
+                if (this.reading(peer)) input.focus();
+            }
+        }, "msn-btn default");
+        send.disabled = !this.connected;
+        input.onkeydown = event => {
+            if (!event.isComposing && event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                send.click();
+            }
+        };
+        row.append(input, send);
+        body.append(head, log, row, element("span", "", "按 Enter 发送，Shift+Enter 换行。聊天记录仅保留在本机。"));
+        const id = wm.createNewWindow("msn-realtime", body, { parent:this.win.id });
+        wm.setIcon(id, "messenger.png");
+        wm.setSize(id, 500, 415);
+        wm.setCaption(id, peer + " - 对话");
+        const win = wm._windows[id];
+        this.chats.set(peer, { win, send, input, status, log, rendered:0 });
+        const read = () => {
+            if (this.reading(peer) && session.history.threads.get(peer)?.unread) session.update(peer);
+        };
+        const observer = new MutationObserver(read);
+        observer.observe(win, { attributes:true, attributeFilter:["class"] });
+        document.addEventListener("visibilitychange", read);
+        win.addEventListener("wm:windowClosed", () => {
+            observer.disconnect();
+            document.removeEventListener("visibilitychange", read);
+            this.chats.delete(peer);
+        }, { once:true });
+        input.focus();
+        session.update(peer);
+    }
+}
