@@ -93,8 +93,14 @@ export class SimulatedHistory {
 export class MsnSession {
     #token;
 
-    constructor({ profile: user, expiresAt, token }, ui) {
-        if (!profile(user) || !token || !Number.isFinite(expiresAt)) throw new Error("登录响应无效。");
+    static validLogin(data) {
+        return profile(data?.profile) && typeof data.token === "string" && !!data.token &&
+            Number.isSafeInteger(data.expiresAt) && data.expiresAt > Date.now();
+    }
+
+    constructor(data, ui) {
+        if (!MsnSession.validLogin(data)) throw new Error("登录响应无效。");
+        const { profile: user, expiresAt, token } = data;
         this.user = user;
         this.#token = token;
         this.ui = ui;

@@ -250,7 +250,7 @@ export class MsnOnline {
         }
     }
 
-    async fillSaved(onOpen = false) {
+    async fillSaved(onOpen = false, expectedId) {
         const revision = this.revision;
         let saved;
         try { saved = await this.credentials.read(); }
@@ -261,7 +261,7 @@ export class MsnOnline {
             return;
         }
         // 只填入尚未被编辑的登录页。切换用户、关闭窗口、进入注册或本地体验后立即作废。
-        if (!this.current() || revision !== this.revision || !saved) return;
+        if (!this.current() || revision !== this.revision || !saved || (expectedId && saved.id !== expectedId)) return;
         this.username.value = saved.username;
         this.save.checked = true;
         this.auto.checked = saved.auto;
@@ -346,12 +346,13 @@ export class MsnOnline {
         this.password.value = this.invite.value = "";
         this.busy(true);
         const current = () => this.current() && this.request === request;
+        let refillId;
         try {
             const result = await gatewayRequest(this.register ? "/msn/register" : "/msn/login", data, { signal: request.signal });
             clearTimeout(timer);
             if (!current()) return;
             if (request.signal.aborted) throw new Error("登录超时，请重试。");
-            if (result.profile?.username !== data.username.toLowerCase() || !(result.expiresAt > Date.now())) {
+            if (!MsnSession.validLogin(result) || result.profile.username !== data.username.toLowerCase()) {
                 throw new Error("登录信息无效或已过期，请检查本机时间。");
             }
             let id = saved?.id;
@@ -378,7 +379,10 @@ export class MsnOnline {
             this.outage = null;
             // 续期不重建联系人页、不切换焦点、不改变托盘驻留和聊天草稿。
             if (!this.renewing) await this.app.transitionToLoggedIn(false);
-            if (current() && this.session === session) session.connect();
+            if (current() && this.session === session) {
+                this.renewing = false;
+                session.connect();
+            }
         } catch (error) {
             if (!current()) return;
             const timeout = request.signal.aborted;
@@ -391,6 +395,7 @@ export class MsnOnline {
             if (saved) {
                 const denied = error.status === 401 || error.status === 403;
                 if (denied) await this.forget(saved.id);
+                else refillId = saved.id;
                 if (!current()) return;
                 this.renewing = false;
                 this.showLogin();
@@ -409,6 +414,8 @@ export class MsnOnline {
                 this.renewing = false;
                 this.busy(false);
                 this.mode("login");
+                // 服务暂不可用不等于密码失效。保留手动登录和取消保存的入口，不自动重试。
+                if (refillId) this.fillSaved(false, refillId);
             }
         }
     }
@@ -463,7 +470,7 @@ export class MsnOnline {
         }
         if (!renew && !replaced && session.credentialId) this.forget(session.credentialId);
         this.showLogin();
-        if (renew && session.credentialId) this.fillSaved();
+        if (renew && session.credentialId) this.fillSaved(false, session.credentialId);
         if (!accountChange) this.error(text);
     }
 
