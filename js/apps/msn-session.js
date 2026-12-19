@@ -111,7 +111,21 @@ export class MsnSession {
         };
         window.addEventListener("online", this.networkOnline);
         window.addEventListener("offline", this.networkOffline);
-        this.expiry = setTimeout(() => this.ui.expired("登录已过期，请重新登录。"), Math.max(0, expiresAt - Date.now()));
+        this.expiresAt = expiresAt;
+        const check = () => {
+            if (!this.active) return;
+            const remaining = expiresAt - Date.now();
+            if (remaining > 0) this.expiry = setTimeout(check, Math.min(remaining, 2147483647));
+            else this.endToken();
+        };
+        this.expiry = setTimeout(check, Math.max(0, Math.min(expiresAt - Date.now(), 2147483647)));
+    }
+
+    endToken() {
+        if (!this.active || this.ui.session !== this) return;
+        // 4003 / HTTP 401 也可能表示管理员提前撤销会话，不能靠保存的密码绕过。
+        const renew = Date.now() >= this.expiresAt;
+        this.ui.expired(renew ? "登录已过期，请重新登录。" : "会话已失效，请检查账号状态并重新登录。", { renew });
     }
 
     get active() { return !!this.#token; }
@@ -183,6 +197,7 @@ export class MsnSession {
     // 只重连同一个主网关。额度错误停止自动尝试，其它问题指数退避，不重放写请求。
     connect() {
         if (!this.active || this.socket) return;
+        if (Date.now() >= this.expiresAt) return this.endToken();
         clearTimeout(this.reconnect);
         if (navigator.onLine === false) return this.pause(this.outage);
         let socket;
@@ -215,10 +230,8 @@ export class MsnSession {
         };
         socket.onclose = ({ code }) => {
             if (socket !== this.socket) return;
-            if (code === 4001 || code === 4003) {
-                this.ui.expired(code === 4001 ? "此账号已在其他窗口登录。" : "登录已过期，请重新登录。");
-                return;
-            }
+            if (code === 4001) return this.ui.expired("此账号已在其他窗口登录。", { replaced: true });
+            if (code === 4003) return this.endToken();
             this.pause(this.outage);
         };
     }
@@ -257,7 +270,7 @@ export class MsnSession {
 
     receive(frame, socket) {
         if (!frame || typeof frame !== "object") return;
-        if (frame.type === "session-ended") return this.ui.expired("会话已结束，请重新登录。");
+        if (frame.type === "session-ended") return this.ui.expired("会话已结束，请检查密码或账号状态并重新登录。");
         if (frame.type === "presence-error") return this.ui.presenceRejected(frame.status, frame.error);
         if (frame.type === "roster") {
             if (frame.profile?.username !== this.user.username ||

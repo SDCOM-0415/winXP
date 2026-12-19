@@ -257,7 +257,7 @@ export class MsnAccount {
                     : "密码已修改，请使用新密码重新登录。";
                 this.dismissCredentials();
                 this.dismissPanel();
-                this.online.expired(message);
+                this.online.expired(message, { accountChange: true });
                 xpAlert(message, title, "info", null, this.online.win.id);
             });
         };
@@ -285,12 +285,13 @@ export class MsnAccount {
         } catch (error) {
             if (this.online.session !== session ||
                 (controller.signal.aborted && controller.signal.reason !== "timeout")) return;
-            if (error.status === 401 && session.active) this.online.expired("登录已过期，请重新登录。");
+            if (error.status === 401 && !request.credentials) return session.endToken();
             const ambiguous = controller.signal.reason === "timeout" || error.code === "GATEWAY_UNREACHABLE" ||
                 error.code === "GATEWAY_EDGE_UNAVAILABLE" || error.code === "INTERNAL_ERROR";
-            if (request.credentials && ambiguous) {
+            if (request.credentials && (ambiguous || !session.active || error.status === 401)) {
+                this.request = null;
                 const message = "无法确认操作是否完成。请重新登录核对，勿重复提交。";
-                this.online.expired(message);
+                this.online.expired(message, { accountChange: true });
                 this.error(message);
             } else if (controller.signal.reason === "timeout") {
                 this.error("获取账号资料超时，请稍后重试。");

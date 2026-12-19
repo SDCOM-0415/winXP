@@ -302,16 +302,22 @@ export class MsnOnline {
     }
 
     retry() {
-        if (this.selfService.revoking) return;
+        if (this.selfService.revoking || this.renewing) return;
         if (this.session?.active) {
             this.session.connect();
         } else if (this.form) {
-            this.mode("login");
+            this.showLogin();
             this.fillSaved();
-            this.win.querySelector(".msn-login-view").style.display = "flex";
-            this.win.querySelector(".msn-contacts-view").style.display = "none";
-            this.username.focus();
         }
+    }
+
+    showLogin() {
+        this.selfService.close();
+        this.mode("login");
+        this.win.querySelector(".msn-login-view").style.display = "flex";
+        this.win.querySelector(".msn-contacts-view").style.display = "none";
+        this.app.restoreMsn?.();
+        this.username.focus();
     }
 
     busy(value) {
@@ -370,7 +376,8 @@ export class MsnOnline {
             this.session = session;
             this.connected = false;
             this.outage = null;
-            await this.app.transitionToLoggedIn(false);
+            // 续期不重建联系人页、不切换焦点、不改变托盘驻留和聊天草稿。
+            if (!this.renewing) await this.app.transitionToLoggedIn(false);
             if (current() && this.session === session) session.connect();
         } catch (error) {
             if (!current()) return;
@@ -382,10 +389,15 @@ export class MsnOnline {
                 : serviceDown ? "真人聊天服务暂不可用，您仍可和机器人聊天。"
                     : "未能登录真人服务，您仍可和机器人聊天。";
             if (saved) {
-                if ([401, 403].includes(error.status)) await this.forget(saved.id);
+                const denied = error.status === 401 || error.status === 403;
+                if (denied) await this.forget(saved.id);
                 if (!current()) return;
-                this.error(serviceDown ? this.outage : "自动登录失败，请重新登录。"
-                    + (error.status === 401 || error.status === 403 ? "请检查密码或账号状态。" : ""));
+                this.renewing = false;
+                this.showLogin();
+                this.updateConnection();
+                this.error(serviceDown ? this.outage : denied
+                    ? "自动登录已停止。请检查密码或账号状态后重新登录。"
+                    : "自动登录失败，请手动登录。");
             } else {
                 await this.app.transitionToLoggedIn(false);
                 if (!serviceDown && current()) this.error(error.message);
@@ -394,6 +406,7 @@ export class MsnOnline {
             clearTimeout(timer);
             if (current()) {
                 this.request = null;
+                this.renewing = false;
                 this.busy(false);
                 this.mode("login");
             }
@@ -409,6 +422,7 @@ export class MsnOnline {
     close() {
         this.request?.abort();
         this.request = null;
+        this.renewing = false;
         this.selfService.close();
         this.session?.close();
         this.session = null;
@@ -427,10 +441,30 @@ export class MsnOnline {
         this.banner.hidden = this.actions.hidden = true;
     }
 
-    expired(text) {
-        // 关闭网络连接与令牌，不退出本机机器人工作区或销毁真人的只读对话。
-        this.session?.close({ keepHistory: true });
-        this.connection(false, { message: text + " 您仍可和机器人聊天。" });
+    async expired(text, { renew = false, replaced = false, accountChange = false } = {}) {
+        const session = this.session;
+        if (!this.current() || !session || (!session.active && !accountChange)) return;
+        // 改密、注销时可能先收到 WS 撤销，随后 HTTP 才能确认操作结果。
+        // 此时只关闭连接，提示和登录页由账号窗口在收到结果后统一处理。
+        session.close({ keepHistory: true });
+        this.renewing = renew && session.autoLogin && !this.selfService.revoking &&
+            !this.request && session.outage?.code !== "BUDGET_EXHAUSTED";
+        this.connection(false, { message: this.renewing ? "正在重新登录…" : text + " 您仍可和机器人聊天。" });
+        if (this.selfService.revoking) return;
+        if (this.renewing) {
+            // 每次到期都重新核实本机的授权和身份；其他标签可能已清除或替换该账号。
+            const saved = await this.credentials.read().catch(() => null);
+            if (!this.current() || this.session !== session || !this.renewing) return;
+            if (saved?.auto && saved.id === session.credentialId && saved.username === session.user.username) {
+                return this.signIn(saved);
+            }
+            this.renewing = false;
+            this.connection(false, { message: text + " 您仍可和机器人聊天。" });
+        }
+        if (!renew && !replaced && session.credentialId) this.forget(session.credentialId);
+        this.showLogin();
+        if (renew && session.credentialId) this.fillSaved();
+        if (!accountChange) this.error(text);
     }
 
     setPresence(status) {
@@ -465,7 +499,7 @@ export class MsnOnline {
         this.addFriend.disabled = !this.connected;
         this.accountButton.hidden = !this.session;
         this.accountButton.disabled = !this.connected;
-        this.connectButton.disabled = !!this.session?.socket || this.selfService.revoking;
+        this.connectButton.disabled = !!this.session?.socket || this.selfService.revoking || this.renewing;
         this.selfService.updateControls();
         this.connectButton.hidden = !gatewayConfigured() || this.connected;
         this.connectButton.textContent = this.session?.active ? "重试连接" : this.outage ? "重新登录" : "联机登录";
@@ -482,7 +516,7 @@ export class MsnOnline {
             }
         } catch (error) {
             if (session !== this.session) return;
-            if (error.status === 401) return this.expired("登录已过期，请重新登录。");
+            if (error.status === 401) return session.endToken();
             if (!msnUnavailable(error)) this.error(error.message);
         }
     }
