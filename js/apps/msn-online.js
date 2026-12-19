@@ -1,5 +1,6 @@
 import { gatewayConfigured, gatewayRequest } from "../winxp-gateway.js";
 import { MsnSession, msnUnavailable } from "./msn-session.js";
+import { MsnAccount } from "./msn-account.js";
 
 const title = "MSN Messenger";
 const notice = "真人聊天由第三方服务提供。运营者不保存聊天历史；未送达消息最多暂存 7 天，确认送达即删除。";
@@ -50,7 +51,7 @@ const style = `
 .msn-avatars button[aria-pressed=true] { border-color:#003c74; background:#63a0f0 }
 .msn-avatars img { width:26px; height:26px; display:block }
 .msn-auth .msn-btn { margin:7px }
-.msn-actions { padding:2px 5px; background:linear-gradient(#edf6ff,#cbdaf1); border-bottom:1px solid #98afd1 }
+.msn-actions { flex-wrap:wrap; padding:2px 5px; background:linear-gradient(#edf6ff,#cbdaf1); border-bottom:1px solid #98afd1 }
 .msn-contact { width:100%; color:#15355f; text-align:left; margin-bottom:2px }
 button.msn-contact:hover { background:#e9eff7 }
 .msn-contact img { width:25px; height:25px; border-radius:3px }
@@ -89,14 +90,16 @@ export class MsnOnline {
             window.removeEventListener("shellUserSwitched", leaveDesktop);
         }, { once: true });
         this.chats = new Map();
+        this.selfService = new MsnAccount(this, avatars);
         this.local = win.querySelector(".login-box");
         this.list = element("div", "msn-friends");
         win.querySelector("#group-online").before(this.list);
         const actions = this.actions = element("div", "msn-actions");
         this.addFriend = button("添加好友", () => this.add());
+        this.accountButton = button("账号设置", () => this.selfService.open());
         this.connectButton = button("联机登录", () => this.retry());
         this.connectButton.hidden = !gatewayConfigured();
-        actions.append(this.addFriend, this.connectButton, button("关于 MSN", () => this.about()));
+        actions.append(this.addFriend, this.accountButton, this.connectButton, button("关于 MSN", () => this.about()));
         this.banner = element("div", "msn-offline-notice");
         this.banner.setAttribute("role", "status");
         this.banner.hidden = actions.hidden = true;
@@ -207,6 +210,7 @@ export class MsnOnline {
     }
 
     retry() {
+        if (this.selfService.revoking) return;
         if (this.session?.active) {
             this.session.connect();
         } else if (this.form) {
@@ -268,6 +272,7 @@ export class MsnOnline {
 
     close() {
         this.request?.abort();
+        this.selfService.close();
         this.session?.close();
         this.session = null;
         this.connected = false;
@@ -306,7 +311,10 @@ export class MsnOnline {
         this.banner.textContent = this.outage || "";
         this.addFriend.hidden = !this.session;
         this.addFriend.disabled = !this.connected;
-        this.connectButton.disabled = !!this.session?.socket;
+        this.accountButton.hidden = !this.session;
+        this.accountButton.disabled = !this.connected;
+        this.connectButton.disabled = !!this.session?.socket || this.selfService.revoking;
+        this.selfService.updateControls();
         this.connectButton.hidden = !gatewayConfigured() || this.connected;
         this.connectButton.textContent = this.session?.active ? "重试连接" : this.outage ? "重新登录" : "联机登录";
         this.rosterChanged();

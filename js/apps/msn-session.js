@@ -130,15 +130,29 @@ export class MsnSession {
         }
     }
 
+    async account(operation, payload, signal) {
+        if (!["profile", "change-password", "delete-account"].includes(operation)) throw new Error("未知账号操作。");
+        if (!this.ready || !this.#token) throw new Error(disconnected);
+        // 改密/注销后服务端可能先断开 WS、后返回确认。HTTP 请求由界面单独管理，
+        // 不随旧连接关闭而取消，更不能使用备用网关或自动重试。
+        try {
+            return await gatewayRequest("/msn/" + operation, payload, { signal, token: this.#token });
+        } catch (error) {
+            if (this.active && msnUnavailable(error)) this.pause(error);
+            throw error;
+        }
+    }
+
     setRoster(data) {
         if (data.profile?.username !== this.user.username) return;
+        if (profile(data.profile)) this.user = { ...this.user, ...data.profile };
         this.roster = {
             friends: data.friends.filter(profile),
             incoming: data.incoming.filter(profile),
             outgoing: data.outgoing.filter(profile),
             blocked: data.blocked.filter(validUser)
         };
-        this.ui.rosterChanged();
+        this.ui.updateConnection();
         for (const { username: peer } of this.roster.friends) {
             if (!this.history.threads.has(peer)) this.update(peer);
         }
