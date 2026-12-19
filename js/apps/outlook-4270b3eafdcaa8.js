@@ -192,6 +192,10 @@ export default (function() {
     .outlook-live li.unread { font-weight: bold; }
     .outlook-live .oe-text { white-space: pre-wrap; }
     .outlook-live .oe-inline { display: block; max-width: 100%; height: auto; }
+    .outlook-live .outlook-email-preview-content h3 { margin-bottom: 4px; }
+    .oe-reading-controls { display: flex; gap: 4px; padding: 3px 0 0; }
+    .oe-preview-files { max-height: 90px; overflow: auto; }
+    .outlook-live .oe-rich { display: block; width: 100%; height: clamp(155px, 24vh, 360px); background: white; border: 0; }
     .oe-file { display: flex; gap: 4px; align-items: center; }
     .oe-file winbutton { flex: none; }
     .oe-dialog { display: block; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }

@@ -43,6 +43,111 @@ function download(blob, name) {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
+const richTags = new Set("p div span br blockquote pre code strong b em i u s hr ul ol li h1 h2 h3 h4 h5 h6 table thead tbody tfoot tr td th".split(" "));
+const inlineTypes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"]);
+const inlineLimit = 2 * 1024 * 1024;
+const inlineTotal = 6 * 1024 * 1024;
+const contentId = value => typeof value === "string" && /^[^\s<>\x00-\x1f\x7f]{1,254}$/.test(value);
+const inlineType = file => typeof file.type === "string" ? file.type.toLowerCase() : "";
+const isInline = file => contentId(file.cid) && inlineTypes.has(inlineType(file));
+const escapeHTML = value => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+// 只接收惰性 AST，不接收 HTML、属性、CSS 或任何外部 URL。前端再次限制深度、长度和节点数，
+// 不信任网关已净化。结构异常时放弃整个富文本，显示原有的安全纯文本。
+function safeRich(entries) {
+    if (!Array.isArray(entries) || !entries.length) return null;
+    let nodes = 0;
+    let chars = 0;
+    function parse(item, depth) {
+        if (++nodes > 4000 || depth > 32 || !item || typeof item !== "object") throw new Error();
+        if (item.type === "text" && typeof item.text === "string") {
+            chars += item.text.length;
+            if (chars > 524288) throw new Error();
+            return escapeHTML(item.text);
+        }
+        if (item.type === "cid" && contentId(item.cid)) return { cid: item.cid };
+        if (item.type !== "element" || !richTags.has(item.tag) || !Array.isArray(item.children) ||
+            item.children.length > 4000 - nodes) throw new Error();
+        if (item.tag === "br" || item.tag === "hr") return "<" + item.tag + ">";
+        return ["<" + item.tag + ">", ...item.children.map(child => parse(child, depth + 1)), "</" + item.tag + ">"];
+    }
+    try {
+        return entries.length <= 4000 ? entries.map(item => parse(item, 0)).flat(Infinity) : null;
+    } catch {
+        return null;
+    }
+}
+
+function richFrame(parts, bitmaps) {
+    const iframe = document.createElement("iframe");
+    iframe.className = "oe-rich";
+    iframe.dataset.passivePreview = "";
+    iframe.title = "邮件正文（安全预览）";
+    iframe.setAttribute("sandbox", "");
+    iframe.referrerPolicy = "no-referrer";
+    const shown = new Set();
+    const renderBitmap = ({ url, name }) => `<img src="${url}" alt="${escapeHTML(name)}">`;
+    const content = parts.map(part => {
+        if (typeof part === "string") return part;
+        const graphic = bitmaps?.get(part.cid);
+        if (!graphic || shown.has(part.cid)) return "[内嵌图片]";
+        // 同一张图只嵌入一次，避免有很多相同 CID 占位时多次复制位图字节。
+        shown.add(part.cid);
+        return renderBitmap(graphic);
+    }).join("") + [...(bitmaps || [])].filter(([cid]) => !shown.has(cid)).map(([, graphic]) => renderBitmap(graphic)).join("");
+    // srcdoc 与桌面隔离（无脚本、无同源权限）。只允许上面经用户点击获取的本地光栅位图，
+    // 不允许外部图片、样式表、表单、跳转、父窗口访问或其他子资源。
+    iframe.srcdoc = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+        <style>
+            :root { color: #000; background: #fff; font: 12px Tahoma, sans-serif; }
+            body { margin: 4px; overflow-wrap: anywhere; }
+            p, pre, blockquote, ul, ol { margin: .6em 0; }
+            pre { white-space: pre-wrap; }
+            blockquote { border-left: 2px solid #bcccdc; padding-left: 8px; }
+            table { border-collapse: collapse; }
+            td, th { border: 1px solid #c7d2e0; padding: 3px 5px; }
+            img { display: block; max-width: 100%; height: auto; }
+        </style></head><body>${content}</body></html>`;
+    return iframe;
+}
+
+function bitmapSignature(type, bytes) {
+    const at = (offset, magic) => magic.every((value, index) => bytes[offset + index] === value);
+    return type === "image/png" ? at(0, [137, 80, 78, 71, 13, 10, 26, 10]) :
+        type === "image/jpeg" ? at(0, [255, 216, 255]) :
+        type === "image/gif" ? at(0, [71, 73, 70, 56]) && (bytes[4] === 55 || bytes[4] === 57) && bytes[5] === 97 :
+        type === "image/bmp" ? at(0, [66, 77]) :
+        type === "image/webp" && at(0, [82, 73, 70, 70]) && at(8, [87, 69, 66, 80]);
+}
+
+async function inlineBitmap(response, type, name, signal) {
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("无法读取内嵌图片。");
+    const slices = [];
+    let size = 0;
+    try {
+        while (true) {
+            signal.throwIfAborted();
+            const { value, done } = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > inlineLimit) throw new Error("图片超过 2 MB 的安全预览上限，请通过“保存附件”下载。");
+            slices.push(value);
+        }
+    } catch (error) {
+        await reader.cancel().catch(() => {});
+        throw error;
+    } finally {
+        reader.releaseLock();
+    }
+    const blob = new Blob(slices, { type });
+    const first = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    if (!bitmapSignature(type, first)) throw new Error("附件不是受支持的有效位图，无法安全预览。");
+    const { base64 } = await encodeFile(blob, signal);
+    return { size, name, url: "data:" + type + ";base64," + base64 };
+}
+
 function encodeFile(file, signal) {
     return new Promise((resolve, reject) => {
         if (signal.aborted) return reject(signal.reason);
@@ -210,10 +315,13 @@ export function mountOutlookGateway(root, owner, local) {
     const demoStatus = status.textContent;
     const pageSize = 20;
     let credentials, session, folders, folder, page, selected;
+    const richByMessage = new WeakMap();
+    const plaintext = new WeakSet();
+    const expandedFiles = new WeakSet();
+    const bitmapsByMessage = new WeakMap();
 
-    async function request(path, payload, signal, binary = false) {
-        const result = await gatewayRequest("/mail/" + path, { credentials, ...payload }, { token: session.token, signal, binary });
-        return binary ? result.blob() : result;
+    function request(path, payload, signal, binary = false) {
+        return gatewayRequest("/mail/" + path, { credentials, ...payload }, { token: session.token, signal, binary });
     }
 
     async function run(label, work, windowId = owner, sending = false) {
@@ -345,44 +453,87 @@ export function mountOutlookGateway(root, owner, local) {
         preview.append(node("h3", subject || "（无主题）"), node("div", "发件人：" + from), node("div", "收件人：" + to));
         if (cc) preview.append(node("div", "抄送：" + cc));
         preview.append(node("div", "日期：" + date));
-        for (const file of selected.attachments || []) {
+        const message = selected;
+        const bitmaps = bitmapsByMessage.get(message);
+        const files = [];
+        for (const file of Array.isArray(message.attachments) ? message.attachments : []) {
+            if (!file || typeof file.part !== "string" || file.part.length > 64 ||
+                !/^\d+(?:\.\d+)*$/.test(file.part) || typeof file.name !== "string") continue;
             const line = node("div", "", "oe-file");
             const label = node("bdi", filename(file.name), "oe-line");
             label.title = label.textContent;
             line.append(label, button("保存附件", () => receive(file)));
-            const inline = file.cid && /^image\/(png|gif|jpeg|webp)$/i.test(file.type);
-            if (inline) line.append(button("显示图片", () => receive(file, line)));
-            preview.append(line);
+            if (isInline(file) && !bitmaps?.has(file.cid)) line.append(button("显示图片", () => receive(file, true)));
+            files.push(line);
         }
-        preview.append(document.createElement("hr"), node("div", text, "oe-text"));
+
+        const rich = richByMessage.get(message);
+        const controls = node("div", "", "oe-reading-controls");
+        const attachmentList = node("div", "", "oe-preview-files xp-scroll");
+        attachmentList.hidden = !expandedFiles.has(message);
+        if (files.length) {
+            const toggle = button(`附件（${files.length}）`, () => {
+                attachmentList.hidden = !attachmentList.hidden;
+                if (attachmentList.hidden) expandedFiles.delete(message);
+                else expandedFiles.add(message);
+                toggle.setAttribute("aria-expanded", String(!attachmentList.hidden));
+            });
+            toggle.className = "oe-attachment-toggle";
+            toggle.setAttribute("aria-expanded", String(!attachmentList.hidden));
+            controls.append(toggle);
+            attachmentList.append(...files);
+        }
+        if (rich) {
+            const switchView = button(plaintext.has(message) ? "查看格式化正文" : "查看纯文本", () => {
+                if (plaintext.has(message)) plaintext.delete(message);
+                else plaintext.add(message);
+                render();
+                preview.querySelector(".oe-mode-toggle")?.focus();
+            });
+            switchView.className = "oe-mode-toggle";
+            controls.append(switchView);
+        }
+        if (controls.childElementCount) preview.append(controls);
+        if (files.length) preview.append(attachmentList);
+        preview.append(document.createElement("hr"));
+        if (rich && !plaintext.has(message)) {
+            preview.append(richFrame(rich, bitmaps));
+            return;
+        }
+        const body = node("div", typeof text === "string" ? text : "", "oe-text");
+        for (const [cid, graphic] of bitmaps || []) {
+            const img = document.createElement("img");
+            img.className = "oe-inline";
+            img.alt = graphic.name;
+            img.src = graphic.url;
+            const marker = `[内嵌图片：${cid}]`;
+            const match = [...body.childNodes].find(item => item.nodeType === Node.TEXT_NODE && item.data.includes(marker));
+            if (match) {
+                const suffix = match.splitText(match.data.indexOf(marker));
+                suffix.splitText(marker.length);
+                suffix.replaceWith(img);
+            } else body.append(img);
+        }
+        preview.append(body);
     }
 
-    async function receive(file, inline) {
+    async function receive(file, inline = false) {
         const message = selected;
-        const blob = await run("正在接收附件…", signal =>
-            request("attachment", { ...ref(message), part: file.part }, signal, true));
-        if (!blob || selected !== message) return;
-        if (!inline) return download(blob, file.name);
-        // 仅显式请求后才显示当前邮件的 CID 位图；不解析 HTML、SVG 或外部图片。
-        const img = document.createElement("img");
-        const url = URL.createObjectURL(blob.slice(0, blob.size, file.type));
-        img.alt = filename(file.name);
-        img.className = "oe-inline";
-        img.onload = img.onerror = event => {
-            URL.revokeObjectURL(url);
-            if (event.type === "error") img.replaceWith("图片无法显示，请将附件保存到本地查看。");
-        };
-        img.src = url;
-        const body = preview.querySelector(".oe-text");
-        const marker = `[内嵌图片：${file.cid}]`;
-        const match = [...body.childNodes].find(item => item.nodeType === Node.TEXT_NODE && item.data.includes(marker));
-        if (match) {
-            const suffix = match.splitText(match.data.indexOf(marker));
-            suffix.splitText(marker.length);
-            suffix.replaceWith(img);
-        } else body.append(img);
-        inline.querySelector("winbutton:last-child").remove();
-
+        if (!message || inline && !isInline(file)) return;
+        const bitmaps = bitmapsByMessage.get(message) ?? new Map();
+        const result = await run("正在接收附件…", async signal => {
+            const response = await request("attachment", { ...ref(message), part: file.part }, signal, true);
+            if (!inline) return response.blob();
+            const graphic = await inlineBitmap(response, inlineType(file), filename(file.name), signal);
+            const currentSize = [...bitmaps.values()].reduce((sum, item) => sum + item.size, 0);
+            if (currentSize + graphic.size > inlineTotal) throw new Error("本邮件的内嵌图片已达预览上限，请通过“保存附件”下载。");
+            return graphic;
+        });
+        if (!result || selected !== message) return;
+        if (!inline) return download(result, file.name);
+        bitmaps.set(file.cid, result);
+        bitmapsByMessage.set(message, bitmaps);
+        render();
     }
 
     async function load(target, number = 1, refresh = false) {
@@ -409,7 +560,10 @@ export function mountOutlookGateway(root, owner, local) {
     async function read(row) {
         const data = await run("正在接收邮件正文…", signal => request("read", ref(row), signal));
         if (!data) return;
-        selected = { ...row, ...data };
+        const { rich, ...message } = data;
+        selected = { ...row, ...message };
+        const markup = safeRich(rich);
+        if (markup) richByMessage.set(selected, markup);
         row.seen = selected.seen;
         if (root.classList.contains("no-preview")) get("[data-action=outlook-preview]").click();
         preview.closest("scrollbox").scrollTop = 0;
