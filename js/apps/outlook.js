@@ -1,3 +1,4 @@
+import { mountOutlookGateway } from "../outlookGateway.js";
 import { openAppOptions } from "../appOptions.js";
 
 export default (function() {
@@ -123,7 +124,7 @@ export default (function() {
             body: "嘿，《黑客帝国2：重装上阵》的预告片刚在网上发布！用我的 56k 下载了好久，但值了。想这周末在 AIM 上一起看吗？<br><br>- Steve"
         }
     };
-    // 此处只有内置的本地示例邮件，不连接外部邮箱。
+    // 未连接时显示本地示例。真实邮箱的状态由窗口单独管理，不写入示例存储。
     const mailbox = new EventTarget();
     const folders = { inbox: "收件箱", sent: "已发送邮件", deleted: "已删除邮件", drafts: "草稿" };
     function deletedIds(key) {
@@ -178,6 +179,28 @@ export default (function() {
     .outlook-info-section > grouper { flex: 1; min-width: 0; }
     .outlook-info-section ul { padding-left: 20px; margin-top: 5px; margin-bottom: 5px; }
     .outlook-info-section p { margin-top: 5px; margin-bottom: 5px; }
+    .oe-status { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-top: 1px solid var(--3dLightShade); }
+    .oe-status > span { flex: 1; min-width: 0; border: 1px inset var(--3dHighlight); padding: 3px 5px; }
+    .oe-status > span, .outlook-live grouperheading, .oe-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .outlook-live .outlook-info-section, .outlook-live .outlook-left-pane > br, .outlook-live .outlook-left-pane > grouper:last-child { display: none; }
+    .outlook-live .outlook-left-pane > grouper { min-height: 100%; height: auto; }
+    .outlook-live .folder-list { background: white; border: 1px inset; }
+    .outlook-live .outlook-email-list-grouper scrollbox { max-height: 150px; }
+    .outlook-live .outlook-email-preview-content { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+    .outlook-live .outlook-email-list-grouper li { display: grid; grid-template-columns: 29% 1fr auto; gap: 8px; }
+    .outlook-live li.unread { font-weight: bold; }
+    .outlook-live .oe-text { white-space: pre-wrap; }
+    .oe-dialog { display: block; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }
+    .oe-dialog [hidden] { display: none !important; }
+    .oe-dialog label { display: grid; align-items: center; grid-template-columns: 96px 1fr; margin: 8px 0; gap: 3px; }
+    .oe-dialog p { margin: 8px 0; line-height: 1.5; }
+    .oe-dialog input, .oe-dialog textarea { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid #7f9db9; background: white; color: black; font: inherit; padding: 3px; margin: 0; }
+    .oe-dialog .oe-actions { text-align: right; border-top: 1px solid var(--3dLightShade); padding-top: 7px; margin-top: 10px; }
+    .oe-dialog .oe-banner { background: white; margin: -12px -12px 12px; padding: 10px 12px; border-bottom: 1px solid var(--3dLightShade); }
+    .oe-dialog .oe-progress { border: 1px inset; background: white; height: 12px; overflow: hidden; }
+    .oe-dialog .oe-progress::before { content: ""; display: block; width: 28%; height: 100%; background: repeating-linear-gradient(90deg,#43b82a 0 8px,white 8px 10px); animation: oe-busy 1.3s linear infinite; }
+    @keyframes oe-busy { from { transform: translateX(-100%); } to { transform: translateX(360%); } }
+    @media (prefers-reduced-motion: reduce) { .oe-dialog .oe-progress::before { animation: none; } }
 </style>
 
     <appnavigation>
@@ -208,14 +231,14 @@ export default (function() {
             </li>
             <li>工具
                 <ul class="submenu">
-                    <li class="disabled" aria-disabled="true">发送和接收(S)</li>
+                    <li data-mail="sync" class="disabled" aria-disabled="true">发送和接收(S)</li>
                     <li class="disabled" aria-disabled="true">全部同步(Y)</li>
                     <li class="divider"></li>
                     <li data-action="outlook-address"><span>通讯簿...</span></li>
                     <li class="disabled" aria-disabled="true">将发件人添加到通讯簿(D)</li>
                     <li class="disabled" aria-disabled="true">邮件规则(R)</li>
                     <li class="divider"></li>
-                    <li class="disabled" aria-disabled="true">帐户(A)...</li>
+                    <li data-mail="account">帐户(A)...</li>
                     <li class="divider"></li>
                     <li data-action="outlook-options"><span>选项(O)...</span></li>
                 </ul>
@@ -239,6 +262,8 @@ export default (function() {
     </appnavigation>
 
     <div class="outlook-toolbar">
+        <winbutton role="button" tabindex="0" data-mail="account"><btnopt>帐户...</btnopt></winbutton>
+        <winbutton role="button" data-mail="sync" class="disabled" aria-disabled="true"><btnopt>发送/接收</btnopt></winbutton>
         <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>创建邮件</btnopt></winbutton>
         <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>答复</btnopt></winbutton>
         <winbutton role="button" class="disabled" aria-disabled="true"><btnopt>全部答复</btnopt></winbutton>
@@ -250,14 +275,14 @@ export default (function() {
         <winbutton role="button" tabindex="0" data-action="outlook-find" aria-expanded="false" title="在当前文件夹中搜索邮件"><btnopt>搜索</btnopt></winbutton>
     </div>
     <div class="outlook-find" role="search" aria-label="搜索本地邮件" hidden>
-        <label>搜索当前文件夹：<input type="text" placeholder="发件人、主题或正文"></label>
+        <label><span>搜索当前文件夹：</span><input type="text" placeholder="发件人、主题或正文"></label>
         <span role="status"></span>
         <winbutton role="button" tabindex="0" data-action="outlook-clear"><btnopt>清除</btnopt></winbutton>
         <winbutton role="button" tabindex="0" data-action="outlook-end-find"><btnopt>关闭</btnopt></winbutton>
     </div>
     <div class="outlook-main-content">
         <div class="outlook-left-pane xp-scroll">
-            <grouper><grouperHeading>文件夹</grouperHeading><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  收件箱</li><li data-folder="sent">  已发送邮件</li><li data-folder="deleted">  已删除邮件</li><li data-folder="drafts">  草稿</li></ul></grouper>
+            <grouper><grouperHeading>文件夹</grouperHeading><ul class="folder-list" data-live-folders hidden></ul><ul class="folder-list" id="outlookFolderTree"><li data-folder="inbox" class="active">  收件箱</li><li data-folder="sent">  已发送邮件</li><li data-folder="deleted">  已删除邮件</li><li data-folder="drafts">  草稿</li></ul></grouper>
             <br>
             <grouper><grouperHeading>联系人</grouperHeading><ul class="contact-list" id="outlookContactList"><li>Alex Carter</li><li>Sarah Lee</li><li>Jenna Brooks</li><li>Mike Thompson</li></ul></grouper>
         </div>
@@ -268,6 +293,15 @@ export default (function() {
                 <grouper><grouperHeading>Microsoft Outlook Express</grouperHeading><p>满足您所有消息传递需求的解决方案</p><ul><li>电子邮件和新闻组</li><li>多个账户和标识</li><li>HTML 邮件支持</li><li>通讯簿和目录服务</li></ul></grouper>
                 <grouper><grouperHeading>InfoBeat</grouperHeading><p>不再需要浏览、搜索和筛选！InfoBeat 会将个性化新闻直接发送到您的电子邮箱。现在就添加您的 Outlook Express 账户吧！</p></grouper>
             </div>
+        </div>
+    </div>
+    <div class="oe-status">
+        <span role="status">本地示例邮件。点“帐户...”可连接真实邮箱。</span>
+        <div hidden>
+            <winbutton role="button" data-mail="seen"><btnopt>标为已读</btnopt></winbutton>
+            <winbutton role="button" data-mail="prev"><btnopt>上一页</btnopt></winbutton>
+            <span data-page></span>
+            <winbutton role="button" data-mail="next"><btnopt>下一页</btnopt></winbutton>
         </div>
     </div>
 </appcontentholder>`;
@@ -350,6 +384,7 @@ export default (function() {
             o.querySelector('[data-action="outlook-layout"]').onclick = options;
             for (const address of o.querySelectorAll('[data-action="outlook-address"]')) {
                 address.onclick = () => {
+                    if (address.classList.contains("disabled")) return;
                     const list = document.createElement("appcontentholder");
                     list.innerHTML = '<grouper style="width:auto;margin-top:8px"><grouperHeading>联系人</grouperHeading><ul></ul></grouper>';
                     list.querySelector("ul").replaceChildren(...Array.from(contacts.children, item => item.cloneNode(true)));
@@ -435,6 +470,7 @@ export default (function() {
                 body.textContent = message.body.replace(/<br>/gi, "\n");
             }
             function renderMessages() {
+                if (live.connected) return live.render();
                 const deleted = deletedIds(deletedKey);
                 tree.querySelector('[data-folder="deleted"]').textContent = "  已删除邮件" + (deleted.size ? ` (${deleted.size})` : "");
                 const inTrash = currentFolder === "deleted";
@@ -460,6 +496,7 @@ export default (function() {
                 selectMessage(ids.includes(selectedId) ? selectedId : ids[0] || null);
             }
             moveButton.onclick = () => {
+                if (live.connected) return live.remove();
                 if (!selectedId) return;
                 const deleted = deletedIds(deletedKey);
                 if (currentFolder === "deleted") deleted.delete(selectedId);
@@ -501,6 +538,7 @@ export default (function() {
                     })
                 })
             });
+            const live = mountOutlookGateway(o, t, renderMessages);
             renderMessages();
             return t;
         }
